@@ -9,6 +9,7 @@ const KNOWN: (keyof AuthErrors)[] = [
     'INVALID_CREDENTIALS',
     'GOOGLE_AUTH_FAILED',
     'NETWORK',
+    'API_UNAVAILABLE',
     'UNKNOWN',
 ];
 
@@ -18,9 +19,19 @@ export function formatAuthError(
 ): string {
     if (!code) return errors.UNKNOWN;
     if (code.startsWith('GOOGLE_')) return errors.GOOGLE_AUTH_FAILED;
-    if (code.startsWith('HTTP_') || code === 'Failed to fetch') {
-        return errors.NETWORK;
+    if (code === 'Failed to fetch') return errors.NETWORK;
+
+    const http = /^HTTP_(\d+)$/.exec(code);
+    if (http) {
+        const status = Number(http[1]);
+        if (status === 405 || status === 502 || status === 503 || status === 504) {
+            return errors.API_UNAVAILABLE;
+        }
+        if (status >= 500) return errors.API_UNAVAILABLE;
+        if (status === 0) return errors.NETWORK;
+        return errors.UNKNOWN;
     }
+
     if ((KNOWN as string[]).includes(code)) {
         return errors[code as keyof AuthErrors];
     }

@@ -84,7 +84,7 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 
 - **Prod** : `https://lotr-tcg-online.raphael-bigot.info`
 - **MAJ** : `npm run deploy:prod` — **ne pas** écraser nginx après Certbot
-- **nginx** : ajouter `location /api/` → Node (exemple dans `deploy/nginx-lotr.conf`) — fusion manuelle si Certbot a déjà modifié le fichier live.
+- **nginx** : ajouter `location /api/` → Node (exemple dans `deploy/nginx-lotr.conf`) — **dans le bloc HTTPS aussi** (Certbot crée un 2ᵉ `server { listen 443… }` : sans `/api/` là, POST → **405** et inscription cassée).
 - **DEV** : Vite proxy `/api` → `http://127.0.0.1:8000` ; lancer `npm run server`.
 - BDD : `LOTR_DB_PATH` ou `data/lotr.sqlite` (gitignoré).
 

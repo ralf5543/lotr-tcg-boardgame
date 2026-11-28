@@ -82,6 +82,7 @@ export type UiMessages = {
                 INVALID_CREDENTIALS: string;
                 GOOGLE_AUTH_FAILED: string;
                 NETWORK: string;
+                API_UNAVAILABLE: string;
                 UNKNOWN: string;
             };
         };
@@ -206,7 +207,9 @@ const fr: UiBase = {
                 INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
                 GOOGLE_AUTH_FAILED: 'Connexion Google impossible.',
                 NETWORK: 'Serveur injoignable. Réessayez.',
-                UNKNOWN: 'Une erreur est survenue.',
+                API_UNAVAILABLE:
+                    'Le service de compte ne répond pas (configuration serveur). Réessayez plus tard.',
+                UNKNOWN: 'Impossible de finaliser — vérifiez vos infos ou réessayez.',
             },
         },
         quit: 'Retour à l’accueil',
@@ -328,7 +331,10 @@ const en: UiBase = {
                 INVALID_CREDENTIALS: 'Incorrect email or password.',
                 GOOGLE_AUTH_FAILED: 'Google sign-in failed.',
                 NETWORK: 'Server unreachable. Try again.',
-                UNKNOWN: 'Something went wrong.',
+                API_UNAVAILABLE:
+                    'The account service is unavailable (server config). Try again later.',
+                UNKNOWN:
+                    'Could not finish — check your details or try again.',
             },
         },
         quit: 'Back to home',
@@ -451,7 +457,10 @@ const de: UiBase = {
                 INVALID_CREDENTIALS: 'E-Mail oder Passwort falsch.',
                 GOOGLE_AUTH_FAILED: 'Google-Anmeldung fehlgeschlagen.',
                 NETWORK: 'Server unerreichbar. Bitte erneut versuchen.',
-                UNKNOWN: 'Etwas ist schiefgelaufen.',
+                API_UNAVAILABLE:
+                    'Kontodienst antwortet nicht (Serverkonfiguration). Bitte später erneut versuchen.',
+                UNKNOWN:
+                    'Abschluss nicht möglich — Angaben prüfen oder erneut versuchen.',
             },
         },
         quit: 'Zurück zum Start',
@@ -573,7 +582,10 @@ const it: UiBase = {
                 INVALID_CREDENTIALS: 'E-mail o password errati.',
                 GOOGLE_AUTH_FAILED: 'Accesso con Google non riuscito.',
                 NETWORK: 'Server non raggiungibile. Riprova.',
-                UNKNOWN: 'Si è verificato un errore.',
+                API_UNAVAILABLE:
+                    'Il servizio account non risponde (configurazione server). Riprova più tardi.',
+                UNKNOWN:
+                    'Impossibile completare — controlla i dati o riprova.',
             },
         },
         quit: 'Torna al menu',
@@ -696,7 +708,10 @@ const es: UiBase = {
                 INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
                 GOOGLE_AUTH_FAILED: 'No se pudo iniciar sesión con Google.',
                 NETWORK: 'Servidor inalcanzable. Inténtalo de nuevo.',
-                UNKNOWN: 'Algo ha fallado.',
+                API_UNAVAILABLE:
+                    'El servicio de cuenta no responde (configuración del servidor). Inténtalo más tarde.',
+                UNKNOWN:
+                    'No se pudo completar — revisa los datos o inténtalo de nuevo.',
             },
         },
         quit: 'Volver al inicio',

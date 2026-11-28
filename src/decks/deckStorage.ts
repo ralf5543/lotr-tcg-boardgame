@@ -17,10 +17,15 @@ export const PLAYTEST_DECK_HOBBITS_ID = 'deck-1793993637649';
 export const SEED_DECK_RANGERS_MUMAKS_ID = 'deck-1794768991010';
 
 /**
- * DEV : fichiers JSON via plugin Vite.
- * Prod : decks du compte (Node `/api/decks`, cookie session).
+ * Vite injecte `import.meta.env` ; sous Node (tsx / serveur) il n’existe pas.
+ * DEV navigateur → fichiers JSON ; sinon → API compte.
  */
-const DECKS_API_BASE = import.meta.env.DEV
+function isViteDevClient(): boolean {
+    const env = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env;
+    return Boolean(env?.DEV);
+}
+
+const DECKS_API_BASE = isViteDevClient()
     ? '/api/dev-decks'
     : '/api/decks';
 
@@ -143,7 +148,7 @@ function emptyDeckStub(name: string): DeckConfig {
 async function seedAccountIfEmpty(
     decks: DeckConfig[]
 ): Promise<DeckConfig[]> {
-    if (import.meta.env.DEV || decks.length > 0) return decks;
+    if (isViteDevClient() || decks.length > 0) return decks;
     const seeds = getSeedDecks();
     const saved: DeckConfig[] = [];
     for (const seed of seeds) {
@@ -242,7 +247,7 @@ export async function createEmptyDeck(
     const created = await apiJson<{ deck: DeckConfig }>(DECKS_API_BASE, {
         method: 'POST',
         body: JSON.stringify(
-            import.meta.env.DEV ? stub : { deck: stub }
+            isViteDevClient() ? stub : { deck: stub }
         ),
     });
     const deck = cloneDeck(created.deck);
