@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { AccountAuthForm } from '../../../../account/AccountAuthForm';
+import { useAccountSession } from '../../../../account/useAccountSession';
 import {
     enterFullscreen,
     exitFullscreen,
@@ -55,6 +57,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
         setCardLanguage,
     } = usePreferences();
     const t = getUiMessages(uiLanguage);
+    const account = useAccountSession();
 
     const [tab, setTab] = useState<OptionsTabId>('display');
     const [fullscreen, setFullscreen] = useState(() => isFullscreen());
@@ -69,6 +72,13 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const [displayNameDraft, setDisplayNameDraft] = useState(
         () => loadSessionProfile().name
     );
+
+    useEffect(() => {
+        if (!account.user) return;
+        const next = loadSessionProfile();
+        setSessionProfile(next);
+        setDisplayNameDraft(next.name);
+    }, [account.user]);
 
     const persistSessionProfile = (next: SessionProfile) => {
         const saved = saveSessionProfile(next);
@@ -399,9 +409,45 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                 <S.SectionTitle>
                                     {t.options.account.title}
                                 </S.SectionTitle>
-                                <S.SectionHint>
-                                    {t.options.account.hint}
-                                </S.SectionHint>
+                                {account.user ? (
+                                    <>
+                                        <S.SectionHint>
+                                            {t.options.account.signedInAs.replace(
+                                                '{email}',
+                                                account.user.email
+                                            )}
+                                        </S.SectionHint>
+                                        <S.SectionHint>
+                                            {t.options.account.hintSignedIn}
+                                        </S.SectionHint>
+                                    </>
+                                ) : (
+                                    <AccountAuthForm
+                                        copy={t.options.account}
+                                        session={account}
+                                        Field={({ label, children }) => (
+                                            <S.Field>
+                                                <S.Label>{label}</S.Label>
+                                                {children}
+                                            </S.Field>
+                                        )}
+                                        TextInput={S.TextInput}
+                                        PrimaryButton={S.GhostButton}
+                                        SecondaryButton={S.GhostButton}
+                                        ErrorText={({ children }) => (
+                                            <S.Hint
+                                                style={{ color: '#ff8f8f' }}
+                                            >
+                                                {children}
+                                            </S.Hint>
+                                        )}
+                                        Hint={({ children }) => (
+                                            <S.SectionHint>
+                                                {children}
+                                            </S.SectionHint>
+                                        )}
+                                    />
+                                )}
                                 <S.FieldGroup>
                                     <S.Field>
                                         <S.Label htmlFor="session-display-name">
@@ -509,6 +555,21 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                             {t.options.account.decksHint}
                                         </S.AccountItemHint>
                                     </S.AccountItem>
+                                    {account.user && (
+                                        <S.AccountItem
+                                            type="button"
+                                            onClick={() => {
+                                                void account.logout();
+                                            }}
+                                        >
+                                            <S.AccountItemTitle>
+                                                {t.options.account.logout}
+                                            </S.AccountItemTitle>
+                                            <S.AccountItemHint>
+                                                {account.user.email}
+                                            </S.AccountItemHint>
+                                        </S.AccountItem>
+                                    )}
                                 </S.AccountList>
                             </>
                         )}

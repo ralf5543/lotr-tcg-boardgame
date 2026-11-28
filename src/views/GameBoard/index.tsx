@@ -4138,20 +4138,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             }
                         />
                     )}
-                    <DevPanel
-                        G={G}
-                        ctx={ctx}
-                        matchID={matchID}
-                        deckCount={me.deck?.length || 0}
-                        onDrawCard={() => {
-                            if (moves.drawCard) moves.drawCard();
-                        }}
-                        moves={
-                            moves as React.ComponentProps<
-                                typeof DevPanel
-                            >['moves']
-                        }
-                    />
+                    {import.meta.env.DEV && (
+                        <DevPanel
+                            G={G}
+                            ctx={ctx}
+                            matchID={matchID}
+                            deckCount={me.deck?.length || 0}
+                            onDrawCard={() => {
+                                if (moves.drawCard) moves.drawCard();
+                            }}
+                            moves={
+                                moves as React.ComponentProps<
+                                    typeof DevPanel
+                                >['moves']
+                            }
+                        />
+                    )}
                     <GameControls
                         G={G}
                         statusMessage={G.statusMessage}

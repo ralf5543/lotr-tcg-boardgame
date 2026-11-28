@@ -452,7 +452,7 @@ export const Field = styled.label`
     color: rgba(232, 230, 225, 0.85);
 `;
 
-export const TextInput = styled.input`
+export const TextInput = styled.input<{ $mono?: boolean }>`
     appearance: none;
     width: 100%;
     box-sizing: border-box;
@@ -460,10 +460,10 @@ export const TextInput = styled.input`
     border: 1px solid rgba(232, 230, 225, 0.28);
     background: rgba(0, 0, 0, 0.45);
     color: #e8e6e1;
-    font: inherit;
     font-size: 1rem;
-    letter-spacing: 0.06em;
+    font-family: Arial, Helvetica, sans-serif;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: ${(p) => (p.$mono ? '0.06em' : '0.02em')};
 
     &::placeholder {
         color: rgba(232, 230, 225, 0.35);

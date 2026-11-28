@@ -1,4 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import {
+    AccountAuthForm,
+    type AuthFormMode,
+} from '../../account/AccountAuthForm';
+import { useAccountSession } from '../../account/useAccountSession';
 import { OptionsModal } from '../GameBoard/components/OptionsModal';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
@@ -26,7 +31,7 @@ import {
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
 import * as S from './styles';
 
-type Panel = 'menu' | 'play' | 'host' | 'join';
+type Panel = 'menu' | 'play' | 'host' | 'join' | 'auth';
 
 function goTo(search: string) {
     const url = new URL(window.location.href);
@@ -43,10 +48,12 @@ function goToMatch(joined: JoinedMatch) {
 export const Welcome: React.FC = () => {
     const { welcome, options: opt, deckBuilder: db, match: mt } =
         useUiMessages();
+    const account = useAccountSession();
     const [optionsOpen, setOptionsOpen] = useState(false);
     const [panel, setPanel] = useState<Panel>('menu');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [authMode, setAuthMode] = useState<AuthFormMode>('login');
     const [hostMatch, setHostMatch] = useState<JoinedMatch | null>(null);
     const [guestReady, setGuestReady] = useState(false);
     const [joinCode, setJoinCode] = useState('');
@@ -57,6 +64,24 @@ export const Welcome: React.FC = () => {
     const hostMatchRef = useRef<JoinedMatch | null>(null);
     const guestReadyRef = useRef(false);
     const enteringMatchRef = useRef(false);
+
+    const openPlay = () => {
+        if (!account.user) return;
+        setError(null);
+        setPanel('play');
+    };
+
+    const openAuth = (mode: AuthFormMode) => {
+        setError(null);
+        setAuthMode(mode);
+        setPanel('auth');
+    };
+
+    useEffect(() => {
+        if (account.user && panel === 'auth') {
+            setPanel('menu');
+        }
+    }, [account.user, panel]);
 
     useEffect(() => {
         hostMatchRef.current = hostMatch;
@@ -146,6 +171,10 @@ export const Welcome: React.FC = () => {
 
     const createMatch = async () => {
         if (busy) return;
+        if (!account.user) {
+            openAuth('login');
+            return;
+        }
         if (!selectedDeck) {
             setError(db.errors.startMatch);
             return;
@@ -193,6 +222,10 @@ export const Welcome: React.FC = () => {
 
     const submitJoin = async () => {
         if (busy) return;
+        if (!account.user) {
+            openAuth('login');
+            return;
+        }
         const code = normalizeMatchCode(joinCode);
         if (!isPlausibleMatchCode(code)) {
             setError(mt.invalidCode);
@@ -303,15 +336,32 @@ export const Welcome: React.FC = () => {
             </S.Scene>
             {panel === 'menu' && (
                 <S.Menu aria-label={welcome.menuAria}>
-                    <S.MenuButton
-                        type="button"
-                        onClick={() => {
-                            setError(null);
-                            setPanel('play');
-                        }}
-                    >
-                        {welcome.play}
-                    </S.MenuButton>
+                    {account.user ? (
+                        <S.MenuButton
+                            type="button"
+                            disabled={account.loading}
+                            onClick={openPlay}
+                        >
+                            {welcome.play}
+                        </S.MenuButton>
+                    ) : (
+                        <>
+                            <S.MenuButton
+                                type="button"
+                                disabled={account.loading}
+                                onClick={() => openAuth('login')}
+                            >
+                                {welcome.login}
+                            </S.MenuButton>
+                            <S.MenuButton
+                                type="button"
+                                disabled={account.loading}
+                                onClick={() => openAuth('register')}
+                            >
+                                {welcome.register}
+                            </S.MenuButton>
+                        </>
+                    )}
                     <S.MenuButton
                         type="button"
                         onClick={() => setOptionsOpen(true)}
@@ -322,6 +372,42 @@ export const Welcome: React.FC = () => {
                         {welcome.tutorial}
                     </S.MenuButton>
                 </S.Menu>
+            )}
+
+            {panel === 'auth' && !account.user && (
+                <S.Panel>
+                    <S.PanelTitle>
+                        {authMode === 'login'
+                            ? welcome.login
+                            : welcome.register}
+                    </S.PanelTitle>
+                    <AccountAuthForm
+                        copy={opt.account}
+                        session={account}
+                        initialMode={authMode}
+                        showModeSwitch={false}
+                        onSignedIn={() => {
+                            setPanel('menu');
+                        }}
+                        Field={({ label, children }) => (
+                            <S.Field>
+                                {label}
+                                {children}
+                            </S.Field>
+                        )}
+                        TextInput={S.TextInput}
+                        PrimaryButton={S.MenuButton}
+                        SecondaryButton={S.MenuButton}
+                        ErrorText={({ children }) => (
+                            <S.ErrorText>{children}</S.ErrorText>
+                        )}
+                    />
+                    <S.ButtonRow>
+                        <S.MenuButton type="button" onClick={backToMenu}>
+                            {mt.cancel}
+                        </S.MenuButton>
+                    </S.ButtonRow>
+                </S.Panel>
             )}
 
             {panel === 'play' && (
@@ -402,6 +488,7 @@ export const Welcome: React.FC = () => {
                     <S.Field>
                         {mt.joinCodeLabel}
                         <S.TextInput
+                            $mono
                             value={joinCode}
                             autoComplete="off"
                             autoCapitalize="off"

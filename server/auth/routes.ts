@@ -1,72 +1,53 @@
-import type { Context, Middleware } from 'koa';
+import type { Middleware } from 'koa';
 import Router from '@koa/router';
 import { getDb } from '../db';
+import {
+    apiOrigin,
+    clearSessionCookie,
+    publicOrigin,
+    readBody,
+    sessionTokenFromCtx,
+    setSessionCookie,
+    type KoaCtx,
+} from '../http';
+import { parseCookies } from './sessions';
 import {
     assertPasswordPolicy,
     hashPassword,
     verifyPassword,
 } from './passwords';
 import {
-    buildClearSessionCookie,
-    buildSessionCookie,
     createSession,
     deleteSessionByToken,
     findUserBySessionToken,
-    parseCookies,
-    SESSION_COOKIE,
 } from './sessions';
 import {
     createUserWithPassword,
     findUserByEmail,
     normalizeEmail,
     toPublicUser,
+    upsertGoogleUser,
 } from './users';
-
-type KoaCtx = Context & {
-    request: Context['request'] & { body?: unknown };
-};
-
-function readBody(ctx: KoaCtx): Record<string, unknown> {
-    const body = ctx.request.body;
-    if (body && typeof body === 'object' && !Array.isArray(body)) {
-        return body as Record<string, unknown>;
-    }
-    return {};
-}
-
-function wantsSecureCookie(ctx: KoaCtx): boolean {
-    if (process.env.COOKIE_SECURE === '1') return true;
-    if (process.env.COOKIE_SECURE === '0') return false;
-    const proto = String(ctx.get('x-forwarded-proto') || ctx.protocol || '');
-    return proto === 'https';
-}
-
-function setSessionCookie(
-    ctx: KoaCtx,
-    token: string,
-    expiresAt: Date
-): void {
-    ctx.set(
-        'Set-Cookie',
-        buildSessionCookie(token, expiresAt, {
-            secure: wantsSecureCookie(ctx),
-        })
-    );
-}
-
-function clearSessionCookie(ctx: KoaCtx): void {
-    ctx.set(
-        'Set-Cookie',
-        buildClearSessionCookie({ secure: wantsSecureCookie(ctx) })
-    );
-}
-
-function sessionTokenFromCtx(ctx: KoaCtx): string | undefined {
-    return parseCookies(ctx.get('cookie'))[SESSION_COOKIE];
-}
+import {
+    clearOAuthStateCookie,
+    createOAuthState,
+    exchangeGoogleCode,
+    getGoogleConfig,
+    googleAuthorizeUrl,
+    googleRedirectUri,
+    hashState,
+    isGoogleAuthEnabled,
+    OAUTH_STATE_COOKIE,
+    setOAuthStateCookie,
+} from './google';
 
 export function createAuthRouter(): Router {
     const router = new Router({ prefix: '/api/auth' });
+
+    router.get('/providers', (ctx) => {
+        ctx.status = 200;
+        ctx.body = { google: isGoogleAuthEnabled() };
+    });
 
     router.post('/register', async (ctx) => {
         const c = ctx as KoaCtx;
@@ -170,6 +151,79 @@ export function createAuthRouter(): Router {
         c.body = { user: toPublicUser(user) };
     });
 
+    /** Démarre OAuth Google (redirection). */
+    router.get('/google', (ctx) => {
+        const c = ctx as KoaCtx;
+        const cfg = getGoogleConfig();
+        if (!cfg) {
+            c.status = 503;
+            c.body = { error: 'GOOGLE_NOT_CONFIGURED' };
+            return;
+        }
+        const { state, cookieValue } = createOAuthState();
+        setOAuthStateCookie(c, cookieValue);
+        c.status = 302;
+        c.redirect(googleAuthorizeUrl(cfg, googleRedirectUri(c), state));
+    });
+
+    router.get('/google/callback', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const cfg = getGoogleConfig();
+        const front = publicOrigin();
+        const fail = (code: string) => {
+            clearOAuthStateCookie(c);
+            c.status = 302;
+            c.redirect(`${front}/?auth=error&code=${encodeURIComponent(code)}`);
+        };
+
+        if (!cfg) {
+            fail('GOOGLE_NOT_CONFIGURED');
+            return;
+        }
+
+        const q = c.query as Record<string, string | undefined>;
+        const code = q.code;
+        const state = q.state;
+        const oauthError = q.error;
+        if (oauthError) {
+            fail(String(oauthError));
+            return;
+        }
+        if (!code || !state) {
+            fail('GOOGLE_MISSING_PARAMS');
+            return;
+        }
+
+        const cookies = parseCookies(c.get('cookie'));
+        const expected = cookies[OAUTH_STATE_COOKIE];
+        if (!expected || expected !== hashState(state)) {
+            fail('GOOGLE_STATE_MISMATCH');
+            return;
+        }
+        clearOAuthStateCookie(c);
+
+        try {
+            const profile = await exchangeGoogleCode(
+                cfg,
+                googleRedirectUri(c),
+                code
+            );
+            const db = getDb();
+            const user = upsertGoogleUser(db, {
+                email: profile.email,
+                googleId: profile.googleId,
+                displayName: profile.displayName,
+            });
+            const { token, expiresAt } = createSession(db, user.id);
+            setSessionCookie(c, token, expiresAt);
+            c.status = 302;
+            c.redirect(`${front}/?auth=ok`);
+        } catch (err) {
+            console.warn('[auth/google]', err);
+            fail('GOOGLE_AUTH_FAILED');
+        }
+    });
+
     return router;
 }
 
@@ -189,5 +243,16 @@ export function attachUserMiddleware(): Middleware {
             /* BDD absente / erreur — laisser les routes répondre */
         }
         await next();
+    };
+}
+
+/** Exposé pour diagnostics / tests. */
+export function authDebugOrigins(ctx: KoaCtx): {
+    publicOrigin: string;
+    apiOrigin: string;
+} {
+    return {
+        publicOrigin: publicOrigin(),
+        apiOrigin: apiOrigin(ctx),
     };
 }

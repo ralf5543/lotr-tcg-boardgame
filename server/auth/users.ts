@@ -49,6 +49,15 @@ export function findUserById(db: Db, id: string): UserRow | undefined {
         | undefined;
 }
 
+export function findUserByGoogleId(
+    db: Db,
+    googleId: string
+): UserRow | undefined {
+    return db
+        .prepare('SELECT * FROM users WHERE google_id = ?')
+        .get(googleId) as UserRow | undefined;
+}
+
 export function createUserWithPassword(
     db: Db,
     input: {
@@ -80,4 +89,84 @@ export function createUserWithPassword(
     const row = findUserById(db, id);
     if (!row) throw new Error('User insert failed');
     return row;
+}
+
+export function createUserWithGoogle(
+    db: Db,
+    input: {
+        email: string;
+        googleId: string;
+        displayName?: string;
+        avatarId?: string;
+    }
+): UserRow {
+    const now = new Date().toISOString();
+    const id = randomUUID();
+    const displayName = (input.displayName || '').trim().slice(0, 24);
+    const avatarId = (input.avatarId || '').trim().slice(0, 64);
+
+    db.prepare(
+        `INSERT INTO users
+            (id, email, password_hash, google_id, display_name, avatar_id, created_at, updated_at)
+         VALUES (?, ?, NULL, ?, ?, ?, ?, ?)`
+    ).run(
+        id,
+        input.email,
+        input.googleId,
+        displayName,
+        avatarId,
+        now,
+        now
+    );
+
+    const row = findUserById(db, id);
+    if (!row) throw new Error('User insert failed');
+    return row;
+}
+
+/** Lie un compte e-mail existant à Google (même adresse). */
+export function linkGoogleId(
+    db: Db,
+    userId: string,
+    googleId: string
+): UserRow {
+    const now = new Date().toISOString();
+    db.prepare(
+        `UPDATE users
+         SET google_id = ?, updated_at = ?
+         WHERE id = ?`
+    ).run(googleId, now, userId);
+    const row = findUserById(db, userId);
+    if (!row) throw new Error('User update failed');
+    return row;
+}
+
+/**
+ * Connexion / inscription Google : retrouve par google_id, sinon e-mail
+ * (lie le compte), sinon crée.
+ */
+export function upsertGoogleUser(
+    db: Db,
+    input: {
+        email: string;
+        googleId: string;
+        displayName?: string;
+    }
+): UserRow {
+    const byGoogle = findUserByGoogleId(db, input.googleId);
+    if (byGoogle) return byGoogle;
+
+    const byEmail = findUserByEmail(db, input.email);
+    if (byEmail) {
+        if (byEmail.google_id && byEmail.google_id !== input.googleId) {
+            throw new Error('EMAIL_LINKED_OTHER_GOOGLE');
+        }
+        return linkGoogleId(db, byEmail.id, input.googleId);
+    }
+
+    return createUserWithGoogle(db, {
+        email: input.email,
+        googleId: input.googleId,
+        displayName: input.displayName,
+    });
 }

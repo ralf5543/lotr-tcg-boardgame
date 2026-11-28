@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+    fetchAuthProviders,
+    fetchMe,
+    loginAccount,
+    logoutAccount,
+    registerAccount,
+    type AccountUser,
+    type AuthProviders,
+} from './api';
+import { applyAccountToLocalProfile } from './syncLocalProfile';
+
+export type AccountSession = {
+    user: AccountUser | null;
+    providers: AuthProviders;
+    loading: boolean;
+    refresh: () => Promise<AccountUser | null>;
+    login: (email: string, password: string) => Promise<
+        { ok: true } | { ok: false; error: string }
+    >;
+    register: (
+        email: string,
+        password: string,
+        displayName?: string
+    ) => Promise<{ ok: true } | { ok: false; error: string }>;
+    logout: () => Promise<void>;
+};
+
+function consumeAuthQuery(): 'ok' | 'error' | null {
+    const url = new URL(window.location.href);
+    const auth = url.searchParams.get('auth');
+    if (auth !== 'ok' && auth !== 'error') return null;
+    url.searchParams.delete('auth');
+    const err = url.searchParams.get('error');
+    if (err) url.searchParams.delete('error');
+    window.history.replaceState({}, '', url.toString());
+    return auth;
+}
+
+export function useAccountSession(): AccountSession {
+    const [user, setUser] = useState<AccountUser | null>(null);
+    const [providers, setProviders] = useState<AuthProviders>({
+        google: false,
+    });
+    const [loading, setLoading] = useState(true);
+
+    const refresh = useCallback(async () => {
+        const [me, prov] = await Promise.all([
+            fetchMe(),
+            fetchAuthProviders(),
+        ]);
+        setProviders(prov);
+        if (me) applyAccountToLocalProfile(me);
+        setUser(me);
+        setLoading(false);
+        return me;
+    }, []);
+
+    useEffect(() => {
+        const oauth = consumeAuthQuery();
+        void refresh().then((me) => {
+            if (oauth === 'ok' && me) applyAccountToLocalProfile(me);
+        });
+    }, [refresh]);
+
+    const login = useCallback(
+        async (email: string, password: string) => {
+            const res = await loginAccount({ email, password });
+            if (!res.ok) return res;
+            applyAccountToLocalProfile(res.user);
+            setUser(res.user);
+            return { ok: true as const };
+        },
+        []
+    );
+
+    const register = useCallback(
+        async (email: string, password: string, displayName?: string) => {
+            const res = await registerAccount({
+                email,
+                password,
+                displayName,
+            });
+            if (!res.ok) return res;
+            applyAccountToLocalProfile(res.user);
+            setUser(res.user);
+            return { ok: true as const };
+        },
+        []
+    );
+
+    const logout = useCallback(async () => {
+        await logoutAccount();
+        setUser(null);
+    }, []);
+
+    return {
+        user,
+        providers,
+        loading,
+        refresh,
+        login,
+        register,
+        logout,
+    };
+}

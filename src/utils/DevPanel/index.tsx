@@ -51,7 +51,8 @@ export const DevPanel: React.FC<DevPanelProps> = ({
 }) => {
     const [isOpen, setIsOpen] = useState(false);
 
-    if (process.env.NODE_ENV === 'production') return null;
+    // Double filet : le parent ne monte le panneau qu’en DEV Vite.
+    if (!import.meta.env.DEV) return null;
 
     const currentArchery =
         G.archeryWoundsToAssign ?? G.archeryState?.fpTotal ?? 0;

@@ -51,6 +51,19 @@ export type UiMessages = {
         account: {
             title: string;
             hint: string;
+            hintSignedIn: string;
+            signedInAs: string;
+            email: string;
+            password: string;
+            showPassword: string;
+            hidePassword: string;
+            login: string;
+            register: string;
+            logout: string;
+            continueGoogle: string;
+            switchToLogin: string;
+            switchToRegister: string;
+            loginRequired: string;
             displayName: string;
             displayNameHint: string;
             displayNamePlaceholder: string;
@@ -62,6 +75,15 @@ export type UiMessages = {
             decks: string;
             decksHint: string;
             soon: string;
+            errors: {
+                INVALID_EMAIL: string;
+                WEAK_PASSWORD: string;
+                EMAIL_TAKEN: string;
+                INVALID_CREDENTIALS: string;
+                GOOGLE_AUTH_FAILED: string;
+                NETWORK: string;
+                UNKNOWN: string;
+            };
         };
         quit: string;
         quitPrompt: string;
@@ -77,6 +99,8 @@ export type UiMessages = {
         menuAria: string;
         collection: string;
         play: string;
+        login: string;
+        register: string;
         create: string;
         join: string;
         tutorial: string;
@@ -149,7 +173,20 @@ const fr: UiBase = {
         },
         account: {
             title: 'Compte',
-            hint: 'Profil local sur cet appareil — pas encore de compte serveur.',
+            hint: 'Connectez-vous pour jouer en ligne et retrouver vos decks sur n’importe quel appareil.',
+            hintSignedIn: 'Profil utilisé en partie — synchronisé avec votre compte.',
+            signedInAs: 'Connecté : {email}',
+            email: 'E-mail',
+            password: 'Mot de passe',
+            showPassword: 'Afficher le mot de passe',
+            hidePassword: 'Masquer le mot de passe',
+            login: 'Se connecter',
+            register: 'Créer un compte',
+            logout: 'Se déconnecter',
+            continueGoogle: 'Continuer avec Google',
+            switchToLogin: 'Déjà un compte ? Se connecter',
+            switchToRegister: 'Pas encore de compte ? S’inscrire',
+            loginRequired: 'Connectez-vous pour créer ou rejoindre une partie.',
             displayName: 'Nom affiché',
             displayNameHint: 'Visible en partie (journal, bandeau…)',
             displayNamePlaceholder: 'Votre nom',
@@ -161,6 +198,16 @@ const fr: UiBase = {
             decks: 'Mes decks',
             decksHint: 'Gérer la liste de decks',
             soon: 'bientôt',
+            errors: {
+                INVALID_EMAIL: 'Adresse e-mail invalide.',
+                WEAK_PASSWORD:
+                    'Mot de passe trop faible (8 caractères minimum).',
+                EMAIL_TAKEN: 'Un compte existe déjà avec cet e-mail.',
+                INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
+                GOOGLE_AUTH_FAILED: 'Connexion Google impossible.',
+                NETWORK: 'Serveur injoignable. Réessayez.',
+                UNKNOWN: 'Une erreur est survenue.',
+            },
         },
         quit: 'Retour à l’accueil',
         quitPrompt: 'Quitter la partie et revenir à l’accueil ?',
@@ -176,6 +223,8 @@ const fr: UiBase = {
         menuAria: 'Menu principal',
         collection: 'Ma collection',
         play: 'Jouer',
+        login: 'Me connecter',
+        register: 'Créer un compte',
         create: 'Créer une partie',
         join: 'Rejoindre une partie',
         tutorial: 'Tutoriel',
@@ -247,7 +296,20 @@ const en: UiBase = {
         },
         account: {
             title: 'Account',
-            hint: 'Local profile on this device — no server account yet.',
+            hint: 'Sign in to play online and keep your decks on any device.',
+            hintSignedIn: 'In-game profile — synced with your account.',
+            signedInAs: 'Signed in as {email}',
+            email: 'Email',
+            password: 'Password',
+            showPassword: 'Show password',
+            hidePassword: 'Hide password',
+            login: 'Sign in',
+            register: 'Create account',
+            logout: 'Sign out',
+            continueGoogle: 'Continue with Google',
+            switchToLogin: 'Already have an account? Sign in',
+            switchToRegister: 'No account yet? Register',
+            loginRequired: 'Sign in to create or join a match.',
             displayName: 'Display name',
             displayNameHint: 'Shown in-game (log, banner…)',
             displayNamePlaceholder: 'Your name',
@@ -259,6 +321,15 @@ const en: UiBase = {
             decks: 'My decks',
             decksHint: 'Manage your deck list',
             soon: 'coming soon',
+            errors: {
+                INVALID_EMAIL: 'Invalid email address.',
+                WEAK_PASSWORD: 'Password too weak (at least 8 characters).',
+                EMAIL_TAKEN: 'An account already exists with this email.',
+                INVALID_CREDENTIALS: 'Incorrect email or password.',
+                GOOGLE_AUTH_FAILED: 'Google sign-in failed.',
+                NETWORK: 'Server unreachable. Try again.',
+                UNKNOWN: 'Something went wrong.',
+            },
         },
         quit: 'Back to home',
         quitPrompt: 'Leave the match and return to home?',
@@ -274,6 +345,8 @@ const en: UiBase = {
         menuAria: 'Main menu',
         collection: 'My collection',
         play: 'Play',
+        login: 'Sign in',
+        register: 'Create account',
         create: 'Create a match',
         join: 'Join a match',
         tutorial: 'Tutorial',
@@ -345,7 +418,21 @@ const de: UiBase = {
         },
         account: {
             title: 'Konto',
-            hint: 'Lokales Profil auf diesem Gerät — noch kein Serverkonto.',
+            hint: 'Melde dich an, um online zu spielen und deine Decks auf jedem Gerät zu behalten.',
+            hintSignedIn: 'Profil im Spiel — mit deinem Konto synchronisiert.',
+            signedInAs: 'Angemeldet: {email}',
+            email: 'E-Mail',
+            password: 'Passwort',
+            showPassword: 'Passwort anzeigen',
+            hidePassword: 'Passwort verbergen',
+            login: 'Anmelden',
+            register: 'Konto erstellen',
+            logout: 'Abmelden',
+            continueGoogle: 'Weiter mit Google',
+            switchToLogin: 'Schon ein Konto? Anmelden',
+            switchToRegister: 'Noch kein Konto? Registrieren',
+            loginRequired:
+                'Melde dich an, um eine Partie zu erstellen oder beizutreten.',
             displayName: 'Anzeigename',
             displayNameHint: 'Im Spiel sichtbar (Log, Banner…)',
             displayNamePlaceholder: 'Dein Name',
@@ -357,6 +444,15 @@ const de: UiBase = {
             decks: 'Meine Decks',
             decksHint: 'Deckliste verwalten',
             soon: 'demnächst',
+            errors: {
+                INVALID_EMAIL: 'Ungültige E-Mail-Adresse.',
+                WEAK_PASSWORD: 'Passwort zu schwach (mindestens 8 Zeichen).',
+                EMAIL_TAKEN: 'Mit dieser E-Mail existiert bereits ein Konto.',
+                INVALID_CREDENTIALS: 'E-Mail oder Passwort falsch.',
+                GOOGLE_AUTH_FAILED: 'Google-Anmeldung fehlgeschlagen.',
+                NETWORK: 'Server unerreichbar. Bitte erneut versuchen.',
+                UNKNOWN: 'Etwas ist schiefgelaufen.',
+            },
         },
         quit: 'Zurück zum Start',
         quitPrompt: 'Partie verlassen und zum Startbildschirm?',
@@ -372,6 +468,8 @@ const de: UiBase = {
         menuAria: 'Hauptmenü',
         collection: 'Meine Sammlung',
         play: 'Spielen',
+        login: 'Anmelden',
+        register: 'Konto erstellen',
         create: 'Partie erstellen',
         join: 'Einer Partie beitreten',
         tutorial: 'Tutorial',
@@ -443,7 +541,20 @@ const it: UiBase = {
         },
         account: {
             title: 'Account',
-            hint: 'Profilo locale su questo dispositivo — niente account server per ora.',
+            hint: 'Accedi per giocare online e ritrovare i tuoi mazzi su qualsiasi dispositivo.',
+            hintSignedIn: 'Profilo in partita — sincronizzato con il tuo account.',
+            signedInAs: 'Connesso: {email}',
+            email: 'E-mail',
+            password: 'Password',
+            showPassword: 'Mostra la password',
+            hidePassword: 'Nascondi la password',
+            login: 'Accedi',
+            register: 'Crea un account',
+            logout: 'Esci',
+            continueGoogle: 'Continua con Google',
+            switchToLogin: 'Hai già un account? Accedi',
+            switchToRegister: 'Non hai un account? Registrati',
+            loginRequired: 'Accedi per creare o unirti a una partita.',
             displayName: 'Nome visualizzato',
             displayNameHint: 'Visibile in partita (diario, banner…)',
             displayNamePlaceholder: 'Il tuo nome',
@@ -455,6 +566,15 @@ const it: UiBase = {
             decks: 'I miei mazzi',
             decksHint: 'Gestire l’elenco dei mazzi',
             soon: 'presto',
+            errors: {
+                INVALID_EMAIL: 'Indirizzo e-mail non valido.',
+                WEAK_PASSWORD: 'Password troppo debole (almeno 8 caratteri).',
+                EMAIL_TAKEN: 'Esiste già un account con questa e-mail.',
+                INVALID_CREDENTIALS: 'E-mail o password errati.',
+                GOOGLE_AUTH_FAILED: 'Accesso con Google non riuscito.',
+                NETWORK: 'Server non raggiungibile. Riprova.',
+                UNKNOWN: 'Si è verificato un errore.',
+            },
         },
         quit: 'Torna al menu',
         quitPrompt: 'Lasciare la partita e tornare al menu?',
@@ -470,6 +590,8 @@ const it: UiBase = {
         menuAria: 'Menu principale',
         collection: 'La mia collezione',
         play: 'Gioca',
+        login: 'Accedi',
+        register: 'Crea un account',
         create: 'Crea una partita',
         join: 'Unisciti a una partita',
         tutorial: 'Tutorial',
@@ -541,7 +663,20 @@ const es: UiBase = {
         },
         account: {
             title: 'Cuenta',
-            hint: 'Perfil local en este dispositivo — aún sin cuenta en el servidor.',
+            hint: 'Inicia sesión para jugar en línea y conservar tus mazos en cualquier dispositivo.',
+            hintSignedIn: 'Perfil en partida — sincronizado con tu cuenta.',
+            signedInAs: 'Conectado: {email}',
+            email: 'Correo',
+            password: 'Contraseña',
+            showPassword: 'Mostrar la contraseña',
+            hidePassword: 'Ocultar la contraseña',
+            login: 'Iniciar sesión',
+            register: 'Crear una cuenta',
+            logout: 'Cerrar sesión',
+            continueGoogle: 'Continuar con Google',
+            switchToLogin: '¿Ya tienes cuenta? Inicia sesión',
+            switchToRegister: '¿Aún no tienes cuenta? Regístrate',
+            loginRequired: 'Inicia sesión para crear o unirte a una partida.',
             displayName: 'Nombre mostrado',
             displayNameHint: 'Visible en partida (diario, banner…)',
             displayNamePlaceholder: 'Tu nombre',
@@ -553,6 +688,16 @@ const es: UiBase = {
             decks: 'Mis mazos',
             decksHint: 'Gestionar la lista de mazos',
             soon: 'pronto',
+            errors: {
+                INVALID_EMAIL: 'Correo electrónico no válido.',
+                WEAK_PASSWORD:
+                    'Contraseña demasiado débil (mínimo 8 caracteres).',
+                EMAIL_TAKEN: 'Ya existe una cuenta con este correo.',
+                INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
+                GOOGLE_AUTH_FAILED: 'No se pudo iniciar sesión con Google.',
+                NETWORK: 'Servidor inalcanzable. Inténtalo de nuevo.',
+                UNKNOWN: 'Algo ha fallado.',
+            },
         },
         quit: 'Volver al inicio',
         quitPrompt: '¿Dejar la partida y volver al inicio?',
@@ -568,6 +713,8 @@ const es: UiBase = {
         menuAria: 'Menú principal',
         collection: 'Mi colección',
         play: 'Jugar',
+        login: 'Iniciar sesión',
+        register: 'Crear una cuenta',
         create: 'Crear una partida',
         join: 'Unirse a una partida',
         tutorial: 'Tutorial',

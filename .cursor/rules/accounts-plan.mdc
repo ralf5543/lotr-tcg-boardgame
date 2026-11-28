@@ -64,7 +64,7 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | Contexte | Règle |
 | --- | --- |
 | **Prod / jeu en ligne** | **Compte obligatoire** pour créer ou rejoindre. Plus de seeds publics partagés « pour tout le monde » à terme — les decks d’exemple seront liés à des comptes. |
-| **DEV / offline** | Inchangé : presets, mocks, builder local, BOT, parties locales — Ralf continue comme aujourd’hui. |
+| **DEV / offline** | Même menu : connexion requise pour Créer / Rejoindre. Compte **local** (SQLite + `npm run server`). Presets / panneau DEV / `?view=decks` / BOT restent. |
 
 ## Étapes
 
@@ -73,10 +73,10 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | **0** | Trancher auth / BDD / collection / invité | **fait** | Voir décisions retenues |
 | **1** | Socle serveur : SQLite + User / Session / Deck | **fait** | `server/db.ts` ; tables users / sessions / decks ; `data/lotr.sqlite` |
 | **2** | API auth e-mail+MDP + session cookie | **fait** | `POST/GET /api/auth/{register,login,logout,me}` ; cookie `lotr_session` |
-| **3** | OAuth Google | à faire | Même session que (2) |
-| **4** | API decks CRUD liés au compte | à faire | Prod ; DEV garde fichiers / mocks |
-| **5** | UI Compte (accueil + Options) | à faire | i18n 5× |
-| **6** | Créer / Rejoindre : exige session | à faire | Plus d’entrée anonyme en prod |
+| **3** | OAuth Google | **fait** | `/api/auth/google` + callback ; actif si `GOOGLE_CLIENT_*` ; `/api/auth/providers` |
+| **4** | API decks CRUD liés au compte | **fait** | `/api/decks` session requise ; client `src/account/api.ts` |
+| **5** | UI Compte (accueil + Options) | **fait** | i18n 5× ; Welcome + Options ; `AccountAuthForm` |
+| **6** | Créer / Rejoindre : exige session | **fait** | Menu : Jouer seulement si connecté (local + prod) |
 | **7** | Builder branché sur decks compte (prod) | à faire | |
 | **8** | Deploy + playtest multi-appareil | à faire | |
 
@@ -93,6 +93,8 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | Fichier | Rôle |
 | --- | --- |
 | [`server/db.ts`](../../server/db.ts) | SQLite + migrate |
-| [`server/auth/`](../../server/auth/) | passwords, sessions, users, routes |
+| [`server/auth/`](../../server/auth/) | passwords, sessions, users, Google, routes |
+| [`server/decks/`](../../server/decks/) | CRUD decks compte |
+| [`src/account/api.ts`](../../src/account/api.ts) | Client fetch (cookie) |
 | [`server/mountAccountsApi.ts`](../../server/mountAccountsApi.ts) | Branche sur Koa bgio |
 | [`server.ts`](../../server.ts) | Point d’entrée Node |
