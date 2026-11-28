@@ -55,9 +55,9 @@ export async function fetchAuthProviders(): Promise<AuthProviders> {
 }
 
 export async function fetchMe(): Promise<AccountUser | null> {
-    const res = await apiJson<{ user: AccountUser }>('/api/auth/me');
+    const res = await apiJson<{ user: AccountUser | null }>('/api/auth/me');
     if (!res.ok) return null;
-    return res.data.user;
+    return res.data.user ?? null;
 }
 
 export async function registerAccount(input: {

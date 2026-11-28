@@ -134,7 +134,8 @@ describe('API auth (e-mail + MDP)', () => {
         expect(out.status).toBe(204);
 
         const me2 = await json('GET', '/api/auth/me', undefined, cookie);
-        expect(me2.status).toBe(401);
+        expect(me2.status).toBe(200);
+        expect(me2.body).toEqual({ user: null });
     });
 
     it('refuse e-mail déjà pris et accepte login', async () => {

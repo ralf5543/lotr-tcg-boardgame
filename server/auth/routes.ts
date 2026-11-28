@@ -142,13 +142,9 @@ export function createAuthRouter(): Router {
         const c = ctx as KoaCtx;
         const db = getDb();
         const user = findUserBySessionToken(db, sessionTokenFromCtx(c));
-        if (!user) {
-            c.status = 401;
-            c.body = { error: 'UNAUTHENTICATED' };
-            return;
-        }
+        // 200 + user:null (pas 401) : sonde normale au chargement, sans bruit console.
         c.status = 200;
-        c.body = { user: toPublicUser(user) };
+        c.body = { user: user ? toPublicUser(user) : null };
     });
 
     /** Démarre OAuth Google (redirection). */
