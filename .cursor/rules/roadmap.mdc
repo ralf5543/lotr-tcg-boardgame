@@ -27,7 +27,7 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 | | |
 | --- | --- |
-| **Chantier** | Comptes + persistance (Phase 3) — étapes 0–6 faites ; reste builder decks compte + deploy |
+| **Chantier** | Comptes + persistance (Phase 3) — étapes 0–7 faites ; reste deploy + playtest |
 | **Plan** | [`accounts-plan.mdc`](accounts-plan.mdc) |
 | **Statut** | Actif — auth e-mail + Google + API decks ; suite UI compte |
 

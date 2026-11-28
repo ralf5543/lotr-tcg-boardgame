@@ -113,11 +113,12 @@ function writeDeck(deck: DeckConfig, existingPath?: string): string {
 
 /**
  * API DEV : CRUD des decks JSON dans `src/game/decks/`.
- * - GET    /api/decks
- * - GET    /api/decks/:id
- * - PUT    /api/decks/:id
- * - DELETE /api/decks/:id
- * - POST   /api/decks
+ * Préfixe `/api/dev-decks` pour ne pas masquer l’API compte Node (`/api/decks`).
+ * - GET    /api/dev-decks
+ * - GET    /api/dev-decks/:id
+ * - PUT    /api/dev-decks/:id
+ * - DELETE /api/dev-decks/:id
+ * - POST   /api/dev-decks
  */
 export function decksFileApiPlugin(): Plugin {
     return {
@@ -125,7 +126,7 @@ export function decksFileApiPlugin(): Plugin {
         configureServer(server) {
             server.middlewares.use(async (req, res, next) => {
                 const url = req.url;
-                if (!url || !url.startsWith('/api/decks')) {
+                if (!url || !url.startsWith('/api/dev-decks')) {
                     next();
                     return;
                 }
@@ -134,13 +135,13 @@ export function decksFileApiPlugin(): Plugin {
                     const pathname = url.split('?')[0] || '';
                     const method = (req.method || 'GET').toUpperCase();
 
-                    if (pathname === '/api/decks' && method === 'GET') {
+                    if (pathname === '/api/dev-decks' && method === 'GET') {
                         const decks = readAllEntries().map((e) => e.deck);
                         sendJson(res, 200, { decks });
                         return;
                     }
 
-                    if (pathname === '/api/decks' && method === 'POST') {
+                    if (pathname === '/api/dev-decks' && method === 'POST') {
                         const raw = await readBody(req);
                         const parsed = raw
                             ? (JSON.parse(raw) as unknown)
@@ -172,7 +173,7 @@ export function decksFileApiPlugin(): Plugin {
                         return;
                     }
 
-                    const match = pathname.match(/^\/api\/decks\/([^/]+)$/);
+                    const match = pathname.match(/^\/api\/dev-decks\/([^/]+)$/);
                     if (!match) {
                         sendJson(res, 404, { error: 'Route inconnue' });
                         return;

@@ -58,6 +58,8 @@ export type DeckBuilderMessages = {
         RING: string;
     };
     deleteConfirm: (name: string) => string;
+    loginRequired: string;
+    backHome: string;
     errors: {
         loadDecks: string;
         save: string;
@@ -145,9 +147,12 @@ const fr: DeckBuilderMessages = {
         RING: 'Anneaux',
     },
     deleteConfirm: (name) => `Supprimer « ${name} » ?`,
+    loginRequired:
+        'Connectez-vous pour gérer les decks de votre compte.',
+    backHome: 'Retour à l’accueil',
     errors: {
         loadDecks: 'Impossible de charger les decks.',
-        save: 'Sauvegarde impossible (Vite allumé ?).',
+        save: 'Sauvegarde impossible (serveur allumé ?).',
         create: 'Création impossible.',
         duplicate: 'Duplication impossible.',
         delete: 'Suppression impossible.',
@@ -232,9 +237,11 @@ const en: DeckBuilderMessages = {
         RING: 'Rings',
     },
     deleteConfirm: (name) => `Delete “${name}”?`,
+    loginRequired: 'Sign in to manage your account decks.',
+    backHome: 'Back to home',
     errors: {
         loadDecks: 'Could not load decks.',
-        save: 'Save failed (is Vite running?).',
+        save: 'Save failed (is the server running?).',
         create: 'Could not create.',
         duplicate: 'Could not duplicate.',
         delete: 'Could not delete.',
@@ -318,9 +325,12 @@ const de: DeckBuilderMessages = {
         RING: 'Ringe',
     },
     deleteConfirm: (name) => `« ${name} » löschen?`,
+    loginRequired:
+        'Melde dich an, um die Decks deines Kontos zu verwalten.',
+    backHome: 'Zurück zum Start',
     errors: {
         loadDecks: 'Decks konnten nicht geladen werden.',
-        save: 'Speichern fehlgeschlagen (läuft Vite?).',
+        save: 'Speichern fehlgeschlagen (Server an?).',
         create: 'Erstellen fehlgeschlagen.',
         duplicate: 'Duplizieren fehlgeschlagen.',
         delete: 'Löschen fehlgeschlagen.',
@@ -405,9 +415,11 @@ const it: DeckBuilderMessages = {
         RING: 'Anelli',
     },
     deleteConfirm: (name) => `Eliminare « ${name} »?`,
+    loginRequired: 'Accedi per gestire i mazzi del tuo account.',
+    backHome: 'Torna al menu',
     errors: {
         loadDecks: 'Impossibile caricare i mazzi.',
-        save: 'Salvataggio impossibile (Vite acceso?).',
+        save: 'Salvataggio impossibile (server acceso?).',
         create: 'Creazione impossibile.',
         duplicate: 'Duplicazione impossibile.',
         delete: 'Eliminazione impossibile.',
@@ -492,9 +504,11 @@ const es: DeckBuilderMessages = {
         RING: 'Anillos',
     },
     deleteConfirm: (name) => `¿Eliminar « ${name} »?`,
+    loginRequired: 'Inicia sesión para gestionar los mazos de tu cuenta.',
+    backHome: 'Volver al inicio',
     errors: {
         loadDecks: 'No se pudieron cargar los mazos.',
-        save: 'Guardado imposible (¿Vite encendido?).',
+        save: 'Guardado imposible (¿servidor encendido?).',
         create: 'Creación imposible.',
         duplicate: 'Duplicación imposible.',
         delete: 'Eliminación imposible.',

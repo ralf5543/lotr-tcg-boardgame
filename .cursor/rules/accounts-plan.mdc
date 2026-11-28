@@ -64,7 +64,7 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | Contexte | Règle |
 | --- | --- |
 | **Prod / jeu en ligne** | **Compte obligatoire** pour créer ou rejoindre. Plus de seeds publics partagés « pour tout le monde » à terme — les decks d’exemple seront liés à des comptes. |
-| **DEV / offline** | Même menu : connexion requise pour Créer / Rejoindre. Compte **local** (SQLite + `npm run server`). Presets / panneau DEV / `?view=decks` / BOT restent. |
+| **DEV / offline** | Même menu : connexion requise pour Créer / Rejoindre. Compte **local** (SQLite + `npm run server`). Builder DEV = JSON `src/game/decks/` via `/api/dev-decks`. Presets / panneau DEV / BOT restent. |
 
 ## Étapes
 
@@ -77,7 +77,7 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | **4** | API decks CRUD liés au compte | **fait** | `/api/decks` session requise ; client `src/account/api.ts` |
 | **5** | UI Compte (accueil + Options) | **fait** | i18n 5× ; Welcome + Options ; `AccountAuthForm` |
 | **6** | Créer / Rejoindre : exige session | **fait** | Menu : Jouer seulement si connecté (local + prod) |
-| **7** | Builder branché sur decks compte (prod) | à faire | |
+| **7** | Builder branché sur decks compte (prod) | **fait** | Prod = `/api/decks` compte ; DEV = `/api/dev-decks` fichiers ; amorçage seeds si compte vide |
 | **8** | Deploy + playtest multi-appareil | à faire | |
 
 ## Infra (rappel)

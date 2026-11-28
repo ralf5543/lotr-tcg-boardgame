@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import type { CardState, SiteCardState } from '../../game/types';
 import type { DeckConfig } from '../../decks/types';
+import { fetchMe } from '../../account/api';
 import {
     assignDeckToPlayer,
     createEmptyDeck,
@@ -316,6 +317,7 @@ export const DeckBuilder: React.FC = () => {
     const [busy, setBusy] = useState(false);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [needsLogin, setNeedsLogin] = useState(false);
     const [draft, setDraft] = useState<DeckConfig | null>(null);
     const [issuesOpen, setIssuesOpen] = useState(false);
     const [seatDecks, setSeatDecks] = useState(() => getSelectedDeckIds());
@@ -345,10 +347,25 @@ export const DeckBuilder: React.FC = () => {
         return list;
     };
 
+    const goHome = () => {
+        const url = new URL(window.location.href);
+        url.search = '';
+        window.location.href = url.toString();
+    };
+
     useEffect(() => {
         let cancelled = false;
         (async () => {
             try {
+                if (import.meta.env.PROD) {
+                    const user = await fetchMe();
+                    if (cancelled) return;
+                    if (!user) {
+                        setNeedsLogin(true);
+                        setLoading(false);
+                        return;
+                    }
+                }
                 const list = await listDecks();
                 if (cancelled) return;
                 setDecks(list);
@@ -446,6 +463,22 @@ export const DeckBuilder: React.FC = () => {
                 </S.TopBar>
                 <S.Main>
                     <S.IssueLine>{db.loading}</S.IssueLine>
+                </S.Main>
+            </S.Root>
+        );
+    }
+
+    if (needsLogin) {
+        return (
+            <S.Root data-deck-builder-root>
+                <S.TopBar>
+                    <S.Title>{db.title}</S.Title>
+                    <S.Button type="button" onClick={goHome}>
+                        {db.backHome}
+                    </S.Button>
+                </S.TopBar>
+                <S.Main>
+                    <S.IssueLine>{db.loginRequired}</S.IssueLine>
                 </S.Main>
             </S.Root>
         );

@@ -1,6 +1,5 @@
 import Router from '@koa/router';
 import type { DeckConfig } from '../../src/decks/types';
-import { validateDeck } from '../../src/decks/validateDeck';
 import { getDb } from '../db';
 import { readBody, requireUser, type KoaCtx } from '../http';
 import {
@@ -64,20 +63,11 @@ export function createDecksRouter(): Router {
         const user = requireUser(c);
         if (!user) return;
         const body = readBody(c);
+        // Brouillons OK — validation stricte à la création de partie.
         const deck = asDeckConfig(body.deck ?? body);
         if (!deck) {
             c.status = 400;
             c.body = { error: 'INVALID_DECK' };
-            return;
-        }
-        const validation = validateDeck(deck);
-        if (!validation.ok) {
-            c.status = 400;
-            c.body = {
-                error: 'INVALID_DECK',
-                issues: validation.errors.map((e) => e.code),
-                message: validation.errors[0]?.message,
-            };
             return;
         }
         const saved = upsertDeckForUser(getDb(), user.id, deck);
@@ -98,22 +88,6 @@ export function createDecksRouter(): Router {
             return;
         }
         const withId = { ...deck, id };
-        const validation = validateDeck(withId);
-        if (!validation.ok) {
-            c.status = 400;
-            c.body = {
-                error: 'INVALID_DECK',
-                issues: validation.errors.map((e) => e.code),
-                message: validation.errors[0]?.message,
-            };
-            return;
-        }
-        const existing = getDeckForUser(getDb(), user.id, id);
-        if (!existing) {
-            c.status = 404;
-            c.body = { error: 'NOT_FOUND' };
-            return;
-        }
         const saved = upsertDeckForUser(getDb(), user.id, withId);
         c.status = 200;
         c.body = { deck: saved };

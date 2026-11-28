@@ -16,6 +16,14 @@ export const SEED_DECK_HOBBITS_ISENGARD_ID = 'deck-1793794343693';
 export const PLAYTEST_DECK_HOBBITS_ID = 'deck-1793993637649';
 export const SEED_DECK_RANGERS_MUMAKS_ID = 'deck-1794768991010';
 
+/**
+ * DEV : fichiers JSON via plugin Vite.
+ * Prod : decks du compte (Node `/api/decks`, cookie session).
+ */
+const DECKS_API_BASE = import.meta.env.DEV
+    ? '/api/dev-decks'
+    : '/api/decks';
+
 const LEGACY_SELECTED_IDS: Record<string, string> = {
     'seed-fumeurs-gollum': SEED_DECK_FUMEURS_ID,
     'seed-gondor-uruks': SEED_DECK_GONDOR_ID,
@@ -36,8 +44,7 @@ function cloneDeck(raw: DeckConfig, id?: string, name?: string): DeckConfig {
 }
 
 /**
- * Decks embarqués dans le bundle (prod + repli si `/api/decks` absent).
- * Les 5 JSON du repo — pas de création de deck avant Phase 3.
+ * Decks embarqués dans le bundle (repli / amorçage compte vide).
  */
 export function getSeedDecks(): DeckConfig[] {
     return [
@@ -86,7 +93,17 @@ async function apiJson<T>(
     path: string,
     init?: RequestInit
 ): Promise<T> {
-    const res = await fetch(path, init);
+    const res = await fetch(path, {
+        credentials: 'include',
+        ...init,
+        headers: {
+            ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+            ...init?.headers,
+        },
+    });
+    if (res.status === 204) {
+        return undefined as T;
+    }
     const text = await res.text();
     let body: unknown = null;
     if (text) {
@@ -109,15 +126,47 @@ async function apiJson<T>(
     return body as T;
 }
 
-/** Liste des decks (fichiers `src/game/decks/*.json` via API DEV). */
+function emptyDeckStub(name: string): DeckConfig {
+    return {
+        id: `deck-${Date.now()}`,
+        name,
+        ringBearerId: '1C290',
+        oneRingId: '4R1',
+        startingCompanionIds: [],
+        freePeople: [],
+        shadow: [],
+        siteIds: [],
+    };
+}
+
+/** Premier compte vide (prod) : copie les decks témoins sur le compte. */
+async function seedAccountIfEmpty(
+    decks: DeckConfig[]
+): Promise<DeckConfig[]> {
+    if (import.meta.env.DEV || decks.length > 0) return decks;
+    const seeds = getSeedDecks();
+    const saved: DeckConfig[] = [];
+    for (const seed of seeds) {
+        const res = await apiJson<{ deck: DeckConfig }>(DECKS_API_BASE, {
+            method: 'POST',
+            body: JSON.stringify({ deck: seed }),
+        });
+        saved.push(cloneDeck(res.deck));
+    }
+    return saved;
+}
+
+/** Liste des decks (DEV = JSON repo ; prod = compte). */
 export async function listDecks(): Promise<DeckConfig[]> {
     clearLegacyStorage();
     try {
-        const data = await apiJson<{ decks: DeckConfig[] }>('/api/decks');
-        decksCache = data.decks.map((d) => cloneDeck(d));
+        const data = await apiJson<{ decks: DeckConfig[] }>(DECKS_API_BASE);
+        let decks = data.decks.map((d) => cloneDeck(d));
+        decks = await seedAccountIfEmpty(decks);
+        decksCache = decks;
         return decksCache;
     } catch {
-        // Hors Vite / API down : seeds seulement.
+        // Hors session / API down : seeds lecture seule.
         decksCache = getSeedDecks();
         return decksCache;
     }
@@ -132,10 +181,9 @@ export async function getDeckById(
 
 export async function saveDeck(deck: DeckConfig): Promise<void> {
     const saved = await apiJson<{ deck: DeckConfig }>(
-        `/api/decks/${encodeURIComponent(deck.id)}`,
+        `${DECKS_API_BASE}/${encodeURIComponent(deck.id)}`,
         {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(deck),
         }
     );
@@ -150,7 +198,7 @@ export async function saveDeck(deck: DeckConfig): Promise<void> {
 }
 
 export async function deleteDeck(id: string): Promise<void> {
-    await apiJson<{ ok: boolean }>(`/api/decks/${encodeURIComponent(id)}`, {
+    await apiJson(`${DECKS_API_BASE}/${encodeURIComponent(id)}`, {
         method: 'DELETE',
     });
     decksCache = (decksCache ?? []).filter((d) => d.id !== id);
@@ -158,9 +206,7 @@ export async function deleteDeck(id: string): Promise<void> {
     const selected = getSelectedDeckIds();
     let changed = false;
     const next: SelectedDecks = { ...selected };
-    const fallback =
-        decksCache[0]?.id ||
-        SEED_DECK_FUMEURS_ID;
+    const fallback = decksCache[0]?.id || SEED_DECK_FUMEURS_ID;
     if (selected['0'] === id) {
         next['0'] = fallback;
         changed = true;
@@ -180,7 +226,11 @@ export async function duplicateDeck(
 ): Promise<DeckConfig | undefined> {
     const source = await getDeckById(id);
     if (!source) return undefined;
-    const copy = cloneDeck(source, `deck-${Date.now()}`, `${source.name} (copie)`);
+    const copy = cloneDeck(
+        source,
+        `deck-${Date.now()}`,
+        `${source.name} (copie)`
+    );
     await saveDeck(copy);
     return copy;
 }
@@ -188,10 +238,12 @@ export async function duplicateDeck(
 export async function createEmptyDeck(
     name = 'Nouveau deck'
 ): Promise<DeckConfig> {
-    const created = await apiJson<{ deck: DeckConfig }>('/api/decks', {
+    const stub = emptyDeckStub(name);
+    const created = await apiJson<{ deck: DeckConfig }>(DECKS_API_BASE, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(
+            import.meta.env.DEV ? stub : { deck: stub }
+        ),
     });
     const deck = cloneDeck(created.deck);
     if (!decksCache) decksCache = [deck];
