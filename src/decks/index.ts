@@ -18,13 +18,18 @@ export {
     isOneRing,
     startingCompanionTwilightCost,
 } from './validateDeck';
+export type { DeckSource } from './deckStorage';
 export {
     listDecks,
+    listLocalDevDecks,
+    resolveDeckSource,
     getDeckById,
     saveDeck,
     deleteDeck,
     duplicateDeck,
     createEmptyDeck,
+    exportDeckCode,
+    importDeckFromCode,
     getSelectedDeckIds,
     setSelectedDeckIds,
     assignDeckToPlayer,
@@ -37,3 +42,8 @@ export {
     SEED_DECK_RANGERS_MUMAKS_ID,
     PLAYTEST_DECK_HOBBITS_ID,
 } from './deckStorage';
+export {
+    encodeDeckCode,
+    decodeDeckCode,
+    DECK_CODE_PREFIX,
+} from './deckCode';

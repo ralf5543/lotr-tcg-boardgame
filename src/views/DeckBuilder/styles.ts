@@ -690,3 +690,45 @@ export const IssueLine = styled.div<{ $error?: boolean }>`
     margin-bottom: 8px;
     line-height: 1.35;
 `;
+
+export const CodePanel = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(212, 184, 134, 0.2);
+    background: #0c0e13;
+`;
+
+export const CodePanelTitle = styled.div`
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.6;
+`;
+
+export const CodeTextArea = styled.textarea`
+    width: 100%;
+    min-height: 88px;
+    resize: vertical;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 3px;
+    border: 1px solid rgba(212, 184, 134, 0.35);
+    background: #16181f;
+    color: #f3ead7;
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.35;
+
+    &:focus {
+        outline: none;
+        border-color: rgba(226, 192, 68, 0.7);
+    }
+`;
+
+export const CodeActions = styled.div`
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+`;

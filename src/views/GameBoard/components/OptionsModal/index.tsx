@@ -588,6 +588,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                                 'view',
                                                 'decks'
                                             );
+                                            url.searchParams.delete('local');
                                             window.location.href =
                                                 url.toString();
                                         }}

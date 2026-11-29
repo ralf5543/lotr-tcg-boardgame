@@ -63,8 +63,8 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 
 | Contexte | Règle |
 | --- | --- |
-| **Prod / jeu en ligne** | **Compte obligatoire** pour créer ou rejoindre. Plus de seeds publics partagés « pour tout le monde » à terme — les decks d’exemple seront liés à des comptes. |
-| **DEV / offline** | Même menu : connexion requise pour Créer / Rejoindre. Compte **local** (SQLite + `npm run server`). Builder DEV = JSON `src/game/decks/` via `/api/dev-decks`. Presets / panneau DEV / BOT restent. |
+| **Prod / jeu en ligne** | **Compte obligatoire** pour créer ou rejoindre. Decks = `/api/decks` du compte (pas d’amorçage auto des JSON). |
+| **DEV / offline** | Connexion requise. Decks compte = même `/api/decks` (SQLite local). Builder : section **Compte** + section **Local (DEV)** (`/api/dev-decks` = JSON repo, tests). Accueil / Jouer = decks compte seulement. |
 
 ## Étapes
 
@@ -77,9 +77,11 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | **4** | API decks CRUD liés au compte | **fait** | `/api/decks` session requise ; client `src/account/api.ts` |
 | **5** | UI Compte (accueil + Options) | **fait** | i18n 5× ; Welcome + Options ; `AccountAuthForm` |
 | **6** | Créer / Rejoindre : exige session | **fait** | Menu : Jouer seulement si connecté (local + prod) |
-| **7** | Builder branché sur decks compte (prod) | **fait** | Prod = `/api/decks` compte ; DEV = `/api/dev-decks` fichiers ; amorçage seeds si compte vide |
+| **7** | Builder branché sur decks compte (prod) | **fait** | Puis aligné DEV : `/api/decks` partout pour le compte |
 | **7b** | Profil compte (nom + avatar) | **fait** | `PATCH /api/auth/me` ; Options = brouillon + bouton Enregistrer |
-| **8** | Deploy + playtest multi-appareil | à faire | |
+| **7c** | Decks compte + codes + local DEV | **fait** | `LOTR1.` ; pas d’amorçage auto ; builder DEV = Compte + Local (JSON) |
+| **8** | Deploy + playtest multi-appareil | à faire | Réimporter les codes sur le compte Google prod |
+| **9** | Vérif e-mail (SMTP + code) | plus tard | Anti faux comptes ; nécessite un envoi d’e-mail |
 
 ## Infra (rappel)
 

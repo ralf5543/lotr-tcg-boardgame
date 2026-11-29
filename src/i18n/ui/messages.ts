@@ -114,6 +114,8 @@ export type UiMessages = {
         join: string;
         tutorial: string;
         soon: string;
+        myDecks: string;
+        noDecksHint: string;
         devTools: string;
         devDeckBuilder: string;
         devBotMatch: string;
@@ -253,6 +255,9 @@ const fr: UiBase = {
         join: 'Rejoindre une partie',
         tutorial: 'Tutoriel',
         soon: 'Bientôt',
+        myDecks: 'Mes decks',
+        noDecksHint:
+            'Aucun deck sur ce compte — ouvrez Mes decks pour en ajouter ou importer un code.',
         devTools: 'Outils DEV',
         devDeckBuilder: 'Ouvrir le builder',
         devBotMatch: 'Lancer une partie BOT locale',
@@ -391,6 +396,9 @@ const en: UiBase = {
         join: 'Join a match',
         tutorial: 'Tutorial',
         soon: 'Coming soon',
+        myDecks: 'My decks',
+        noDecksHint:
+            'No decks on this account — open My decks to add one or import a code.',
         devTools: 'DEV tools',
         devDeckBuilder: 'Open deck builder',
         devBotMatch: 'Start a local BOT match',
@@ -530,6 +538,9 @@ const de: UiBase = {
         join: 'Einer Partie beitreten',
         tutorial: 'Tutorial',
         soon: 'Demnächst',
+        myDecks: 'Meine Decks',
+        noDecksHint:
+            'Keine Decks auf diesem Konto — öffne Meine Decks, um eines hinzuzufügen oder einen Code zu importieren.',
         devTools: 'DEV-Werkzeuge',
         devDeckBuilder: 'Deck-Builder öffnen',
         devBotMatch: 'Lokales BOT-Spiel starten',
@@ -668,6 +679,9 @@ const it: UiBase = {
         join: 'Unisciti a una partita',
         tutorial: 'Tutorial',
         soon: 'Presto',
+        myDecks: 'I miei mazzi',
+        noDecksHint:
+            'Nessun mazzo su questo account — apri I miei mazzi per aggiungerne uno o importare un codice.',
         devTools: 'Strumenti DEV',
         devDeckBuilder: 'Apri il builder',
         devBotMatch: 'Avvia una partita BOT locale',
@@ -807,6 +821,9 @@ const es: UiBase = {
         join: 'Unirse a una partida',
         tutorial: 'Tutorial',
         soon: 'Pronto',
+        myDecks: 'Mis mazos',
+        noDecksHint:
+            'Ningún mazo en esta cuenta — abre Mis mazos para añadir uno o importar un código.',
         devTools: 'Herramientas DEV',
         devDeckBuilder: 'Abrir el creador de mazos',
         devBotMatch: 'Iniciar una partida BOT local',

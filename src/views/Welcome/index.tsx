@@ -117,21 +117,32 @@ export const Welcome: React.FC = () => {
     }, [guestReady]);
 
     useEffect(() => {
+        if (!account.user) {
+            setDecks([]);
+            setDeckId('');
+            return;
+        }
         let cancelled = false;
-        void listDecks().then((list) => {
-            if (cancelled) return;
-            setDecks(list);
-            const preferred = getSelectedDeckIds()['0'];
-            const initial =
-                (preferred && list.some((d) => d.id === preferred)
-                    ? preferred
-                    : list[0]?.id) || '';
-            setDeckId(initial);
-        });
+        void listDecks()
+            .then((list) => {
+                if (cancelled) return;
+                setDecks(list);
+                const preferred = getSelectedDeckIds()['0'];
+                const initial =
+                    (preferred && list.some((d) => d.id === preferred)
+                        ? preferred
+                        : list[0]?.id) || '';
+                setDeckId(initial);
+            })
+            .catch(() => {
+                if (cancelled) return;
+                setDecks([]);
+                setDeckId('');
+            });
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [account.user]);
 
     /** Hôte : poll jusqu’à ce que le siège 1 ait un nom (lobby), puis entrée. */
     useEffect(() => {
@@ -325,8 +336,14 @@ export const Welcome: React.FC = () => {
         setJoinCode('');
     };
 
-    const openDeckBuilder = () => {
+    /** Decks du compte seulement. */
+    const openMyDecks = () => {
         goTo('?view=decks');
+    };
+
+    /** Builder DEV : compte + JSON locaux. */
+    const openDevDeckBuilder = () => {
+        goTo('?view=decks&local=1');
     };
 
     const launchDevBotMatch = async (preset?: string) => {
@@ -365,22 +382,25 @@ export const Welcome: React.FC = () => {
         ? `/${avatarPathForId(String(welcomeProfile.avatarId || account.user.avatarId))}`
         : null;
 
-    const deckField = (
-        <S.Field>
-            {mt.deckLabel}
-            <S.Select
-                value={deckId}
-                disabled={busy || decks.length === 0}
-                onChange={(event) => onDeckChange(event.target.value)}
-            >
-                {decks.map((deck) => (
-                    <option key={deck.id} value={deck.id}>
-                        {deck.name}
-                    </option>
-                ))}
-            </S.Select>
-        </S.Field>
-    );
+    const deckField =
+        decks.length === 0 ? (
+            <S.PanelHint>{welcome.noDecksHint}</S.PanelHint>
+        ) : (
+            <S.Field>
+                {mt.deckLabel}
+                <S.Select
+                    value={deckId}
+                    disabled={busy}
+                    onChange={(event) => onDeckChange(event.target.value)}
+                >
+                    {decks.map((deck) => (
+                        <option key={deck.id} value={deck.id}>
+                            {deck.name}
+                        </option>
+                    ))}
+                </S.Select>
+            </S.Field>
+        );
 
     return (
         <S.Root>
@@ -415,13 +435,22 @@ export const Welcome: React.FC = () => {
                 <S.MenuStack>
                     <S.Menu aria-label={welcome.menuAria}>
                         {account.user ? (
-                            <S.MenuButton
-                                type="button"
-                                disabled={account.loading}
-                                onClick={openPlay}
-                            >
-                                {welcome.play}
-                            </S.MenuButton>
+                            <>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={account.loading}
+                                    onClick={openPlay}
+                                >
+                                    {welcome.play}
+                                </S.MenuButton>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={openMyDecks}
+                                >
+                                    {welcome.myDecks}
+                                </S.MenuButton>
+                            </>
                         ) : (
                             <>
                                 <S.MenuButton
@@ -457,7 +486,7 @@ export const Welcome: React.FC = () => {
                                 <S.MenuButton
                                     type="button"
                                     disabled={busy}
-                                    onClick={openDeckBuilder}
+                                    onClick={openDevDeckBuilder}
                                 >
                                     {welcome.devDeckBuilder}
                                 </S.MenuButton>

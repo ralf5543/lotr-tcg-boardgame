@@ -14,6 +14,9 @@ export type DeckBuilderMessages = {
     playAs1: string;
     playVsBot: string;
     decks: string;
+    decksAccount: string;
+    decksAccountEmpty: string;
+    decksLocalDev: string;
     you: string;
     youLower: string;
     bot: string;
@@ -60,6 +63,14 @@ export type DeckBuilderMessages = {
     deleteConfirm: (name: string) => string;
     loginRequired: string;
     backHome: string;
+    exportCode: string;
+    importCode: string;
+    importCodeTitle: string;
+    importCodePlaceholder: string;
+    importCodeSubmit: string;
+    cancel: string;
+    exportCopied: string;
+    exportFailed: string;
     errors: {
         loadDecks: string;
         save: string;
@@ -70,6 +81,11 @@ export type DeckBuilderMessages = {
         startMatch: string;
         serverFull: string;
         startBot: string;
+        importEmpty: string;
+        importBadPrefix: string;
+        importBadEncoding: string;
+        importBadPayload: string;
+        importFailed: string;
     };
 };
 
@@ -86,6 +102,9 @@ const fr: DeckBuilderMessages = {
     playAs1: 'Jouer (joueur 1)',
     playVsBot: 'Affronter un BOT',
     decks: 'Decks',
+    decksAccount: 'Compte',
+    decksAccountEmpty: 'Aucun deck sur ce compte.',
+    decksLocalDev: 'Local (DEV)',
     you: 'Toi',
     youLower: 'toi',
     bot: 'BOT',
@@ -150,6 +169,14 @@ const fr: DeckBuilderMessages = {
     loginRequired:
         'Connectez-vous pour gérer les decks de votre compte.',
     backHome: 'Retour à l’accueil',
+    exportCode: 'Exporter le code',
+    importCode: 'Importer un code',
+    importCodeTitle: 'Coller un code de deck',
+    importCodePlaceholder: 'LOTR1.…',
+    importCodeSubmit: 'Importer',
+    cancel: 'Annuler',
+    exportCopied: 'Code copié dans le presse-papiers.',
+    exportFailed: 'Impossible de copier le code.',
     errors: {
         loadDecks: 'Impossible de charger les decks.',
         save: 'Sauvegarde impossible (serveur allumé ?).',
@@ -161,6 +188,11 @@ const fr: DeckBuilderMessages = {
         serverFull:
             'Serveur plein : trop de parties en cours. Réessaie plus tard.',
         startBot: 'Impossible de lancer la partie contre le BOT.',
+        importEmpty: 'Collez un code de deck.',
+        importBadPrefix: 'Code non reconnu (préfixe LOTR1. attendu).',
+        importBadEncoding: 'Code illisible ou tronqué.',
+        importBadPayload: 'Code valide mais contenu de deck invalide.',
+        importFailed: 'Import impossible.',
     },
 };
 
@@ -177,6 +209,9 @@ const en: DeckBuilderMessages = {
     playAs1: 'Play (player 1)',
     playVsBot: 'Face a BOT',
     decks: 'Decks',
+    decksAccount: 'Account',
+    decksAccountEmpty: 'No decks on this account.',
+    decksLocalDev: 'Local (DEV)',
     you: 'You',
     youLower: 'you',
     bot: 'BOT',
@@ -239,6 +274,14 @@ const en: DeckBuilderMessages = {
     deleteConfirm: (name) => `Delete “${name}”?`,
     loginRequired: 'Sign in to manage your account decks.',
     backHome: 'Back to home',
+    exportCode: 'Export code',
+    importCode: 'Import code',
+    importCodeTitle: 'Paste a deck code',
+    importCodePlaceholder: 'LOTR1.…',
+    importCodeSubmit: 'Import',
+    cancel: 'Cancel',
+    exportCopied: 'Code copied to the clipboard.',
+    exportFailed: 'Could not copy the code.',
     errors: {
         loadDecks: 'Could not load decks.',
         save: 'Save failed (is the server running?).',
@@ -249,6 +292,11 @@ const en: DeckBuilderMessages = {
         startMatch: 'Could not start the match (is the server running?).',
         serverFull: 'Server full: too many active matches. Try again later.',
         startBot: 'Could not start a match against the BOT.',
+        importEmpty: 'Paste a deck code.',
+        importBadPrefix: 'Unrecognized code (expected LOTR1. prefix).',
+        importBadEncoding: 'Unreadable or truncated code.',
+        importBadPayload: 'Valid code but invalid deck contents.',
+        importFailed: 'Import failed.',
     },
 };
 
@@ -265,6 +313,9 @@ const de: DeckBuilderMessages = {
     playAs1: 'Spielen (Spieler 1)',
     playVsBot: 'Gegen BOT spielen',
     decks: 'Decks',
+    decksAccount: 'Konto',
+    decksAccountEmpty: 'Keine Decks auf diesem Konto.',
+    decksLocalDev: 'Lokal (DEV)',
     you: 'Du',
     youLower: 'du',
     bot: 'BOT',
@@ -328,6 +379,14 @@ const de: DeckBuilderMessages = {
     loginRequired:
         'Melde dich an, um die Decks deines Kontos zu verwalten.',
     backHome: 'Zurück zum Start',
+    exportCode: 'Code exportieren',
+    importCode: 'Code importieren',
+    importCodeTitle: 'Deck-Code einfügen',
+    importCodePlaceholder: 'LOTR1.…',
+    importCodeSubmit: 'Importieren',
+    cancel: 'Abbrechen',
+    exportCopied: 'Code in die Zwischenablage kopiert.',
+    exportFailed: 'Code konnte nicht kopiert werden.',
     errors: {
         loadDecks: 'Decks konnten nicht geladen werden.',
         save: 'Speichern fehlgeschlagen (Server an?).',
@@ -339,6 +398,11 @@ const de: DeckBuilderMessages = {
         serverFull:
             'Server voll: zu viele laufende Partien. Bitte später erneut versuchen.',
         startBot: 'Partie gegen BOT konnte nicht gestartet werden.',
+        importEmpty: 'Deck-Code einfügen.',
+        importBadPrefix: 'Unbekannter Code (Präfix LOTR1. erwartet).',
+        importBadEncoding: 'Code unleserlich oder unvollständig.',
+        importBadPayload: 'Gültiger Code, aber ungültiger Deckinhalt.',
+        importFailed: 'Import fehlgeschlagen.',
     },
 };
 
@@ -355,6 +419,9 @@ const it: DeckBuilderMessages = {
     playAs1: 'Gioca (giocatore 1)',
     playVsBot: 'Affronta un BOT',
     decks: 'Mazzi',
+    decksAccount: 'Account',
+    decksAccountEmpty: 'Nessun mazzo su questo account.',
+    decksLocalDev: 'Locale (DEV)',
     you: 'Tu',
     youLower: 'tu',
     bot: 'BOT',
@@ -417,6 +484,14 @@ const it: DeckBuilderMessages = {
     deleteConfirm: (name) => `Eliminare « ${name} »?`,
     loginRequired: 'Accedi per gestire i mazzi del tuo account.',
     backHome: 'Torna al menu',
+    exportCode: 'Esporta codice',
+    importCode: 'Importa codice',
+    importCodeTitle: 'Incolla un codice mazzo',
+    importCodePlaceholder: 'LOTR1.…',
+    importCodeSubmit: 'Importa',
+    cancel: 'Annulla',
+    exportCopied: 'Codice copiato negli appunti.',
+    exportFailed: 'Impossibile copiare il codice.',
     errors: {
         loadDecks: 'Impossibile caricare i mazzi.',
         save: 'Salvataggio impossibile (server acceso?).',
@@ -428,6 +503,11 @@ const it: DeckBuilderMessages = {
         serverFull:
             'Server pieno: troppe partite attive. Riprova più tardi.',
         startBot: 'Impossibile avviare la partita contro il BOT.',
+        importEmpty: 'Incolla un codice mazzo.',
+        importBadPrefix: 'Codice non riconosciuto (prefisso LOTR1. atteso).',
+        importBadEncoding: 'Codice illeggibile o troncato.',
+        importBadPayload: 'Codice valido ma contenuto mazzo non valido.',
+        importFailed: 'Importazione impossibile.',
     },
 };
 
@@ -444,6 +524,9 @@ const es: DeckBuilderMessages = {
     playAs1: 'Jugar (jugador 1)',
     playVsBot: 'Enfrentar a un BOT',
     decks: 'Mazos',
+    decksAccount: 'Cuenta',
+    decksAccountEmpty: 'Ningún mazo en esta cuenta.',
+    decksLocalDev: 'Local (DEV)',
     you: 'Tú',
     youLower: 'tú',
     bot: 'BOT',
@@ -506,6 +589,14 @@ const es: DeckBuilderMessages = {
     deleteConfirm: (name) => `¿Eliminar « ${name} »?`,
     loginRequired: 'Inicia sesión para gestionar los mazos de tu cuenta.',
     backHome: 'Volver al inicio',
+    exportCode: 'Exportar código',
+    importCode: 'Importar código',
+    importCodeTitle: 'Pegar un código de mazo',
+    importCodePlaceholder: 'LOTR1.…',
+    importCodeSubmit: 'Importar',
+    cancel: 'Cancelar',
+    exportCopied: 'Código copiado al portapapeles.',
+    exportFailed: 'No se pudo copiar el código.',
     errors: {
         loadDecks: 'No se pudieron cargar los mazos.',
         save: 'Guardado imposible (¿servidor encendido?).',
@@ -517,6 +608,11 @@ const es: DeckBuilderMessages = {
         serverFull:
             'Servidor lleno: demasiadas partidas activas. Inténtalo más tarde.',
         startBot: 'No se pudo lanzar la partida contra el BOT.',
+        importEmpty: 'Pega un código de mazo.',
+        importBadPrefix: 'Código no reconocido (prefijo LOTR1. esperado).',
+        importBadEncoding: 'Código ilegible o truncado.',
+        importBadPayload: 'Código válido pero contenido de mazo inválido.',
+        importFailed: 'Importación imposible.',
     },
 };
 

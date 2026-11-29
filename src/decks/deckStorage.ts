@@ -3,6 +3,7 @@ import gondorUruks from '../game/decks/gondor-uruks.json';
 import hobbitsIsengard from '../game/decks/deck-1793794343693.json';
 import hobbitsNazgul from '../game/decks/deck-1793993637649.json';
 import rangersMumaks from '../game/decks/deck-1794768991010.json';
+import { decodeDeckCode, encodeDeckCode } from './deckCode';
 import type { DeckConfig, SelectedDecks } from './types';
 
 /** Ancienne clé contenu decks — nettoyée au profit des fichiers JSON. */
@@ -12,29 +13,31 @@ const SELECTED_KEY = 'lotr.selectedDecks';
 export const SEED_DECK_FUMEURS_ID = 'fumeurs-gollum-threats';
 export const SEED_DECK_GONDOR_ID = 'gondor-uruks';
 export const SEED_DECK_HOBBITS_ISENGARD_ID = 'deck-1793794343693';
-/** Deck playtest en cours (hobbits / Nazgûl) — défaut des deux camps. */
+/** Deck playtest en cours (hobbits / Nazgûl) — défaut historique. */
 export const PLAYTEST_DECK_HOBBITS_ID = 'deck-1793993637649';
 export const SEED_DECK_RANGERS_MUMAKS_ID = 'deck-1794768991010';
 
-/**
- * Vite injecte `import.meta.env` ; sous Node (tsx / serveur) il n’existe pas.
- * DEV navigateur → fichiers JSON ; sinon → API compte.
- */
-function isViteDevClient(): boolean {
-    const env = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env;
-    return Boolean(env?.DEV);
-}
+/** Compte (SQLite) vs fichiers JSON locaux (Vite `/api/dev-decks`, DEV only). */
+export type DeckSource = 'account' | 'local';
 
-const DECKS_API_BASE = isViteDevClient()
-    ? '/api/dev-decks'
-    : '/api/decks';
+const ACCOUNT_API = '/api/decks';
+const LOCAL_DEV_API = '/api/dev-decks';
 
 const LEGACY_SELECTED_IDS: Record<string, string> = {
     'seed-fumeurs-gollum': SEED_DECK_FUMEURS_ID,
     'seed-gondor-uruks': SEED_DECK_GONDOR_ID,
 };
 
-let decksCache: DeckConfig[] | null = null;
+/**
+ * Vite injecte `import.meta.env` ; sous Node (tsx / serveur) il n’existe pas.
+ */
+function isViteDevClient(): boolean {
+    const env = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env;
+    return Boolean(env?.DEV);
+}
+
+let accountCache: DeckConfig[] | null = null;
+let localCache: DeckConfig[] | null = null;
 
 function cloneDeck(raw: DeckConfig, id?: string, name?: string): DeckConfig {
     return {
@@ -49,7 +52,8 @@ function cloneDeck(raw: DeckConfig, id?: string, name?: string): DeckConfig {
 }
 
 /**
- * Decks embarqués dans le bundle (repli / amorçage compte vide).
+ * Decks JSON du repo — tests, fallback serveur, liste locale DEV.
+ * Plus d’amorçage auto sur les comptes.
  */
 export function getSeedDecks(): DeckConfig[] {
     return [
@@ -92,6 +96,10 @@ function clearLegacyStorage(): void {
 
 function mapLegacyId(id: string): string {
     return LEGACY_SELECTED_IDS[id] || id;
+}
+
+function apiBase(source: DeckSource): string {
+    return source === 'local' ? LOCAL_DEV_API : ACCOUNT_API;
 }
 
 async function apiJson<T>(
@@ -144,143 +152,211 @@ function emptyDeckStub(name: string): DeckConfig {
     };
 }
 
-/** Premier compte vide (prod) : copie les decks témoins sur le compte. */
-async function seedAccountIfEmpty(
-    decks: DeckConfig[]
-): Promise<DeckConfig[]> {
-    if (isViteDevClient() || decks.length > 0) return decks;
-    const seeds = getSeedDecks();
-    const saved: DeckConfig[] = [];
-    for (const seed of seeds) {
-        const res = await apiJson<{ deck: DeckConfig }>(DECKS_API_BASE, {
-            method: 'POST',
-            body: JSON.stringify({ deck: seed }),
-        });
-        saved.push(cloneDeck(res.deck));
-    }
-    return saved;
+function cacheFor(source: DeckSource): DeckConfig[] | null {
+    return source === 'local' ? localCache : accountCache;
 }
 
-/** Liste des decks (DEV = JSON repo ; prod = compte). */
+function setCache(source: DeckSource, decks: DeckConfig[]): void {
+    if (source === 'local') localCache = decks;
+    else accountCache = decks;
+}
+
+function upsertInCache(source: DeckSource, deck: DeckConfig): void {
+    const prev = cacheFor(source) ?? [];
+    const index = prev.findIndex((d) => d.id === deck.id);
+    const next = [...prev];
+    if (index >= 0) next[index] = deck;
+    else next.push(deck);
+    setCache(source, next);
+}
+
+/** POST body : compte = `{ deck }` ; local DEV = deck brut. */
+function postBody(source: DeckSource, deck: DeckConfig): string {
+    return JSON.stringify(source === 'local' ? deck : { deck });
+}
+
+/** Liste des decks du compte (DEV + prod). */
 export async function listDecks(): Promise<DeckConfig[]> {
     clearLegacyStorage();
-    try {
-        const data = await apiJson<{ decks: DeckConfig[] }>(DECKS_API_BASE);
-        let decks = data.decks.map((d) => cloneDeck(d));
-        decks = await seedAccountIfEmpty(decks);
-        decksCache = decks;
-        return decksCache;
-    } catch {
-        // Hors session / API down : seeds lecture seule.
-        decksCache = getSeedDecks();
-        return decksCache;
+    const data = await apiJson<{ decks: DeckConfig[] }>(ACCOUNT_API);
+    const decks = data.decks.map((d) => cloneDeck(d));
+    accountCache = decks;
+    return decks;
+}
+
+/**
+ * Fichiers JSON locaux (`src/game/decks/`) — uniquement en client Vite DEV.
+ * Utilisables en plus des decks compte pour les tests.
+ */
+export async function listLocalDevDecks(): Promise<DeckConfig[]> {
+    if (!isViteDevClient()) {
+        localCache = [];
+        return [];
     }
+    const data = await apiJson<{ decks: DeckConfig[] }>(LOCAL_DEV_API);
+    const decks = data.decks.map((d) => cloneDeck(d));
+    localCache = decks;
+    return decks;
+}
+
+export function resolveDeckSource(
+    id: string,
+    accountDecks: DeckConfig[],
+    localDecks: DeckConfig[]
+): DeckSource | null {
+    if (accountDecks.some((d) => d.id === id)) return 'account';
+    if (localDecks.some((d) => d.id === id)) return 'local';
+    return null;
 }
 
 export async function getDeckById(
     id: string
 ): Promise<DeckConfig | undefined> {
-    const decks = decksCache ?? (await listDecks());
-    return decks.find((d) => d.id === id);
+    const account = accountCache ?? (await listDecks().catch(() => []));
+    const fromAccount = account.find((d) => d.id === id);
+    if (fromAccount) return fromAccount;
+    if (isViteDevClient()) {
+        const local =
+            localCache ?? (await listLocalDevDecks().catch(() => []));
+        return local.find((d) => d.id === id);
+    }
+    return undefined;
 }
 
-export async function saveDeck(deck: DeckConfig): Promise<void> {
+export async function saveDeck(
+    deck: DeckConfig,
+    source: DeckSource = 'account'
+): Promise<void> {
+    if (source === 'local' && !isViteDevClient()) {
+        throw new Error('LOCAL_DEV_ONLY');
+    }
     const saved = await apiJson<{ deck: DeckConfig }>(
-        `${DECKS_API_BASE}/${encodeURIComponent(deck.id)}`,
+        `${apiBase(source)}/${encodeURIComponent(deck.id)}`,
         {
             method: 'PUT',
             body: JSON.stringify(deck),
         }
     );
-    const next = cloneDeck(saved.deck);
-    if (!decksCache) {
-        decksCache = [next];
-        return;
-    }
-    const index = decksCache.findIndex((d) => d.id === next.id);
-    if (index >= 0) decksCache[index] = next;
-    else decksCache.push(next);
+    const next = cloneDeck(saved.deck ?? deck);
+    upsertInCache(source, next);
 }
 
-export async function deleteDeck(id: string): Promise<void> {
-    await apiJson(`${DECKS_API_BASE}/${encodeURIComponent(id)}`, {
+export async function deleteDeck(
+    id: string,
+    source: DeckSource = 'account'
+): Promise<void> {
+    if (source === 'local' && !isViteDevClient()) {
+        throw new Error('LOCAL_DEV_ONLY');
+    }
+    await apiJson(`${apiBase(source)}/${encodeURIComponent(id)}`, {
         method: 'DELETE',
     });
-    decksCache = (decksCache ?? []).filter((d) => d.id !== id);
+    const next = (cacheFor(source) ?? []).filter((d) => d.id !== id);
+    setCache(source, next);
 
     const selected = getSelectedDeckIds();
     let changed = false;
-    const next: SelectedDecks = { ...selected };
-    const fallback = decksCache[0]?.id || SEED_DECK_FUMEURS_ID;
+    const updated: SelectedDecks = { ...selected };
+    const fallback =
+        (accountCache ?? [])[0]?.id ||
+        (localCache ?? [])[0]?.id ||
+        '';
     if (selected['0'] === id) {
-        next['0'] = fallback;
+        updated['0'] = fallback;
         changed = true;
     }
     if (selected['1'] === id) {
-        next['1'] =
-            decksCache.find((d) => d.id !== next['0'])?.id ||
-            decksCache[0]?.id ||
-            SEED_DECK_GONDOR_ID;
+        updated['1'] =
+            [...(accountCache ?? []), ...(localCache ?? [])].find(
+                (d) => d.id !== updated['0']
+            )?.id ||
+            fallback;
         changed = true;
     }
-    if (changed) setSelectedDeckIds(next);
+    if (changed) setSelectedDeckIds(updated);
 }
 
 export async function duplicateDeck(
-    id: string
+    id: string,
+    source: DeckSource = 'account'
 ): Promise<DeckConfig | undefined> {
-    const source = await getDeckById(id);
-    if (!source) return undefined;
+    const fromCache = cacheFor(source)?.find((d) => d.id === id);
+    const original = fromCache ?? (await getDeckById(id));
+    if (!original) return undefined;
     const copy = cloneDeck(
-        source,
+        original,
         `deck-${Date.now()}`,
-        `${source.name} (copie)`
+        `${original.name} (copie)`
     );
-    await saveDeck(copy);
-    return copy;
+    return postNewDeck(copy, source);
 }
 
 export async function createEmptyDeck(
-    name = 'Nouveau deck'
+    name = 'Nouveau deck',
+    source: DeckSource = 'account'
 ): Promise<DeckConfig> {
-    const stub = emptyDeckStub(name);
-    const created = await apiJson<{ deck: DeckConfig }>(DECKS_API_BASE, {
+    return postNewDeck(emptyDeckStub(name), source);
+}
+
+async function postNewDeck(
+    deck: DeckConfig,
+    source: DeckSource = 'account'
+): Promise<DeckConfig> {
+    if (source === 'local' && !isViteDevClient()) {
+        throw new Error('LOCAL_DEV_ONLY');
+    }
+    const created = await apiJson<{ deck: DeckConfig }>(apiBase(source), {
         method: 'POST',
-        body: JSON.stringify(
-            isViteDevClient() ? stub : { deck: stub }
-        ),
+        body: postBody(source, deck),
     });
-    const deck = cloneDeck(created.deck);
-    if (!decksCache) decksCache = [deck];
-    else decksCache.push(deck);
-    return deck;
+    const saved = cloneDeck(created.deck);
+    upsertInCache(source, saved);
+    return saved;
+}
+
+/** Code presse-papiers pour le deck courant. */
+export function exportDeckCode(deck: DeckConfig): string {
+    return encodeDeckCode(deck);
+}
+
+/**
+ * Importe un code → nouveau deck **sur le compte**.
+ * Nouvel id : on ne réutilise jamais l’id embarqué dans un code.
+ */
+export async function importDeckFromCode(
+    code: string
+): Promise<
+    | { ok: true; deck: DeckConfig }
+    | { ok: false; error: string }
+> {
+    const decoded = decodeDeckCode(code);
+    if (!decoded.ok) return { ok: false, error: decoded.error };
+    const fresh = cloneDeck(decoded.deck, `deck-${Date.now()}`);
+    try {
+        const saved = await postNewDeck(fresh, 'account');
+        return { ok: true, deck: saved };
+    } catch (err) {
+        return {
+            ok: false,
+            error: err instanceof Error ? err.message : 'SAVE_FAILED',
+        };
+    }
 }
 
 export function getSelectedDeckIds(): SelectedDecks {
     if (typeof localStorage === 'undefined') {
-        return {
-            '0': PLAYTEST_DECK_HOBBITS_ID,
-            '1': PLAYTEST_DECK_HOBBITS_ID,
-        };
+        return { '0': '', '1': '' };
     }
     try {
         const raw = localStorage.getItem(SELECTED_KEY);
-        if (!raw) {
-            return {
-                '0': PLAYTEST_DECK_HOBBITS_ID,
-                '1': PLAYTEST_DECK_HOBBITS_ID,
-            };
-        }
+        if (!raw) return { '0': '', '1': '' };
         const parsed = JSON.parse(raw) as SelectedDecks;
         return {
-            '0': mapLegacyId(parsed['0'] || PLAYTEST_DECK_HOBBITS_ID),
-            '1': mapLegacyId(parsed['1'] || PLAYTEST_DECK_HOBBITS_ID),
+            '0': mapLegacyId(parsed['0'] || ''),
+            '1': mapLegacyId(parsed['1'] || ''),
         };
     } catch {
-        return {
-            '0': PLAYTEST_DECK_HOBBITS_ID,
-            '1': PLAYTEST_DECK_HOBBITS_ID,
-        };
+        return { '0': '', '1': '' };
     }
 }
 
@@ -308,8 +384,10 @@ export async function loadDeckForPlayer(
     const selected = getSelectedDeckIds();
     const key = playerId === '1' ? '1' : '0';
     const id = selected[key];
-    const deck = await getDeckById(id);
-    if (deck) return deck;
+    if (id) {
+        const deck = await getDeckById(id);
+        if (deck) return deck;
+    }
     const seeds = getSeedDecks();
     return key === '1' ? seeds[1]! : seeds[0]!;
 }
