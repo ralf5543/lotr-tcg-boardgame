@@ -3,6 +3,7 @@ import {
     AccountAuthForm,
     type AuthFormMode,
 } from '../../account/AccountAuthForm';
+import { googleAuthStartUrl } from '../../account/api';
 import { useAccountSession } from '../../account/useAccountSession';
 import { OptionsModal } from '../GameBoard/components/OptionsModal';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
@@ -54,6 +55,10 @@ export const Welcome: React.FC = () => {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [authMode, setAuthMode] = useState<AuthFormMode>('login');
+    /** Inscription : choix e-mail / Google avant le formulaire. */
+    const [registerStep, setRegisterStep] = useState<'chooser' | 'email'>(
+        'chooser'
+    );
     const [hostMatch, setHostMatch] = useState<JoinedMatch | null>(null);
     const [guestReady, setGuestReady] = useState(false);
     const [joinCode, setJoinCode] = useState('');
@@ -74,6 +79,7 @@ export const Welcome: React.FC = () => {
     const openAuth = (mode: AuthFormMode) => {
         setError(null);
         setAuthMode(mode);
+        setRegisterStep('chooser');
         setPanel('auth');
     };
 
@@ -381,32 +387,81 @@ export const Welcome: React.FC = () => {
                             ? welcome.login
                             : welcome.register}
                     </S.PanelTitle>
-                    <AccountAuthForm
-                        copy={opt.account}
-                        session={account}
-                        initialMode={authMode}
-                        showModeSwitch={false}
-                        onSignedIn={() => {
-                            setPanel('menu');
-                        }}
-                        Field={({ label, children }) => (
-                            <S.Field>
-                                {label}
-                                {children}
-                            </S.Field>
-                        )}
-                        TextInput={S.TextInput}
-                        PrimaryButton={S.MenuButton}
-                        SecondaryButton={S.MenuButton}
-                        ErrorText={({ children }) => (
-                            <S.ErrorText>{children}</S.ErrorText>
-                        )}
-                    />
-                    <S.ButtonRow>
-                        <S.MenuButton type="button" onClick={backToMenu}>
-                            {mt.cancel}
-                        </S.MenuButton>
-                    </S.ButtonRow>
+                    {authMode === 'register' &&
+                    registerStep === 'chooser' ? (
+                        <S.ButtonRow>
+                            <S.MenuButton
+                                type="button"
+                                onClick={() => setRegisterStep('email')}
+                            >
+                                {opt.account.useEmail}
+                            </S.MenuButton>
+                            {account.providers.google && (
+                                <S.MenuButton
+                                    type="button"
+                                    onClick={() => {
+                                        window.location.href =
+                                            googleAuthStartUrl();
+                                    }}
+                                >
+                                    {opt.account.registerGoogle}
+                                </S.MenuButton>
+                            )}
+                            <S.MenuButton
+                                type="button"
+                                onClick={backToMenu}
+                            >
+                                {mt.cancel}
+                            </S.MenuButton>
+                        </S.ButtonRow>
+                    ) : (
+                        <>
+                            <AccountAuthForm
+                                copy={opt.account}
+                                session={account}
+                                initialMode={authMode}
+                                showModeSwitch={false}
+                                showGoogle={authMode === 'login'}
+                                submitLabel={
+                                    authMode === 'register'
+                                        ? opt.account.validate
+                                        : undefined
+                                }
+                                onSignedIn={() => {
+                                    setPanel('menu');
+                                }}
+                                Field={({ label, children }) => (
+                                    <S.Field>
+                                        {label}
+                                        {children}
+                                    </S.Field>
+                                )}
+                                TextInput={S.TextInput}
+                                PrimaryButton={S.MenuButton}
+                                SecondaryButton={S.MenuButton}
+                                ErrorText={({ children }) => (
+                                    <S.ErrorText>{children}</S.ErrorText>
+                                )}
+                            />
+                            <S.ButtonRow>
+                                <S.MenuButton
+                                    type="button"
+                                    onClick={() => {
+                                        if (
+                                            authMode === 'register' &&
+                                            registerStep === 'email'
+                                        ) {
+                                            setRegisterStep('chooser');
+                                            return;
+                                        }
+                                        backToMenu();
+                                    }}
+                                >
+                                    {mt.cancel}
+                                </S.MenuButton>
+                            </S.ButtonRow>
+                        </>
+                    )}
                 </S.Panel>
             )}
 

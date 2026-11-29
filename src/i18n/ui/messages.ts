@@ -59,8 +59,11 @@ export type UiMessages = {
             hidePassword: string;
             login: string;
             register: string;
+            validate: string;
             logout: string;
             continueGoogle: string;
+            registerGoogle: string;
+            useEmail: string;
             switchToLogin: string;
             switchToRegister: string;
             loginRequired: string;
@@ -183,8 +186,11 @@ const fr: UiBase = {
             hidePassword: 'Masquer le mot de passe',
             login: 'Se connecter',
             register: 'Créer un compte',
+            validate: 'Valider',
             logout: 'Se déconnecter',
             continueGoogle: 'Continuer avec Google',
+            registerGoogle: 'S’inscrire avec Google',
+            useEmail: 'Utiliser une adresse e-mail',
             switchToLogin: 'Déjà un compte ? Se connecter',
             switchToRegister: 'Pas encore de compte ? S’inscrire',
             loginRequired: 'Connectez-vous pour créer ou rejoindre une partie.',
@@ -308,8 +314,11 @@ const en: UiBase = {
             hidePassword: 'Hide password',
             login: 'Sign in',
             register: 'Create account',
+            validate: 'Confirm',
             logout: 'Sign out',
             continueGoogle: 'Continue with Google',
+            registerGoogle: 'Sign up with Google',
+            useEmail: 'Use an email address',
             switchToLogin: 'Already have an account? Sign in',
             switchToRegister: 'No account yet? Register',
             loginRequired: 'Sign in to create or join a match.',
@@ -433,8 +442,11 @@ const de: UiBase = {
             hidePassword: 'Passwort verbergen',
             login: 'Anmelden',
             register: 'Konto erstellen',
+            validate: 'Bestätigen',
             logout: 'Abmelden',
             continueGoogle: 'Weiter mit Google',
+            registerGoogle: 'Mit Google registrieren',
+            useEmail: 'E-Mail-Adresse verwenden',
             switchToLogin: 'Schon ein Konto? Anmelden',
             switchToRegister: 'Noch kein Konto? Registrieren',
             loginRequired:
@@ -559,8 +571,11 @@ const it: UiBase = {
             hidePassword: 'Nascondi la password',
             login: 'Accedi',
             register: 'Crea un account',
+            validate: 'Conferma',
             logout: 'Esci',
             continueGoogle: 'Continua con Google',
+            registerGoogle: 'Registrati con Google',
+            useEmail: 'Usa un indirizzo e-mail',
             switchToLogin: 'Hai già un account? Accedi',
             switchToRegister: 'Non hai un account? Registrati',
             loginRequired: 'Accedi per creare o unirti a una partita.',
@@ -684,8 +699,11 @@ const es: UiBase = {
             hidePassword: 'Ocultar la contraseña',
             login: 'Iniciar sesión',
             register: 'Crear una cuenta',
+            validate: 'Validar',
             logout: 'Cerrar sesión',
             continueGoogle: 'Continuar con Google',
+            registerGoogle: 'Registrarse con Google',
+            useEmail: 'Usar una dirección de correo',
             switchToLogin: '¿Ya tienes cuenta? Inicia sesión',
             switchToRegister: '¿Aún no tienes cuenta? Regístrate',
             loginRequired: 'Inicia sesión para crear o unirte a una partida.',

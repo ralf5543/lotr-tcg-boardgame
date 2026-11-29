@@ -20,6 +20,10 @@ type AccountAuthFormProps = {
     initialMode?: AuthFormMode;
     /** Lien pour basculer connexion ↔ inscription (Options). Menu accueil = false. */
     showModeSwitch?: boolean;
+    /** Affiche le bouton Google sous le formulaire (défaut : true si provider actif). */
+    showGoogle?: boolean;
+    /** Libellé du bouton principal (sinon login / register selon le mode). */
+    submitLabel?: string;
     /** Affiché au-dessus du formulaire (ex. « connexion requise »). */
     notice?: string | null;
     /** Après login / inscription réussis. */
@@ -107,6 +111,8 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
     session,
     initialMode = 'login',
     showModeSwitch = true,
+    showGoogle = true,
+    submitLabel,
     notice,
     onSignedIn,
     Field,
@@ -226,9 +232,10 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
             </Field>
             {error && <ErrorText>{error}</ErrorText>}
             <PrimaryButton type="submit" disabled={busy}>
-                {mode === 'login' ? copy.login : copy.register}
+                {submitLabel ??
+                    (mode === 'login' ? copy.login : copy.register)}
             </PrimaryButton>
-            {session.providers.google && (
+            {showGoogle && session.providers.google && (
                 <SecondaryButton
                     type="button"
                     disabled={busy}
