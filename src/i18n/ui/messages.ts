@@ -120,6 +120,7 @@ export type UiMessages = {
         devDeckBuilder: string;
         devBotMatch: string;
         devArtifactPreset: string;
+        devCard1C20Preset: string;
     };
     match: {
         connecting: string;
@@ -240,7 +241,7 @@ const fr: UiBase = {
         confirm: 'Confirmer',
     },
     dock: {
-        hand: 'Main',
+        hand: 'Votre main',
         sites: 'Sites',
         options: 'Options',
     },
@@ -262,6 +263,7 @@ const fr: UiBase = {
         devDeckBuilder: 'Ouvrir le builder',
         devBotMatch: 'Lancer une partie BOT locale',
         devArtifactPreset: 'Preset : calques artefacts',
+        devCard1C20Preset: 'Preset : 1C20 rendu',
     },
     match: {
         connecting: 'Connexion à la partie…',
@@ -381,7 +383,7 @@ const en: UiBase = {
         confirm: 'Confirm',
     },
     dock: {
-        hand: 'Hand',
+        hand: 'Your hand',
         sites: 'Sites',
         options: 'Options',
     },
@@ -403,6 +405,7 @@ const en: UiBase = {
         devDeckBuilder: 'Open deck builder',
         devBotMatch: 'Start a local BOT match',
         devArtifactPreset: 'Preset: artifact overlays',
+        devCard1C20Preset: 'Preset: 1C20 render',
     },
     match: {
         connecting: 'Connecting to the match…',
@@ -523,7 +526,7 @@ const de: UiBase = {
         confirm: 'Bestätigen',
     },
     dock: {
-        hand: 'Hand',
+        hand: 'Deine Hand',
         sites: 'Orte',
         options: 'Optionen',
     },
@@ -545,6 +548,7 @@ const de: UiBase = {
         devDeckBuilder: 'Deck-Builder öffnen',
         devBotMatch: 'Lokales BOT-Spiel starten',
         devArtifactPreset: 'Preset: Artefakt-Overlays',
+        devCard1C20Preset: 'Preset: 1C20 Darstellung',
     },
     match: {
         connecting: 'Verbindung zur Partie…',
@@ -664,7 +668,7 @@ const it: UiBase = {
         confirm: 'Conferma',
     },
     dock: {
-        hand: 'Mano',
+        hand: 'La tua mano',
         sites: 'Siti',
         options: 'Opzioni',
     },
@@ -686,6 +690,7 @@ const it: UiBase = {
         devDeckBuilder: 'Apri il builder',
         devBotMatch: 'Avvia una partita BOT locale',
         devArtifactPreset: 'Preset: overlay artefatti',
+        devCard1C20Preset: 'Preset: 1C20 resa',
     },
     match: {
         connecting: 'Connessione alla partita…',
@@ -806,7 +811,7 @@ const es: UiBase = {
         confirm: 'Confirmar',
     },
     dock: {
-        hand: 'Mano',
+        hand: 'Tu mano',
         sites: 'Sitios',
         options: 'Opciones',
     },
@@ -828,6 +833,7 @@ const es: UiBase = {
         devDeckBuilder: 'Abrir el creador de mazos',
         devBotMatch: 'Iniciar una partida BOT local',
         devArtifactPreset: 'Preset: capas de artefactos',
+        devCard1C20Preset: 'Preset: 1C20 render',
     },
     match: {
         connecting: 'Conectando a la partida…',

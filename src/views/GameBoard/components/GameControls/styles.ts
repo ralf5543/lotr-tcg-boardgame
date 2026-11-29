@@ -53,7 +53,10 @@ export const PhaseBadge = styled.span`
 export const PlayerBadge = styled.span<{ $isCurrentPlayer: boolean }>`
     color: ${(props) => (props.$isCurrentPlayer ? '#4ade80' : '#cbd5e1')};
     strong {
+        font-family: DecipherTitle, serif;
+        font-weight: 100;
         color: #fff;
+        font-size: 20px;
     }
 `;
 

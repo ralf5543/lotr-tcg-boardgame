@@ -100,9 +100,9 @@ export const PileLabel = styled.span`
     position: relative;
     z-index: 1;
     font-size: 9px;
-    font-weight: 700;
     letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-variant: small-caps;
+    font-family: 'DecipherTitle';
     color: #f3e6c4;
     text-align: center;
     line-height: 1.15;
@@ -237,10 +237,10 @@ export const InitiativeChip = styled.div<{
 `;
 
 export const InitiativeChipLabel = styled.span<{ $mine?: boolean }>`
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: 'DecipherTitle';
+    font-variant: small-caps;
     color: ${({ $mine }) =>
         $mine ? 'rgba(226, 192, 68, 0.85)' : 'rgba(156, 163, 175, 0.9)'};
 `;
@@ -285,11 +285,11 @@ export const ChatTab = styled.button<{ $active?: boolean }>`
         $active ? 'rgba(226, 192, 68, 0.08)' : 'transparent'};
     color: ${({ $active }) => ($active ? '#f0d978' : '#94a3b8')};
     font: inherit;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 12px;
     letter-spacing: 0.04em;
-    text-transform: uppercase;
+        font-variant: small-caps;
     cursor: pointer;
+    font-family: 'DecipherTitle';
 
     &:hover {
         color: #e2e8f0;
@@ -388,7 +388,6 @@ export const JournalCardLink = styled.button`
     border: none;
     background: none;
     font: inherit;
-    font-weight: 700;
     font-style: normal;
     color: #e2c044;
     cursor: pointer;
@@ -396,6 +395,8 @@ export const JournalCardLink = styled.button`
     text-decoration: underline;
     text-decoration-color: rgba(226, 192, 68, 0.35);
     text-underline-offset: 2px;
+    font-family: 'DecipherTitle';
+    font-variant: small-caps;
 
     &:hover {
         color: #f0d978;

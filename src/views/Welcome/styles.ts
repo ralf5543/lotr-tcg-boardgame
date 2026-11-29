@@ -50,12 +50,14 @@ export const AccountBannerAvatar = styled.img`
 
 export const AccountBannerText = styled.p`
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.2;
     color: rgba(232, 230, 225, 0.92);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-family: 'DecipherTitle';
+    font-variant: small-caps;
 `;
 
 /**
@@ -456,22 +458,6 @@ const panelChrome = `
 /** Panneau fonctionnel Créer / Rejoindre — chrome provisoire. */
 export const Panel = styled.div`
     ${panelChrome}
-`;
-
-export const DevPanel = styled.div`
-    ${panelChrome}
-    min-width: min(320px, 86vw);
-    max-width: 420px;
-    padding-block: 18px;
-`;
-
-export const DevTitle = styled.h3`
-    margin: 0;
-    font: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-align: center;
 `;
 
 export const PanelForm = styled.form`

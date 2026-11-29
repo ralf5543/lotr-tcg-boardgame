@@ -139,6 +139,7 @@ export const PhaseButton = styled.button<{ $isActive: boolean }>`
 
 export const ButtonGroup = styled.div`
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
 `;
 
@@ -150,8 +151,13 @@ export const ActionButton = styled.button`
     border-radius: 4px;
     cursor: pointer;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background-color: #334155;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
     }
 `;
 

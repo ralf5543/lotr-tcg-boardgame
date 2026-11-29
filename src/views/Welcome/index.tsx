@@ -37,6 +37,7 @@ import {
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
 import { stashPendingDevPreset } from '../../game/dev/pendingPreset';
+import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
 type Panel = 'menu' | 'play' | 'host' | 'join' | 'auth';
@@ -72,6 +73,7 @@ export const Welcome: React.FC = () => {
     const [copied, setCopied] = useState(false);
     const [decks, setDecks] = useState<DeckConfig[]>([]);
     const [deckId, setDeckId] = useState('');
+    const [devOpen, setDevOpen] = useState(false);
     const [welcomeProfile, setWelcomeProfile] = useState(() =>
         loadSessionProfile()
     );
@@ -346,21 +348,23 @@ export const Welcome: React.FC = () => {
         goTo('?view=decks&local=1');
     };
 
+    /**
+     * DEV : lance un BOT local. Deck compte si dispo / valide,
+     * sinon repli seeds (prepareBotMatch → loadDeckForPlayer).
+     */
     const launchDevBotMatch = async (preset?: string) => {
         if (busy) return;
-        if (!selectedDeck) {
-            setError(db.errors.startBot);
-            return;
-        }
-        const deckCheck = validateDeck(selectedDeck);
-        if (!deckCheck.ok) {
-            setError(deckCheck.errors[0]?.message || db.errors.startBot);
-            return;
+        if (selectedDeck) {
+            const deckCheck = validateDeck(selectedDeck);
+            if (!deckCheck.ok) {
+                setError(deckCheck.errors[0]?.message || db.errors.startBot);
+                return;
+            }
+            assignDeckToPlayer('0', selectedDeck.id);
         }
         setBusy(true);
         setError(null);
         try {
-            assignDeckToPlayer('0', selectedDeck.id);
             if (preset) stashPendingDevPreset(preset);
             const matchID = await prepareBotMatch();
             goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
@@ -479,42 +483,74 @@ export const Welcome: React.FC = () => {
                             {welcome.tutorial}
                         </S.MenuButton>
                     </S.Menu>
-                    {import.meta.env.DEV && (
-                        <S.DevPanel>
-                            <S.DevTitle>{welcome.devTools}</S.DevTitle>
-                            <S.ButtonRow>
-                                <S.MenuButton
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={openDevDeckBuilder}
-                                >
-                                    {welcome.devDeckBuilder}
-                                </S.MenuButton>
-                                <S.MenuButton
-                                    type="button"
-                                    disabled={busy || !selectedDeck}
-                                    onClick={() => {
-                                        void launchDevBotMatch();
-                                    }}
-                                >
-                                    {welcome.devBotMatch}
-                                </S.MenuButton>
-                                <S.MenuButton
-                                    type="button"
-                                    disabled={busy || !selectedDeck}
-                                    onClick={() => {
-                                        void launchDevBotMatch(
-                                            'ARTIFACT_OVERLAYS'
-                                        );
-                                    }}
-                                >
-                                    {welcome.devArtifactPreset}
-                                </S.MenuButton>
-                            </S.ButtonRow>
-                            {error && <S.ErrorText>{error}</S.ErrorText>}
-                        </S.DevPanel>
-                    )}
                 </S.MenuStack>
+            )}
+
+            {import.meta.env.DEV && (
+                <DevS.PanelContainer>
+                    <DevS.ToggleButton
+                        type="button"
+                        onClick={() => setDevOpen((open) => !open)}
+                    >
+                        {devOpen ? '✕ Fermer Dev Tools' : '🛠️ Dev Tools'}
+                    </DevS.ToggleButton>
+                    {devOpen && (
+                        <DevS.PanelContent>
+                            <DevS.Title>{welcome.devTools}</DevS.Title>
+                            <DevS.Section>
+                                <DevS.Label>Outils</DevS.Label>
+                                <DevS.ButtonGroup>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={openDevDeckBuilder}
+                                    >
+                                        {welcome.devDeckBuilder}
+                                    </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            void launchDevBotMatch();
+                                        }}
+                                    >
+                                        {welcome.devBotMatch}
+                                    </DevS.ActionButton>
+                                </DevS.ButtonGroup>
+                            </DevS.Section>
+                            <DevS.Section>
+                                <DevS.Label>Preset playtest</DevS.Label>
+                                <DevS.ButtonGroup>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        title="1C20 Laissez-les Venir ! — soutien + main"
+                                        onClick={() => {
+                                            void launchDevBotMatch('CARD_1C20');
+                                        }}
+                                    >
+                                        1C20 rendu
+                                    </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        title="Calques artefact par culture"
+                                        onClick={() => {
+                                            void launchDevBotMatch(
+                                                'ARTIFACT_OVERLAYS'
+                                            );
+                                        }}
+                                    >
+                                        Calques artefacts
+                                    </DevS.ActionButton>
+                                </DevS.ButtonGroup>
+                            </DevS.Section>
+                            {error && panel === 'menu' ? (
+                                <S.ErrorText>{error}</S.ErrorText>
+                            ) : null}
+                        </DevS.PanelContent>
+                    )}
+                </DevS.PanelContainer>
             )}
 
             {panel === 'auth' && !account.user && (

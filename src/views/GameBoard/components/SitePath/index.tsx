@@ -317,11 +317,11 @@ export const SitePath: React.FC<SitePathProps> = ({
                             {isNextEmpty
                                 ? isHovered
                                     ? '✨ Lâcher ici !'
-                                    : '🎯 Poser ici'
+                                    : 'Prochain site'
                                 : 'Inexploré'}
                         </S.SlotStatus>
                         {regionBonus > 0 && (
-                            <S.RegionBonus>+{regionBonus} 🌙</S.RegionBonus>
+                            <S.RegionBonus>+{regionBonus}</S.RegionBonus>
                         )}
                     </S.EmptySlotContent>
                 )}

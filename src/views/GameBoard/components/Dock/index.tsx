@@ -64,13 +64,13 @@ export const Dock: React.FC<DockProps> = React.memo(
                         $isActive={activeTab === 'hand'}
                         onClick={() => toggleTab('hand')}
                     >
-                        🃏 {t.dock.hand} ({handCount})
+                        {t.dock.hand} ({handCount})
                     </S.DockButton>
                     <S.DockButton
                         $isActive={activeTab === 'sites'}
                         onClick={() => toggleTab('sites')}
                     >
-                        🏰 {t.dock.sites} ({sitesCount})
+                        {t.dock.sites} ({sitesCount})
                     </S.DockButton>
                     {onOpenOptions && (
                         <S.DockButton

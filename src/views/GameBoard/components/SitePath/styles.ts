@@ -126,8 +126,11 @@ export const EmptySlotContent = styled.div<{ $isNextEmpty: boolean }>`
 `;
 
 export const SlotTitle = styled.span`
-    font-size: 12px;
-    font-weight: bold;
+    font-size: 10px;
+    font-family: DecipherTitle, serif;
+    font-weight: 100;
+    color: #fff;
+    font-size: 18px;
 `;
 
 export const SlotStatus = styled.small<{

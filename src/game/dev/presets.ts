@@ -180,6 +180,30 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
+        case 'CARD_1C20': {
+            // Mini : rendu « Laissez-les Venir ! » (situation soutien).
+            resetBoardForPreset(G);
+            const frodo = {
+                ...clonePresetCard('1C290', 'dev-1c20-frodo'),
+                keywords: [
+                    ...(getCardById('1C290')?.keywords || []),
+                    'RING-BEARER',
+                    'RING-BOUND',
+                ],
+                attachments: [clonePresetCard('4R1', 'dev-1c20-ring')],
+            };
+            fpPlayer.fellowshipArea = [frodo];
+            fpPlayer.supportArea = [
+                clonePresetCard('1C20', 'dev-1c20-support'),
+            ];
+            fpPlayer.hand = [clonePresetCard('1C20', 'dev-1c20-hand')];
+            setRawStatus(
+                G,
+                '[DEV] 1C20 Laissez-les Venir ! — soutien + main (rendu).'
+            );
+            return { startPhase: 'fellowship' };
+        }
+
         case 'ARTIFACT_OVERLAYS': {
             // Calques artefact md (main) + survol lg ; plateau = sm (sans calque).
             resetBoardForPreset(G);

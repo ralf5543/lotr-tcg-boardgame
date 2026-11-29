@@ -346,6 +346,14 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         <S.ButtonGroup>
                             <S.ActionButton
                                 onClick={() =>
+                                    moves.devLoadPreset?.('CARD_1C20')
+                                }
+                                title="1C20 Laissez-les Venir ! — soutien + main"
+                            >
+                                1C20 rendu
+                            </S.ActionButton>
+                            <S.ActionButton
+                                onClick={() =>
                                     moves.devLoadPreset?.('ARTIFACT_OVERLAYS')
                                 }
                                 title="Calques artefact par culture — main (md) + plateau (survol lg)"

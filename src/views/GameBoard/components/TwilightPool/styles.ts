@@ -16,12 +16,11 @@ export const CompactLabel = styled.span`
     z-index: 0;
     top: 10px;
     left: 10px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-variant: small-caps;
     color: rgba(226, 192, 68, 0.7);
     pointer-events: none;
+    font-family: 'DecipherTitle';
 `;
 
 export const CounterBadge = styled.span<{ $pulseGen?: number }>`
