@@ -29,7 +29,9 @@ const rawMoves = {
     },
 };
 
-export const allMoves = wrapMovesAgainstGameEnd(rawMoves);
+export const allMoves = wrapMovesAgainstGameEnd(
+    rawMoves as unknown as Parameters<typeof wrapMovesAgainstGameEnd>[0]
+) as typeof rawMoves;
 
 export {
     commonMoves,

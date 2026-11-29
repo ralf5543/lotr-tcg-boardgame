@@ -8,7 +8,6 @@ import type {
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
 import { cardMatchesTarget } from '../engine/validations/matchers';
 import { forEachInPlayCard } from '../engine/abilities/resolveCostTarget';
-import { resolveSiteMoveAbilities } from '../engine/abilities/siteMove';
 import {
     getSkirmishWoundLimit,
     skirmishWoundsTaken,
@@ -83,13 +82,13 @@ export function getEffectiveSiteKeywords(
     if (!site) return [];
     const found = new Set<CardKeyword>();
     for (const kw of site.keywords || []) {
-        if (kw) found.add(kw);
+        if (kw) found.add(kw as CardKeyword);
     }
     // « This site is a Plains. » / gains terrain — s’ajoute, ne remplace pas
     // (CR : « gains that keyword » ; White Hand Attacker → multi-terrains).
     for (const att of site.attachments || []) {
         for (const kw of att?.grantsKeywords || []) {
-            if (kw) found.add(kw);
+            if (kw) found.add(kw as CardKeyword);
         }
     }
     if (G) {
@@ -427,7 +426,7 @@ export function discardSiteAttachments(
     site: SiteCardState | null | undefined
 ): void {
     const attachments = site?.attachments;
-    if (!attachments?.length) return;
+    if (!site || !attachments?.length) return;
 
     const fpId = G.fpPlayerId || '0';
     const shadowId = Object.keys(G.players).find((id) => id !== fpId) || '1';
@@ -453,7 +452,7 @@ export function discardSiteStacked(
     site: SiteCardState | null | undefined
 ): void {
     const stacked = site?.stacked;
-    if (!stacked?.length) return;
+    if (!site || !stacked?.length) return;
 
     const fpId = G.fpPlayerId || '0';
     const shadowId = Object.keys(G.players).find((id) => id !== fpId) || '1';

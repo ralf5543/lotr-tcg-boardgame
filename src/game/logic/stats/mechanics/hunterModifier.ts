@@ -12,7 +12,6 @@ export function getHunterStrengthBonus(
     const hunterValue = getKeywordValue(card, 'HUNTER');
     if (hunterValue <= 0) return 0;
 
-    const cardId = card.instanceId || card.id;
     const isCompanion = card.kind === 'FREE_PEOPLE';
     let opponents: CardState[] = [];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAbilities } from '../../../scripts/convert/parsers';
+import { parseAbilities } from './parseAbilitiesTyped';
 import { getCardById } from '../cardsData';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import { abilityMeetsPlayRestrictions } from '../engine/abilities/abilityRestrictions';
@@ -10,6 +10,7 @@ import type { Ability, CardState } from '../types';
 import {
     createCompanion,
     createGameState,
+    createSite,
     createMinion,
     createPlayerState,
 } from './createGameState';
@@ -65,16 +66,9 @@ describe('Hobbit Intuition 1C296', () => {
         } as CardState;
         const atSite1 = createGameState({
             currentSiteIndex: 0,
-            path: Array.from({ length: 9 }, (_, i) => ({
-                id: `site-${i}`,
-                instanceId: `site-${i}`,
-                siteNumber: i + 1,
-                kind: 'SITE' as const,
-                type: 'SITE' as const,
-                culture: 'SHIRE' as const,
-                set: 11,
-                rarity: 'C',
-            })),
+            path: Array.from({ length: 9 }, (_, i) =>
+                createSite({ id: `site-${i}`, siteNumber: i + 1 })
+            ),
         });
         const cancel = findEventAbilityForPhase(event, 'skirmish', atSite1);
         expect(cancel?.requiresAtSiteNumberAtMost).toBe(4);

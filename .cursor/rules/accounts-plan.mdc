@@ -78,6 +78,7 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | **5** | UI Compte (accueil + Options) | **fait** | i18n 5× ; Welcome + Options ; `AccountAuthForm` |
 | **6** | Créer / Rejoindre : exige session | **fait** | Menu : Jouer seulement si connecté (local + prod) |
 | **7** | Builder branché sur decks compte (prod) | **fait** | Prod = `/api/decks` compte ; DEV = `/api/dev-decks` fichiers ; amorçage seeds si compte vide |
+| **7b** | Profil compte (nom + avatar) | **fait** | `PATCH /api/auth/me` ; Options = brouillon + bouton Enregistrer |
 | **8** | Deploy + playtest multi-appareil | à faire | |
 
 ## Infra (rappel)

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as S from './styles';
 import type { BoardProps } from 'boardgame.io/react';
 import type { GameState } from '../../game/types';
 import { getThreatLimit } from '../../game/logic/threats';
+import { consumePendingDevPreset } from '../../game/dev/pendingPreset';
 
 export interface DevMoves {
     devSetPhase: (phase: string) => void;
@@ -50,6 +51,12 @@ export const DevPanel: React.FC<DevPanelProps> = ({
     matchID,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        const preset = consumePendingDevPreset();
+        if (!preset) return;
+        moves.devLoadPreset?.(preset);
+    }, [moves]);
 
     // Double filet : le parent ne monte le panneau qu’en DEV Vite.
     if (!import.meta.env.DEV) return null;

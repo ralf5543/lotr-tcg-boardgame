@@ -36,6 +36,7 @@ import { useFaction } from '../../contexts/FactionContext';
 import { FactionProvider } from '../../contexts/FactionProvider';
 import { useTargeting } from '../../contexts/TargetingContext';
 import { audioService } from '../../services/audioService';
+import type { SoundEffect } from '../../config/sounds';
 import {
     findTargetCard,
     isCardInSupportArea,
@@ -180,7 +181,7 @@ export interface GameBoardProps extends BoardProps<GameState> {
             activateAbility?: (
                 sourceInstanceId: string,
                 abilityId: string,
-                chosenTargetId?: string,
+                chosenTargetId?: string | string[],
                 discardedHandIds?: string[],
                 chosenEffectTargetId?: string | string[]
             ) => void;
@@ -742,7 +743,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             abilityId: string,
             costId?: string
         ) => {
-            const effect = abilityReplaceSiteEffect(ability);
             const commit = (targetIds: string | string[]) => {
                 stopTargeting();
                 // Site toujours en 5ᵉ arg : si le coût est auto (Gandalf /
@@ -2352,7 +2352,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     // 🟢 1. Détection stricte de la phase de setup
     const isSetupPhase = Boolean(
         G?.setupState &&
-        G.setupState.step !== 'COMPLETED' &&
+        G.setupState.step !== 'COMPLETE' &&
         ctx.phase === 'setup'
     );
 
@@ -3341,14 +3341,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             const cardType = card?.type;
             const cardSubtype = card?.subtype;
 
-            let soundPath;
+            let soundPath: SoundEffect | undefined;
             if (cardType === 'COMPANION' || cardType === 'ALLY') {
                 soundPath = 'COMPANION';
             } else if (cardType === 'MINION') {
                 soundPath = 'MINION';
             } else if (cardType === 'POSSESSION') {
                 soundPath = cardSubtype
-                    ? `POSSESSION_${cardSubtype}`
+                    ? (`POSSESSION_${cardSubtype}` as SoundEffect)
                     : 'POSSESSION';
             }
 
@@ -3440,7 +3440,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 // Exécution du Move approprié
                 if (targetCard) {
                     if (typeof moves.attachCard === 'function') {
-                        moves.attachCard(index, playTargetId);
+                        moves.attachCard(index, playTargetId as string);
                     }
                 } else if (
                     playTargetId === 'battlefield' &&
@@ -3542,7 +3542,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     }
                 }
 
-                const ability = (card.abilities || []).find(
+                const ability = (
+                    (card.abilities || []) as NonNullable<
+                        CardState['abilities']
+                    >
+                ).find(
                     (ab) =>
                         abilityMatchesPhase(ab, ctx.phase || '') &&
                         (ab.effects || []).some(
@@ -3579,7 +3583,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                 toCharacterId: targetId,
                             });
                             audioService.play('CARD_PLAY');
-                            audioService.play(soundPath, { delay: 0.3 });
+                            if (soundPath) {
+                                audioService.play(soundPath, { delay: 0.3 });
+                            }
                         }
                     }
                 }
@@ -4602,6 +4608,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                     size="lg"
                                     currentSiteIndex={currentSiteIndex}
                                     isFaceDown={
+                                        'isOpponent' in hoveredData.card &&
                                         hoveredData.card.isOpponent
                                             ? (hoveredData.card as CardState)
                                                   ?.isFaceDown

@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import type { CardType } from '../types';
 import {
     createGameState,
     createPlayerState,
@@ -30,7 +31,7 @@ function stateOn(board: ReturnType<typeof createSite>, opts: {
     pool?: number;
 }) {
     const attachment = createCard({
-        id: 'sword', instanceId: 'sword-1', type: opts.attachmentType || 'POSSESSION',
+        id: 'sword', instanceId: 'sword-1', type: (opts.attachmentType || 'POSSESSION') as CardType,
         kind: 'FREE_PEOPLE', twilightCost: opts.twilightCost ?? 2,
         name: 'Épée',
     });

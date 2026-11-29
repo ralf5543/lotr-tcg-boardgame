@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAbilities } from '../../../scripts/convert/parsers';
+import { parseAbilities } from './parseAbilitiesTyped';
 import { getCardById } from '../cardsData';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import { formatAbilityLabelParts } from '../engine/abilities/collectAbilities';
@@ -120,7 +120,7 @@ describe('Uruk Spy 1R155', () => {
         expect(G.players['1']!.deck).toHaveLength(0);
         expect(G.players['1']!.discard).toHaveLength(2);
         expect(G.players['0']!.burdens).toBe(2);
-        expect(spy.wounds || spy.tokens?.wound || 0).toBeGreaterThanOrEqual(1);
+        expect(spy.wounds || (typeof spy.tokens === "object" && spy.tokens && "wound" in spy.tokens ? spy.tokens.wound : 0) || 0).toBeGreaterThanOrEqual(1);
 
         expect(passResponseWindow(G, '1')).not.toBe('INVALID');
     });

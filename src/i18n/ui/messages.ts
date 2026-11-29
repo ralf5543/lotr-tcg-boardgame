@@ -73,6 +73,10 @@ export type UiMessages = {
             avatar: string;
             avatarHint: string;
             avatarOption: string;
+            saveProfile: string;
+            profileSaved: string;
+            profileSaveFailed: string;
+            profileUnsavedHint: string;
             contacts: string;
             contactsHint: string;
             decks: string;
@@ -105,10 +109,15 @@ export type UiMessages = {
         play: string;
         login: string;
         register: string;
+        welcomeBack: string;
         create: string;
         join: string;
         tutorial: string;
         soon: string;
+        devTools: string;
+        devDeckBuilder: string;
+        devBotMatch: string;
+        devArtifactPreset: string;
     };
     match: {
         connecting: string;
@@ -178,7 +187,8 @@ const fr: UiBase = {
         account: {
             title: 'Compte',
             hint: 'Connectez-vous pour jouer en ligne et retrouver vos decks sur n’importe quel appareil.',
-            hintSignedIn: 'Profil utilisé en partie — synchronisé avec votre compte.',
+            hintSignedIn:
+                'Profil en partie : enregistrez pour le lier à votre compte.',
             signedInAs: 'Connecté : {email}',
             email: 'E-mail',
             password: 'Mot de passe',
@@ -198,8 +208,12 @@ const fr: UiBase = {
             displayNameHint: 'Visible en partie (journal, bandeau…)',
             displayNamePlaceholder: 'Votre nom',
             avatar: 'Avatar',
-            avatarHint: 'Tous les portraits du dossier — pas d’image personnelle',
+            avatarHint: 'Choisissez un portrait — enregistrement manuel',
             avatarOption: 'Avatar {n}',
+            saveProfile: 'Enregistrer les modifications',
+            profileSaved: 'Profil enregistré.',
+            profileSaveFailed: 'Impossible d’enregistrer le profil.',
+            profileUnsavedHint: 'Modifications non enregistrées.',
             contacts: 'Contacts',
             contactsHint: 'Liste d’amis — bientôt',
             decks: 'Mes decks',
@@ -234,10 +248,15 @@ const fr: UiBase = {
         play: 'Jouer',
         login: 'Me connecter',
         register: 'Créer un compte',
+        welcomeBack: 'Bienvenue {name} !',
         create: 'Créer une partie',
         join: 'Rejoindre une partie',
         tutorial: 'Tutoriel',
         soon: 'Bientôt',
+        devTools: 'Outils DEV',
+        devDeckBuilder: 'Ouvrir le builder',
+        devBotMatch: 'Lancer une partie BOT locale',
+        devArtifactPreset: 'Preset : calques artefacts',
     },
     match: {
         connecting: 'Connexion à la partie…',
@@ -306,7 +325,8 @@ const en: UiBase = {
         account: {
             title: 'Account',
             hint: 'Sign in to play online and keep your decks on any device.',
-            hintSignedIn: 'In-game profile — synced with your account.',
+            hintSignedIn:
+                'In-game profile: save to link it to your account.',
             signedInAs: 'Signed in as {email}',
             email: 'Email',
             password: 'Password',
@@ -326,8 +346,12 @@ const en: UiBase = {
             displayNameHint: 'Shown in-game (log, banner…)',
             displayNamePlaceholder: 'Your name',
             avatar: 'Avatar',
-            avatarHint: 'Every portrait in the folder — no personal uploads',
+            avatarHint: 'Pick a portrait — save manually',
             avatarOption: 'Avatar {n}',
+            saveProfile: 'Save changes',
+            profileSaved: 'Profile saved.',
+            profileSaveFailed: 'Could not save profile.',
+            profileUnsavedHint: 'Unsaved changes.',
             contacts: 'Contacts',
             contactsHint: 'Friends list — coming soon',
             decks: 'My decks',
@@ -362,10 +386,15 @@ const en: UiBase = {
         play: 'Play',
         login: 'Sign in',
         register: 'Create account',
+        welcomeBack: 'Welcome {name}!',
         create: 'Create a match',
         join: 'Join a match',
         tutorial: 'Tutorial',
         soon: 'Coming soon',
+        devTools: 'DEV tools',
+        devDeckBuilder: 'Open deck builder',
+        devBotMatch: 'Start a local BOT match',
+        devArtifactPreset: 'Preset: artifact overlays',
     },
     match: {
         connecting: 'Connecting to the match…',
@@ -434,7 +463,8 @@ const de: UiBase = {
         account: {
             title: 'Konto',
             hint: 'Melde dich an, um online zu spielen und deine Decks auf jedem Gerät zu behalten.',
-            hintSignedIn: 'Profil im Spiel — mit deinem Konto synchronisiert.',
+            hintSignedIn:
+                'Profil im Spiel: speichern, um es mit dem Konto zu verknüpfen.',
             signedInAs: 'Angemeldet: {email}',
             email: 'E-Mail',
             password: 'Passwort',
@@ -455,8 +485,12 @@ const de: UiBase = {
             displayNameHint: 'Im Spiel sichtbar (Log, Banner…)',
             displayNamePlaceholder: 'Dein Name',
             avatar: 'Avatar',
-            avatarHint: 'Alle Porträts im Ordner — kein eigenes Bild',
+            avatarHint: 'Porträt wählen — manuell speichern',
             avatarOption: 'Avatar {n}',
+            saveProfile: 'Änderungen speichern',
+            profileSaved: 'Profil gespeichert.',
+            profileSaveFailed: 'Profil konnte nicht gespeichert werden.',
+            profileUnsavedHint: 'Ungespeicherte Änderungen.',
             contacts: 'Kontakte',
             contactsHint: 'Freundesliste — demnächst',
             decks: 'Meine Decks',
@@ -491,10 +525,15 @@ const de: UiBase = {
         play: 'Spielen',
         login: 'Anmelden',
         register: 'Konto erstellen',
+        welcomeBack: 'Willkommen, {name}!',
         create: 'Partie erstellen',
         join: 'Einer Partie beitreten',
         tutorial: 'Tutorial',
         soon: 'Demnächst',
+        devTools: 'DEV-Werkzeuge',
+        devDeckBuilder: 'Deck-Builder öffnen',
+        devBotMatch: 'Lokales BOT-Spiel starten',
+        devArtifactPreset: 'Preset: Artefakt-Overlays',
     },
     match: {
         connecting: 'Verbindung zur Partie…',
@@ -563,7 +602,8 @@ const it: UiBase = {
         account: {
             title: 'Account',
             hint: 'Accedi per giocare online e ritrovare i tuoi mazzi su qualsiasi dispositivo.',
-            hintSignedIn: 'Profilo in partita — sincronizzato con il tuo account.',
+            hintSignedIn:
+                'Profilo in partita: salva per collegarlo al tuo account.',
             signedInAs: 'Connesso: {email}',
             email: 'E-mail',
             password: 'Password',
@@ -583,8 +623,12 @@ const it: UiBase = {
             displayNameHint: 'Visibile in partita (diario, banner…)',
             displayNamePlaceholder: 'Il tuo nome',
             avatar: 'Avatar',
-            avatarHint: 'Tutti i ritratti nella cartella — niente immagini personali',
+            avatarHint: 'Scegli un ritratto — salvataggio manuale',
             avatarOption: 'Avatar {n}',
+            saveProfile: 'Salva le modifiche',
+            profileSaved: 'Profilo salvato.',
+            profileSaveFailed: 'Impossibile salvare il profilo.',
+            profileUnsavedHint: 'Modifiche non salvate.',
             contacts: 'Contatti',
             contactsHint: 'Lista amici — presto',
             decks: 'I miei mazzi',
@@ -619,10 +663,15 @@ const it: UiBase = {
         play: 'Gioca',
         login: 'Accedi',
         register: 'Crea un account',
+        welcomeBack: 'Benvenuto, {name}!',
         create: 'Crea una partita',
         join: 'Unisciti a una partita',
         tutorial: 'Tutorial',
         soon: 'Presto',
+        devTools: 'Strumenti DEV',
+        devDeckBuilder: 'Apri il builder',
+        devBotMatch: 'Avvia una partita BOT locale',
+        devArtifactPreset: 'Preset: overlay artefatti',
     },
     match: {
         connecting: 'Connessione alla partita…',
@@ -691,7 +740,8 @@ const es: UiBase = {
         account: {
             title: 'Cuenta',
             hint: 'Inicia sesión para jugar en línea y conservar tus mazos en cualquier dispositivo.',
-            hintSignedIn: 'Perfil en partida — sincronizado con tu cuenta.',
+            hintSignedIn:
+                'Perfil en partida: guarda para vincularlo a tu cuenta.',
             signedInAs: 'Conectado: {email}',
             email: 'Correo',
             password: 'Contraseña',
@@ -711,8 +761,12 @@ const es: UiBase = {
             displayNameHint: 'Visible en partida (diario, banner…)',
             displayNamePlaceholder: 'Tu nombre',
             avatar: 'Avatar',
-            avatarHint: 'Todos los retratos de la carpeta — sin imagen personal',
+            avatarHint: 'Elige un retrato — guardado manual',
             avatarOption: 'Avatar {n}',
+            saveProfile: 'Guardar los cambios',
+            profileSaved: 'Perfil guardado.',
+            profileSaveFailed: 'No se pudo guardar el perfil.',
+            profileUnsavedHint: 'Cambios sin guardar.',
             contacts: 'Contactos',
             contactsHint: 'Lista de amigos — pronto',
             decks: 'Mis mazos',
@@ -748,10 +802,15 @@ const es: UiBase = {
         play: 'Jugar',
         login: 'Iniciar sesión',
         register: 'Crear una cuenta',
+        welcomeBack: 'Bienvenido, {name}!',
         create: 'Crear una partida',
         join: 'Unirse a una partida',
         tutorial: 'Tutorial',
         soon: 'Pronto',
+        devTools: 'Herramientas DEV',
+        devDeckBuilder: 'Abrir el creador de mazos',
+        devBotMatch: 'Iniciar una partida BOT local',
+        devArtifactPreset: 'Preset: capas de artefactos',
     },
     match: {
         connecting: 'Conectando a la partida…',

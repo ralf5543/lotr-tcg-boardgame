@@ -1,6 +1,6 @@
 export type StatType = 'STRENGTH' | 'VITALITY' | 'RESISTANCE' | 'TWILIGHT_COST';
 
-export type ModifierScope = 'SKIRMISH' | 'PHASE' | 'TURN' | 'PERMANENT';
+export type ModifierScope = 'SKIRMISH' | 'PHASE' | 'TURN' | 'PERMANENT' | 'REGROUP';
 
 export interface StatModifier {
     id: string;

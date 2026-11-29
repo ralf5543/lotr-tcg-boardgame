@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { Ability } from '../types';
 import {
-    parseAbilities,
+    parseAbilities as parseAbilitiesRaw,
     parseSiteAbilities,
     parseGrantsKeywords,
     parseKeywords,
@@ -10,6 +11,12 @@ import {
     attachAbilityTextFr,
     extractFrPhaseClauses,
 } from '../../../scripts/convert/parsers';
+
+/** Le convertisseur renvoie des enregistrements souples ; les tests lisent le modèle `Ability`. */
+const parseAbilities = (
+    ...args: Parameters<typeof parseAbilitiesRaw>
+): Ability[] | undefined =>
+    parseAbilitiesRaw(...args) as unknown as Ability[] | undefined;
 
 describe('formatGameText', () => {
     it('convertit <keyword> et l’ancien <b> en Markdown gras', () => {
@@ -6237,7 +6244,7 @@ describe('attachAbilityTextFr', () => {
     });
 
     it('réutilise la même clause Réponse si le parseur a scindé un « ou »', () => {
-        const abilities = [
+        const abilities: { phases: string[]; id: string; textFr?: string }[] = [
             { phases: ['RESPONSE'], id: 'a:0' },
             { phases: ['RESPONSE'], id: 'a:1' },
         ];
@@ -6250,7 +6257,9 @@ describe('attachAbilityTextFr', () => {
     });
 
     it('n’attache pas un textFr si le CSV FR est une copie anglaise', () => {
-        const abilities = [{ phases: ['SKIRMISH'], id: '15U7:0' }];
+        const abilities: { phases: string[]; id: string; textFr?: string }[] = [
+            { phases: ['SKIRMISH'], id: '15U7:0' },
+        ];
         attachAbilityTextFr(
             abilities,
             '**Skirmish:** Remove a <symbol>dwarven</symbol> token to make bearer strength +1.'

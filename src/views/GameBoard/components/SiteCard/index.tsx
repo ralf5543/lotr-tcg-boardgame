@@ -76,7 +76,7 @@ export const SiteCard: React.FC<SiteCardProps> = ({
 
             {size !== 'sm' && (
                 <S.Text $size={size}>
-                    <FormattedText text={gameText} />
+                    <FormattedText text={gameText ?? ''} />
                 </S.Text>
             )}
             {size === 'sm' && playersHere && (hasP0 || hasP1) && (

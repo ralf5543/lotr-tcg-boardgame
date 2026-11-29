@@ -95,7 +95,7 @@ describe('Uruk Captain 2R46 — Ourouk depuis la défausse', () => {
         expect(canPayAbilityCost(G, captain, ability.cost)).toBe(true);
         expect(payAbilityCost(G, captain, ability.cost)).toBe(true);
         expect(G.twilightPool).toBe(5);
-        expect(captain.exerted ?? captain.wounds).toBeTruthy();
+        expect(captain.wounds).toBeTruthy();
         expect(
             applyAbilityEffect(G, captain, ability, ['uruk'], undefined, undefined, '1')
         ).toBe(true);

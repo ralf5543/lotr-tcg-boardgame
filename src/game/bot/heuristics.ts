@@ -897,7 +897,10 @@ export function pickGreedyPhaseWoundAction(
         });
     }
 
-    return best?.pick ?? null;
+    return (
+        (best as { pick: SkirmishActionPick; score: number } | null)?.pick ??
+        null
+    );
 }
 
 /**

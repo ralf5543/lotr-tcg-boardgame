@@ -30,6 +30,8 @@ describe('culture tokens runtime', () => {
         const ability: Ability = {
             id: 'place',
             text: 'Place a dwarven token here.',
+            phases: ['fellowship'],
+            source: 'SELF',
             cost: [],
             effects: [
                 {
@@ -69,6 +71,8 @@ describe('culture tokens runtime', () => {
         const ability: Ability = {
             id: 'reinforce',
             text: 'Reinforce a dwarven token.',
+            phases: ['fellowship'],
+            source: 'SELF',
             cost: [],
             effects: [
                 {
@@ -123,6 +127,8 @@ describe('culture tokens runtime', () => {
         const ability: Ability = {
             id: 'reinforce-3',
             text: 'Reinforce 3 men tokens.',
+            phases: ['fellowship'],
+            source: 'SELF',
             cost: [],
             effects: [
                 {
@@ -196,6 +202,8 @@ describe('culture tokens runtime', () => {
         const ability: Ability = {
             id: '13U103:0',
             text: 'add orc token for each orc condition',
+            phases: ['fellowship'],
+            source: 'SELF',
             cost: [],
             effects: [
                 {

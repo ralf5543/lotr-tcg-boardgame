@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-    parseAbilities,
-    parseSiteAbilities,
-    parseToPlayConditions,
-} from '../../../scripts/convert/parsers';
+import { parseToPlayConditions } from '../../../scripts/convert/parsers';
+import { parseAbilities, parseSiteAbilities } from './parseAbilitiesTyped';
 import { getKeywordValue } from '../engine/keywords/keywordUtils';
 import {
     createCompanion,
     createGameState,
-    createMinion,
     createPlayerState,
     createSite,
 } from './createGameState';

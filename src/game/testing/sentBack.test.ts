@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAbilities } from '../../../scripts/convert/parsers';
+import { parseAbilities } from './parseAbilitiesTyped';
 import { getCardById } from '../cardsData';
 import { canPlayCard } from '../engine/canPlayCard';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
@@ -114,7 +114,7 @@ describe('Sent Back 9R27 — jouer un Magicien malgré la pile de mort', () => {
     });
 
     it('avec ignoreDeadPile : Gandalf en main est un candidat, puis rejoint la Compagnie', () => {
-        const { G, sentBack, gandalfHand } = stateWithSentBack();
+        const { G, sentBack } = stateWithSentBack();
         expect(
             getHandPlayCandidates(G, '0', [['WIZARD']], 'fellowship', 0, {
                 ignoreDeadPileUniqueness: true,

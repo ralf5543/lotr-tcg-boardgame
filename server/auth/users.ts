@@ -124,6 +124,24 @@ export function createUserWithGoogle(
     return row;
 }
 
+export function updateUserProfile(
+    db: Db,
+    userId: string,
+    input: { displayName: string; avatarId: string }
+): UserRow {
+    const now = new Date().toISOString();
+    const displayName = input.displayName.trim().slice(0, 24);
+    const avatarId = input.avatarId.trim().slice(0, 64);
+    db.prepare(
+        `UPDATE users
+         SET display_name = ?, avatar_id = ?, updated_at = ?
+         WHERE id = ?`
+    ).run(displayName, avatarId, now, userId);
+    const row = findUserById(db, userId);
+    if (!row) throw new Error('User update failed');
+    return row;
+}
+
 /** Lie un compte e-mail existant à Google (même adresse). */
 export function linkGoogleId(
     db: Db,

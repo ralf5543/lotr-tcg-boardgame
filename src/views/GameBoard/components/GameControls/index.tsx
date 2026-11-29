@@ -69,6 +69,7 @@ interface GameControlsProps {
     G: GameState;
     ctx: Ctx;
     playerID: string | null;
+    isMyTurn?: boolean;
     statusMessage?: string;
     awaitingSite: boolean;
     /**
@@ -780,7 +781,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
     } else if (isResponseWindowActive && isMyTurnToAct) {
         const windowNotice = G.responseWindow?.notice;
         const responseBody =
-            (windowNotice
+            (windowNotice?.key
                 ? formatStatusNotice(
                       uiLanguage,
                       windowNotice.key,

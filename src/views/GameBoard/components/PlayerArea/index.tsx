@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type {
     CardState,
-    CardType,
-    CardSubtype,
     GameState,
 } from '../../../../game/types';
 import type { BoardProps } from 'boardgame.io/react';

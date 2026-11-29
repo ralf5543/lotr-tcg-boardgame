@@ -215,7 +215,7 @@ function applySiteMoveAbilityEffects(
             continue;
         }
         if (effect.type === 'DISCARD_ALL') {
-            discardAllMatching(G, effect.target);
+            discardAllMatching(G, effect.target as string[][]);
             continue;
         }
         if (effect.type === 'HEAL' && effect.all) {

@@ -115,7 +115,7 @@ export function validateToPlayOption(
 
             const eligibleCards = cardsInPlay.filter((c) => {
                 if (!cardMatchesTarget(c, targetGroups)) return false;
-                const wounds = (c as any).wounds || c.tokens?.wound || 0;
+                const wounds = (c as any).wounds || (typeof c.tokens === "object" && c.tokens ? (c.tokens as { wound?: number }).wound : 0) || 0;
                 const currentVitality = (c.vitality || 0) - wounds;
                 return currentVitality > 1; // Doit survivre à l'effort
             });

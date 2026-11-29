@@ -188,12 +188,6 @@ export function applyGameEndIfNeeded(G: GameState): boolean {
     if (checkCorruptionLoss(G)) return true;
     // Relève encore possible (Sam…).
     if (G.pendingEvent?.type === 'CHARACTER_DIES') return false;
-    if (
-        G.responseWindow?.isOpen &&
-        G.pendingEvent?.type === 'CHARACTER_DIES'
-    ) {
-        return false;
-    }
     // Porteur mort sans relève : conclure même si une autre fenêtre est ouverte
     // (ex. réponse d’escarmouche du vainqueur après la mort).
     if (!findLivingRingBearer(G)) {

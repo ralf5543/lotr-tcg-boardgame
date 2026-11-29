@@ -6,6 +6,7 @@ import {
     clearSessionCookie,
     publicOrigin,
     readBody,
+    requireUser,
     sessionTokenFromCtx,
     setSessionCookie,
     type KoaCtx,
@@ -26,6 +27,7 @@ import {
     findUserByEmail,
     normalizeEmail,
     toPublicUser,
+    updateUserProfile,
     upsertGoogleUser,
 } from './users';
 import {
@@ -145,6 +147,25 @@ export function createAuthRouter(): Router {
         // 200 + user:null (pas 401) : sonde normale au chargement, sans bruit console.
         c.status = 200;
         c.body = { user: user ? toPublicUser(user) : null };
+    });
+
+    router.patch('/me', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const row = requireUser(c);
+        if (!row) return;
+        const body = readBody(c);
+        const displayName =
+            typeof body.displayName === 'string'
+                ? body.displayName
+                : row.display_name;
+        const avatarId =
+            typeof body.avatarId === 'string' ? body.avatarId : row.avatar_id;
+        const updated = updateUserProfile(getDb(), row.id, {
+            displayName,
+            avatarId,
+        });
+        c.status = 200;
+        c.body = { user: toPublicUser(updated) };
     });
 
     /** Démarre OAuth Google (redirection). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import {
     abilityHasLegalEffectTarget,
@@ -322,7 +322,7 @@ describe('runtime — start fellowship sites', () => {
             kind: 'FREE_PEOPLE',
             subtype: 'HAND-WEAPON',
             twilightCost: 1,
-            attachedTo: [['DWARF']],
+            attachedTo: [['DWARF']] as unknown as string[],
         });
         const gimli = createCompanion({
             id: 'gimli',

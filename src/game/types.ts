@@ -3,7 +3,7 @@ import type { JournalNotice } from '../i18n/journal/types';
 import type { StatusNotice } from '../i18n/status/types';
 import type { StatModifier, StatType } from './logic/stats/types';
 
-export type CardKind = 'FREE_PEOPLE' | 'SHADOW' | 'NONE';
+export type CardKind = 'FREE_PEOPLE' | 'SHADOW' | 'NONE' | 'SITE';
 
 export type CardKeyword =
     | 'AID'
@@ -78,7 +78,9 @@ export type CardType =
     | 'FOLLOWER'
     | 'MINION'
     | 'POSSESSION'
-    | 'RING';
+    | 'RING'
+    | 'SITE'
+    | 'SHADOW_SUPPORT';
 
 export type CardSubtype =
     | 'ARMOR'
@@ -135,7 +137,9 @@ export type CardCulture =
     | 'SHIRE'
     | 'THE-ONE-RING'
     | 'URUK-HAI'
-    | 'WRAITH';
+    | 'WRAITH'
+    | 'NONE'
+    | 'FREE_PEOPLES';
 
 /**
  * Spécifie un jeton de culture dans un effet / coût.
@@ -1779,20 +1783,22 @@ export interface CardState {
     rarity: string;
     
     subtype?: CardSubtype;
-    race?: CardRace;
-    keywords?: CardKeyword[];
+    race?: CardRace | string;
+    keywords?: Array<CardKeyword | string>;
     aidCost?: AidCost;
     isUnique: boolean;
     isFemale?: boolean;
     /** Peut être choisi comme Porteur (icône résistance anneau, etc.). */
     canBeRingbearer?: boolean;
+    /** Alias legacy / tests : porteur de l’Anneau. */
+    ringBearer?: boolean;
     // Mots-clés temporaires gagnés via une capacité
     tempKeywords?: TempKeywordModifier[];
     isActionable?: boolean;
     attachedViaAid?: boolean;
 
     // Mots-clés qu'une carte confère à son porteur lorsqu'elle est attachée (ex: un Arc qui donne 'ARCHER')
-    grantsKeywords?: CardKeyword[];
+    grantsKeywords?: Array<CardKeyword | string>;
     /**
      * « When … is in your starting fellowship, twilight cost is -N »
      * Compte pour le plafond de construction (max 4), pas pour le pool.
@@ -1887,7 +1893,7 @@ export interface CardState {
         savedType: CardState['type'];
         savedStrength?: number;
         savedVitality?: number;
-        savedKeywords?: CardKeyword[];
+        savedKeywords?: Array<CardKeyword | string>;
         savedRace?: string;
         stillCondition?: boolean;
         cannotBearCards?: boolean;
@@ -1915,6 +1921,10 @@ export interface CardState {
         phase?: string;
         underDeckInsteadOfDiscard?: boolean;
     };
+    /** Marqueur legacy / tests : carte considérée en jeu. */
+    inPlay?: boolean;
+    /** Alias legacy de jetons (préférer cultureTokens / wounds). */
+    tokens?: Partial<Record<CardCulture | 'wound', number>> | number;
 }
 
 export interface PlayerProfile {
@@ -1941,33 +1951,22 @@ export interface PlayerState {
     hasDiscardedInRegroup?: boolean;
 }
 
-export interface SiteCardState {
+export type SiteCardState = CardState & {
+    /** Emplacement 1–9 une fois posé sur le chemin. */
     siteNumber?: number;
-    id: string;
-    /** Numéro de collection imprimé (ex. `11S243`) — voir `CardState.printedId`. */
-    printedId?: string;
     /** Affichage legacy ; souvent synonyme de title issu du JSON. */
     name: string;
     twilightCost: number;
     gameText: string;
     ownerId: string;
-    imageUrl?: string;
-    keywords?: CardKeyword[];
-    /** Cartes posées sur le site (climats, etc.). */
-    attachments?: CardState[];
-    /**
-     * Séides empilés sur le site (stack). Uniquement utiles si
-     * `controlledBy` = joueur Ombre pour « play from stack ».
-     */
-    stacked?: CardState[];
     /**
      * Joueur qui contrôle le site (`0` / `1`). Distinct de `ownerId`
      * (propriétaire du deck d’aventure). Reste sur le chemin (UX Standard).
      */
     controlledBy?: string;
-    /** Gametext site (fragments sûrs uniquement). */
-    abilities?: Ability[];
-}
+    /** Marqueur UI : site adverse (chemin miroir). */
+    isOpponent?: boolean;
+};
 export interface PlayerMusterInfo {
     allowedCount: number;
     discardedCount: number;
@@ -2003,7 +2002,7 @@ export interface PendingTakesWoundEvent {
 
 export interface PendingWinsSkirmish {
     winnerIds: string[];
-    skirmishId: string;
+    skirmishId?: string;
     /** Au moins un perdant a été submergé dans cette résolution. */
     byOverwhelm?: boolean;
 }
@@ -2195,6 +2194,10 @@ export type JournalEntry = {
 
 export interface GameState {
     fpPlayerId: string;
+    /** Alias / tests (préférer ctx.phase). */
+    currentPhase?: string;
+    /** Alias legacy du chemin d’aventure (préférer path). */
+    adventurePath?: (SiteCardState | null)[];
     twilightPool: number;
     /** Fin de partie — si défini, plus de coups (hors dismiss overlay / DEV). */
     gameResult?: GameResult;
@@ -2571,6 +2574,8 @@ export interface SkirmishState {
     id: string; // Ex: 'skirmish_comp_01'
     companionId: string; // ID de la carte du compagnon ciblée
     minionIds: string[]; // Liste des IDs des cartes de séides affectés
+    /** Legacy mono-séide — préférer `minionIds`. */
+    minionId?: string;
     resolved?: boolean; // Utile pour la phase de combat suivante
 }
 

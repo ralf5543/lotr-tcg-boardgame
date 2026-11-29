@@ -30,10 +30,6 @@ export interface CardZoneOverlayProps {
     viewportFixed?: boolean;
 }
 
-function cardKey(card: CardState, index: number): string {
-    return `${card.instanceId || card.id}-${index}`;
-}
-
 function isSelectable(
     card: CardState,
     selectable: Set<string> | null

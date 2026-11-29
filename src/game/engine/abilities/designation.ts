@@ -1,7 +1,7 @@
 import type {
     Ability,
     CardState,
-    CostSelector,
+    AbilityTargetRef,
     GameState,
     SiteCardState,
 } from '../../types';
@@ -230,7 +230,9 @@ function candidatesForEffect(
         }
         return uniqueCards(weapons);
     }
-    let matches = uniqueCards(resolveCostTarget(G, source, effect.target));
+    let matches = uniqueCards(
+        resolveCostTarget(G, source, effect.target as AbilityTargetRef)
+    );
     if (effect.type === 'STACK_ON_CONTROLLED_SITE') {
         const sourceId = source.instanceId || source.id;
         // « Stack a besieger to make this strength +N » : pas soi-même.
@@ -989,7 +991,9 @@ export function abilityNeedsEffectDesignation(
     );
     if (
         targetedEffects.length > 0 &&
-        targetedEffects.every((item) => item.target === 'SKIRMISHING')
+        targetedEffects.every(
+            (item) => (item as { target?: unknown }).target === 'SKIRMISHING'
+        )
     ) {
         return false;
     }
@@ -1015,23 +1019,6 @@ export function abilityEffectWantsTargetingArrow(ability: Ability): boolean {
             effect.type === 'EXHAUST' ||
             effect.type === 'WOUND' ||
             effect.type === 'EXERT'
-    );
-}
-
-/** Désignation d’effet neutre (reinforce / défausse de carte…) : jamais de flèche pendant le drag main. */
-function abilityEffectDesignationIsHaloOnly(ability: Ability): boolean {
-    if (abilityEffectWantsTargetingArrow(ability)) return false;
-    return (ability.effects || []).some(
-        (effect) =>
-            effect.type === 'REINFORCE_CULTURE_TOKEN' ||
-            effect.type === 'STACK_ON_SELF' ||
-            effect.type === 'TAKE_FROM_STACK' ||
-            effect.type === 'PLAY_FROM_CARD_STACK' ||
-            effect.type === 'TRANSFER_SELF' ||
-            effect.type === 'REPLACE_IN_SKIRMISH' ||
-            // Défausse d’une carte en jeu : choix logistique → halo + clic
-            // (pas de trajectoire « attaque », même à 1 cible).
-            (effect.type === 'DISCARD' && !effect.chooser)
     );
 }
 
@@ -1801,17 +1788,17 @@ export function formatDesignationPrompt(
         (s) => Array.isArray(s.target) && s.mode === 'DESIGNATION'
     )?.target;
     const effectTarget =
-        ability.effects.find(
+        (ability.effects.find(
             (item) =>
                 'target' in item &&
                 (Array.isArray(item.target) ||
                     item.target === 'SKIRMISHING' ||
                     item.target === 'WINNER')
-        )?.target ??
+        ) as { target?: unknown } | undefined)?.target ??
         (ability.effects.find((item) => item.type === 'FORCE_ASSIGN') as
             | { companion?: unknown }
             | undefined)?.companion ??
-        ability.effects[0]?.target;
+        (ability.effects[0] as { target?: unknown } | undefined)?.target;
 
     const removeTokensCost = ability.cost?.[0]?.removeCultureTokens;
     const hasCostDesignation =
@@ -2087,7 +2074,7 @@ export function getHandEventDesignationTargetIds(
 /** Coût toPlay.exert nommé (ex. affaiblir un séide Isengard pour Neiges). */
 export function getToPlayExertRequirement(
     card: CardState
-): { count: number; target: CostSelector } | null {
+): { count: number; target: string[][] } | null {
     const toPlay = card.toPlay;
     if (!Array.isArray(toPlay)) return null;
     for (const option of toPlay) {

@@ -83,6 +83,7 @@ import {
     isWoundPreventionForbidden,
     canCardTakeWound,
     placeCardIntoDiscardPile,
+    getSitesControlledBy,
 } from '../../logic/sites';
 import {
     stackCardOnHost,
@@ -97,7 +98,6 @@ import {
     playCardFromDeckOrDiscard,
     playCardFromHand,
     searchDeckCardToDiscard,
-    shufflePlayerDeck,
 } from '../../logic/playFromOutOfPlay';
 import { getWhileTwilightCostModifier } from '../../logic/stats/mechanics/whileModifier';
 import { isSiteReplaceForbidden } from '../../logic/siteReplaceRestrictions';
@@ -283,7 +283,7 @@ export function abilityNeedsStackSiteChoice(
 
 export function abilityReplaceSiteScope(
     ability: Ability
-): 'CURRENT' | 'REGION' | undefined {
+): 'CURRENT' | 'REGION' | 'OPPONENT' | undefined {
     return abilityReplaceSiteEffect(ability)?.scope;
 }
 

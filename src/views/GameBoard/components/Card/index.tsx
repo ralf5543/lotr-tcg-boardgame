@@ -593,6 +593,8 @@ export const Card: React.FC<CardProps> = ({
                 $size={size}
                 $isOpponent={isOpponent}
                 $isDisabled={isDisabled}
+                $type=""
+                $kind=""
                 style={{ cursor: 'default', userSelect: 'none' }}
                 onDragStart={(e) => e.preventDefault()}
             >

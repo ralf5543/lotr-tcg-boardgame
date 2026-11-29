@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import { getKeywordValue } from '../engine/keywords/keywordUtils';
 import { getCalculatedStrength } from '../logic/stats/statCalculator';
 import { getWhileTwilightCostModifier } from '../logic/stats/mechanics/whileModifier';

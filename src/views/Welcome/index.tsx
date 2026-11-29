@@ -5,6 +5,11 @@ import {
 } from '../../account/AccountAuthForm';
 import { googleAuthStartUrl } from '../../account/api';
 import { useAccountSession } from '../../account/useAccountSession';
+import {
+    avatarPathForId,
+    loadSessionProfile,
+    SESSION_PROFILE_UPDATED_EVENT,
+} from '../../session/playerProfile';
 import { OptionsModal } from '../GameBoard/components/OptionsModal';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
@@ -12,6 +17,7 @@ import {
     MatchCreateError,
     prepareGuestLoadout,
 } from '../../decks/startMatch';
+import { prepareBotMatch } from '../../decks/startBotMatch';
 import {
     assignDeckToPlayer,
     getSelectedDeckIds,
@@ -30,6 +36,7 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
+import { stashPendingDevPreset } from '../../game/dev/pendingPreset';
 import * as S from './styles';
 
 type Panel = 'menu' | 'play' | 'host' | 'join' | 'auth';
@@ -65,6 +72,9 @@ export const Welcome: React.FC = () => {
     const [copied, setCopied] = useState(false);
     const [decks, setDecks] = useState<DeckConfig[]>([]);
     const [deckId, setDeckId] = useState('');
+    const [welcomeProfile, setWelcomeProfile] = useState(() =>
+        loadSessionProfile()
+    );
 
     const hostMatchRef = useRef<JoinedMatch | null>(null);
     const guestReadyRef = useRef(false);
@@ -84,10 +94,19 @@ export const Welcome: React.FC = () => {
     };
 
     useEffect(() => {
-        if (account.user && panel === 'auth') {
-            setPanel('menu');
-        }
-    }, [account.user, panel]);
+        const syncWelcomeProfile = () => {
+            setWelcomeProfile(loadSessionProfile());
+        };
+        window.addEventListener(
+            SESSION_PROFILE_UPDATED_EVENT,
+            syncWelcomeProfile
+        );
+        return () =>
+            window.removeEventListener(
+                SESSION_PROFILE_UPDATED_EVENT,
+                syncWelcomeProfile
+            );
+    }, []);
 
     useEffect(() => {
         hostMatchRef.current = hostMatch;
@@ -306,6 +325,46 @@ export const Welcome: React.FC = () => {
         setJoinCode('');
     };
 
+    const openDeckBuilder = () => {
+        goTo('?view=decks');
+    };
+
+    const launchDevBotMatch = async (preset?: string) => {
+        if (busy) return;
+        if (!selectedDeck) {
+            setError(db.errors.startBot);
+            return;
+        }
+        const deckCheck = validateDeck(selectedDeck);
+        if (!deckCheck.ok) {
+            setError(deckCheck.errors[0]?.message || db.errors.startBot);
+            return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            assignDeckToPlayer('0', selectedDeck.id);
+            if (preset) stashPendingDevPreset(preset);
+            const matchID = await prepareBotMatch();
+            goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
+        } catch (err) {
+            console.error(err);
+            setError(
+                err instanceof Error ? err.message : db.errors.startBot
+            );
+            setBusy(false);
+        }
+    };
+
+    const welcomeName =
+        welcomeProfile.name ||
+        account.user?.displayName?.trim() ||
+        account.user?.email?.split('@')[0] ||
+        '';
+    const welcomeAvatar = account.user
+        ? `/${avatarPathForId(String(welcomeProfile.avatarId || account.user.avatarId))}`
+        : null;
+
     const deckField = (
         <S.Field>
             {mt.deckLabel}
@@ -340,44 +399,93 @@ export const Welcome: React.FC = () => {
                     <S.EyeSpark />
                 </S.EyeAura>
             </S.Scene>
+            {panel === 'menu' && account.user && welcomeAvatar && (
+                <S.AccountBanner>
+                    <S.AccountBannerAvatar
+                        src={welcomeAvatar}
+                        alt=""
+                        loading="lazy"
+                    />
+                    <S.AccountBannerText>
+                        {welcome.welcomeBack.replace('{name}', welcomeName)}
+                    </S.AccountBannerText>
+                </S.AccountBanner>
+            )}
             {panel === 'menu' && (
-                <S.Menu aria-label={welcome.menuAria}>
-                    {account.user ? (
+                <S.MenuStack>
+                    <S.Menu aria-label={welcome.menuAria}>
+                        {account.user ? (
+                            <S.MenuButton
+                                type="button"
+                                disabled={account.loading}
+                                onClick={openPlay}
+                            >
+                                {welcome.play}
+                            </S.MenuButton>
+                        ) : (
+                            <>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={account.loading}
+                                    onClick={() => openAuth('login')}
+                                >
+                                    {welcome.login}
+                                </S.MenuButton>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={account.loading}
+                                    onClick={() => openAuth('register')}
+                                >
+                                    {welcome.register}
+                                </S.MenuButton>
+                            </>
+                        )}
                         <S.MenuButton
                             type="button"
-                            disabled={account.loading}
-                            onClick={openPlay}
+                            onClick={() => setOptionsOpen(true)}
                         >
-                            {welcome.play}
+                            {opt.title}
                         </S.MenuButton>
-                    ) : (
-                        <>
-                            <S.MenuButton
-                                type="button"
-                                disabled={account.loading}
-                                onClick={() => openAuth('login')}
-                            >
-                                {welcome.login}
-                            </S.MenuButton>
-                            <S.MenuButton
-                                type="button"
-                                disabled={account.loading}
-                                onClick={() => openAuth('register')}
-                            >
-                                {welcome.register}
-                            </S.MenuButton>
-                        </>
+                        <S.MenuButton type="button" disabled title={welcome.soon}>
+                            {welcome.tutorial}
+                        </S.MenuButton>
+                    </S.Menu>
+                    {import.meta.env.DEV && (
+                        <S.DevPanel>
+                            <S.DevTitle>{welcome.devTools}</S.DevTitle>
+                            <S.ButtonRow>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={openDeckBuilder}
+                                >
+                                    {welcome.devDeckBuilder}
+                                </S.MenuButton>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={busy || !selectedDeck}
+                                    onClick={() => {
+                                        void launchDevBotMatch();
+                                    }}
+                                >
+                                    {welcome.devBotMatch}
+                                </S.MenuButton>
+                                <S.MenuButton
+                                    type="button"
+                                    disabled={busy || !selectedDeck}
+                                    onClick={() => {
+                                        void launchDevBotMatch(
+                                            'ARTIFACT_OVERLAYS'
+                                        );
+                                    }}
+                                >
+                                    {welcome.devArtifactPreset}
+                                </S.MenuButton>
+                            </S.ButtonRow>
+                            {error && <S.ErrorText>{error}</S.ErrorText>}
+                        </S.DevPanel>
                     )}
-                    <S.MenuButton
-                        type="button"
-                        onClick={() => setOptionsOpen(true)}
-                    >
-                        {opt.title}
-                    </S.MenuButton>
-                    <S.MenuButton type="button" disabled title={welcome.soon}>
-                        {welcome.tutorial}
-                    </S.MenuButton>
-                </S.Menu>
+                </S.MenuStack>
             )}
 
             {panel === 'auth' && !account.user && (
@@ -428,6 +536,7 @@ export const Welcome: React.FC = () => {
                                         : undefined
                                 }
                                 onSignedIn={() => {
+                                    setWelcomeProfile(loadSessionProfile());
                                     setPanel('menu');
                                 }}
                                 Field={({ label, children }) => (

@@ -138,6 +138,35 @@ describe('API auth (e-mail + MDP)', () => {
         expect(me2.body).toEqual({ user: null });
     });
 
+    it('PATCH /me met à jour nom et avatar', async () => {
+        const reg = await json('POST', '/api/auth/register', {
+            email: 'profil@example.com',
+            password: UNIT_TEST_PASSWORD,
+            displayName: 'Avant',
+            avatarId: 'frodo',
+        });
+        expect(reg.status).toBe(201);
+        const cookie = cookieFromSetCookie(reg.setCookie);
+
+        const patched = await json('PATCH', '/api/auth/me', {
+            displayName: 'Après',
+            avatarId: 'gandalf',
+        }, cookie);
+        expect(patched.status).toBe(200);
+        expect(patched.body).toMatchObject({
+            user: {
+                email: 'profil@example.com',
+                displayName: 'Après',
+                avatarId: 'gandalf',
+            },
+        });
+
+        const me = await json('GET', '/api/auth/me', undefined, cookie);
+        expect(me.body).toMatchObject({
+            user: { displayName: 'Après', avatarId: 'gandalf' },
+        });
+    });
+
     it('refuse e-mail déjà pris et accepte login', async () => {
         await json('POST', '/api/auth/register', {
             email: 'tom@example.com',

@@ -130,7 +130,7 @@ export const getUnassignedMinions = (G: GameState): CardState[] => {
  */
 export const getCompanionDefenderCapacity = (
     companion: CardState,
-    G: GameState
+    _G: GameState
 ): number => {
     const defenderBonus = getKeywordValue(companion, 'DEFENDER');
     const extraDefender = defenderBonus > 0 ? defenderBonus : 0;

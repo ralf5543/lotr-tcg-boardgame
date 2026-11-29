@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { updateAccountProfile } from '../../../../account/api';
 import { AccountAuthForm } from '../../../../account/AccountAuthForm';
+import { applyAccountToLocalProfile } from '../../../../account/syncLocalProfile';
 import { useAccountSession } from '../../../../account/useAccountSession';
 import {
     enterFullscreen,
@@ -72,41 +74,64 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const [displayNameDraft, setDisplayNameDraft] = useState(
         () => loadSessionProfile().name
     );
+    const [avatarDraft, setAvatarDraft] = useState(
+        () => loadSessionProfile().avatarId
+    );
+    const [profileBusy, setProfileBusy] = useState(false);
+    const [profileNotice, setProfileNotice] = useState<string | null>(null);
+
+    const syncDraftsFromSaved = (profile: SessionProfile) => {
+        setSessionProfile(profile);
+        setDisplayNameDraft(profile.name);
+        setAvatarDraft(profile.avatarId);
+        setProfileNotice(null);
+    };
 
     useEffect(() => {
         if (!account.user) return;
-        const next = loadSessionProfile();
-        setSessionProfile(next);
-        setDisplayNameDraft(next.name);
+        applyAccountToLocalProfile(account.user);
+        syncDraftsFromSaved(loadSessionProfile());
     }, [account.user]);
 
-    const persistSessionProfile = (next: SessionProfile) => {
-        const saved = saveSessionProfile(next);
-        setSessionProfile(saved);
-        return saved;
-    };
-
-    const commitDisplayName = (raw: string = displayNameDraft) => {
-        const saved = persistSessionProfile({
-            ...sessionProfile,
-            name: normalizeDisplayName(raw),
-        });
-        setDisplayNameDraft(saved.name);
-        return saved;
-    };
+    const profileDirty =
+        normalizeDisplayName(displayNameDraft) !== sessionProfile.name ||
+        avatarDraft !== sessionProfile.avatarId;
 
     const closeOptions = () => {
-        commitDisplayName(displayNameDraft);
+        // Fermer sans enregistrer les brouillons.
+        syncDraftsFromSaved(loadSessionProfile());
         onClose();
     };
 
-    const onAvatarPick = (avatarId: SessionAvatarId) => {
-        const saved = persistSessionProfile({
-            ...sessionProfile,
+    const saveProfile = async () => {
+        const next: SessionProfile = {
             name: normalizeDisplayName(displayNameDraft),
-            avatarId,
-        });
-        setDisplayNameDraft(saved.name);
+            avatarId: avatarDraft,
+        };
+        setProfileBusy(true);
+        setProfileNotice(null);
+        try {
+            if (account.user) {
+                const res = await updateAccountProfile({
+                    displayName: next.name,
+                    avatarId: String(next.avatarId),
+                });
+                if (!res.ok) {
+                    setProfileNotice(t.options.account.profileSaveFailed);
+                    return;
+                }
+                applyAccountToLocalProfile(res.user);
+                await account.refresh();
+            } else {
+                saveSessionProfile(next);
+            }
+            syncDraftsFromSaved(loadSessionProfile());
+            setProfileNotice(t.options.account.profileSaved);
+        } catch {
+            setProfileNotice(t.options.account.profileSaveFailed);
+        } finally {
+            setProfileBusy(false);
+        }
     };
 
     useEffect(() => {
@@ -114,12 +139,11 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             if (event.key !== 'Escape') return;
             event.preventDefault();
             event.stopPropagation();
-            commitDisplayName(displayNameDraft);
-            onClose();
+            closeOptions();
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-    }, [displayNameDraft, sessionProfile, onClose]);
+    }, [onClose]);
 
     useEffect(() => {
         const syncFullscreen = () => {
@@ -466,19 +490,15 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                                     .displayNamePlaceholder
                                             }
                                             autoComplete="nickname"
-                                            onChange={(event) =>
+                                            onChange={(event) => {
+                                                setProfileNotice(null);
                                                 setDisplayNameDraft(
                                                     event.target.value.slice(
                                                         0,
                                                         MAX_DISPLAY_NAME_LENGTH
                                                     )
-                                                )
-                                            }
-                                            onBlur={() =>
-                                                commitDisplayName(
-                                                    displayNameDraft
-                                                )
-                                            }
+                                                );
+                                            }}
                                         />
                                     </S.Field>
                                     <S.Field>
@@ -496,8 +516,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         >
                                             {SESSION_AVATARS.map((avatar) => {
                                                 const selected =
-                                                    sessionProfile.avatarId ===
-                                                    avatar.id;
+                                                    avatarDraft === avatar.id;
                                                 return (
                                                     <S.AvatarOption
                                                         key={avatar.id}
@@ -508,11 +527,14 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                                         }
                                                         $selected={selected}
                                                         title={avatar.id}
-                                                        onClick={() =>
-                                                            onAvatarPick(
-                                                                avatar.id
-                                                            )
-                                                        }
+                                                        onClick={() => {
+                                                            setProfileNotice(
+                                                                null
+                                                            );
+                                                            setAvatarDraft(
+                                                                avatar.id as SessionAvatarId
+                                                            );
+                                                        }}
                                                     >
                                                         <S.AvatarImage
                                                             src={`/${avatar.path}`}
@@ -524,6 +546,28 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                             })}
                                         </S.AvatarGrid>
                                     </S.Field>
+                                    {profileDirty && (
+                                        <S.Hint>
+                                            {
+                                                t.options.account
+                                                    .profileUnsavedHint
+                                            }
+                                        </S.Hint>
+                                    )}
+                                    {profileNotice && (
+                                        <S.Hint>{profileNotice}</S.Hint>
+                                    )}
+                                    <S.GhostButton
+                                        type="button"
+                                        disabled={
+                                            profileBusy || !profileDirty
+                                        }
+                                        onClick={() => {
+                                            void saveProfile();
+                                        }}
+                                    >
+                                        {t.options.account.saveProfile}
+                                    </S.GhostButton>
                                 </S.FieldGroup>
                                 <S.AccountList>
                                     <S.AccountItem type="button" disabled>
@@ -608,7 +652,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                             <S.DangerButton
                                 type="button"
                                 onClick={() => {
-                                    commitDisplayName(displayNameDraft);
                                     goToWelcome();
                                 }}
                             >

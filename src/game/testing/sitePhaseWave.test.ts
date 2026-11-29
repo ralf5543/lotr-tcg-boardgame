@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import { getCalculatedStrength } from '../logic/stats/statCalculator';
 import type { Ability } from '../types';
 import { createEngineClient } from './createEngineClient';
@@ -207,7 +207,7 @@ describe('runtime — Ettenmoors / Watch-tower', () => {
             kind: 'SITE' as const,
             type: 'SITE' as const,
             abilities: [ETTENMOORS_ABILITY],
-            actionPhases: ['SKIRMISH'] as const,
+            actionPhases: ['SKIRMISH'],
         };
         const path = Array.from({ length: 9 }, (_, i) =>
             createSite({ id: `path-${i}`, siteNumber: i + 1 })
@@ -279,7 +279,7 @@ describe('runtime — Ettenmoors / Watch-tower', () => {
             kind: 'SITE' as const,
             type: 'SITE' as const,
             abilities: [WATCH_TOWER_ABILITY],
-            actionPhases: ['MANEUVER'] as const,
+            actionPhases: ['MANEUVER'],
         };
         const path = Array.from({ length: 9 }, (_, i) =>
             createSite({ id: `path-${i}`, siteNumber: i + 1 })

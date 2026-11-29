@@ -32,7 +32,8 @@ function cultureTokenTotal(G: GameState): number {
     }
     for (const card of G.battlefield || []) add(card);
     for (const site of G.adventurePath || []) {
-        for (const stacked of site.stackedCards || []) add(stacked);
+        if (!site) continue;
+        for (const stacked of site.stacked || []) add(stacked);
         for (const att of site.attachments || []) add(att);
     }
     return total;

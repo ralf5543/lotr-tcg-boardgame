@@ -54,7 +54,7 @@ describe('Mere of Dead Faces — PLAY_NEXT_SITE', () => {
             kind: 'SITE' as const,
             type: 'SITE' as const,
             abilities: [MERE_ABILITY],
-            actionPhases: ['REGROUP'] as const,
+            actionPhases: ['REGROUP'],
         };
         const oldNext = createSite({
             id: '11S231',
@@ -137,7 +137,7 @@ describe('Mere of Dead Faces — PLAY_NEXT_SITE', () => {
             kind: 'SITE' as const,
             type: 'SITE' as const,
             abilities: [MERE_ABILITY],
-            actionPhases: ['REGROUP'] as const,
+            actionPhases: ['REGROUP'],
         };
         const path = Array.from({ length: 9 }, (_, i) =>
             createSite({ id: `path-${i}`, siteNumber: i + 1 })

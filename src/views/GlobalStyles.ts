@@ -54,7 +54,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   body {
-    font-family: 'DecipherRegular', serif;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
     line-height: 1.2;
   }
 

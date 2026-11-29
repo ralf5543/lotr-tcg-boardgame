@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import { advanceCompany } from '../moves/fellowshipMoves';
 import {
@@ -11,7 +11,7 @@ import {
     beginSiteMoveCharacterWoundsIfNeeded,
 } from '../logic/siteMoveCharacterWounds';
 import { tokenCountOnCard } from '../logic/cultureTokens';
-import type { Ability, GameState, SiteCardState } from '../types';
+import type { Ability, SiteCardState } from '../types';
 import { createEngineClient } from './createEngineClient';
 import {
     createCard,

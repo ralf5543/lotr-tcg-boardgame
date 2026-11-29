@@ -10,7 +10,7 @@ import {
 } from './createGameState';
 
 function possession(
-    overrides: Partial<CardState> & {
+    overrides: Omit<Partial<CardState>, 'attachedTo'> & {
         id: string;
         attachedTo?: string[][];
     }

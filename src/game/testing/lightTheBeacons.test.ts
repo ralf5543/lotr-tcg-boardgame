@@ -63,7 +63,7 @@ describe('Light the Beacons 7R43', () => {
         const merry = realCard('1R302', 'merry');
         const frodo = {
             ...realCard('1C290', 'frodo'),
-            keywords: ['RING-BEARER', 'RING-BOUND'] as const,
+            keywords: ['RING-BEARER', 'RING-BOUND'],
         };
         const G = createGameState({
             fpPlayerId: '0',
@@ -84,7 +84,7 @@ describe('Light the Beacons 7R43', () => {
 
         expect(canPayAbilityCost(G, beacons, ability.cost)).toBe(true);
         expect(payAbilityCost(G, beacons, ability.cost)).toBe(true);
-        expect(gandalf.wounds || gandalf.tokens?.wound || 0).toBeGreaterThanOrEqual(
+        expect(gandalf.wounds || (typeof gandalf.tokens === "object" && gandalf.tokens && "wound" in gandalf.tokens ? gandalf.tokens.wound : 0) || 0).toBeGreaterThanOrEqual(
             3
         );
 
@@ -92,9 +92,9 @@ describe('Light the Beacons 7R43', () => {
         const beforeMerry = getCalculatedStrength(G, merry);
 
         expect(applyAbilityEffect(G, beacons, ability)).toBe(true);
-        expect(G.pendingForcedChoice?.options.length).toBeGreaterThanOrEqual(5);
+        expect(G.pendingForcedChoice?.options?.length).toBeGreaterThanOrEqual(5);
 
-        const gondorIndex = G.pendingForcedChoice!.options.findIndex((o) =>
+        const gondorIndex = G.pendingForcedChoice!.options!.findIndex((o) =>
             /gondor/i.test(o.label)
         );
         expect(gondorIndex).toBeGreaterThanOrEqual(0);
@@ -138,7 +138,7 @@ describe('Light the Beacons 7R43', () => {
         );
         expect(G.players['0']!.hand).toHaveLength(4);
         expect(payAbilityCost(G, beacons, ability.cost)).toBe(true);
-        expect(gandalf.wounds || gandalf.tokens?.wound || 0).toBe(2);
+        expect(gandalf.wounds || (typeof gandalf.tokens === "object" && gandalf.tokens && "wound" in gandalf.tokens ? gandalf.tokens.wound : 0) || 0).toBe(2);
     });
 
     it('événement : coût reporté, Annuler rend la carte et le crépuscule', () => {

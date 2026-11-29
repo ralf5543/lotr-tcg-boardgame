@@ -83,8 +83,14 @@ export function createSite(
         actionPhases?: string[];
     } = {}
 ): SiteCardState {
+    const id = overrides.id ?? 'test-site';
     return {
-        id: 'test-site',
+        instanceId: overrides.instanceId ?? id,
+        culture: 'SHIRE',
+        set: 11,
+        rarity: 'C',
+        isUnique: false,
+        id,
         name: 'Test Site',
         twilightCost: 0,
         gameText: '',
@@ -94,7 +100,7 @@ export function createSite(
         kind: 'SITE',
         type: 'SITE',
         ...overrides,
-    } as SiteCardState;
+    };
 }
 
 export function createBiddingSetupState(): NonNullable<

@@ -366,7 +366,7 @@ export function appendAbilityUsedJournal(
             source.type === 'POSSESSION' ||
             source.type === 'CONDITION' ||
             source.type === 'ARTIFACT' ||
-            source.type === 'THE_ONE_RING');
+            source.type === 'RING');
     if (isAttachedSupport && bearer) {
         const bearerName = displayTitle(bearer);
         if (bearerName) {

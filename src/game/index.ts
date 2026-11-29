@@ -96,9 +96,7 @@ function hasLivingMinionsOnBattlefield(G: GameState): boolean {
 }
 
 /** Phase suivante si l’archerie est ignorée (même règle que fin d’archerie). */
-function phaseAfterSkippedArchery(
-    G: GameState
-): 'startOfAssignment' | 'startOfRegroup' {
+function phaseAfterSkippedArchery(G: GameState) {
     return hasLivingMinionsOnBattlefield(G)
         ? enterPhase('assignment')
         : enterPhase('regroup');
@@ -208,7 +206,7 @@ export const setupGame = (
         botDecks?.[pId as '0' | '1'] ||
         loadAndValidateDeck(pId);
     const profileFor = (pId: string): ProfileSeed | undefined =>
-        setupData?.profiles?.[pId] || botProfiles?.[pId];
+        setupData?.profiles?.[pId] || botProfiles?.[pId as '0' | '1'];
 
     let players: Record<string, PlayerState>;
     let setupStep: NonNullable<GameState['setupState']>['step'];
@@ -301,7 +299,7 @@ export function initStandardRegroup(G: GameState, fpId: string) {
     };
 }
 
-export const LotrGame: Game<GameState> = {
+export const LotrGame = {
     name: 'lotr',
     setup: setupGame,
 
@@ -1429,4 +1427,4 @@ export const LotrGame: Game<GameState> = {
             },
         },
     },
-};
+} as Game<GameState>;

@@ -21,7 +21,6 @@ import { getCalculatedStrength } from '../../logic/stats/statCalculator';
 import { cardMatchesTarget } from '../validations/matchers';
 import {
     abilityOwnerCanSpotCultureTokens,
-    countCultureTokensForPlayer,
     countSpottedCultureTokens,
     placeCultureTokens,
     removeCultureTokensForPlayer,
@@ -633,8 +632,9 @@ function payOption(
                 const target = cards[0];
                 if (!target || !discardCardFromPlay(G, target)) return false;
             } else if (Array.isArray(req.target)) {
-                const target = chosenTargetId
-                    ? findUniqueCardByTargetId(cards, chosenTargetId)
+                const chosenSingleId = normalizeChosenIds(chosenTargetId)[0];
+                const target = chosenSingleId
+                    ? findUniqueCardByTargetId(cards, chosenSingleId)
                     : undefined;
                 if (!target || target.isDead) return false;
                 if (!discardCardFromPlay(G, target)) return false;
@@ -699,8 +699,8 @@ function payOption(
             count,
             from === 'SELF'
                 ? { fromSelf: source }
-                : chosenTargetId
-                  ? { targetId: chosenTargetId }
+                : normalizeChosenIds(chosenTargetId)[0]
+                  ? { targetId: normalizeChosenIds(chosenTargetId)[0] }
                   : undefined
         );
         if (removed < count) return false;

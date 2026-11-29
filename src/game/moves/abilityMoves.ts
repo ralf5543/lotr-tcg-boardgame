@@ -86,7 +86,7 @@ function syncStartOfPhaseAfterAbility(
     const targetPhase = phase
         .replace(/^startOf/, '')
         .replace(/^./, (str) => str.toLowerCase());
-    exitStartOf(events, targetPhase);
+    exitStartOf(events, targetPhase as Parameters<typeof exitStartOf>[1]);
 }
 
 export const activateAbility = (

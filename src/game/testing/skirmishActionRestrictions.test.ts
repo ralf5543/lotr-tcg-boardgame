@@ -5,6 +5,7 @@ import { isSkirmishActionForbidden } from '../logic/skirmishActionRestrictions';
 import {
     createCompanion,
     createGameState,
+    createSite,
     createMinion,
     createCard,
     createPlayerState,
@@ -142,14 +143,14 @@ describe('skirmishActionRestrictions', () => {
     });
 
     it('Cavern Entrance 11S232 : capacités interdites, events OK', () => {
-        const site: SiteCardState = {
+        const site: SiteCardState = createSite({
             id: '11S232',
             name: 'Cavern Entrance',
             twilightCost: 0,
             gameText: 'Skirmish special abilities cannot be used.',
             ownerId: '0',
             abilities: [forbidAllAbilitiesSite],
-        };
+        });
         const G = createGameState({
             path: [site, null, null, null, null, null, null, null, null],
             currentSiteIndex: 0,
@@ -174,7 +175,7 @@ describe('skirmishActionRestrictions', () => {
     });
 
     it('Cavern Entrance 4U355 : events + capacités', () => {
-        const site: SiteCardState = {
+        const site: SiteCardState = createSite({
             id: '4U355',
             name: 'Cavern Entrance',
             twilightCost: 0,
@@ -182,7 +183,7 @@ describe('skirmishActionRestrictions', () => {
                 'Skirmish events may not be played and skirmish special abilities may not be used.',
             ownerId: '0',
             abilities: [forbidAllBothSite],
-        };
+        });
         const G = createGameState({
             path: [site, null, null, null, null, null, null, null, null],
             currentSiteIndex: 0,

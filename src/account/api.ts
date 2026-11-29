@@ -60,6 +60,20 @@ export async function fetchMe(): Promise<AccountUser | null> {
     return res.data.user ?? null;
 }
 
+export async function updateAccountProfile(input: {
+    displayName: string;
+    avatarId: string;
+}): Promise<
+    { ok: true; user: AccountUser } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ user: AccountUser }>('/api/auth/me', {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, user: res.data.user };
+}
+
 export async function registerAccount(input: {
     email: string;
     password: string;

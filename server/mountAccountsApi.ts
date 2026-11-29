@@ -16,15 +16,21 @@ export function mountAccountsApi(app: Application): void {
         console.warn('[accounts] nettoyage sessions échoué', err);
     }
 
-    app.use(
-        koaBody({
-            json: true,
-            jsonLimit: '2mb',
-            multipart: false,
-            urlencoded: true,
-            text: false,
-        })
-    );
+    const apiBody = koaBody({
+        json: true,
+        jsonLimit: '2mb',
+        multipart: false,
+        urlencoded: true,
+        text: false,
+    });
+
+    app.use(async (ctx, next) => {
+        if (ctx.path.startsWith('/api/')) {
+            await apiBody(ctx, next);
+            return;
+        }
+        await next();
+    });
     app.use(attachUserMiddleware());
 
     const authRouter = createAuthRouter();

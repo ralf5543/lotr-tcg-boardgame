@@ -102,7 +102,7 @@ export const canAttachToCharacter = (
     // 1. Vérification DNF des cibles autorisées
     const matchesTarget = cardMatchesTarget(
         targetCard,
-        attachment.attachedTo as string[][]
+        attachment.attachedTo as unknown as string[][]
     );
     if (!matchesTarget) return false;
 

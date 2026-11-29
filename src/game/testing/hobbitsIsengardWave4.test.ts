@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAbilities } from '../../../scripts/convert/parsers';
+import { parseAbilities } from './parseAbilitiesTyped';
 import { getCardById } from '../cardsData';
 import { getKeywordValue } from '../engine/keywords/keywordUtils';
 import { findSkirmishToCancel } from '../engine/abilities/cancelSkirmish';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import {
     collectVisibleAbilities,
     abilityProjectsOnto,
@@ -11,7 +11,6 @@ import {
     createCard,
     createCompanion,
     createGameState,
-    createMinion,
     createPlayerState,
     createSite,
 } from './createGameState';

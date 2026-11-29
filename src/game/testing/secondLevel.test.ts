@@ -4,7 +4,6 @@ import { parseAbilities } from '../../../scripts/convert/parsers';
 import { formatAbilityLabelParts } from '../engine/abilities/collectAbilities';
 import { createEngineClient } from './createEngineClient';
 import {
-    createGameState,
     createPlayerState,
     createSite,
 } from './createGameState';

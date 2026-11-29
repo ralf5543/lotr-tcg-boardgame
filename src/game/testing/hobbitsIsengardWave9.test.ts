@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAbilities } from '../../../scripts/convert/parsers';
+import { parseAbilities } from './parseAbilitiesTyped';
 import { getCardById } from '../cardsData';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import { getCalculatedStrength } from '../logic/stats/statCalculator';

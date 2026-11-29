@@ -21,7 +21,6 @@ import { validateDeck } from '../../decks/validateDeck';
 import { startingCompanionTwilightCost } from '../../decks/validateDeck';
 import {
     type AddTarget,
-    type CatalogCamp,
     type CatalogFilter,
     type CatalogFilterKey,
     campForAddTarget,

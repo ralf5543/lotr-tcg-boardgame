@@ -1,4 +1,10 @@
-import type { Ability, CardKeyword, CardState, GameState } from '../types';
+import type {
+    Ability,
+    CardKeyword,
+    CardState,
+    GameState,
+    SiteCardState,
+} from '../types';
 import { forEachInPlayCard } from '../engine/abilities/resolveCostTarget';
 import { whileConditionHolds } from './stats/mechanics/whileModifier';
 import {
@@ -50,7 +56,7 @@ export function isSiteReplaceForbidden(
                 // (Legacy Ruling 3 — pas besoin d’y être).
                 if (effect.activeOnPath && effect.scope === 'SOURCE_REGION') {
                     const srcNum =
-                        source.siteNumber ??
+                        (source as SiteCardState).siteNumber ??
                         (typeof sourcePathIndex === 'number'
                             ? sourcePathIndex + 1
                             : undefined);
@@ -87,7 +93,7 @@ export function isSiteReplaceForbidden(
         }
     };
 
-    forEachInPlayCard(G, consider);
+    forEachInPlayCard(G, (card) => consider(card));
     (G.path || []).forEach((site, idx) => {
         if (site) consider(site as CardState, idx);
     });

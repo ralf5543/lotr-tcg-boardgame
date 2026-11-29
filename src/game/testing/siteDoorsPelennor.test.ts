@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import { getEffectiveStrength } from '../../utils/cardStats';
 import { getKeywordValue } from '../engine/keywords/keywordUtils';
 import { abilityProjectsOnto } from '../engine/abilities/collectAbilities';

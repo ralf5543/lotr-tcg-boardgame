@@ -11,6 +11,7 @@ import {
 export { SESSION_AVATARS, type SessionAvatarId };
 
 export const SESSION_PROFILE_KEY = 'lotr.sessionProfile';
+export const SESSION_PROFILE_UPDATED_EVENT = 'lotr:session-profile-updated';
 
 export const MAX_DISPLAY_NAME_LENGTH = 24;
 
@@ -32,13 +33,14 @@ type StoredProfile = {
 export function defaultAvatarForSeat(
     playerId: string
 ): SessionAvatarEntry {
-    if (SESSION_AVATARS.length === 0) {
+    const avatars: readonly SessionAvatarEntry[] = SESSION_AVATARS;
+    if (avatars.length === 0) {
         return { id: 'missing', path: 'avatars/missing.png' };
     }
-    if (SESSION_AVATARS.length === 1 || playerId === '0') {
-        return SESSION_AVATARS[0];
+    if (avatars.length === 1 || playerId === '0') {
+        return avatars[0];
     }
-    return SESSION_AVATARS[1] ?? SESSION_AVATARS[0];
+    return avatars[1] ?? avatars[0];
 }
 
 export function avatarPathForId(avatarId: string): string {
@@ -91,6 +93,9 @@ export function saveSessionProfile(profile: SessionProfile): SessionProfile {
         } catch {
             /* quota / mode privé */
         }
+    }
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(SESSION_PROFILE_UPDATED_EVENT));
     }
     return next;
 }

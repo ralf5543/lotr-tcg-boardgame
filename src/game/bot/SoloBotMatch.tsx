@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Client } from 'boardgame.io/client';
 import { LotrGame } from '../index';
-import { GameBoard } from '../../views/GameBoard';
+import { GameBoard, type GameBoardProps } from '../../views/GameBoard';
 import type { ChatLike } from '../chat/playerChat';
 import { enumerateBotMoves } from './enumerateBotMoves';
 import { isBotToAct, pendingNamedActor } from './isBotToAct';
@@ -186,8 +186,11 @@ export function SoloBotMatch({ matchID }: { matchID: string }) {
 
     return (
         <GameBoard
-            {...state}
-            moves={client.moves}
+            {...(state as unknown as Omit<
+                GameBoardProps,
+                'moves' | 'events' | 'log' | 'chatMessages'
+            >)}
+            moves={client.moves as unknown as GameBoardProps['moves']}
             events={client.events}
             playerID={HUMAN_ID}
             matchID={matchID}
@@ -195,9 +198,9 @@ export function SoloBotMatch({ matchID }: { matchID: string }) {
             reset={client.reset}
             undo={client.undo}
             redo={client.redo}
-            log={client.log}
+            log={client.log ?? []}
             sendChatMessage={sendChatMessage}
-            chatMessages={localChat}
+            chatMessages={localChat as unknown as GameBoardProps['chatMessages']}
         />
     );
 }

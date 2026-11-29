@@ -120,13 +120,15 @@ export const assignMinion = (
         resolveWhenAssigned(G, minionCard as CardState, 'FREE_PEOPLE');
         resolveWhenFpAssignsTo(
             G,
-            (compCard.card || compCard) as CardState,
+            ((compCard as { card?: CardState }).card || compCard) as CardState,
             minionCard as CardState
         );
     }
 
-    const compCardState = compCard.card || compCard;
-    const minionCardState = minionCard?.card || minionCard;
+    const compCardState =
+        (compCard as { card?: CardState }).card || compCard;
+    const minionCardState =
+        (minionCard as { card?: CardState } | undefined)?.card || minionCard;
 
     const compName = compCardState
         ? getCardText(compCardState, 'fr').title || 'le compagnon'

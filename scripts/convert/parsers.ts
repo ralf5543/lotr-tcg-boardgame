@@ -5,6 +5,7 @@ import {
     VALID_TARGET_TYPES,
     VALID_CULTURES,
 } from './constants.ts';
+import type { AbilityEffect } from '../../src/game/types.ts';
 
 /**
  * Nettoie et supprime les guillemets/apostrophes environnants d'une chaîne de texte.
@@ -513,7 +514,7 @@ export function parseKeywords(
     text?: string,
     titleVO?: string,
     type?: string,
-    isRingbearer?: boolean
+    _isRingbearer?: boolean
 ): string[] | undefined {
     const keywords: string[] = [];
 
@@ -701,7 +702,7 @@ export function parseAttachedTo(
         const keywords: string[] = [];
         segment = segment.replace(
             /<(symbol|keyword)>(.*?)<\/\1>/gi,
-            (_, tag, content) => {
+            (_, _tag, content) => {
                 if (content) {
                     const clean = content
                         .replace(
@@ -1060,12 +1061,11 @@ const FILTER_ALIASES: Record<string, string> = {
     TRACKERS: 'TRACKER',
     MOUNTS: 'MOUNT',
     ORCS: 'ORC',
-    DWARVES: 'DWARF',
-    ELVES: 'ELF',
-    HOBBITS: 'HOBBIT',
     BESIEGERS: 'BESIEGER',
 };
 
+
+type AddTempStatEffect = Extract<AbilityEffect, { type: 'ADD_TEMP_STAT' }>;
 function normalizeFilterToken(raw: string): string {
     // Garder `_` (FREE_PEOPLES injecté depuis « Free Peoples »).
     const upper = raw.replace(/[^a-zA-ZÀ-ÿÛû_-]/g, '').toUpperCase();
@@ -1790,7 +1790,7 @@ function parseMakeTargetAndEffects(
         ) {
             return undefined;
         }
-        statEffect.bearingBonus = {
+        (statEffect as AddTempStatEffect).bearingBonus = {
             value: bearing.value,
             attachment: bearing.attachment,
         };
@@ -1811,7 +1811,7 @@ function parseMakeTargetAndEffects(
         ) {
             return undefined;
         }
-        statEffect.valueIfInitiative = initiative.value;
+        (statEffect as AddTempStatEffect).valueIfInitiative = initiative.value;
     }
 
     if (skirmishing) {
@@ -1829,7 +1829,7 @@ function parseMakeTargetAndEffects(
         ) {
             return undefined;
         }
-        statEffect.valueIfSkirmishing = {
+        (statEffect as AddTempStatEffect).valueIfSkirmishing = {
             value: skirmishing.value,
             match: skirmishing.match,
         };
@@ -1850,7 +1850,7 @@ function parseMakeTargetAndEffects(
         ) {
             return undefined;
         }
-        statEffect.valueIfFewerCardsInHand = {
+        (statEffect as AddTempStatEffect).valueIfFewerCardsInHand = {
             fewerThan: fewerHand.fewerThan,
             value: fewerHand.value,
         };
@@ -15753,7 +15753,7 @@ export function parseAbilities(
             const only = effects[0];
             if (!only || only.type !== 'ADD_TEMP_STAT') return;
             if (limit !== undefined) {
-                only.limit = limit;
+                (only as AddTempStatEffect).limit = limit;
             }
 
             const clause =
@@ -15809,7 +15809,7 @@ export function parseAbilities(
             const only = parsedMake.effects[0];
             if (!only || only.type !== 'ADD_TEMP_STAT') return;
             if (limit !== undefined) {
-                only.limit = limit;
+                (only as AddTempStatEffect).limit = limit;
             }
 
             const clause =
@@ -16323,7 +16323,7 @@ export function parseAbilities(
                 const only = parsedMake.effects[0];
                 if (!only || only.type !== 'ADD_TEMP_STAT') return;
                 if (limit !== undefined) {
-                    only.limit = limit;
+                    (only as AddTempStatEffect).limit = limit;
                 }
 
                 const source =
@@ -16401,7 +16401,7 @@ export function parseAbilities(
             const only = parsedMake.effects[0];
             if (!only || only.type !== 'ADD_TEMP_STAT') return;
             if (limit !== undefined) {
-                only.limit = limit;
+                (only as AddTempStatEffect).limit = limit;
             }
             if (!Array.isArray(parsedMake.target)) return;
 
@@ -16465,7 +16465,7 @@ export function parseAbilities(
             const only = parsedMake.effects[0];
             if (!only || only.type !== 'ADD_TEMP_STAT') return;
             if (limit !== undefined) {
-                only.limit = limit;
+                (only as AddTempStatEffect).limit = limit;
             }
 
             const source =

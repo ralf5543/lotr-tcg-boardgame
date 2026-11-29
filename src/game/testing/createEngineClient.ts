@@ -85,10 +85,10 @@ export function createEngineClient(options: EngineClientOptions = {}) {
 
     return {
         get client() {
-            return clients[currentPlayerID];
+            return clients[currentPlayerID as '0' | '1'];
         },
         get moves() {
-            return clients[currentPlayerID].moves;
+            return clients[currentPlayerID as '0' | '1'].moves;
         },
         updatePlayerID: (id: string) => {
             currentPlayerID = id;

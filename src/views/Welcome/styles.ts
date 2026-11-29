@@ -19,6 +19,45 @@ export const Root = styled.div`
     color: #e8e6e1;
 `;
 
+
+export const AccountBanner = styled.div`
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    z-index: 1;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid rgba(232, 230, 225, 0.22);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    max-width: min(88vw, 460px);
+`;
+
+export const AccountBannerAvatar = styled.img`
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(226, 192, 68, 0.45);
+    background: rgba(0, 0, 0, 0.35);
+    flex: 0 0 auto;
+`;
+
+export const AccountBannerText = styled.p`
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    color: rgba(232, 230, 225, 0.92);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+`;
+
 /**
  * Cadre = zone réellement peinte par le fond (`auto 100%` + centré).
  * Les calques décoratifs (feuillage…) s’ancrent ici en % — ils suivent
@@ -364,6 +403,15 @@ export const Menu = styled.nav`
     min-width: min(320px, 86vw);
 `;
 
+export const MenuStack = styled.div`
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+`;
+
 export const MenuButton = styled.button`
     appearance: none;
     border: 1px solid rgba(232, 230, 225, 0.28);
@@ -408,6 +456,22 @@ const panelChrome = `
 /** Panneau fonctionnel Créer / Rejoindre — chrome provisoire. */
 export const Panel = styled.div`
     ${panelChrome}
+`;
+
+export const DevPanel = styled.div`
+    ${panelChrome}
+    min-width: min(320px, 86vw);
+    max-width: 420px;
+    padding-block: 18px;
+`;
+
+export const DevTitle = styled.h3`
+    margin: 0;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
 `;
 
 export const PanelForm = styled.form`

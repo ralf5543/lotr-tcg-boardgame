@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSiteAbilities } from '../../../scripts/convert/parsers';
+import { parseSiteAbilities } from './parseAbilitiesTyped';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import {
     abilityHasLegalEffectTarget,

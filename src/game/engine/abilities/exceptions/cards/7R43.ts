@@ -1,4 +1,4 @@
-import type { Ability, AbilityEffect, CardCulture } from '../../../types';
+import type { Ability, AbilityEffect, CardCulture } from '../../../../types';
 import type { CardException } from '../types';
 
 /** Cultures jouables (sauf Gandalf) pour le choix « one culture ». */
