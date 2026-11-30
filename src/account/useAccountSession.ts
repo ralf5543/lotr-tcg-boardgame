@@ -5,6 +5,8 @@ import {
     loginAccount,
     logoutAccount,
     registerAccount,
+    resendVerificationEmail,
+    verifyEmailAccount,
     type AccountUser,
     type AuthProviders,
 } from './api';
@@ -22,7 +24,26 @@ export type AccountSession = {
         email: string,
         password: string,
         displayName?: string
+    ) => Promise<
+        | { ok: true; needsVerification?: false }
+        | {
+              ok: true;
+              needsVerification: true;
+              email: string;
+              devCode?: string;
+          }
+        | { ok: false; error: string }
+    >;
+    verifyEmail: (
+        email: string,
+        code: string
     ) => Promise<{ ok: true } | { ok: false; error: string }>;
+    resendVerification: (
+        email: string
+    ) => Promise<
+        | { ok: true; email: string; devCode?: string }
+        | { ok: false; error: string }
+    >;
     logout: () => Promise<void>;
 };
 
@@ -82,12 +103,32 @@ export function useAccountSession(): AccountSession {
                 displayName,
             });
             if (!res.ok) return res;
+            if (res.needsVerification) {
+                return {
+                    ok: true as const,
+                    needsVerification: true as const,
+                    email: res.email,
+                    ...(res.devCode ? { devCode: res.devCode } : {}),
+                };
+            }
             applyAccountToLocalProfile(res.user);
             setUser(res.user);
-            return { ok: true as const };
+            return { ok: true as const, needsVerification: false as const };
         },
         []
     );
+
+    const verifyEmail = useCallback(async (email: string, code: string) => {
+        const res = await verifyEmailAccount({ email, code });
+        if (!res.ok) return res;
+        applyAccountToLocalProfile(res.user);
+        setUser(res.user);
+        return { ok: true as const };
+    }, []);
+
+    const resendVerification = useCallback(async (email: string) => {
+        return resendVerificationEmail({ email });
+    }, []);
 
     const logout = useCallback(async () => {
         await logoutAccount();
@@ -106,6 +147,8 @@ export function useAccountSession(): AccountSession {
         refresh,
         login,
         register,
+        verifyEmail,
+        resendVerification,
         logout,
     };
 }

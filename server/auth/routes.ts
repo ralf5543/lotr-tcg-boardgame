@@ -42,6 +42,45 @@ import {
     OAUTH_STATE_COOKIE,
     setOAuthStateCookie,
 } from './google';
+import { isMailDevFallback, sendVerificationEmail } from './mail';
+import {
+    codesMatch,
+    deletePending,
+    findPendingByEmail,
+    generateVerificationCode,
+    pendingIsExpired,
+    pendingResendAllowed,
+    refreshPendingCode,
+    upsertPendingRegistration,
+} from './pending';
+
+async function sendCodeOrFail(
+    c: KoaCtx,
+    email: string,
+    code: string
+): Promise<boolean> {
+    try {
+        await sendVerificationEmail(email, code);
+        return true;
+    } catch (err) {
+        const msg = err instanceof Error ? err.message : 'MAIL_SEND_FAILED';
+        c.status = msg === 'MAIL_NOT_CONFIGURED' ? 503 : 502;
+        c.body = { error: msg };
+        return false;
+    }
+}
+
+function verificationResponse(email: string, code: string) {
+    const body: {
+        needsVerification: true;
+        email: string;
+        devCode?: string;
+    } = { needsVerification: true, email };
+    if (isMailDevFallback()) {
+        body.devCode = code;
+    }
+    return body;
+}
 
 export function createAuthRouter(): Router {
     const router = new Router({ prefix: '/api/auth' });
@@ -51,6 +90,7 @@ export function createAuthRouter(): Router {
         ctx.body = { google: isGoogleAuthEnabled() };
     });
 
+    /** Démarre l’inscription : pending + mail, pas de session. */
     router.post('/register', async (ctx) => {
         const c = ctx as KoaCtx;
         const body = readBody(c);
@@ -76,6 +116,13 @@ export function createAuthRouter(): Router {
             return;
         }
 
+        const existingPending = findPendingByEmail(db, email);
+        if (existingPending && !pendingResendAllowed(existingPending)) {
+            c.status = 429;
+            c.body = { error: 'RATE_LIMITED' };
+            return;
+        }
+
         const passwordHash = await hashPassword(password);
         const displayName =
             typeof body.displayName === 'string'
@@ -85,17 +132,109 @@ export function createAuthRouter(): Router {
                   : '';
         const avatarId =
             typeof body.avatarId === 'string' ? body.avatarId : '';
+        const code = generateVerificationCode();
 
-        const user = createUserWithPassword(db, {
+        upsertPendingRegistration(db, {
             email,
             passwordHash,
             displayName,
             avatarId,
+            code,
         });
+
+        if (!(await sendCodeOrFail(c, email, code))) {
+            deletePending(db, email);
+            return;
+        }
+
+        c.status = 201;
+        c.body = verificationResponse(email, code);
+    });
+
+    router.post('/verify-email', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const body = readBody(c);
+        const email = normalizeEmail(body.email);
+        const code =
+            typeof body.code === 'string' ? body.code.trim() : '';
+        if (!email || !/^\d{6}$/.test(code)) {
+            c.status = 400;
+            c.body = { error: 'INVALID_CODE' };
+            return;
+        }
+
+        const db = getDb();
+        if (findUserByEmail(db, email)) {
+            c.status = 409;
+            c.body = { error: 'EMAIL_TAKEN' };
+            return;
+        }
+
+        const pending = findPendingByEmail(db, email);
+        if (!pending || pendingIsExpired(pending)) {
+            if (pending) deletePending(db, email);
+            c.status = 400;
+            c.body = { error: 'CODE_EXPIRED' };
+            return;
+        }
+        if (!codesMatch(code, pending.code_hash)) {
+            c.status = 400;
+            c.body = { error: 'INVALID_CODE' };
+            return;
+        }
+
+        const user = createUserWithPassword(db, {
+            email: pending.email,
+            passwordHash: pending.password_hash,
+            displayName: pending.display_name,
+            avatarId: pending.avatar_id,
+        });
+        deletePending(db, email);
+
         const { token, expiresAt } = createSession(db, user.id);
         setSessionCookie(c, token, expiresAt);
         c.status = 201;
         c.body = { user: toPublicUser(user) };
+    });
+
+    router.post('/resend-verification', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const body = readBody(c);
+        const email = normalizeEmail(body.email);
+        if (!email) {
+            c.status = 400;
+            c.body = { error: 'INVALID_EMAIL' };
+            return;
+        }
+
+        const db = getDb();
+        if (findUserByEmail(db, email)) {
+            c.status = 409;
+            c.body = { error: 'EMAIL_TAKEN' };
+            return;
+        }
+
+        const pending = findPendingByEmail(db, email);
+        if (!pending) {
+            c.status = 404;
+            c.body = { error: 'PENDING_NOT_FOUND' };
+            return;
+        }
+        if (!pendingResendAllowed(pending)) {
+            c.status = 429;
+            c.body = { error: 'RATE_LIMITED' };
+            return;
+        }
+
+        const code = generateVerificationCode();
+        refreshPendingCode(db, email, code);
+
+        if (!(await sendCodeOrFail(c, email, code))) {
+            return;
+        }
+
+        c.status = 200;
+        c.body = verificationResponse(email, code);
     });
 
     router.post('/login', async (ctx) => {
@@ -121,6 +260,11 @@ export function createAuthRouter(): Router {
         if (!ok) {
             c.status = 401;
             c.body = { error: 'INVALID_CREDENTIALS' };
+            return;
+        }
+        if (!user.email_verified) {
+            c.status = 403;
+            c.body = { error: 'EMAIL_NOT_VERIFIED' };
             return;
         }
 

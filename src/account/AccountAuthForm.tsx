@@ -129,27 +129,62 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
     const [showPassword, setShowPassword] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+    const [verifyCode, setVerifyCode] = useState('');
+    const [devCodeHint, setDevCodeHint] = useState<string | null>(null);
+    const [resendNotice, setResendNotice] = useState<string | null>(null);
 
     useEffect(() => {
         setMode(initialMode);
         setError(null);
+        setPendingEmail(null);
+        setVerifyCode('');
+        setDevCodeHint(null);
+        setResendNotice(null);
     }, [initialMode]);
 
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         setBusy(true);
         setError(null);
+        setResendNotice(null);
         try {
-            const res =
-                mode === 'login'
-                    ? await session.login(email.trim(), password)
-                    : await session.register(
-                          email.trim(),
-                          password,
-                          displayName.trim() || undefined
-                      );
+            if (pendingEmail) {
+                const res = await session.verifyEmail(
+                    pendingEmail,
+                    verifyCode.trim()
+                );
+                if (!res.ok) {
+                    setError(formatAuthError(res.error, copy.errors));
+                    return;
+                }
+                onSignedIn?.();
+                return;
+            }
+
+            if (mode === 'login') {
+                const res = await session.login(email.trim(), password);
+                if (!res.ok) {
+                    setError(formatAuthError(res.error, copy.errors));
+                    return;
+                }
+                onSignedIn?.();
+                return;
+            }
+
+            const res = await session.register(
+                email.trim(),
+                password,
+                displayName.trim() || undefined
+            );
             if (!res.ok) {
                 setError(formatAuthError(res.error, copy.errors));
+                return;
+            }
+            if (res.needsVerification) {
+                setPendingEmail(res.email);
+                setVerifyCode('');
+                setDevCodeHint(res.devCode ?? null);
                 return;
             }
             onSignedIn?.();
@@ -159,6 +194,95 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
             setBusy(false);
         }
     };
+
+    const resend = async () => {
+        if (!pendingEmail) return;
+        setBusy(true);
+        setError(null);
+        setResendNotice(null);
+        try {
+            const res = await session.resendVerification(pendingEmail);
+            if (!res.ok) {
+                setError(formatAuthError(res.error, copy.errors));
+                return;
+            }
+            setDevCodeHint(res.devCode ?? null);
+            setResendNotice(copy.resendSent);
+        } catch {
+            setError(copy.errors.NETWORK);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (pendingEmail) {
+        return (
+            <form
+                onSubmit={(event) => {
+                    void submit(event);
+                }}
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                    width: '100%',
+                }}
+            >
+                {Hint ? (
+                    <Hint>
+                        {copy.verifyHint.replace('{email}', pendingEmail)}
+                    </Hint>
+                ) : null}
+                {Hint && import.meta.env.DEV && devCodeHint ? (
+                    <Hint>{`DEV: ${devCodeHint}`}</Hint>
+                ) : null}
+                {Hint && resendNotice ? <Hint>{resendNotice}</Hint> : null}
+                <Field label={copy.verifyCode}>
+                    <TextInput
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]{6}"
+                        maxLength={6}
+                        autoComplete="one-time-code"
+                        value={verifyCode}
+                        required
+                        disabled={busy}
+                        onChange={(event) =>
+                            setVerifyCode(
+                                event.target.value.replace(/\D/g, '').slice(0, 6)
+                            )
+                        }
+                    />
+                </Field>
+                {error && <ErrorText>{error}</ErrorText>}
+                <PrimaryButton type="submit" disabled={busy}>
+                    {copy.verifySubmit}
+                </PrimaryButton>
+                <SecondaryButton
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                        void resend();
+                    }}
+                >
+                    {copy.resendCode}
+                </SecondaryButton>
+                <SecondaryButton
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                        setPendingEmail(null);
+                        setVerifyCode('');
+                        setDevCodeHint(null);
+                        setResendNotice(null);
+                        setError(null);
+                    }}
+                >
+                    {copy.verifyBack}
+                </SecondaryButton>
+            </form>
+        );
+    }
 
     return (
         <form

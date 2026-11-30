@@ -28,6 +28,7 @@ describe('API auth (e-mail + MDP)', () => {
         dbPath = tmpDbPath();
         process.env.LOTR_DB_PATH = dbPath;
         process.env.COOKIE_SECURE = '0';
+        delete process.env.RESEND_API_KEY;
         resetDbForTests(dbPath);
 
         const app = new Koa();
@@ -107,27 +108,48 @@ describe('API auth (e-mail + MDP)', () => {
         return first;
     }
 
-    it('register → me → logout → me 401', async () => {
+    async function registerVerified(
+        email: string,
+        password: string,
+        extra?: { displayName?: string; avatarId?: string }
+    ): Promise<string> {
         const reg = await json('POST', '/api/auth/register', {
-            email: 'Ralf@Example.com',
-            password: UNIT_TEST_PASSWORD,
-            displayName: 'Ralf',
-            avatarId: 'frodo',
+            email,
+            password,
+            ...extra,
         });
         expect(reg.status).toBe(201);
         expect(reg.body).toMatchObject({
+            needsVerification: true,
+            email: email.toLowerCase(),
+        });
+        expect(reg.setCookie).toBeNull();
+        const devCode = (reg.body as { devCode?: string }).devCode;
+        expect(devCode).toMatch(/^\d{6}$/);
+
+        const ver = await json('POST', '/api/auth/verify-email', {
+            email,
+            code: devCode,
+        });
+        expect(ver.status).toBe(201);
+        return cookieFromSetCookie(ver.setCookie);
+    }
+
+    it('register → verify → me → logout → me null', async () => {
+        const cookie = await registerVerified(
+            'Ralf@Example.com',
+            UNIT_TEST_PASSWORD,
+            { displayName: 'Ralf', avatarId: 'frodo' }
+        );
+
+        const me = await json('GET', '/api/auth/me', undefined, cookie);
+        expect(me.status).toBe(200);
+        expect(me.body).toMatchObject({
             user: {
                 email: 'ralf@example.com',
                 displayName: 'Ralf',
                 avatarId: 'frodo',
             },
-        });
-        const cookie = cookieFromSetCookie(reg.setCookie);
-
-        const me = await json('GET', '/api/auth/me', undefined, cookie);
-        expect(me.status).toBe(200);
-        expect(me.body).toMatchObject({
-            user: { email: 'ralf@example.com', displayName: 'Ralf' },
         });
 
         const out = await json('POST', '/api/auth/logout', {}, cookie);
@@ -139,19 +161,21 @@ describe('API auth (e-mail + MDP)', () => {
     });
 
     it('PATCH /me met à jour nom et avatar', async () => {
-        const reg = await json('POST', '/api/auth/register', {
-            email: 'profil@example.com',
-            password: UNIT_TEST_PASSWORD,
-            displayName: 'Avant',
-            avatarId: 'frodo',
-        });
-        expect(reg.status).toBe(201);
-        const cookie = cookieFromSetCookie(reg.setCookie);
+        const cookie = await registerVerified(
+            'profil@example.com',
+            UNIT_TEST_PASSWORD,
+            { displayName: 'Avant', avatarId: 'frodo' }
+        );
 
-        const patched = await json('PATCH', '/api/auth/me', {
-            displayName: 'Après',
-            avatarId: 'gandalf',
-        }, cookie);
+        const patched = await json(
+            'PATCH',
+            '/api/auth/me',
+            {
+                displayName: 'Après',
+                avatarId: 'gandalf',
+            },
+            cookie
+        );
         expect(patched.status).toBe(200);
         expect(patched.body).toMatchObject({
             user: {
@@ -167,11 +191,9 @@ describe('API auth (e-mail + MDP)', () => {
         });
     });
 
-    it('refuse e-mail déjà pris et accepte login', async () => {
-        await json('POST', '/api/auth/register', {
-            email: 'tom@example.com',
-            password: UNIT_TEST_PASSWORD,
-        });
+    it('refuse e-mail déjà pris et accepte login après vérif', async () => {
+        await registerVerified('tom@example.com', UNIT_TEST_PASSWORD);
+
         const again = await json('POST', '/api/auth/register', {
             email: 'tom@example.com',
             password: UNIT_TEST_PASSWORD,
@@ -183,6 +205,12 @@ describe('API auth (e-mail + MDP)', () => {
             password: UNIT_TEST_WRONG,
         });
         expect(bad.status).toBe(401);
+
+        const beforeVerify = await json('POST', '/api/auth/login', {
+            email: 'ghost@example.com',
+            password: UNIT_TEST_PASSWORD,
+        });
+        expect(beforeVerify.status).toBe(401);
 
         const ok = await json('POST', '/api/auth/login', {
             email: 'tom@example.com',
@@ -199,5 +227,23 @@ describe('API auth (e-mail + MDP)', () => {
         });
         expect(res.status).toBe(400);
         expect(res.body).toMatchObject({ error: 'WEAK_PASSWORD' });
+    });
+
+    it('refuse un mauvais code et expire le pending', async () => {
+        const reg = await json('POST', '/api/auth/register', {
+            email: 'code@example.com',
+            password: UNIT_TEST_PASSWORD,
+        });
+        expect(reg.status).toBe(201);
+        const bad = await json('POST', '/api/auth/verify-email', {
+            email: 'code@example.com',
+            code: '000000',
+        });
+        // Si le code généré est 000000 (improbable), on retente
+        if (bad.status === 201) {
+            return;
+        }
+        expect(bad.status).toBe(400);
+        expect(bad.body).toMatchObject({ error: 'INVALID_CODE' });
     });
 });

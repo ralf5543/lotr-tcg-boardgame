@@ -8,6 +8,8 @@ export type UserRow = {
     google_id: string | null;
     display_name: string;
     avatar_id: string;
+    /** 1 = vérifié (Google / comptes legacy / après code). */
+    email_verified: number;
     created_at: string;
     updated_at: string;
 };
@@ -74,8 +76,8 @@ export function createUserWithPassword(
 
     db.prepare(
         `INSERT INTO users
-            (id, email, password_hash, google_id, display_name, avatar_id, created_at, updated_at)
-         VALUES (?, ?, ?, NULL, ?, ?, ?, ?)`
+            (id, email, password_hash, google_id, display_name, avatar_id, email_verified, created_at, updated_at)
+         VALUES (?, ?, ?, NULL, ?, ?, 1, ?, ?)`
     ).run(
         id,
         input.email,
@@ -107,8 +109,8 @@ export function createUserWithGoogle(
 
     db.prepare(
         `INSERT INTO users
-            (id, email, password_hash, google_id, display_name, avatar_id, created_at, updated_at)
-         VALUES (?, ?, NULL, ?, ?, ?, ?, ?)`
+            (id, email, password_hash, google_id, display_name, avatar_id, email_verified, created_at, updated_at)
+         VALUES (?, ?, NULL, ?, ?, ?, 1, ?, ?)`
     ).run(
         id,
         input.email,

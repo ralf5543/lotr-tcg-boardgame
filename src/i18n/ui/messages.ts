@@ -67,6 +67,12 @@ export type UiMessages = {
             switchToLogin: string;
             switchToRegister: string;
             loginRequired: string;
+            verifyHint: string;
+            verifyCode: string;
+            verifySubmit: string;
+            resendCode: string;
+            resendSent: string;
+            verifyBack: string;
             displayName: string;
             displayNameHint: string;
             displayNamePlaceholder: string;
@@ -87,6 +93,13 @@ export type UiMessages = {
                 WEAK_PASSWORD: string;
                 EMAIL_TAKEN: string;
                 INVALID_CREDENTIALS: string;
+                EMAIL_NOT_VERIFIED: string;
+                INVALID_CODE: string;
+                CODE_EXPIRED: string;
+                RATE_LIMITED: string;
+                PENDING_NOT_FOUND: string;
+                MAIL_NOT_CONFIGURED: string;
+                MAIL_SEND_FAILED: string;
                 GOOGLE_AUTH_FAILED: string;
                 NETWORK: string;
                 API_UNAVAILABLE: string;
@@ -207,6 +220,13 @@ const fr: UiBase = {
             switchToLogin: 'Déjà un compte ? Se connecter',
             switchToRegister: 'Pas encore de compte ? S’inscrire',
             loginRequired: 'Connectez-vous pour créer ou rejoindre une partie.',
+            verifyHint:
+                'Un code a été envoyé à {email}. Saisissez-le pour finaliser l’inscription.',
+            verifyCode: 'Code de vérification',
+            verifySubmit: 'Valider le code',
+            resendCode: 'Renvoyer le code',
+            resendSent: 'Un nouveau code a été envoyé.',
+            verifyBack: 'Retour',
             displayName: 'Nom affiché',
             displayNameHint: 'Visible en partie (journal, bandeau…)',
             displayNamePlaceholder: 'Votre nom',
@@ -228,6 +248,18 @@ const fr: UiBase = {
                     'Mot de passe trop faible (8 caractères minimum).',
                 EMAIL_TAKEN: 'Un compte existe déjà avec cet e-mail.',
                 INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
+                EMAIL_NOT_VERIFIED:
+                    'Validez d’abord le code reçu par e-mail.',
+                INVALID_CODE: 'Code incorrect.',
+                CODE_EXPIRED:
+                    'Code expiré — renvoyez un code ou recommencez l’inscription.',
+                RATE_LIMITED: 'Patientez une minute avant de renvoyer un code.',
+                PENDING_NOT_FOUND:
+                    'Aucune inscription en cours pour cet e-mail.',
+                MAIL_NOT_CONFIGURED:
+                    'Envoi d’e-mail non configuré sur le serveur.',
+                MAIL_SEND_FAILED:
+                    'Impossible d’envoyer l’e-mail. Réessayez plus tard.',
                 GOOGLE_AUTH_FAILED: 'Connexion Google impossible.',
                 NETWORK: 'Serveur injoignable. Réessayez.',
                 API_UNAVAILABLE:
@@ -349,6 +381,13 @@ const en: UiBase = {
             switchToLogin: 'Already have an account? Sign in',
             switchToRegister: 'No account yet? Register',
             loginRequired: 'Sign in to create or join a match.',
+            verifyHint:
+                'A code was sent to {email}. Enter it to finish creating your account.',
+            verifyCode: 'Verification code',
+            verifySubmit: 'Confirm code',
+            resendCode: 'Resend code',
+            resendSent: 'A new code has been sent.',
+            verifyBack: 'Back',
             displayName: 'Display name',
             displayNameHint: 'Shown in-game (log, banner…)',
             displayNamePlaceholder: 'Your name',
@@ -369,6 +408,17 @@ const en: UiBase = {
                 WEAK_PASSWORD: 'Password too weak (at least 8 characters).',
                 EMAIL_TAKEN: 'An account already exists with this email.',
                 INVALID_CREDENTIALS: 'Incorrect email or password.',
+                EMAIL_NOT_VERIFIED:
+                    'Confirm the code from your email first.',
+                INVALID_CODE: 'Incorrect code.',
+                CODE_EXPIRED:
+                    'Code expired — resend a code or start registration again.',
+                RATE_LIMITED: 'Wait one minute before requesting another code.',
+                PENDING_NOT_FOUND: 'No pending registration for this email.',
+                MAIL_NOT_CONFIGURED:
+                    'Email sending is not configured on the server.',
+                MAIL_SEND_FAILED:
+                    'Could not send the email. Try again later.',
                 GOOGLE_AUTH_FAILED: 'Google sign-in failed.',
                 NETWORK: 'Server unreachable. Try again.',
                 API_UNAVAILABLE:
@@ -492,6 +542,13 @@ const de: UiBase = {
             switchToRegister: 'Noch kein Konto? Registrieren',
             loginRequired:
                 'Melde dich an, um eine Partie zu erstellen oder beizutreten.',
+            verifyHint:
+                'Ein Code wurde an {email} gesendet. Gib ihn ein, um die Registrierung abzuschließen.',
+            verifyCode: 'Bestätigungscode',
+            verifySubmit: 'Code bestätigen',
+            resendCode: 'Code erneut senden',
+            resendSent: 'Ein neuer Code wurde gesendet.',
+            verifyBack: 'Zurück',
             displayName: 'Anzeigename',
             displayNameHint: 'Im Spiel sichtbar (Log, Banner…)',
             displayNamePlaceholder: 'Dein Name',
@@ -512,6 +569,19 @@ const de: UiBase = {
                 WEAK_PASSWORD: 'Passwort zu schwach (mindestens 8 Zeichen).',
                 EMAIL_TAKEN: 'Mit dieser E-Mail existiert bereits ein Konto.',
                 INVALID_CREDENTIALS: 'E-Mail oder Passwort falsch.',
+                EMAIL_NOT_VERIFIED:
+                    'Bestätige zuerst den Code aus deiner E-Mail.',
+                INVALID_CODE: 'Falscher Code.',
+                CODE_EXPIRED:
+                    'Code abgelaufen — Code erneut senden oder Registrierung neu starten.',
+                RATE_LIMITED:
+                    'Bitte eine Minute warten, bevor du einen neuen Code anforderst.',
+                PENDING_NOT_FOUND:
+                    'Keine laufende Registrierung für diese E-Mail.',
+                MAIL_NOT_CONFIGURED:
+                    'E-Mail-Versand ist auf dem Server nicht konfiguriert.',
+                MAIL_SEND_FAILED:
+                    'E-Mail konnte nicht gesendet werden. Später erneut versuchen.',
                 GOOGLE_AUTH_FAILED: 'Google-Anmeldung fehlgeschlagen.',
                 NETWORK: 'Server unerreichbar. Bitte erneut versuchen.',
                 API_UNAVAILABLE:
@@ -634,6 +704,13 @@ const it: UiBase = {
             switchToLogin: 'Hai già un account? Accedi',
             switchToRegister: 'Non hai un account? Registrati',
             loginRequired: 'Accedi per creare o unirti a una partita.',
+            verifyHint:
+                'È stato inviato un codice a {email}. Inseriscilo per completare la registrazione.',
+            verifyCode: 'Codice di verifica',
+            verifySubmit: 'Conferma il codice',
+            resendCode: 'Invia di nuovo il codice',
+            resendSent: 'È stato inviato un nuovo codice.',
+            verifyBack: 'Indietro',
             displayName: 'Nome visualizzato',
             displayNameHint: 'Visibile in partita (diario, banner…)',
             displayNamePlaceholder: 'Il tuo nome',
@@ -654,6 +731,19 @@ const it: UiBase = {
                 WEAK_PASSWORD: 'Password troppo debole (almeno 8 caratteri).',
                 EMAIL_TAKEN: 'Esiste già un account con questa e-mail.',
                 INVALID_CREDENTIALS: 'E-mail o password errati.',
+                EMAIL_NOT_VERIFIED:
+                    'Conferma prima il codice ricevuto via e-mail.',
+                INVALID_CODE: 'Codice non corretto.',
+                CODE_EXPIRED:
+                    'Codice scaduto — richiedine uno nuovo o ripeti la registrazione.',
+                RATE_LIMITED:
+                    'Attendi un minuto prima di richiedere un altro codice.',
+                PENDING_NOT_FOUND:
+                    'Nessuna registrazione in corso per questa e-mail.',
+                MAIL_NOT_CONFIGURED:
+                    'Invio e-mail non configurato sul server.',
+                MAIL_SEND_FAILED:
+                    'Impossibile inviare l’e-mail. Riprova più tardi.',
                 GOOGLE_AUTH_FAILED: 'Accesso con Google non riuscito.',
                 NETWORK: 'Server non raggiungibile. Riprova.',
                 API_UNAVAILABLE:
@@ -776,6 +866,13 @@ const es: UiBase = {
             switchToLogin: '¿Ya tienes cuenta? Inicia sesión',
             switchToRegister: '¿Aún no tienes cuenta? Regístrate',
             loginRequired: 'Inicia sesión para crear o unirte a una partida.',
+            verifyHint:
+                'Se ha enviado un código a {email}. Introdúcelo para terminar el registro.',
+            verifyCode: 'Código de verificación',
+            verifySubmit: 'Validar el código',
+            resendCode: 'Reenviar el código',
+            resendSent: 'Se ha enviado un nuevo código.',
+            verifyBack: 'Volver',
             displayName: 'Nombre mostrado',
             displayNameHint: 'Visible en partida (diario, banner…)',
             displayNamePlaceholder: 'Tu nombre',
@@ -797,6 +894,19 @@ const es: UiBase = {
                     'Contraseña demasiado débil (mínimo 8 caracteres).',
                 EMAIL_TAKEN: 'Ya existe una cuenta con este correo.',
                 INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
+                EMAIL_NOT_VERIFIED:
+                    'Confirma primero el código recibido por correo.',
+                INVALID_CODE: 'Código incorrecto.',
+                CODE_EXPIRED:
+                    'Código caducado — solicita otro o vuelve a registrarte.',
+                RATE_LIMITED:
+                    'Espera un minuto antes de pedir otro código.',
+                PENDING_NOT_FOUND:
+                    'No hay un registro en curso para este correo.',
+                MAIL_NOT_CONFIGURED:
+                    'El envío de correo no está configurado en el servidor.',
+                MAIL_SEND_FAILED:
+                    'No se pudo enviar el correo. Inténtalo más tarde.',
                 GOOGLE_AUTH_FAILED: 'No se pudo iniciar sesión con Google.',
                 NETWORK: 'Servidor inalcanzable. Inténtalo de nuevo.',
                 API_UNAVAILABLE:

@@ -37,7 +37,8 @@ Un joueur a un **compte** : son **profil** (nom, avatar) et ses **decks** vivent
 **E-mail + mot de passe** et **Google (OAuth)** — les deux.
 - Inscription / connexion classique (e-mail + MDP).
 - Bouton « Continuer avec Google » en plus.
-- Pas de magic link pour l’instant (SMTP en moins).
+- **Vérif e-mail obligatoire** (code 6 chiffres via **Resend**) : pas de code validé → pas de compte → pas de session / jeu. Google = déjà vérifié. Comptes existants = `email_verified`.
+- Pas de magic link / reset MDP pour l’instant.
 
 ### Base de données
 
@@ -80,8 +81,8 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | **7** | Builder branché sur decks compte (prod) | **fait** | Puis aligné DEV : `/api/decks` partout pour le compte |
 | **7b** | Profil compte (nom + avatar) | **fait** | `PATCH /api/auth/me` ; Options = brouillon + bouton Enregistrer |
 | **7c** | Decks compte + codes + local DEV | **fait** | `LOTR1.` ; pas d’amorçage auto ; builder DEV = Compte + Local (JSON) |
-| **8** | Deploy + playtest multi-appareil | à faire | Réimporter les codes sur le compte Google prod |
-| **9** | Vérif e-mail (SMTP + code) | plus tard | Anti faux comptes ; nécessite un envoi d’e-mail |
+| **8** | Deploy + playtest multi-appareil | **fait** | Login Google prod OK ; logout → reload accueil |
+| **9** | Vérif e-mail (Resend + code) | **fait** | Pending register → code → create user ; `RESEND_API_KEY` / `RESEND_FROM` |
 
 ## Infra (rappel)
 
@@ -90,6 +91,7 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 - **nginx** : ajouter `location /api/` → Node (exemple dans `deploy/nginx-lotr.conf`) — **dans le bloc HTTPS aussi** (Certbot crée un 2ᵉ `server { listen 443… }` : sans `/api/` là, POST → **405** et inscription cassée).
 - **DEV** : Vite proxy `/api` → `http://127.0.0.1:8000` ; lancer `npm run server`.
 - BDD : `LOTR_DB_PATH` ou `data/lotr.sqlite` (gitignoré).
+- **Resend** : `RESEND_API_KEY` + `RESEND_FROM` (ex. `LOTR TCG <noreply@domaine>`). Sans clé : DEV logue le code ; prod refuse l’envoi.
 
 ## Fichiers clés (socle)
 

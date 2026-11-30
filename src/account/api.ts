@@ -74,20 +74,82 @@ export async function updateAccountProfile(input: {
     return { ok: true, user: res.data.user };
 }
 
+export type RegisterResult =
+    | {
+          ok: true;
+          needsVerification: true;
+          email: string;
+          /** Présent seulement en DEV sans Resend. */
+          devCode?: string;
+      }
+    | { ok: true; needsVerification?: false; user: AccountUser }
+    | { ok: false; error: string };
+
 export async function registerAccount(input: {
     email: string;
     password: string;
     displayName?: string;
     avatarId?: string;
+}): Promise<RegisterResult> {
+    const res = await apiJson<{
+        needsVerification?: boolean;
+        email?: string;
+        devCode?: string;
+        user?: AccountUser;
+    }>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(input),
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+    if (res.data.needsVerification && res.data.email) {
+        return {
+            ok: true,
+            needsVerification: true,
+            email: res.data.email,
+            ...(res.data.devCode ? { devCode: res.data.devCode } : {}),
+        };
+    }
+    if (res.data.user) {
+        return { ok: true, user: res.data.user };
+    }
+    return { ok: false, error: 'UNKNOWN' };
+}
+
+export async function verifyEmailAccount(input: {
+    email: string;
+    code: string;
 }): Promise<
     { ok: true; user: AccountUser } | { ok: false; error: string }
 > {
-    const res = await apiJson<{ user: AccountUser }>('/api/auth/register', {
+    const res = await apiJson<{ user: AccountUser }>('/api/auth/verify-email', {
         method: 'POST',
         body: JSON.stringify(input),
     });
     if (!res.ok) return { ok: false, error: res.error };
     return { ok: true, user: res.data.user };
+}
+
+export async function resendVerificationEmail(input: {
+    email: string;
+}): Promise<
+    | { ok: true; email: string; devCode?: string }
+    | { ok: false; error: string }
+> {
+    const res = await apiJson<{
+        needsVerification?: boolean;
+        email?: string;
+        devCode?: string;
+    }>('/api/auth/resend-verification', {
+        method: 'POST',
+        body: JSON.stringify(input),
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+    if (!res.data.email) return { ok: false, error: 'UNKNOWN' };
+    return {
+        ok: true,
+        email: res.data.email,
+        ...(res.data.devCode ? { devCode: res.data.devCode } : {}),
+    };
 }
 
 export async function loginAccount(input: {

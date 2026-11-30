@@ -42,6 +42,7 @@ describe('API decks (compte)', () => {
         }
         baseUrl = `http://127.0.0.1:${addr.port}`;
 
+        delete process.env.RESEND_API_KEY;
         const reg = await fetch(`${baseUrl}/api/auth/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -51,7 +52,24 @@ describe('API decks (compte)', () => {
             }),
         });
         expect(reg.status).toBe(201);
-        const setCookie = reg.headers.get('set-cookie');
+        const regBody = (await reg.json()) as {
+            needsVerification?: boolean;
+            email?: string;
+            devCode?: string;
+        };
+        expect(regBody.needsVerification).toBe(true);
+        expect(regBody.devCode).toMatch(/^\d{6}$/);
+
+        const ver = await fetch(`${baseUrl}/api/auth/verify-email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: 'decks@example.com',
+                code: regBody.devCode,
+            }),
+        });
+        expect(ver.status).toBe(201);
+        const setCookie = ver.headers.get('set-cookie');
         expect(setCookie).toBeTruthy();
         cookie = setCookie!.split(';')[0]!;
         expect(cookie.startsWith(`${SESSION_COOKIE}=`)).toBe(true);

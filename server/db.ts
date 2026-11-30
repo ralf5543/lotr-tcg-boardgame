@@ -46,6 +46,13 @@ export function resetDbForTests(dbPath: string): Db {
     return dbSingleton;
 }
 
+function columnExists(db: Db, table: string, column: string): boolean {
+    const rows = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{
+        name: string;
+    }>;
+    return rows.some((row) => row.name === column);
+}
+
 function migrate(db: Db): void {
     db.exec(`
         CREATE TABLE IF NOT EXISTS users (
@@ -55,6 +62,7 @@ function migrate(db: Db): void {
             google_id TEXT,
             display_name TEXT NOT NULL DEFAULT '',
             avatar_id TEXT NOT NULL DEFAULT '',
+            email_verified INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         );
@@ -90,5 +98,23 @@ function migrate(db: Db): void {
 
         CREATE INDEX IF NOT EXISTS decks_user_id
             ON decks (user_id);
+
+        CREATE TABLE IF NOT EXISTS pending_registrations (
+            email TEXT PRIMARY KEY COLLATE NOCASE,
+            password_hash TEXT NOT NULL,
+            display_name TEXT NOT NULL DEFAULT '',
+            avatar_id TEXT NOT NULL DEFAULT '',
+            code_hash TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            last_sent_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
     `);
+
+    // Comptes déjà créés avant l’étape 9 : considérés vérifiés.
+    if (!columnExists(db, 'users', 'email_verified')) {
+        db.exec(
+            `ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1`
+        );
+    }
 }
