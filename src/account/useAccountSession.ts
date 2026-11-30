@@ -92,6 +92,11 @@ export function useAccountSession(): AccountSession {
     const logout = useCallback(async () => {
         await logoutAccount();
         setUser(null);
+        // Welcome et Options ont chacun leur hook : sans reload, le menu
+        // d’accueil garde encore le bandeau / les boutons « connecté ».
+        const url = new URL(window.location.href);
+        url.search = '';
+        window.location.href = url.toString();
     }, []);
 
     return {

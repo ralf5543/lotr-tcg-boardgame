@@ -488,11 +488,12 @@ export const PanelForm = styled.form`
 
 export const PanelTitle = styled.h2`
     margin: 0;
-    font: inherit;
-    font-size: 1.15rem;
-    font-weight: 600;
     letter-spacing: 0.04em;
     text-align: center;
+    font-family: 'DecipherTitle';
+    font-weight: 100;
+    font-variant: small-caps;
+    font-size: 22px;
 `;
 
 export const PanelHint = styled.p`

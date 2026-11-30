@@ -130,6 +130,7 @@ export const Content = styled.div`
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(226, 192, 68, 0.5) transparent;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
     &::-webkit-scrollbar {
         width: 6px;
