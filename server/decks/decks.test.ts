@@ -9,7 +9,7 @@ import { resetDbForTests } from '../db';
 import { mountAccountsApi } from '../mountAccountsApi';
 import { SESSION_COOKIE } from '../auth/sessions';
 
-const UNIT_TEST_PASSWORD = ['unit', 'test', 'password', 'ok'].join('-');
+const UNIT_TEST_PASSWORD = ['unit', 'test', 'password', 'ok', '9!'].join('-');
 
 function tmpDbPath(): string {
     return path.join(

@@ -12,7 +12,7 @@ export const Root = styled.div`
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     background-image: url('interface/home_composition/background_home.png');
     background-size: auto 100%;
     background-position: center;
@@ -149,6 +149,10 @@ export const Foliage = styled.div`
     }
 `;
 export const TitleLogo = styled.h1`
+position: absolute;
+inset-inline-start: 50%;
+    transform: translateX(-50%);
+    inset-block-start: 75px;
     width: 340px;
     margin-block-end: 70px;
 
@@ -434,6 +438,7 @@ export const MenuStack = styled.div`
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
+    inset-block-end: 18vh;
 `;
 
 export const MenuButton = styled.button`
@@ -475,6 +480,7 @@ const panelChrome = `
     padding: 22px 20px;
     border: 1px solid rgba(232, 230, 225, 0.28);
     background: rgba(0, 0, 0, 0.62);
+    margin-block-end: 18vh;
 `;
 
 /** Panneau fonctionnel Créer / Rejoindre — chrome provisoire. */
@@ -502,6 +508,7 @@ export const PanelHint = styled.p`
     line-height: 1.4;
     color: rgba(232, 230, 225, 0.72);
     text-align: center;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 `;
 
 export const CodeBox = styled.div`

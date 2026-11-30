@@ -55,6 +55,7 @@ export type UiMessages = {
             signedInAs: string;
             email: string;
             password: string;
+            passwordHint: string;
             showPassword: string;
             hidePassword: string;
             login: string;
@@ -208,6 +209,8 @@ const fr: UiBase = {
             signedInAs: 'Connecté : {email}',
             email: 'E-mail',
             password: 'Mot de passe',
+            passwordHint:
+                'Au moins 8 caractères, avec une lettre, un chiffre et un caractère spécial (!?@#…).',
             showPassword: 'Afficher le mot de passe',
             hidePassword: 'Masquer le mot de passe',
             login: 'Se connecter',
@@ -245,7 +248,7 @@ const fr: UiBase = {
             errors: {
                 INVALID_EMAIL: 'Adresse e-mail invalide.',
                 WEAK_PASSWORD:
-                    'Mot de passe trop faible (8 caractères minimum).',
+                    'Mot de passe insuffisant : 8 caractères minimum, avec au moins une lettre, un chiffre et un caractère spécial (!?@#…).',
                 EMAIL_TAKEN: 'Un compte existe déjà avec cet e-mail.',
                 INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
                 EMAIL_NOT_VERIFIED:
@@ -369,6 +372,8 @@ const en: UiBase = {
             signedInAs: 'Signed in as {email}',
             email: 'Email',
             password: 'Password',
+            passwordHint:
+                'At least 8 characters, including a letter, a digit and a special character (!?@#…).',
             showPassword: 'Show password',
             hidePassword: 'Hide password',
             login: 'Sign in',
@@ -405,7 +410,8 @@ const en: UiBase = {
             soon: 'coming soon',
             errors: {
                 INVALID_EMAIL: 'Invalid email address.',
-                WEAK_PASSWORD: 'Password too weak (at least 8 characters).',
+                WEAK_PASSWORD:
+                    'Password too weak: min. 8 characters, with at least one letter, one digit and one special character (!?@#…).',
                 EMAIL_TAKEN: 'An account already exists with this email.',
                 INVALID_CREDENTIALS: 'Incorrect email or password.',
                 EMAIL_NOT_VERIFIED:
@@ -529,6 +535,8 @@ const de: UiBase = {
             signedInAs: 'Angemeldet: {email}',
             email: 'E-Mail',
             password: 'Passwort',
+            passwordHint:
+                'Mindestens 8 Zeichen, mit einem Buchstaben, einer Ziffer und einem Sonderzeichen (!?@#…).',
             showPassword: 'Passwort anzeigen',
             hidePassword: 'Passwort verbergen',
             login: 'Anmelden',
@@ -566,7 +574,8 @@ const de: UiBase = {
             soon: 'demnächst',
             errors: {
                 INVALID_EMAIL: 'Ungültige E-Mail-Adresse.',
-                WEAK_PASSWORD: 'Passwort zu schwach (mindestens 8 Zeichen).',
+                WEAK_PASSWORD:
+                    'Passwort zu schwach: mind. 8 Zeichen, mit mindestens einem Buchstaben, einer Ziffer und einem Sonderzeichen (!?@#…).',
                 EMAIL_TAKEN: 'Mit dieser E-Mail existiert bereits ein Konto.',
                 INVALID_CREDENTIALS: 'E-Mail oder Passwort falsch.',
                 EMAIL_NOT_VERIFIED:
@@ -692,6 +701,8 @@ const it: UiBase = {
             signedInAs: 'Connesso: {email}',
             email: 'E-mail',
             password: 'Password',
+            passwordHint:
+                'Almeno 8 caratteri, con una lettera, una cifra e un carattere speciale (!?@#…).',
             showPassword: 'Mostra la password',
             hidePassword: 'Nascondi la password',
             login: 'Accedi',
@@ -728,7 +739,8 @@ const it: UiBase = {
             soon: 'presto',
             errors: {
                 INVALID_EMAIL: 'Indirizzo e-mail non valido.',
-                WEAK_PASSWORD: 'Password troppo debole (almeno 8 caratteri).',
+                WEAK_PASSWORD:
+                    'Password insufficiente: minimo 8 caratteri, con almeno una lettera, una cifra e un carattere speciale (!?@#…).',
                 EMAIL_TAKEN: 'Esiste già un account con questa e-mail.',
                 INVALID_CREDENTIALS: 'E-mail o password errati.',
                 EMAIL_NOT_VERIFIED:
@@ -854,6 +866,8 @@ const es: UiBase = {
             signedInAs: 'Conectado: {email}',
             email: 'Correo',
             password: 'Contraseña',
+            passwordHint:
+                'Al menos 8 caracteres, con una letra, un dígito y un carácter especial (!?@#…).',
             showPassword: 'Mostrar la contraseña',
             hidePassword: 'Ocultar la contraseña',
             login: 'Iniciar sesión',
@@ -891,7 +905,7 @@ const es: UiBase = {
             errors: {
                 INVALID_EMAIL: 'Correo electrónico no válido.',
                 WEAK_PASSWORD:
-                    'Contraseña demasiado débil (mínimo 8 caracteres).',
+                    'Contraseña insuficiente: mínimo 8 caracteres, con al menos una letra, un dígito y un carácter especial (!?@#…).',
                 EMAIL_TAKEN: 'Ya existe una cuenta con este correo.',
                 INVALID_CREDENTIALS: 'Correo o contraseña incorrectos.',
                 EMAIL_NOT_VERIFIED:

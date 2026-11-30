@@ -4,6 +4,7 @@ import {
     type AuthFormMode,
 } from '../../account/AccountAuthForm';
 import { googleAuthStartUrl } from '../../account/api';
+import { GoogleButtonLabel } from '../../account/GoogleMark';
 import { useAccountSession } from '../../account/useAccountSession';
 import {
     avatarPathForId,
@@ -73,6 +74,8 @@ export const Welcome: React.FC = () => {
     const [registerStep, setRegisterStep] = useState<'chooser' | 'email'>(
         'chooser'
     );
+    /** Étape code e-mail : masquer le Retour du panneau (déjà dans le formulaire). */
+    const [authVerifying, setAuthVerifying] = useState(false);
     const [hostMatch, setHostMatch] = useState<JoinedMatch | null>(null);
     const [guestReady, setGuestReady] = useState(false);
     const [joinCode, setJoinCode] = useState('');
@@ -587,7 +590,9 @@ export const Welcome: React.FC = () => {
                                             googleAuthStartUrl();
                                     }}
                                 >
-                                    {opt.account.registerGoogle}
+                                    <GoogleButtonLabel>
+                                        {opt.account.registerGoogle}
+                                    </GoogleButtonLabel>
                                 </S.MenuButton>
                             )}
                             <S.MenuButton
@@ -611,9 +616,11 @@ export const Welcome: React.FC = () => {
                                         : undefined
                                 }
                                 onSignedIn={() => {
+                                    setAuthVerifying(false);
                                     setWelcomeProfile(loadSessionProfile());
                                     setPanel('menu');
                                 }}
+                                onVerificationPendingChange={setAuthVerifying}
                                 Field={({ label, children }) => (
                                     <S.Field>
                                         {label}
@@ -626,24 +633,29 @@ export const Welcome: React.FC = () => {
                                 ErrorText={({ children }) => (
                                     <S.ErrorText>{children}</S.ErrorText>
                                 )}
+                                Hint={({ children }) => (
+                                    <S.PanelHint>{children}</S.PanelHint>
+                                )}
                             />
-                            <S.ButtonRow>
-                                <S.MenuButton
-                                    type="button"
-                                    onClick={() => {
-                                        if (
-                                            authMode === 'register' &&
-                                            registerStep === 'email'
-                                        ) {
-                                            setRegisterStep('chooser');
-                                            return;
-                                        }
-                                        backToMenu();
-                                    }}
-                                >
-                                    {mt.cancel}
-                                </S.MenuButton>
-                            </S.ButtonRow>
+                            {!authVerifying && (
+                                <S.ButtonRow>
+                                    <S.MenuButton
+                                        type="button"
+                                        onClick={() => {
+                                            if (
+                                                authMode === 'register' &&
+                                                registerStep === 'email'
+                                            ) {
+                                                setRegisterStep('chooser');
+                                                return;
+                                            }
+                                            backToMenu();
+                                        }}
+                                    >
+                                        {mt.cancel}
+                                    </S.MenuButton>
+                                </S.ButtonRow>
+                            )}
                         </>
                     )}
                 </S.Panel>

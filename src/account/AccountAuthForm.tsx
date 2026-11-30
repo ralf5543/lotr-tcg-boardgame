@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import type { UiMessages } from '../i18n/ui/messages';
 import { googleAuthStartUrl } from './api';
 import { formatAuthError } from './formatAuthError';
+import { GoogleButtonLabel } from './GoogleMark';
 import type { AccountSession } from './useAccountSession';
 
 type AccountCopy = UiMessages['options']['account'];
@@ -28,6 +29,8 @@ type AccountAuthFormProps = {
     notice?: string | null;
     /** Après login / inscription réussis. */
     onSignedIn?: () => void;
+    /** true pendant l’étape code (pour masquer un Retour parent en double). */
+    onVerificationPendingChange?: (pending: boolean) => void;
     Field: React.ComponentType<FieldSlotProps>;
     TextInput: React.ComponentType<
         React.InputHTMLAttributes<HTMLInputElement> & {
@@ -87,6 +90,10 @@ const EyeButton = styled.button`
     }
 `;
 
+/** Aligné sur `assertPasswordPolicy` serveur. */
+const REGISTER_PASSWORD_OK =
+    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,200}$/;
+
 function EyeIcon({ open }: { open: boolean }) {
     if (open) {
         return (
@@ -115,6 +122,7 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
     submitLabel,
     notice,
     onSignedIn,
+    onVerificationPendingChange,
     Field,
     TextInput,
     PrimaryButton,
@@ -143,6 +151,11 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
         setResendNotice(null);
     }, [initialMode]);
 
+    useEffect(() => {
+        onVerificationPendingChange?.(Boolean(pendingEmail));
+        return () => onVerificationPendingChange?.(false);
+    }, [pendingEmail, onVerificationPendingChange]);
+
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         setBusy(true);
@@ -169,6 +182,11 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                     return;
                 }
                 onSignedIn?.();
+                return;
+            }
+
+            if (!REGISTER_PASSWORD_OK.test(password)) {
+                setError(copy.errors.WEAK_PASSWORD);
                 return;
             }
 
@@ -335,9 +353,29 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                         }
                         required
                         minLength={8}
+                        pattern={
+                            mode === 'register'
+                                ? '(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}'
+                                : undefined
+                        }
+                        title={
+                            mode === 'register'
+                                ? copy.errors.WEAK_PASSWORD
+                                : undefined
+                        }
                         disabled={busy}
                         style={{ paddingRight: 44 }}
-                        onChange={(event) => setPassword(event.target.value)}
+                        onChange={(event) => {
+                            const next = event.target.value;
+                            setPassword(next);
+                            if (
+                                mode === 'register' &&
+                                error === copy.errors.WEAK_PASSWORD &&
+                                REGISTER_PASSWORD_OK.test(next)
+                            ) {
+                                setError(null);
+                            }
+                        }}
                     />
                     <EyeButton
                         type="button"
@@ -354,6 +392,22 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                     </EyeButton>
                 </PasswordWrap>
             </Field>
+            {mode === 'register' ? (
+                Hint ? (
+                    <Hint>{copy.passwordHint}</Hint>
+                ) : (
+                    <p
+                        style={{
+                            margin: 0,
+                            opacity: 0.75,
+                            fontSize: '0.92em',
+                            lineHeight: 1.35,
+                        }}
+                    >
+                        {copy.passwordHint}
+                    </p>
+                )
+            ) : null}
             {error && <ErrorText>{error}</ErrorText>}
             <PrimaryButton type="submit" disabled={busy}>
                 {submitLabel ??
@@ -367,7 +421,9 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                         window.location.href = googleAuthStartUrl();
                     }}
                 >
-                    {copy.continueGoogle}
+                    <GoogleButtonLabel>
+                        {copy.continueGoogle}
+                    </GoogleButtonLabel>
                 </SecondaryButton>
             )}
             {showModeSwitch && (

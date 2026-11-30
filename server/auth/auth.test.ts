@@ -9,8 +9,8 @@ import { mountAccountsApi } from '../mountAccountsApi';
 import { SESSION_COOKIE } from './sessions';
 
 /** Fixtures construites (pas de littéral « secret » pour les scanners). */
-const UNIT_TEST_PASSWORD = ['unit', 'test', 'password', 'ok'].join('-');
-const UNIT_TEST_WRONG = ['unit', 'test', 'password', 'no'].join('-');
+const UNIT_TEST_PASSWORD = ['unit', 'test', 'password', 'ok', '9!'].join('-');
+const UNIT_TEST_WRONG = ['unit', 'test', 'password', 'no', '9!'].join('-');
 
 function tmpDbPath(): string {
     return path.join(
@@ -220,13 +220,27 @@ describe('API auth (e-mail + MDP)', () => {
         expect(cookieFromSetCookie(ok.setCookie)).toContain(SESSION_COOKIE);
     });
 
-    it('refuse mot de passe trop court', async () => {
-        const res = await json('POST', '/api/auth/register', {
+    it('refuse mot de passe trop court ou trop simple', async () => {
+        const short = await json('POST', '/api/auth/register', {
             email: 'x@example.com',
             password: '12',
         });
-        expect(res.status).toBe(400);
-        expect(res.body).toMatchObject({ error: 'WEAK_PASSWORD' });
+        expect(short.status).toBe(400);
+        expect(short.body).toMatchObject({ error: 'WEAK_PASSWORD' });
+
+        const digits = await json('POST', '/api/auth/register', {
+            email: 'y@example.com',
+            password: '12345678',
+        });
+        expect(digits.status).toBe(400);
+        expect(digits.body).toMatchObject({ error: 'WEAK_PASSWORD' });
+
+        const noSpecial = await json('POST', '/api/auth/register', {
+            email: 'z@example.com',
+            password: 'password1',
+        });
+        expect(noSpecial.status).toBe(400);
+        expect(noSpecial.body).toMatchObject({ error: 'WEAK_PASSWORD' });
     });
 
     it('refuse un mauvais code et expire le pending', async () => {

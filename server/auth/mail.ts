@@ -43,7 +43,7 @@ export async function sendVerificationEmail(
                 code,
                 '',
                 'Ce code expire dans 15 minutes.',
-                'Si vous n’avez pas demandé ce compte, ignorez ce message.',
+                'Si vous n’êtes pas à l\'origine de cette demande, ignorez ce message.',
             ].join('\n'),
         }),
     });
