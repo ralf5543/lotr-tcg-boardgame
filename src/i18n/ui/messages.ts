@@ -74,6 +74,21 @@ export type UiMessages = {
             resendCode: string;
             resendSent: string;
             verifyBack: string;
+            forgotPassword: string;
+            forgotHint: string;
+            forgotSubmit: string;
+            forgotSentHint: string;
+            resetHint: string;
+            resetPassword: string;
+            resetPasswordConfirm: string;
+            resetSubmit: string;
+            passwordMismatch: string;
+            changePasswordTitle: string;
+            currentPassword: string;
+            newPassword: string;
+            confirmPassword: string;
+            changePasswordSubmit: string;
+            changePasswordSaved: string;
             displayName: string;
             displayNameHint: string;
             displayNamePlaceholder: string;
@@ -101,6 +116,8 @@ export type UiMessages = {
                 PENDING_NOT_FOUND: string;
                 MAIL_NOT_CONFIGURED: string;
                 MAIL_SEND_FAILED: string;
+                WRONG_PASSWORD: string;
+                NO_PASSWORD: string;
                 GOOGLE_AUTH_FAILED: string;
                 NETWORK: string;
                 API_UNAVAILABLE: string;
@@ -230,6 +247,24 @@ const fr: UiBase = {
             resendCode: 'Renvoyer le code',
             resendSent: 'Un nouveau code a été envoyé.',
             verifyBack: 'Retour',
+            forgotPassword: 'Mot de passe oublié ?',
+            forgotHint:
+                'Indiquez votre e-mail. Si un compte existe, un code sera envoyé.',
+            forgotSubmit: 'Envoyer le code',
+            forgotSentHint:
+                'Si un compte existe pour {email}, un code a été envoyé.',
+            resetHint:
+                'Entrez le code reçu, puis choisissez un nouveau mot de passe.',
+            resetPassword: 'Nouveau mot de passe',
+            resetPasswordConfirm: 'Confirmer le mot de passe',
+            resetSubmit: 'Réinitialiser',
+            passwordMismatch: 'Les mots de passe ne correspondent pas.',
+            changePasswordTitle: 'Changer le mot de passe',
+            currentPassword: 'Mot de passe actuel',
+            newPassword: 'Nouveau mot de passe',
+            confirmPassword: 'Confirmer le nouveau mot de passe',
+            changePasswordSubmit: 'Mettre à jour le mot de passe',
+            changePasswordSaved: 'Mot de passe mis à jour.',
             displayName: 'Nom affiché',
             displayNameHint: 'Visible en partie (journal, bandeau…)',
             displayNamePlaceholder: 'Votre nom',
@@ -255,7 +290,7 @@ const fr: UiBase = {
                     'Validez d’abord le code reçu par e-mail.',
                 INVALID_CODE: 'Code incorrect.',
                 CODE_EXPIRED:
-                    'Code expiré — renvoyez un code ou recommencez l’inscription.',
+                    'Code expiré — renvoyez un code ou recommencez.',
                 RATE_LIMITED: 'Patientez une minute avant de renvoyer un code.',
                 PENDING_NOT_FOUND:
                     'Aucune inscription en cours pour cet e-mail.',
@@ -263,6 +298,9 @@ const fr: UiBase = {
                     'Envoi d’e-mail non configuré sur le serveur.',
                 MAIL_SEND_FAILED:
                     'Impossible d’envoyer l’e-mail. Réessayez plus tard.',
+                WRONG_PASSWORD: 'Mot de passe actuel incorrect.',
+                NO_PASSWORD:
+                    'Ce compte n’a pas de mot de passe (connexion Google).',
                 GOOGLE_AUTH_FAILED: 'Connexion Google impossible.',
                 NETWORK: 'Serveur injoignable. Réessayez.',
                 API_UNAVAILABLE:
@@ -393,6 +431,23 @@ const en: UiBase = {
             resendCode: 'Resend code',
             resendSent: 'A new code has been sent.',
             verifyBack: 'Back',
+            forgotPassword: 'Forgot password?',
+            forgotHint:
+                'Enter your email. If an account exists, a code will be sent.',
+            forgotSubmit: 'Send code',
+            forgotSentHint:
+                'If an account exists for {email}, a code has been sent.',
+            resetHint: 'Enter the code you received, then choose a new password.',
+            resetPassword: 'New password',
+            resetPasswordConfirm: 'Confirm password',
+            resetSubmit: 'Reset password',
+            passwordMismatch: 'Passwords do not match.',
+            changePasswordTitle: 'Change password',
+            currentPassword: 'Current password',
+            newPassword: 'New password',
+            confirmPassword: 'Confirm new password',
+            changePasswordSubmit: 'Update password',
+            changePasswordSaved: 'Password updated.',
             displayName: 'Display name',
             displayNameHint: 'Shown in-game (log, banner…)',
             displayNamePlaceholder: 'Your name',
@@ -418,13 +473,16 @@ const en: UiBase = {
                     'Confirm the code from your email first.',
                 INVALID_CODE: 'Incorrect code.',
                 CODE_EXPIRED:
-                    'Code expired — resend a code or start registration again.',
+                    'Code expired — resend a code or try again.',
                 RATE_LIMITED: 'Wait one minute before requesting another code.',
                 PENDING_NOT_FOUND: 'No pending registration for this email.',
                 MAIL_NOT_CONFIGURED:
                     'Email sending is not configured on the server.',
                 MAIL_SEND_FAILED:
                     'Could not send the email. Try again later.',
+                WRONG_PASSWORD: 'Current password is incorrect.',
+                NO_PASSWORD:
+                    'This account has no password (Google sign-in).',
                 GOOGLE_AUTH_FAILED: 'Google sign-in failed.',
                 NETWORK: 'Server unreachable. Try again.',
                 API_UNAVAILABLE:
@@ -557,6 +615,24 @@ const de: UiBase = {
             resendCode: 'Code erneut senden',
             resendSent: 'Ein neuer Code wurde gesendet.',
             verifyBack: 'Zurück',
+            forgotPassword: 'Passwort vergessen?',
+            forgotHint:
+                'Gib deine E-Mail ein. Wenn ein Konto existiert, wird ein Code gesendet.',
+            forgotSubmit: 'Code senden',
+            forgotSentHint:
+                'Wenn ein Konto für {email} existiert, wurde ein Code gesendet.',
+            resetHint:
+                'Gib den erhaltenen Code ein und wähle ein neues Passwort.',
+            resetPassword: 'Neues Passwort',
+            resetPasswordConfirm: 'Passwort bestätigen',
+            resetSubmit: 'Passwort zurücksetzen',
+            passwordMismatch: 'Die Passwörter stimmen nicht überein.',
+            changePasswordTitle: 'Passwort ändern',
+            currentPassword: 'Aktuelles Passwort',
+            newPassword: 'Neues Passwort',
+            confirmPassword: 'Neues Passwort bestätigen',
+            changePasswordSubmit: 'Passwort aktualisieren',
+            changePasswordSaved: 'Passwort aktualisiert.',
             displayName: 'Anzeigename',
             displayNameHint: 'Im Spiel sichtbar (Log, Banner…)',
             displayNamePlaceholder: 'Dein Name',
@@ -582,7 +658,7 @@ const de: UiBase = {
                     'Bestätige zuerst den Code aus deiner E-Mail.',
                 INVALID_CODE: 'Falscher Code.',
                 CODE_EXPIRED:
-                    'Code abgelaufen — Code erneut senden oder Registrierung neu starten.',
+                    'Code abgelaufen — Code erneut senden oder erneut versuchen.',
                 RATE_LIMITED:
                     'Bitte eine Minute warten, bevor du einen neuen Code anforderst.',
                 PENDING_NOT_FOUND:
@@ -591,6 +667,9 @@ const de: UiBase = {
                     'E-Mail-Versand ist auf dem Server nicht konfiguriert.',
                 MAIL_SEND_FAILED:
                     'E-Mail konnte nicht gesendet werden. Später erneut versuchen.',
+                WRONG_PASSWORD: 'Aktuelles Passwort ist falsch.',
+                NO_PASSWORD:
+                    'Dieses Konto hat kein Passwort (Google-Anmeldung).',
                 GOOGLE_AUTH_FAILED: 'Google-Anmeldung fehlgeschlagen.',
                 NETWORK: 'Server unerreichbar. Bitte erneut versuchen.',
                 API_UNAVAILABLE:
@@ -722,6 +801,24 @@ const it: UiBase = {
             resendCode: 'Invia di nuovo il codice',
             resendSent: 'È stato inviato un nuovo codice.',
             verifyBack: 'Indietro',
+            forgotPassword: 'Password dimenticata?',
+            forgotHint:
+                'Inserisci la tua e-mail. Se esiste un account, verrà inviato un codice.',
+            forgotSubmit: 'Invia il codice',
+            forgotSentHint:
+                'Se esiste un account per {email}, è stato inviato un codice.',
+            resetHint:
+                'Inserisci il codice ricevuto e scegli una nuova password.',
+            resetPassword: 'Nuova password',
+            resetPasswordConfirm: 'Conferma la password',
+            resetSubmit: 'Reimposta la password',
+            passwordMismatch: 'Le password non coincidono.',
+            changePasswordTitle: 'Cambia password',
+            currentPassword: 'Password attuale',
+            newPassword: 'Nuova password',
+            confirmPassword: 'Conferma la nuova password',
+            changePasswordSubmit: 'Aggiorna la password',
+            changePasswordSaved: 'Password aggiornata.',
             displayName: 'Nome visualizzato',
             displayNameHint: 'Visibile in partita (diario, banner…)',
             displayNamePlaceholder: 'Il tuo nome',
@@ -747,7 +844,7 @@ const it: UiBase = {
                     'Conferma prima il codice ricevuto via e-mail.',
                 INVALID_CODE: 'Codice non corretto.',
                 CODE_EXPIRED:
-                    'Codice scaduto — richiedine uno nuovo o ripeti la registrazione.',
+                    'Codice scaduto — richiedine uno nuovo o riprova.',
                 RATE_LIMITED:
                     'Attendi un minuto prima di richiedere un altro codice.',
                 PENDING_NOT_FOUND:
@@ -756,6 +853,9 @@ const it: UiBase = {
                     'Invio e-mail non configurato sul server.',
                 MAIL_SEND_FAILED:
                     'Impossibile inviare l’e-mail. Riprova più tardi.',
+                WRONG_PASSWORD: 'Password attuale non corretta.',
+                NO_PASSWORD:
+                    'Questo account non ha una password (accesso Google).',
                 GOOGLE_AUTH_FAILED: 'Accesso con Google non riuscito.',
                 NETWORK: 'Server non raggiungibile. Riprova.',
                 API_UNAVAILABLE:
@@ -887,6 +987,24 @@ const es: UiBase = {
             resendCode: 'Reenviar el código',
             resendSent: 'Se ha enviado un nuevo código.',
             verifyBack: 'Volver',
+            forgotPassword: '¿Olvidaste la contraseña?',
+            forgotHint:
+                'Indica tu correo. Si existe una cuenta, se enviará un código.',
+            forgotSubmit: 'Enviar el código',
+            forgotSentHint:
+                'Si existe una cuenta para {email}, se ha enviado un código.',
+            resetHint:
+                'Introduce el código recibido y elige una nueva contraseña.',
+            resetPassword: 'Nueva contraseña',
+            resetPasswordConfirm: 'Confirmar la contraseña',
+            resetSubmit: 'Restablecer',
+            passwordMismatch: 'Las contraseñas no coinciden.',
+            changePasswordTitle: 'Cambiar la contraseña',
+            currentPassword: 'Contraseña actual',
+            newPassword: 'Nueva contraseña',
+            confirmPassword: 'Confirmar la nueva contraseña',
+            changePasswordSubmit: 'Actualizar la contraseña',
+            changePasswordSaved: 'Contraseña actualizada.',
             displayName: 'Nombre mostrado',
             displayNameHint: 'Visible en partida (diario, banner…)',
             displayNamePlaceholder: 'Tu nombre',
@@ -912,7 +1030,7 @@ const es: UiBase = {
                     'Confirma primero el código recibido por correo.',
                 INVALID_CODE: 'Código incorrecto.',
                 CODE_EXPIRED:
-                    'Código caducado — solicita otro o vuelve a registrarte.',
+                    'Código caducado — solicita otro o inténtalo de nuevo.',
                 RATE_LIMITED:
                     'Espera un minuto antes de pedir otro código.',
                 PENDING_NOT_FOUND:
@@ -921,6 +1039,9 @@ const es: UiBase = {
                     'El envío de correo no está configurado en el servidor.',
                 MAIL_SEND_FAILED:
                     'No se pudo enviar el correo. Inténtalo más tarde.',
+                WRONG_PASSWORD: 'La contraseña actual es incorrecta.',
+                NO_PASSWORD:
+                    'Esta cuenta no tiene contraseña (inicio con Google).',
                 GOOGLE_AUTH_FAILED: 'No se pudo iniciar sesión con Google.',
                 NETWORK: 'Servidor inalcanzable. Inténtalo de nuevo.',
                 API_UNAVAILABLE:

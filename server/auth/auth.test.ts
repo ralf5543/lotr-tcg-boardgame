@@ -260,4 +260,58 @@ describe('API auth (e-mail + MDP)', () => {
         expect(bad.status).toBe(400);
         expect(bad.body).toMatchObject({ error: 'INVALID_CODE' });
     });
+
+    it('forgot + reset MDP puis change-password', async () => {
+        await registerVerified('reset@example.com', UNIT_TEST_PASSWORD);
+
+        const ghost = await json('POST', '/api/auth/forgot-password', {
+            email: 'nobody@example.com',
+        });
+        expect(ghost.status).toBe(200);
+        expect(ghost.body).toMatchObject({ ok: true });
+
+        const forgot = await json('POST', '/api/auth/forgot-password', {
+            email: 'reset@example.com',
+        });
+        expect(forgot.status).toBe(200);
+        const resetCode = (forgot.body as { devCode?: string }).devCode;
+        expect(resetCode).toMatch(/^\d{6}$/);
+
+        const nextPassword = ['unit', 'test', 'password', 'new', '9!'].join(
+            '-'
+        );
+        const reset = await json('POST', '/api/auth/reset-password', {
+            email: 'reset@example.com',
+            code: resetCode,
+            password: nextPassword,
+        });
+        expect(reset.status).toBe(200);
+        const cookie = cookieFromSetCookie(reset.setCookie);
+        expect(reset.body).toMatchObject({
+            user: { email: 'reset@example.com', hasPassword: true },
+        });
+
+        const changed = await json(
+            'POST',
+            '/api/auth/change-password',
+            {
+                currentPassword: nextPassword,
+                newPassword: UNIT_TEST_PASSWORD,
+            },
+            cookie
+        );
+        expect(changed.status).toBe(200);
+
+        const wrong = await json(
+            'POST',
+            '/api/auth/change-password',
+            {
+                currentPassword: nextPassword,
+                newPassword: ['other', 'pass', 'word', '9!'].join('-'),
+            },
+            cookie
+        );
+        expect(wrong.status).toBe(401);
+        expect(wrong.body).toMatchObject({ error: 'WRONG_PASSWORD' });
+    });
 });

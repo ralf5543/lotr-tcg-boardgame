@@ -20,6 +20,7 @@ import {
 import {
     createSession,
     deleteSessionByToken,
+    deleteSessionsForUser,
     findUserBySessionToken,
 } from './sessions';
 import {
@@ -27,6 +28,7 @@ import {
     findUserByEmail,
     normalizeEmail,
     toPublicUser,
+    updateUserPassword,
     updateUserProfile,
     upsertGoogleUser,
 } from './users';
@@ -42,7 +44,11 @@ import {
     OAUTH_STATE_COOKIE,
     setOAuthStateCookie,
 } from './google';
-import { isMailDevFallback, sendVerificationEmail } from './mail';
+import {
+    isMailDevFallback,
+    sendPasswordResetEmail,
+    sendVerificationEmail,
+} from './mail';
 import {
     codesMatch,
     deletePending,
@@ -53,14 +59,22 @@ import {
     refreshPendingCode,
     upsertPendingRegistration,
 } from './pending';
+import {
+    deletePasswordReset,
+    findPasswordReset,
+    resetIsExpired,
+    resetResendAllowed,
+    upsertPasswordReset,
+} from './passwordResets';
 
 async function sendCodeOrFail(
     c: KoaCtx,
     email: string,
-    code: string
+    code: string,
+    send: (to: string, code: string) => Promise<void> = sendVerificationEmail
 ): Promise<boolean> {
     try {
-        await sendVerificationEmail(email, code);
+        await send(email, code);
         return true;
     } catch (err) {
         const msg = err instanceof Error ? err.message : 'MAIL_SEND_FAILED';
@@ -76,6 +90,18 @@ function verificationResponse(email: string, code: string) {
         email: string;
         devCode?: string;
     } = { needsVerification: true, email };
+    if (isMailDevFallback()) {
+        body.devCode = code;
+    }
+    return body;
+}
+
+function resetCodeResponse(email: string, code: string) {
+    const body: {
+        ok: true;
+        email: string;
+        devCode?: string;
+    } = { ok: true, email };
     if (isMailDevFallback()) {
         body.devCode = code;
     }
@@ -272,6 +298,145 @@ export function createAuthRouter(): Router {
         setSessionCookie(c, token, expiresAt);
         c.status = 200;
         c.body = { user: toPublicUser(user) };
+    });
+
+    /**
+     * Demande un code de reset. Toujours 200 générique (anti-énumération),
+     * sauf rate-limit / erreur mail réelle quand un envoi part.
+     */
+    router.post('/forgot-password', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const body = readBody(c);
+        const email = normalizeEmail(body.email);
+        if (!email) {
+            c.status = 400;
+            c.body = { error: 'INVALID_EMAIL' };
+            return;
+        }
+
+        const db = getDb();
+        const user = findUserByEmail(db, email);
+        const canReset = Boolean(user?.password_hash && user.email_verified);
+
+        if (!canReset) {
+            c.status = 200;
+            c.body = { ok: true, email };
+            return;
+        }
+
+        const existing = findPasswordReset(db, email);
+        if (existing && !resetResendAllowed(existing)) {
+            c.status = 429;
+            c.body = { error: 'RATE_LIMITED' };
+            return;
+        }
+
+        const code = generateVerificationCode();
+        upsertPasswordReset(db, email, code);
+
+        if (
+            !(await sendCodeOrFail(c, email, code, sendPasswordResetEmail))
+        ) {
+            deletePasswordReset(db, email);
+            return;
+        }
+
+        c.status = 200;
+        c.body = resetCodeResponse(email, code);
+    });
+
+    router.post('/reset-password', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const body = readBody(c);
+        const email = normalizeEmail(body.email);
+        const code =
+            typeof body.code === 'string' ? body.code.trim() : '';
+        const password =
+            typeof body.password === 'string' ? body.password : '';
+        if (!email || !/^\d{6}$/.test(code)) {
+            c.status = 400;
+            c.body = { error: 'INVALID_CODE' };
+            return;
+        }
+        const policy = assertPasswordPolicy(password);
+        if (policy) {
+            c.status = 400;
+            c.body = { error: 'WEAK_PASSWORD', message: policy };
+            return;
+        }
+
+        const db = getDb();
+        const user = findUserByEmail(db, email);
+        if (!user?.password_hash) {
+            c.status = 400;
+            c.body = { error: 'INVALID_CODE' };
+            return;
+        }
+
+        const reset = findPasswordReset(db, email);
+        if (!reset || resetIsExpired(reset)) {
+            if (reset) deletePasswordReset(db, email);
+            c.status = 400;
+            c.body = { error: 'CODE_EXPIRED' };
+            return;
+        }
+        if (!codesMatch(code, reset.code_hash)) {
+            c.status = 400;
+            c.body = { error: 'INVALID_CODE' };
+            return;
+        }
+
+        const passwordHash = await hashPassword(password);
+        const updated = updateUserPassword(db, user.id, passwordHash);
+        deletePasswordReset(db, email);
+        deleteSessionsForUser(db, user.id);
+
+        const { token, expiresAt } = createSession(db, updated.id);
+        setSessionCookie(c, token, expiresAt);
+        c.status = 200;
+        c.body = { user: toPublicUser(updated) };
+    });
+
+    router.post('/change-password', async (ctx) => {
+        const c = ctx as KoaCtx;
+        const row = requireUser(c);
+        if (!row) return;
+
+        const body = readBody(c);
+        const currentPassword =
+            typeof body.currentPassword === 'string'
+                ? body.currentPassword
+                : '';
+        const newPassword =
+            typeof body.newPassword === 'string' ? body.newPassword : '';
+        if (!row.password_hash) {
+            c.status = 400;
+            c.body = { error: 'NO_PASSWORD' };
+            return;
+        }
+        if (!currentPassword || !newPassword) {
+            c.status = 400;
+            c.body = { error: 'INVALID_CREDENTIALS' };
+            return;
+        }
+        const policy = assertPasswordPolicy(newPassword);
+        if (policy) {
+            c.status = 400;
+            c.body = { error: 'WEAK_PASSWORD', message: policy };
+            return;
+        }
+        const ok = await verifyPassword(currentPassword, row.password_hash);
+        if (!ok) {
+            c.status = 401;
+            c.body = { error: 'WRONG_PASSWORD' };
+            return;
+        }
+
+        const db = getDb();
+        const passwordHash = await hashPassword(newPassword);
+        const updated = updateUserPassword(db, row.id, passwordHash);
+        c.status = 200;
+        c.body = { user: toPublicUser(updated) };
     });
 
     router.post('/logout', async (ctx) => {

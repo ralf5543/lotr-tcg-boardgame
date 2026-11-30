@@ -14,6 +14,8 @@ const KNOWN: (keyof AuthErrors)[] = [
     'PENDING_NOT_FOUND',
     'MAIL_NOT_CONFIGURED',
     'MAIL_SEND_FAILED',
+    'WRONG_PASSWORD',
+    'NO_PASSWORD',
     'GOOGLE_AUTH_FAILED',
     'NETWORK',
     'API_UNAVAILABLE',

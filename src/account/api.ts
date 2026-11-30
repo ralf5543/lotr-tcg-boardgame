@@ -5,6 +5,7 @@ export type AccountUser = {
     email: string;
     displayName: string;
     avatarId: string;
+    hasPassword?: boolean;
 };
 
 export type AuthProviders = {
@@ -168,6 +169,63 @@ export async function loginAccount(input: {
 
 export async function logoutAccount(): Promise<void> {
     await apiJson('/api/auth/logout', { method: 'POST', body: '{}' });
+}
+
+export async function forgotPasswordAccount(input: {
+    email: string;
+}): Promise<
+    | { ok: true; email: string; devCode?: string }
+    | { ok: false; error: string }
+> {
+    const res = await apiJson<{
+        ok?: boolean;
+        email?: string;
+        devCode?: string;
+    }>('/api/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify(input),
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+    return {
+        ok: true,
+        email: res.data.email || input.email.trim().toLowerCase(),
+        ...(res.data.devCode ? { devCode: res.data.devCode } : {}),
+    };
+}
+
+export async function resetPasswordAccount(input: {
+    email: string;
+    code: string;
+    password: string;
+}): Promise<
+    { ok: true; user: AccountUser } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ user: AccountUser }>(
+        '/api/auth/reset-password',
+        {
+            method: 'POST',
+            body: JSON.stringify(input),
+        }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, user: res.data.user };
+}
+
+export async function changePasswordAccount(input: {
+    currentPassword: string;
+    newPassword: string;
+}): Promise<
+    { ok: true; user: AccountUser } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ user: AccountUser }>(
+        '/api/auth/change-password',
+        {
+            method: 'POST',
+            body: JSON.stringify(input),
+        }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, user: res.data.user };
 }
 
 /** URL à ouvrir (navigation pleine page) pour Google OAuth. */

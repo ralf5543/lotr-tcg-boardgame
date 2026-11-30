@@ -4,7 +4,6 @@ const Label = ({ children }: { children: React.ReactNode }) => (
     <span
         style={{
             display: 'inline-flex',
-            alignItems: 'center',
             justifyContent: 'center',
             gap: 10,
         }}

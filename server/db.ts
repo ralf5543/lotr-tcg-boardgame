@@ -109,6 +109,14 @@ function migrate(db: Db): void {
             last_sent_at TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS password_resets (
+            email TEXT PRIMARY KEY COLLATE NOCASE,
+            code_hash TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            last_sent_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
     `);
 
     // Comptes déjà créés avant l’étape 9 : considérés vérifiés.

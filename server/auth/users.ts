@@ -19,6 +19,8 @@ export type PublicUser = {
     email: string;
     displayName: string;
     avatarId: string;
+    /** false = compte Google seul (pas de MDP à changer). */
+    hasPassword: boolean;
 };
 
 export function toPublicUser(row: UserRow): PublicUser {
@@ -27,6 +29,7 @@ export function toPublicUser(row: UserRow): PublicUser {
         email: row.email,
         displayName: row.display_name,
         avatarId: row.avatar_id,
+        hasPassword: Boolean(row.password_hash),
     };
 }
 
@@ -139,6 +142,22 @@ export function updateUserProfile(
          SET display_name = ?, avatar_id = ?, updated_at = ?
          WHERE id = ?`
     ).run(displayName, avatarId, now, userId);
+    const row = findUserById(db, userId);
+    if (!row) throw new Error('User update failed');
+    return row;
+}
+
+export function updateUserPassword(
+    db: Db,
+    userId: string,
+    passwordHash: string
+): UserRow {
+    const now = new Date().toISOString();
+    db.prepare(
+        `UPDATE users
+         SET password_hash = ?, updated_at = ?
+         WHERE id = ?`
+    ).run(passwordHash, now, userId);
     const row = findUserById(db, userId);
     if (!row) throw new Error('User update failed');
     return row;

@@ -40,6 +40,11 @@ export function deleteSessionByToken(db: Db, token: string): void {
     );
 }
 
+/** Invalide toutes les sessions d’un compte (ex. après reset MDP). */
+export function deleteSessionsForUser(db: Db, userId: string): void {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+}
+
 export function deleteExpiredSessions(db: Db): void {
     db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(
         new Date().toISOString()

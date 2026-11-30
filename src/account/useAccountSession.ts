@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+    changePasswordAccount,
     fetchAuthProviders,
     fetchMe,
+    forgotPasswordAccount,
     loginAccount,
     logoutAccount,
     registerAccount,
     resendVerificationEmail,
+    resetPasswordAccount,
     verifyEmailAccount,
     type AccountUser,
     type AuthProviders,
@@ -44,6 +47,21 @@ export type AccountSession = {
         | { ok: true; email: string; devCode?: string }
         | { ok: false; error: string }
     >;
+    forgotPassword: (
+        email: string
+    ) => Promise<
+        | { ok: true; email: string; devCode?: string }
+        | { ok: false; error: string }
+    >;
+    resetPassword: (
+        email: string,
+        code: string,
+        password: string
+    ) => Promise<{ ok: true } | { ok: false; error: string }>;
+    changePassword: (
+        currentPassword: string,
+        newPassword: string
+    ) => Promise<{ ok: true } | { ok: false; error: string }>;
     logout: () => Promise<void>;
 };
 
@@ -130,6 +148,35 @@ export function useAccountSession(): AccountSession {
         return resendVerificationEmail({ email });
     }, []);
 
+    const forgotPassword = useCallback(async (email: string) => {
+        return forgotPasswordAccount({ email });
+    }, []);
+
+    const resetPassword = useCallback(
+        async (email: string, code: string, password: string) => {
+            const res = await resetPasswordAccount({ email, code, password });
+            if (!res.ok) return res;
+            applyAccountToLocalProfile(res.user);
+            setUser(res.user);
+            return { ok: true as const };
+        },
+        []
+    );
+
+    const changePassword = useCallback(
+        async (currentPassword: string, newPassword: string) => {
+            const res = await changePasswordAccount({
+                currentPassword,
+                newPassword,
+            });
+            if (!res.ok) return res;
+            applyAccountToLocalProfile(res.user);
+            setUser(res.user);
+            return { ok: true as const };
+        },
+        []
+    );
+
     const logout = useCallback(async () => {
         await logoutAccount();
         setUser(null);
@@ -149,6 +196,9 @@ export function useAccountSession(): AccountSession {
         register,
         verifyEmail,
         resendVerification,
+        forgotPassword,
+        resetPassword,
+        changePassword,
         logout,
     };
 }

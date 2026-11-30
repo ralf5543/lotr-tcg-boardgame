@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { updateAccountProfile } from '../../../../account/api';
 import { AccountAuthForm } from '../../../../account/AccountAuthForm';
+import { formatAuthError } from '../../../../account/formatAuthError';
 import { applyAccountToLocalProfile } from '../../../../account/syncLocalProfile';
 import { useAccountSession } from '../../../../account/useAccountSession';
 import {
@@ -26,6 +27,10 @@ import {
     type SessionProfile,
 } from '../../../../session/playerProfile';
 import * as S from './styles';
+
+/** Aligné sur `assertPasswordPolicy` serveur. */
+const PASSWORD_OK =
+    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,200}$/;
 
 export type OptionsTabId = 'display' | 'audio' | 'language' | 'account';
 
@@ -79,6 +84,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     );
     const [profileBusy, setProfileBusy] = useState(false);
     const [profileNotice, setProfileNotice] = useState<string | null>(null);
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordBusy, setPasswordBusy] = useState(false);
+    const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+    const [passwordError, setPasswordError] = useState<string | null>(null);
 
     const syncDraftsFromSaved = (profile: SessionProfile) => {
         setSessionProfile(profile);
@@ -131,6 +142,40 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
             setProfileNotice(t.options.account.profileSaveFailed);
         } finally {
             setProfileBusy(false);
+        }
+    };
+
+    const savePassword = async () => {
+        setPasswordBusy(true);
+        setPasswordError(null);
+        setPasswordNotice(null);
+        try {
+            if (!PASSWORD_OK.test(newPassword)) {
+                setPasswordError(t.options.account.errors.WEAK_PASSWORD);
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                setPasswordError(t.options.account.passwordMismatch);
+                return;
+            }
+            const res = await account.changePassword(
+                currentPassword,
+                newPassword
+            );
+            if (!res.ok) {
+                setPasswordError(
+                    formatAuthError(res.error, t.options.account.errors)
+                );
+                return;
+            }
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setPasswordNotice(t.options.account.changePasswordSaved);
+        } catch {
+            setPasswordError(t.options.account.errors.NETWORK);
+        } finally {
+            setPasswordBusy(false);
         }
     };
 
@@ -569,6 +614,113 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         {t.options.account.saveProfile}
                                     </S.GhostButton>
                                 </S.FieldGroup>
+                                {account.user?.hasPassword ? (
+                                    <S.FieldGroup>
+                                        <S.SectionTitle>
+                                            {
+                                                t.options.account
+                                                    .changePasswordTitle
+                                            }
+                                        </S.SectionTitle>
+                                        <S.Field>
+                                            <S.Label>
+                                                {
+                                                    t.options.account
+                                                        .currentPassword
+                                                }
+                                            </S.Label>
+                                            <S.TextInput
+                                                type="password"
+                                                value={currentPassword}
+                                                autoComplete="current-password"
+                                                disabled={passwordBusy}
+                                                onChange={(event) => {
+                                                    setPasswordError(null);
+                                                    setPasswordNotice(null);
+                                                    setCurrentPassword(
+                                                        event.target.value
+                                                    );
+                                                }}
+                                            />
+                                        </S.Field>
+                                        <S.Field>
+                                            <S.Label>
+                                                {t.options.account.newPassword}
+                                            </S.Label>
+                                            <S.TextInput
+                                                type="password"
+                                                value={newPassword}
+                                                autoComplete="new-password"
+                                                minLength={8}
+                                                pattern="(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}"
+                                                title={
+                                                    t.options.account.errors
+                                                        .WEAK_PASSWORD
+                                                }
+                                                disabled={passwordBusy}
+                                                onChange={(event) => {
+                                                    setPasswordError(null);
+                                                    setPasswordNotice(null);
+                                                    setNewPassword(
+                                                        event.target.value
+                                                    );
+                                                }}
+                                            />
+                                        </S.Field>
+                                        <S.Hint>
+                                            {t.options.account.passwordHint}
+                                        </S.Hint>
+                                        <S.Field>
+                                            <S.Label>
+                                                {
+                                                    t.options.account
+                                                        .confirmPassword
+                                                }
+                                            </S.Label>
+                                            <S.TextInput
+                                                type="password"
+                                                value={confirmPassword}
+                                                autoComplete="new-password"
+                                                minLength={8}
+                                                disabled={passwordBusy}
+                                                onChange={(event) => {
+                                                    setPasswordError(null);
+                                                    setPasswordNotice(null);
+                                                    setConfirmPassword(
+                                                        event.target.value
+                                                    );
+                                                }}
+                                            />
+                                        </S.Field>
+                                        {passwordError && (
+                                            <S.Hint
+                                                style={{ color: '#ff8f8f' }}
+                                            >
+                                                {passwordError}
+                                            </S.Hint>
+                                        )}
+                                        {passwordNotice && (
+                                            <S.Hint>{passwordNotice}</S.Hint>
+                                        )}
+                                        <S.GhostButton
+                                            type="button"
+                                            disabled={
+                                                passwordBusy ||
+                                                !currentPassword ||
+                                                !newPassword ||
+                                                !confirmPassword
+                                            }
+                                            onClick={() => {
+                                                void savePassword();
+                                            }}
+                                        >
+                                            {
+                                                t.options.account
+                                                    .changePasswordSubmit
+                                            }
+                                        </S.GhostButton>
+                                    </S.FieldGroup>
+                                ) : null}
                                 <S.AccountList>
                                     <S.AccountItem type="button" disabled>
                                         <S.AccountItemTitle>

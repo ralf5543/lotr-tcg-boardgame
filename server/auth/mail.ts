@@ -14,16 +14,19 @@ function fromAddress(): string {
     return from || 'LOTR TCG <onboarding@resend.dev>';
 }
 
-export async function sendVerificationEmail(
-    to: string,
-    code: string
-): Promise<void> {
+async function sendCodeEmail(input: {
+    to: string;
+    code: string;
+    subject: string;
+    intro: string;
+    logLabel: string;
+}): Promise<void> {
     const key = process.env.RESEND_API_KEY?.trim();
     if (!key) {
         if (process.env.NODE_ENV === 'production') {
             throw new Error('MAIL_NOT_CONFIGURED');
         }
-        console.info(`[mail:dev] code de vérification pour ${to} : ${code}`);
+        console.info(`[mail:dev] ${input.logLabel} pour ${input.to} : ${input.code}`);
         return;
     }
 
@@ -35,15 +38,15 @@ export async function sendVerificationEmail(
         },
         body: JSON.stringify({
             from: fromAddress(),
-            to: [to],
-            subject: 'LOTR TCG — code de vérification',
+            to: [input.to],
+            subject: input.subject,
             text: [
-                'Votre code de vérification pour créer un compte LOTR TCG :',
+                input.intro,
                 '',
-                code,
+                input.code,
                 '',
                 'Ce code expire dans 15 minutes.',
-                'Si vous n’êtes pas à l\'origine de cette demande, ignorez ce message.',
+                "Si vous n’êtes pas à l'origine de cette demande, ignorez ce message.",
             ].join('\n'),
         }),
     });
@@ -53,4 +56,30 @@ export async function sendVerificationEmail(
         console.warn('[mail:resend]', res.status, detail);
         throw new Error('MAIL_SEND_FAILED');
     }
+}
+
+export async function sendVerificationEmail(
+    to: string,
+    code: string
+): Promise<void> {
+    await sendCodeEmail({
+        to,
+        code,
+        subject: 'LOTR TCG — code de vérification',
+        intro: 'Votre code de vérification pour créer un compte LOTR TCG :',
+        logLabel: 'code de vérification',
+    });
+}
+
+export async function sendPasswordResetEmail(
+    to: string,
+    code: string
+): Promise<void> {
+    await sendCodeEmail({
+        to,
+        code,
+        subject: 'LOTR TCG — réinitialisation du mot de passe',
+        intro: 'Votre code pour réinitialiser le mot de passe LOTR TCG :',
+        logLabel: 'code de réinitialisation',
+    });
 }

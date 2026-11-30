@@ -84,6 +84,8 @@ Une vraie « collection » (inventaire perso) = chantier **séparé / plus tard*
 | **8** | Deploy + playtest multi-appareil | **fait** | Login Google prod OK ; logout → reload accueil |
 | **9** | Vérif e-mail (Resend + code) | **fait** | Pending register → code → create user ; `RESEND_API_KEY` / `RESEND_FROM` |
 
+**Suite (hors étapes numérotées)** : récupération MDP (code Resend + `password_resets`) et changement MDP connecté (Options, si `hasPassword`) — Google-only exclus.
+
 ## Infra (rappel)
 
 - **Prod** : `https://lotr-tcg-online.raphael-bigot.info`
