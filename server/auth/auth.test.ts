@@ -302,6 +302,18 @@ describe('API auth (e-mail + MDP)', () => {
         );
         expect(changed.status).toBe(200);
 
+        // Session invalidée après changement de MDP.
+        const meDead = await json('GET', '/api/auth/me', undefined, cookie);
+        expect(meDead.status).toBe(200);
+        expect(meDead.body).toMatchObject({ user: null });
+
+        const loginAgain = await json('POST', '/api/auth/login', {
+            email: 'reset@example.com',
+            password: UNIT_TEST_PASSWORD,
+        });
+        expect(loginAgain.status).toBe(200);
+        const cookie2 = cookieFromSetCookie(loginAgain.setCookie);
+
         const wrong = await json(
             'POST',
             '/api/auth/change-password',
@@ -309,7 +321,7 @@ describe('API auth (e-mail + MDP)', () => {
                 currentPassword: nextPassword,
                 newPassword: ['other', 'pass', 'word', '9!'].join('-'),
             },
-            cookie
+            cookie2
         );
         expect(wrong.status).toBe(401);
         expect(wrong.body).toMatchObject({ error: 'WRONG_PASSWORD' });

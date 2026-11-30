@@ -205,6 +205,7 @@ export const TextInput = styled.input`
     color: #fff;
     font: inherit;
     font-size: 14px;
+    color-scheme: dark;
 
     &::placeholder {
         color: rgba(255, 255, 255, 0.35);
@@ -214,6 +215,18 @@ export const TextInput = styled.input`
     &:focus {
         border-color: rgba(226, 192, 68, 0.65);
         outline: none;
+        background: #21262d;
+        color: #fff;
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus,
+    &:-webkit-autofill:active {
+        -webkit-text-fill-color: #fff;
+        caret-color: #fff;
+        box-shadow: 0 0 0 1000px #21262d inset;
+        transition: background-color 99999s ease-out;
     }
 `;
 

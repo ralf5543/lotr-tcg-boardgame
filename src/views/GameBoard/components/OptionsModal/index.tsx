@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { updateAccountProfile } from '../../../../account/api';
 import { AccountAuthForm } from '../../../../account/AccountAuthForm';
 import { formatAuthError } from '../../../../account/formatAuthError';
+import {
+    PasswordEyeToggle,
+    PasswordWrap,
+} from '../../../../account/PasswordVisibility';
 import { applyAccountToLocalProfile } from '../../../../account/syncLocalProfile';
 import { useAccountSession } from '../../../../account/useAccountSession';
 import {
@@ -88,8 +92,9 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [passwordBusy, setPasswordBusy] = useState(false);
-    const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
     const [passwordError, setPasswordError] = useState<string | null>(null);
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
 
     const syncDraftsFromSaved = (profile: SessionProfile) => {
         setSessionProfile(profile);
@@ -148,7 +153,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const savePassword = async () => {
         setPasswordBusy(true);
         setPasswordError(null);
-        setPasswordNotice(null);
         try {
             if (!PASSWORD_OK.test(newPassword)) {
                 setPasswordError(t.options.account.errors.WEAK_PASSWORD);
@@ -168,10 +172,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                 );
                 return;
             }
-            setCurrentPassword('');
-            setNewPassword('');
-            setConfirmPassword('');
-            setPasswordNotice(t.options.account.changePasswordSaved);
+            // Sécurité : déconnexion après changement (sessions déjà invalidées serveur).
+            await account.logout();
         } catch {
             setPasswordError(t.options.account.errors.NETWORK);
         } finally {
@@ -629,43 +631,99 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                                         .currentPassword
                                                 }
                                             </S.Label>
-                                            <S.TextInput
-                                                type="password"
-                                                value={currentPassword}
-                                                autoComplete="current-password"
-                                                disabled={passwordBusy}
-                                                onChange={(event) => {
-                                                    setPasswordError(null);
-                                                    setPasswordNotice(null);
-                                                    setCurrentPassword(
-                                                        event.target.value
-                                                    );
-                                                }}
-                                            />
+                                            <PasswordWrap
+                                                style={{ maxWidth: 320 }}
+                                            >
+                                                <S.TextInput
+                                                    type={
+                                                        showCurrentPassword
+                                                            ? 'text'
+                                                            : 'password'
+                                                    }
+                                                    value={currentPassword}
+                                                    autoComplete="current-password"
+                                                    disabled={passwordBusy}
+                                                    style={{
+                                                        maxWidth: 'none',
+                                                        paddingRight: 44,
+                                                    }}
+                                                    onChange={(event) => {
+                                                        setPasswordError(null);
+                                                        setCurrentPassword(
+                                                            event.target.value
+                                                        );
+                                                    }}
+                                                />
+                                                <PasswordEyeToggle
+                                                    open={showCurrentPassword}
+                                                    disabled={passwordBusy}
+                                                    showLabel={
+                                                        t.options.account
+                                                            .showPassword
+                                                    }
+                                                    hideLabel={
+                                                        t.options.account
+                                                            .hidePassword
+                                                    }
+                                                    onToggle={() =>
+                                                        setShowCurrentPassword(
+                                                            (v) => !v
+                                                        )
+                                                    }
+                                                />
+                                            </PasswordWrap>
                                         </S.Field>
                                         <S.Field>
                                             <S.Label>
                                                 {t.options.account.newPassword}
                                             </S.Label>
-                                            <S.TextInput
-                                                type="password"
-                                                value={newPassword}
-                                                autoComplete="new-password"
-                                                minLength={8}
-                                                pattern="(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}"
-                                                title={
-                                                    t.options.account.errors
-                                                        .WEAK_PASSWORD
-                                                }
-                                                disabled={passwordBusy}
-                                                onChange={(event) => {
-                                                    setPasswordError(null);
-                                                    setPasswordNotice(null);
-                                                    setNewPassword(
-                                                        event.target.value
-                                                    );
-                                                }}
-                                            />
+                                            <PasswordWrap
+                                                style={{ maxWidth: 320 }}
+                                            >
+                                                <S.TextInput
+                                                    type={
+                                                        showNewPassword
+                                                            ? 'text'
+                                                            : 'password'
+                                                    }
+                                                    value={newPassword}
+                                                    autoComplete="new-password"
+                                                    minLength={8}
+                                                    pattern="(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}"
+                                                    title={
+                                                        t.options.account.errors
+                                                            .WEAK_PASSWORD
+                                                    }
+                                                    disabled={passwordBusy}
+                                                    style={{
+                                                        maxWidth: 'none',
+                                                        paddingRight: 44,
+                                                    }}
+                                                    onChange={(event) => {
+                                                        setPasswordError(null);
+                                                        setNewPassword(
+                                                            event.target.value
+                                                        );
+                                                    }}
+                                                />
+                                                <PasswordEyeToggle
+                                                    open={showNewPassword}
+                                                    disabled={passwordBusy}
+                                                    showLabel={
+                                                        t.options.account
+                                                            .showPassword
+                                                    }
+                                                    hideLabel={
+                                                        t.options.account
+                                                            .hidePassword
+                                                    }
+                                                    onToggle={() =>
+                                                        setShowNewPassword(
+                                                            (v) => !v
+                                                        )
+                                                    }
+                                                />
+                                            </PasswordWrap>
                                         </S.Field>
                                         <S.Hint>
                                             {t.options.account.passwordHint}
@@ -678,14 +736,17 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                                 }
                                             </S.Label>
                                             <S.TextInput
-                                                type="password"
+                                                type={
+                                                    showNewPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
                                                 value={confirmPassword}
                                                 autoComplete="new-password"
                                                 minLength={8}
                                                 disabled={passwordBusy}
                                                 onChange={(event) => {
                                                     setPasswordError(null);
-                                                    setPasswordNotice(null);
                                                     setConfirmPassword(
                                                         event.target.value
                                                     );
@@ -698,9 +759,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                             >
                                                 {passwordError}
                                             </S.Hint>
-                                        )}
-                                        {passwordNotice && (
-                                            <S.Hint>{passwordNotice}</S.Hint>
                                         )}
                                         <S.GhostButton
                                             type="button"

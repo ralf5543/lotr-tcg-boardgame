@@ -435,6 +435,9 @@ export function createAuthRouter(): Router {
         const db = getDb();
         const passwordHash = await hashPassword(newPassword);
         const updated = updateUserPassword(db, row.id, passwordHash);
+        // Sécurité : invalider toutes les sessions (y compris celle-ci).
+        deleteSessionsForUser(db, row.id);
+        clearSessionCookie(c);
         c.status = 200;
         c.body = { user: toPublicUser(updated) };
     });

@@ -4,6 +4,10 @@ import type { UiMessages } from '../i18n/ui/messages';
 import { googleAuthStartUrl } from './api';
 import { formatAuthError } from './formatAuthError';
 import { GoogleButtonLabel } from './GoogleMark';
+import {
+    PasswordEyeToggle,
+    PasswordWrap,
+} from './PasswordVisibility';
 import type { AccountSession } from './useAccountSession';
 
 type AccountCopy = UiMessages['options']['account'];
@@ -47,49 +51,6 @@ type AccountAuthFormProps = {
     Hint?: React.ComponentType<{ children: React.ReactNode }>;
 };
 
-const PasswordWrap = styled.div`
-    position: relative;
-    width: 100%;
-`;
-
-const EyeButton = styled.button`
-    appearance: none;
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-radius: 4px;
-    background: transparent;
-    color: rgba(232, 230, 225, 0.7);
-    cursor: pointer;
-
-    &:hover:not(:disabled),
-    &:focus-visible:not(:disabled) {
-        color: #e8e6e1;
-        background: rgba(255, 255, 255, 0.06);
-        outline: none;
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: default;
-    }
-
-    svg {
-        width: 20px;
-        height: 20px;
-        display: block;
-    }
-`;
-
 const Linkish = styled.button`
     appearance: none;
     border: none;
@@ -118,25 +79,6 @@ const Linkish = styled.button`
 /** Aligné sur `assertPasswordPolicy` serveur. */
 const REGISTER_PASSWORD_OK =
     /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,200}$/;
-
-function EyeIcon({ open }: { open: boolean }) {
-    if (open) {
-        return (
-            <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
-                <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
-                <circle cx="12" cy="12" r="2.75" />
-            </svg>
-        );
-    }
-    return (
-        <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
-            <path d="M3 3l18 18" />
-            <path d="M10.6 10.65a2.75 2.75 0 0 0 3.7 3.7" />
-            <path d="M9.4 5.5A10.4 10.4 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.7 16.7 0 0 1-2.2 2.85" />
-            <path d="M6.6 6.7A16.3 16.3 0 0 0 2.5 12S6 18.5 12 18.5c1.4 0 2.7-.3 3.85-.8" />
-        </svg>
-    );
-}
 
 function PasswordHint({
     Hint,
@@ -430,19 +372,15 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                                 setResetPassword(event.target.value)
                             }
                         />
-                        <EyeButton
-                            type="button"
+                        <PasswordEyeToggle
+                            open={showResetPassword}
                             disabled={busy}
-                            aria-label={
-                                showResetPassword
-                                    ? copy.hidePassword
-                                    : copy.showPassword
+                            showLabel={copy.showPassword}
+                            hideLabel={copy.hidePassword}
+                            onToggle={() =>
+                                setShowResetPassword((v) => !v)
                             }
-                            aria-pressed={showResetPassword}
-                            onClick={() => setShowResetPassword((v) => !v)}
-                        >
-                            <EyeIcon open={showResetPassword} />
-                        </EyeButton>
+                        />
                     </PasswordWrap>
                 </Field>
                 <PasswordHint Hint={Hint} text={copy.passwordHint} />
@@ -625,19 +563,13 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                             }
                         }}
                     />
-                    <EyeButton
-                        type="button"
+                    <PasswordEyeToggle
+                        open={showPassword}
                         disabled={busy}
-                        aria-label={
-                            showPassword
-                                ? copy.hidePassword
-                                : copy.showPassword
-                        }
-                        aria-pressed={showPassword}
-                        onClick={() => setShowPassword((v) => !v)}
-                    >
-                        <EyeIcon open={showPassword} />
-                    </EyeButton>
+                        showLabel={copy.showPassword}
+                        hideLabel={copy.hidePassword}
+                        onToggle={() => setShowPassword((v) => !v)}
+                    />
                 </PasswordWrap>
             </Field>
             {mode === 'register' ? (

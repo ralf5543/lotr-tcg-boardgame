@@ -170,8 +170,8 @@ export function useAccountSession(): AccountSession {
                 newPassword,
             });
             if (!res.ok) return res;
-            applyAccountToLocalProfile(res.user);
-            setUser(res.user);
+            // Serveur invalide les sessions : ne pas garder l’utilisateur local.
+            setUser(null);
             return { ok: true as const };
         },
         []

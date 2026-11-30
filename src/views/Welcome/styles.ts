@@ -544,6 +544,7 @@ export const TextInput = styled.input<{ $mono?: boolean }>`
     font-family: Arial, Helvetica, sans-serif;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: ${(p) => (p.$mono ? '0.06em' : '0.02em')};
+    color-scheme: dark;
 
     &::placeholder {
         color: rgba(232, 230, 225, 0.35);
@@ -553,6 +554,18 @@ export const TextInput = styled.input<{ $mono?: boolean }>`
     &:focus {
         outline: none;
         border-color: rgba(226, 192, 68, 0.65);
+        background: rgba(0, 0, 0, 0.45);
+        color: #e8e6e1;
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus,
+    &:-webkit-autofill:active {
+        -webkit-text-fill-color: #e8e6e1;
+        caret-color: #e8e6e1;
+        box-shadow: 0 0 0 1000px #16151a inset;
+        transition: background-color 99999s ease-out;
     }
 `;
 
