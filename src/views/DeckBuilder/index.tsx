@@ -807,6 +807,10 @@ export const DeckBuilder: React.FC = () => {
     };
 
     const handleExportCode = async () => {
+        if (!validation?.ok) {
+            window.alert(db.exportInvalid);
+            return;
+        }
         const code = exportDeckCode(draft);
         try {
             await navigator.clipboard.writeText(code);
@@ -936,7 +940,10 @@ export const DeckBuilder: React.FC = () => {
                 <S.Button
                     type="button"
                     $compact
-                    disabled={busy}
+                    disabled={busy || !validation?.ok}
+                    title={
+                        validation?.ok ? undefined : db.exportInvalid
+                    }
                     onClick={() => {
                         void handleExportCode();
                     }}

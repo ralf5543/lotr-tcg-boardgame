@@ -71,6 +71,8 @@ export type DeckBuilderMessages = {
     cancel: string;
     exportCopied: string;
     exportFailed: string;
+    /** Export refusé tant que le deck a des erreurs de validation. */
+    exportInvalid: string;
     errors: {
         loadDecks: string;
         save: string;
@@ -177,6 +179,8 @@ const fr: DeckBuilderMessages = {
     cancel: 'Annuler',
     exportCopied: 'Code copié dans le presse-papiers.',
     exportFailed: 'Impossible de copier le code.',
+    exportInvalid:
+        'Corrigez les erreurs du deck avant d’exporter le code.',
     errors: {
         loadDecks: 'Impossible de charger les decks.',
         save: 'Sauvegarde impossible (serveur allumé ?).',
@@ -191,7 +195,7 @@ const fr: DeckBuilderMessages = {
         importEmpty: 'Collez un code de deck.',
         importBadPrefix: 'Code non reconnu (préfixe LOTR1. attendu).',
         importBadEncoding: 'Code illisible ou tronqué.',
-        importBadPayload: 'Code valide mais contenu de deck invalide.',
+        importBadPayload: 'Code tronqué ou illisible.',
         importFailed: 'Import impossible.',
     },
 };
@@ -282,6 +286,7 @@ const en: DeckBuilderMessages = {
     cancel: 'Cancel',
     exportCopied: 'Code copied to the clipboard.',
     exportFailed: 'Could not copy the code.',
+    exportInvalid: 'Fix the deck errors before exporting the code.',
     errors: {
         loadDecks: 'Could not load decks.',
         save: 'Save failed (is the server running?).',
@@ -295,7 +300,7 @@ const en: DeckBuilderMessages = {
         importEmpty: 'Paste a deck code.',
         importBadPrefix: 'Unrecognized code (expected LOTR1. prefix).',
         importBadEncoding: 'Unreadable or truncated code.',
-        importBadPayload: 'Valid code but invalid deck contents.',
+        importBadPayload: 'Truncated or unreadable code.',
         importFailed: 'Import failed.',
     },
 };
@@ -387,6 +392,8 @@ const de: DeckBuilderMessages = {
     cancel: 'Abbrechen',
     exportCopied: 'Code in die Zwischenablage kopiert.',
     exportFailed: 'Code konnte nicht kopiert werden.',
+    exportInvalid:
+        'Behebe die Fehler des Decks, bevor du den Code exportierst.',
     errors: {
         loadDecks: 'Decks konnten nicht geladen werden.',
         save: 'Speichern fehlgeschlagen (Server an?).',
@@ -401,7 +408,7 @@ const de: DeckBuilderMessages = {
         importEmpty: 'Deck-Code einfügen.',
         importBadPrefix: 'Unbekannter Code (Präfix LOTR1. erwartet).',
         importBadEncoding: 'Code unleserlich oder unvollständig.',
-        importBadPayload: 'Gültiger Code, aber ungültiger Deckinhalt.',
+        importBadPayload: 'Code unvollständig oder unleserlich.',
         importFailed: 'Import fehlgeschlagen.',
     },
 };
@@ -492,6 +499,8 @@ const it: DeckBuilderMessages = {
     cancel: 'Annulla',
     exportCopied: 'Codice copiato negli appunti.',
     exportFailed: 'Impossibile copiare il codice.',
+    exportInvalid:
+        'Correggi gli errori del mazzo prima di esportare il codice.',
     errors: {
         loadDecks: 'Impossibile caricare i mazzi.',
         save: 'Salvataggio impossibile (server acceso?).',
@@ -506,7 +515,7 @@ const it: DeckBuilderMessages = {
         importEmpty: 'Incolla un codice mazzo.',
         importBadPrefix: 'Codice non riconosciuto (prefisso LOTR1. atteso).',
         importBadEncoding: 'Codice illeggibile o troncato.',
-        importBadPayload: 'Codice valido ma contenuto mazzo non valido.',
+        importBadPayload: 'Codice troncato o illeggibile.',
         importFailed: 'Importazione impossibile.',
     },
 };
@@ -597,6 +606,8 @@ const es: DeckBuilderMessages = {
     cancel: 'Cancelar',
     exportCopied: 'Código copiado al portapapeles.',
     exportFailed: 'No se pudo copiar el código.',
+    exportInvalid:
+        'Corrige los errores del mazo antes de exportar el código.',
     errors: {
         loadDecks: 'No se pudieron cargar los mazos.',
         save: 'Guardado imposible (¿servidor encendido?).',
@@ -611,7 +622,7 @@ const es: DeckBuilderMessages = {
         importEmpty: 'Pega un código de mazo.',
         importBadPrefix: 'Código no reconocido (prefijo LOTR1. esperado).',
         importBadEncoding: 'Código ilegible o truncado.',
-        importBadPayload: 'Código válido pero contenido de mazo inválido.',
+        importBadPayload: 'Código truncado o ilegible.',
         importFailed: 'Importación imposible.',
     },
 };

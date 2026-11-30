@@ -1,18 +1,14 @@
 import type { DeckConfig } from './types';
 
-/** Préfixe versionné des codes partageables (contenu deck, sans id serveur). */
+/**
+ * Préfixe des codes partageables.
+ * Contenu = listing binaire (porteur, Anneau, départ, FP, Ombre, sites).
+ * Pas de nom, pas de validation de règles — juste la liste minifiée.
+ */
 export const DECK_CODE_PREFIX = 'LOTR1.';
 
-export type DeckCodePayloadV1 = {
-    v: 1;
-    name: string;
-    ringBearerId: string;
-    oneRingId: string;
-    startingCompanionIds: string[];
-    freePeople: string[];
-    shadow: string[];
-    siteIds: string[];
-};
+/** Nom local attribué à l’import (absent du code). */
+export const IMPORTED_DECK_DEFAULT_NAME = 'Sans nom';
 
 export type DecodeDeckCodeResult =
     | { ok: true; deck: DeckConfig }
@@ -49,73 +45,192 @@ function base64UrlToBytes(raw: string): Uint8Array | null {
     }
 }
 
-function asStringArray(value: unknown): string[] | null {
-    if (!Array.isArray(value)) return null;
-    if (!value.every((item) => typeof item === 'string')) return null;
-    return value.map(String);
-}
-
-function parsePayload(data: unknown): DeckCodePayloadV1 | null {
-    if (!data || typeof data !== 'object') return null;
-    const raw = data as Record<string, unknown>;
-    if (raw.v !== 1) return null;
-    if (typeof raw.name !== 'string') return null;
-    if (typeof raw.ringBearerId !== 'string') return null;
-    if (typeof raw.oneRingId !== 'string') return null;
-    const startingCompanionIds = asStringArray(raw.startingCompanionIds);
-    const freePeople = asStringArray(raw.freePeople);
-    const shadow = asStringArray(raw.shadow);
-    const siteIds = asStringArray(raw.siteIds);
-    if (!startingCompanionIds || !freePeople || !shadow || !siteIds) {
-        return null;
+/** Regroupe les ids plats en (id, quantité), ordre de première apparition. */
+export function idsToQtyEntries(ids: string[]): Array<[string, number]> {
+    const order: string[] = [];
+    const counts = new Map<string, number>();
+    for (const id of ids) {
+        if (!counts.has(id)) {
+            order.push(id);
+            counts.set(id, 0);
+        }
+        counts.set(id, (counts.get(id) || 0) + 1);
     }
+    return order.map((id) => [id, counts.get(id)!]);
+}
+
+function expandQtyEntries(entries: Array<[string, number]>): string[] {
+    const out: string[] = [];
+    for (const [id, qty] of entries) {
+        const n = Math.max(0, Math.min(255, qty | 0));
+        for (let i = 0; i < n; i += 1) out.push(id);
+    }
+    return out;
+}
+
+class ByteWriter {
+    private chunks: number[] = [];
+
+    writeU8(n: number): void {
+        this.chunks.push(n & 0xff);
+    }
+
+    writeU16(n: number): void {
+        this.chunks.push((n >> 8) & 0xff, n & 0xff);
+    }
+
+    writeString(s: string): void {
+        const bytes = new TextEncoder().encode(s);
+        if (bytes.length > 255) {
+            throw new Error('CARD_ID_TOO_LONG');
+        }
+        this.writeU8(bytes.length);
+        for (let i = 0; i < bytes.length; i += 1) {
+            this.chunks.push(bytes[i]!);
+        }
+    }
+
+    toBytes(): Uint8Array {
+        return new Uint8Array(this.chunks);
+    }
+}
+
+class ByteReader {
+    private offset = 0;
+    private readonly bytes: Uint8Array;
+
+    constructor(bytes: Uint8Array) {
+        this.bytes = bytes;
+    }
+
+    get remaining(): number {
+        return this.bytes.length - this.offset;
+    }
+
+    readU8(): number | null {
+        if (this.offset >= this.bytes.length) return null;
+        const v = this.bytes[this.offset]!;
+        this.offset += 1;
+        return v;
+    }
+
+    readU16(): number | null {
+        if (this.offset + 1 >= this.bytes.length) return null;
+        const v = (this.bytes[this.offset]! << 8) | this.bytes[this.offset + 1]!;
+        this.offset += 2;
+        return v;
+    }
+
+    readString(): string | null {
+        const len = this.readU8();
+        if (len === null) return null;
+        if (this.offset + len > this.bytes.length) return null;
+        const slice = this.bytes.subarray(this.offset, this.offset + len);
+        this.offset += len;
+        return new TextDecoder().decode(slice);
+    }
+}
+
+/**
+ * Layout binaire (après préfixe LOTR1.) :
+ * - string ringBearerId
+ * - string oneRingId
+ * - u16 startingCount + strings
+ * - u16 fpUniqueCount + (string id, u8 qty)…
+ * - u16 shadowUniqueCount + (string id, u8 qty)…
+ * - u16 siteCount + strings
+ */
+function encodeBinary(deck: DeckConfig): Uint8Array {
+    const w = new ByteWriter();
+    w.writeString(deck.ringBearerId || '');
+    w.writeString(deck.oneRingId || '');
+
+    const starters = deck.startingCompanionIds || [];
+    w.writeU16(starters.length);
+    for (const id of starters) w.writeString(id);
+
+    const fp = idsToQtyEntries(deck.freePeople || []);
+    w.writeU16(fp.length);
+    for (const [id, qty] of fp) {
+        w.writeString(id);
+        w.writeU8(qty);
+    }
+
+    const shadow = idsToQtyEntries(deck.shadow || []);
+    w.writeU16(shadow.length);
+    for (const [id, qty] of shadow) {
+        w.writeString(id);
+        w.writeU8(qty);
+    }
+
+    const sites = deck.siteIds || [];
+    w.writeU16(sites.length);
+    for (const id of sites) w.writeString(id);
+
+    return w.toBytes();
+}
+
+function decodeBinary(bytes: Uint8Array): DeckConfig | null {
+    const r = new ByteReader(bytes);
+    const ringBearerId = r.readString();
+    const oneRingId = r.readString();
+    if (ringBearerId === null || oneRingId === null) return null;
+
+    const startingCount = r.readU16();
+    if (startingCount === null) return null;
+    const startingCompanionIds: string[] = [];
+    for (let i = 0; i < startingCount; i += 1) {
+        const id = r.readString();
+        if (id === null) return null;
+        startingCompanionIds.push(id);
+    }
+
+    const fpCount = r.readU16();
+    if (fpCount === null) return null;
+    const fpEntries: Array<[string, number]> = [];
+    for (let i = 0; i < fpCount; i += 1) {
+        const id = r.readString();
+        const qty = r.readU8();
+        if (id === null || qty === null) return null;
+        fpEntries.push([id, qty]);
+    }
+
+    const shadowCount = r.readU16();
+    if (shadowCount === null) return null;
+    const shadowEntries: Array<[string, number]> = [];
+    for (let i = 0; i < shadowCount; i += 1) {
+        const id = r.readString();
+        const qty = r.readU8();
+        if (id === null || qty === null) return null;
+        shadowEntries.push([id, qty]);
+    }
+
+    const siteCount = r.readU16();
+    if (siteCount === null) return null;
+    const siteIds: string[] = [];
+    for (let i = 0; i < siteCount; i += 1) {
+        const id = r.readString();
+        if (id === null) return null;
+        siteIds.push(id);
+    }
+
+    if (r.remaining !== 0) return null;
+
     return {
-        v: 1,
-        name: raw.name.trim().slice(0, 120) || 'Sans nom',
-        ringBearerId: raw.ringBearerId,
-        oneRingId: raw.oneRingId,
+        id: `deck-${Date.now()}`,
+        name: IMPORTED_DECK_DEFAULT_NAME,
+        ringBearerId,
+        oneRingId,
         startingCompanionIds,
-        freePeople,
-        shadow,
+        freePeople: expandQtyEntries(fpEntries),
+        shadow: expandQtyEntries(shadowEntries),
         siteIds,
-    };
-}
-
-/** Contenu partageable (sans id serveur). */
-export function deckToSharePayload(deck: DeckConfig): DeckCodePayloadV1 {
-    return {
-        v: 1,
-        name: deck.name,
-        ringBearerId: deck.ringBearerId,
-        oneRingId: deck.oneRingId,
-        startingCompanionIds: [...deck.startingCompanionIds],
-        freePeople: [...deck.freePeople],
-        shadow: [...deck.shadow],
-        siteIds: [...deck.siteIds],
-    };
-}
-
-export function sharePayloadToDeck(
-    payload: DeckCodePayloadV1,
-    id = `deck-${Date.now()}`
-): DeckConfig {
-    return {
-        id,
-        name: payload.name,
-        ringBearerId: payload.ringBearerId,
-        oneRingId: payload.oneRingId,
-        startingCompanionIds: [...payload.startingCompanionIds],
-        freePeople: [...payload.freePeople],
-        shadow: [...payload.shadow],
-        siteIds: [...payload.siteIds],
     };
 }
 
 /** Encode un deck en code collable (presse-papiers / chat). */
 export function encodeDeckCode(deck: DeckConfig): string {
-    const json = JSON.stringify(deckToSharePayload(deck));
-    const bytes = new TextEncoder().encode(json);
-    return `${DECK_CODE_PREFIX}${bytesToBase64Url(bytes)}`;
+    return `${DECK_CODE_PREFIX}${bytesToBase64Url(encodeBinary(deck))}`;
 }
 
 /** Décode un code ; nouvel id local (à POSTer ensuite sur le compte). */
@@ -126,15 +241,10 @@ export function decodeDeckCode(code: string): DecodeDeckCodeResult {
         return { ok: false, error: 'BAD_PREFIX' };
     }
     const body = trimmed.slice(DECK_CODE_PREFIX.length);
+    if (!body) return { ok: false, error: 'BAD_ENCODING' };
     const bytes = base64UrlToBytes(body);
     if (!bytes) return { ok: false, error: 'BAD_ENCODING' };
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(new TextDecoder().decode(bytes));
-    } catch {
-        return { ok: false, error: 'BAD_ENCODING' };
-    }
-    const payload = parsePayload(parsed);
-    if (!payload) return { ok: false, error: 'BAD_PAYLOAD' };
-    return { ok: true, deck: sharePayloadToDeck(payload) };
+    const deck = decodeBinary(bytes);
+    if (!deck) return { ok: false, error: 'BAD_PAYLOAD' };
+    return { ok: true, deck };
 }
