@@ -11,6 +11,7 @@ import {
     SESSION_PROFILE_UPDATED_EVENT,
 } from '../../session/playerProfile';
 import { OptionsModal } from '../GameBoard/components/OptionsModal';
+import { usePreferencesOptional } from '../../contexts/PreferencesContext';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
     createMatchWithSelectedDecks,
@@ -57,7 +58,12 @@ function goToMatch(joined: JoinedMatch) {
 export const Welcome: React.FC = () => {
     const { welcome, options: opt, deckBuilder: db, match: mt } =
         useUiMessages();
+    const uiLanguage = usePreferencesOptional()?.uiLanguage ?? 'fr';
     const account = useAccountSession();
+    const logoSrc =
+        uiLanguage === 'fr'
+            ? 'interface/home_composition/logo_lotr_FR.png'
+            : 'interface/home_composition/logo_lotr.png';
     const [optionsOpen, setOptionsOpen] = useState(false);
     const [panel, setPanel] = useState<Panel>('menu');
     const [busy, setBusy] = useState(false);
@@ -423,6 +429,10 @@ export const Welcome: React.FC = () => {
                     <S.EyeSpark />
                 </S.EyeAura>
             </S.Scene>
+            <S.TitleLogo>
+                <img src={logoSrc} alt="The Lord of The Rings - TCG" />
+                <span>Trading card game</span>
+            </S.TitleLogo>
             {panel === 'menu' && account.user && welcomeAvatar && (
                 <S.AccountBanner>
                     <S.AccountBannerAvatar

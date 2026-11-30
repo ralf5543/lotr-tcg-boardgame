@@ -10,6 +10,7 @@ export const Root = styled.div`
     height: 100%;
     overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     background-image: url('interface/home_composition/background_home.png');
@@ -57,7 +58,6 @@ export const AccountBannerText = styled.p`
     overflow: hidden;
     text-overflow: ellipsis;
     font-family: 'DecipherTitle';
-    font-variant: small-caps;
 `;
 
 /**
@@ -146,6 +146,28 @@ export const Foliage = styled.div`
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;
+    }
+`;
+export const TitleLogo = styled.h1`
+    width: 340px;
+    margin-block-end: 70px;
+
+    img {
+        width: 100%;
+        transform: translateX(7px);
+        filter: drop-shadow(2px 4px 6px black);
+    }
+
+    span {
+        font-family: "Barlow Condensed", sans-serif;
+        text-transform: uppercase;
+        text-align: center;
+        display: block;
+        font-size: 40px;
+        margin-block-start: -10px;
+        -webkit-text-stroke: 0.1px black;
+        color: #ffdf60;
+        filter: drop-shadow(2px 4px 6px black);
     }
 `;
 
