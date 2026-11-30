@@ -481,17 +481,12 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                     {t.options.account.title}
                                 </S.SectionTitle>
                                 {account.user ? (
-                                    <>
-                                        <S.SectionHint>
-                                            {t.options.account.signedInAs.replace(
-                                                '{email}',
-                                                account.user.email
-                                            )}
-                                        </S.SectionHint>
-                                        <S.SectionHint>
-                                            {t.options.account.hintSignedIn}
-                                        </S.SectionHint>
-                                    </>
+                                    <S.SectionHint>
+                                        {t.options.account.signedInAs.replace(
+                                            '{email}',
+                                            account.user.email
+                                        )}
+                                    </S.SectionHint>
                                 ) : (
                                     <AccountAuthForm
                                         copy={t.options.account}
@@ -552,9 +547,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         <S.Label>
                                             {t.options.account.avatar}
                                         </S.Label>
-                                        <S.Hint>
-                                            {t.options.account.avatarHint}
-                                        </S.Hint>
                                         <S.AvatarGrid
                                             role="listbox"
                                             aria-label={

@@ -51,7 +51,6 @@ export type UiMessages = {
         account: {
             title: string;
             hint: string;
-            hintSignedIn: string;
             signedInAs: string;
             email: string;
             password: string;
@@ -93,7 +92,6 @@ export type UiMessages = {
             displayNameHint: string;
             displayNamePlaceholder: string;
             avatar: string;
-            avatarHint: string;
             avatarOption: string;
             saveProfile: string;
             profileSaved: string;
@@ -221,8 +219,6 @@ const fr: UiBase = {
         account: {
             title: 'Compte',
             hint: 'Connectez-vous pour jouer en ligne et retrouver vos decks sur n’importe quel appareil.',
-            hintSignedIn:
-                'Profil en partie : enregistrez pour le lier à votre compte.',
             signedInAs: 'Connecté : {email}',
             email: 'E-mail',
             password: 'Mot de passe',
@@ -269,7 +265,6 @@ const fr: UiBase = {
             displayNameHint: 'Visible en partie (journal, bandeau…)',
             displayNamePlaceholder: 'Votre nom',
             avatar: 'Avatar',
-            avatarHint: 'Choisissez un portrait — enregistrement manuel',
             avatarOption: 'Avatar {n}',
             saveProfile: 'Enregistrer les modifications',
             profileSaved: 'Profil enregistré.',
@@ -405,8 +400,6 @@ const en: UiBase = {
         account: {
             title: 'Account',
             hint: 'Sign in to play online and keep your decks on any device.',
-            hintSignedIn:
-                'In-game profile: save to link it to your account.',
             signedInAs: 'Signed in as {email}',
             email: 'Email',
             password: 'Password',
@@ -452,7 +445,6 @@ const en: UiBase = {
             displayNameHint: 'Shown in-game (log, banner…)',
             displayNamePlaceholder: 'Your name',
             avatar: 'Avatar',
-            avatarHint: 'Pick a portrait — save manually',
             avatarOption: 'Avatar {n}',
             saveProfile: 'Save changes',
             profileSaved: 'Profile saved.',
@@ -588,8 +580,6 @@ const de: UiBase = {
         account: {
             title: 'Konto',
             hint: 'Melde dich an, um online zu spielen und deine Decks auf jedem Gerät zu behalten.',
-            hintSignedIn:
-                'Profil im Spiel: speichern, um es mit dem Konto zu verknüpfen.',
             signedInAs: 'Angemeldet: {email}',
             email: 'E-Mail',
             password: 'Passwort',
@@ -637,7 +627,6 @@ const de: UiBase = {
             displayNameHint: 'Im Spiel sichtbar (Log, Banner…)',
             displayNamePlaceholder: 'Dein Name',
             avatar: 'Avatar',
-            avatarHint: 'Porträt wählen — manuell speichern',
             avatarOption: 'Avatar {n}',
             saveProfile: 'Änderungen speichern',
             profileSaved: 'Profil gespeichert.',
@@ -775,8 +764,6 @@ const it: UiBase = {
         account: {
             title: 'Account',
             hint: 'Accedi per giocare online e ritrovare i tuoi mazzi su qualsiasi dispositivo.',
-            hintSignedIn:
-                'Profilo in partita: salva per collegarlo al tuo account.',
             signedInAs: 'Connesso: {email}',
             email: 'E-mail',
             password: 'Password',
@@ -823,7 +810,6 @@ const it: UiBase = {
             displayNameHint: 'Visibile in partita (diario, banner…)',
             displayNamePlaceholder: 'Il tuo nome',
             avatar: 'Avatar',
-            avatarHint: 'Scegli un ritratto — salvataggio manuale',
             avatarOption: 'Avatar {n}',
             saveProfile: 'Salva le modifiche',
             profileSaved: 'Profilo salvato.',
@@ -961,8 +947,6 @@ const es: UiBase = {
         account: {
             title: 'Cuenta',
             hint: 'Inicia sesión para jugar en línea y conservar tus mazos en cualquier dispositivo.',
-            hintSignedIn:
-                'Perfil en partida: guarda para vincularlo a tu cuenta.',
             signedInAs: 'Conectado: {email}',
             email: 'Correo',
             password: 'Contraseña',
@@ -1009,7 +993,6 @@ const es: UiBase = {
             displayNameHint: 'Visible en partida (diario, banner…)',
             displayNamePlaceholder: 'Tu nombre',
             avatar: 'Avatar',
-            avatarHint: 'Elige un retrato — guardado manual',
             avatarOption: 'Avatar {n}',
             saveProfile: 'Guardar los cambios',
             profileSaved: 'Perfil guardado.',
