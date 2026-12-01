@@ -11,12 +11,15 @@ interface KeywordBadgeProps {
     keyword: CardKeyword;
     size?: number;
     value?: number;
+    /** Sites (chemin à droite) : tooltip vers la gauche pour rester à l’écran. */
+    tooltipPlacement?: 'center' | 'left';
 }
 
 export const KeywordBadge: React.FC<KeywordBadgeProps> = ({
     keyword,
     size = 18,
     value = 0,
+    tooltipPlacement = 'center',
 }) => {
     const [hasError, setHasError] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
@@ -36,7 +39,11 @@ export const KeywordBadge: React.FC<KeywordBadgeProps> = ({
             const rect = badgeRef.current.getBoundingClientRect();
             setCoords({
                 top: rect.top - 8,
-                left: rect.left + rect.width / 2,
+                // left : ancre le bord droit du tooltip près du picto
+                left:
+                    tooltipPlacement === 'left'
+                        ? rect.left - 4
+                        : rect.left + rect.width / 2,
             });
             setIsHovered(true);
         }
@@ -66,7 +73,11 @@ export const KeywordBadge: React.FC<KeywordBadgeProps> = ({
             </S.BadgeContainer>
 
             {isHovered && keywordInfo && ReactDOM.createPortal(
-                <S.TooltipPortalContainer $top={coords.top} $left={coords.left}>
+                <S.TooltipPortalContainer
+                    $top={coords.top}
+                    $left={coords.left}
+                    $placement={tooltipPlacement}
+                >
                     <S.TooltipHeader>
                         <img src={imagePath} alt="" width={16} height={16} />
                         <strong>{keywordInfo.label}</strong>

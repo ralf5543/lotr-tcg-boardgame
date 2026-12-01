@@ -4,7 +4,7 @@ import {
     valueChangePulseCss,
 } from '../../styles/valuePulse';
 
-export const fadeIn = keyframes`
+export const fadeInCenter = keyframes`
     from {
         opacity: 0;
         transform: translate(-50%, -95%);
@@ -12,6 +12,18 @@ export const fadeIn = keyframes`
     to {
         opacity: 1;
         transform: translate(-50%, -100%);
+    }
+`;
+
+/** Ancré à droite du tooltip → se déploie vers la gauche (pictos de sites). */
+export const fadeInLeft = keyframes`
+    from {
+        opacity: 0;
+        transform: translate(-100%, -95%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-100%, -100%);
     }
 `;
 
@@ -51,33 +63,41 @@ export const BadgeImage = styled.img`
     }
 `;
 
-export const TooltipPortalContainer = styled.div<{ $top: number; $left: number }>`
+export const TooltipPortalContainer = styled.div<{
+    $top: number;
+    $left: number;
+    $placement: 'center' | 'left';
+}>`
     position: fixed;
     top: ${(props) => props.$top}px;
     left: ${(props) => props.$left}px;
     z-index: 9; /* Au-dessus de toutes les cartes et éléments du jeu */
-    
+
     display: flex;
     flex-direction: column;
     gap: 6px;
     width: 200px;
     padding: 8px 10px;
-    
+
     background-color: rgba(18, 18, 20, 0.95);
     border: 1px solid #e2c044;
     border-radius: 6px;
     box-shadow: 2px 4px 16px rgba(0, 0, 0, 0.8);
-    
-    pointer-events: none;
-    animation: ${fadeIn} 0.15s ease-out forwards;
 
-    /* Flèche pointant vers le bas */
+    pointer-events: none;
+    animation: ${(props) =>
+            props.$placement === 'left' ? fadeInLeft : fadeInCenter}
+        0.15s ease-out forwards;
+
+    /* Flèche pointant vers le bas (centrée ou côté droit si placement left) */
     &::after {
         content: '';
         position: absolute;
         top: 100%;
-        left: 50%;
-        margin-left: -5px;
+        left: ${(props) => (props.$placement === 'left' ? 'auto' : '50%')};
+        right: ${(props) => (props.$placement === 'left' ? '12px' : 'auto')};
+        margin-left: ${(props) =>
+            props.$placement === 'left' ? '0' : '-5px'};
         border-width: 5px;
         border-style: solid;
         border-color: #e2c044 transparent transparent transparent;

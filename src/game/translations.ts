@@ -6,9 +6,10 @@ import type {
     CardKeyword,
     KeywordData,
 } from './types';
+import { GENERIC_KEYWORD_DESCRIPTION } from '../i18n/keywords';
 
-const unloadKeyword =
-    "Mot-clé générique, sans effet particulier. Il peut être désigné par d'autres cartes pour déclencher des effets.";
+/** FR seul — catalogue legacy ; tooltips UI = `i18n/keywords.ts` (5 langues). */
+const unloadKeyword = GENERIC_KEYWORD_DESCRIPTION.fr;
 
 export const TRANSLATIONS = {
     phase: {

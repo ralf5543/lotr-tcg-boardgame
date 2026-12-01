@@ -422,8 +422,12 @@ export const Welcome: React.FC = () => {
             const { matchID } = await createDevHotseatMatch(
                 activeDeck || undefined
             );
+            // Vague Ombre : ouvrir le siège Ombre (main à tester).
+            // Sinon siège 0 (PL).
+            const seat =
+                preset === 'DECK_SHADOWS_WAVE2' ? '1' : '0';
             goTo(
-                `?view=play&player=0&match=${encodeURIComponent(matchID)}`
+                `?view=play&player=${seat}&match=${encodeURIComponent(matchID)}`
             );
         } catch (err) {
             console.error(err);

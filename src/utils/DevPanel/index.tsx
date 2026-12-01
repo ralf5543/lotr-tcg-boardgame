@@ -3,7 +3,10 @@ import * as S from './styles';
 import type { BoardProps } from 'boardgame.io/react';
 import type { GameState } from '../../game/types';
 import { getThreatLimit } from '../../game/logic/threats';
-import { consumePendingDevPreset } from '../../game/dev/pendingPreset';
+import {
+    consumePendingDevPreset,
+    peekPendingDevPreset,
+} from '../../game/dev/pendingPreset';
 
 export interface DevMoves {
     devSetPhase: (phase: string) => void;
@@ -53,9 +56,13 @@ export const DevPanel: React.FC<DevPanelProps> = ({
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
+        // Ne consommer qu’une fois le move dispo (évite de perdre le preset
+        // si le client SocketIO n’est pas encore branché).
+        if (!moves.devLoadPreset) return;
+        if (!peekPendingDevPreset()) return;
         const preset = consumePendingDevPreset();
         if (!preset) return;
-        moves.devLoadPreset?.(preset);
+        moves.devLoadPreset(preset);
     }, [moves]);
 
     // Double filet : le parent ne monte le panneau qu’en DEV Vite.

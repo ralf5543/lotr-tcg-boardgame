@@ -65,7 +65,12 @@ export const SiteCard: React.FC<SiteCardProps> = ({
             {effectiveKeywords.length > 0 && size === 'sm' && (
                 <S.SiteKeywordsContainer>
                     {effectiveKeywords.map((kw) => (
-                        <KeywordBadge key={kw} keyword={kw} size={20} />
+                        <KeywordBadge
+                            key={kw}
+                            keyword={kw}
+                            size={20}
+                            tooltipPlacement="left"
+                        />
                     ))}
                 </S.SiteKeywordsContainer>
             )}

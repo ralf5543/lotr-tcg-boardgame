@@ -80,6 +80,10 @@ export const resetBoardForPreset = (G: GameState): void => {
     G.regroupStep = undefined;
     G.assignmentStep = undefined;
     G.movesThisTurn = 0;
+    // Quitte l’enchère / mulligan : sinon l’UI reste bloquée sur le setup.
+    if (G.setupState) {
+        G.setupState.step = 'COMPLETE';
+    }
 
     Object.keys(G.players).forEach((pId) => {
         const player = G.players[pId];

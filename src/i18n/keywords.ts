@@ -6,6 +6,15 @@ type KeywordEntry = {
     description: Record<SupportedLanguage, string>;
 };
 
+/** Description partagée des mots-clés « spot only » (pas d’effet propre). */
+export const GENERIC_KEYWORD_DESCRIPTION: Record<SupportedLanguage, string> = {
+    fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
+    en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
+    de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
+    it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
+    es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
+};
+
 const KEYWORDS: Record<string, KeywordEntry> = {
     'AID': {
         label: {
@@ -111,13 +120,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Campo di battaglia',
             es: 'Campo de batalla',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'BESIEGER': {
         label: {
@@ -127,13 +130,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Assediante',
             es: 'Asediador',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'CORSAIR': {
         label: {
@@ -143,13 +140,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Corsaro',
             es: 'Corsario',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'DAMAGE': {
         label: {
@@ -159,13 +150,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Danni',
             es: 'Daño',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'DAMAGE +1': {
         label: {
@@ -303,13 +288,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Dimora',
             es: 'Morada',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'EASTERLING': {
         label: {
@@ -319,13 +298,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Orientale',
             es: 'Oriental',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'ENDURING': {
         label: {
@@ -351,13 +324,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Macchina',
             es: 'Máquina',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'FIERCE': {
         label: {
@@ -383,13 +350,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Foresta',
             es: 'Bosque',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'FORTIFICATION': {
         label: {
@@ -399,13 +360,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Fortificazione',
             es: 'Fortificación',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'HUNTER 1': {
         label: {
@@ -479,13 +434,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Cavaliere',
             es: 'Caballero',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'LURKER': {
         label: {
@@ -511,13 +460,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Apparato',
             es: 'Aparato',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'MARSH': {
         label: {
@@ -527,13 +470,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Palude',
             es: 'Pantano',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'MOUNTAIN': {
         label: {
@@ -543,13 +480,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Montagna',
             es: 'Montaña',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'MUSTER': {
         label: {
@@ -575,13 +506,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Erba da pipa',
             es: 'Hierba de pipa',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'PLAINS': {
         label: {
@@ -591,13 +516,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Pianure',
             es: 'Llanuras',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'RANGER': {
         label: {
@@ -607,13 +526,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Ramingo',
             es: 'Montaraz',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'RING-BEARER': {
         label: {
@@ -639,13 +552,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Legato all\'Anello',
             es: 'Vinculado al Anillo',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'RIVER': {
         label: {
@@ -655,13 +562,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Fiume',
             es: 'Río',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'SANCTUARY': {
         label: {
@@ -687,13 +588,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Ricerca',
             es: 'Búsqueda',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'SOUTHRON': {
         label: {
@@ -703,13 +598,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Sudrone',
             es: 'Sureño',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'SPELL': {
         label: {
@@ -719,13 +608,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Incantesimo',
             es: 'Hechizo',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'STEALTH': {
         label: {
@@ -735,13 +618,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Furtività',
             es: 'Sigilo',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'TALE': {
         label: {
@@ -751,13 +628,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Racconto',
             es: 'Relato',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'TENTACLE': {
         label: {
@@ -767,13 +638,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Tentacolo',
             es: 'Tentáculo',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'TOIL 1': {
         label: {
@@ -831,13 +696,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Inseguitore',
             es: 'Rastreador',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'TWILIGHT': {
         label: {
@@ -847,13 +706,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Crepuscolare',
             es: 'Crepuscular',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'UNBOUND': {
         label: {
@@ -879,13 +732,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Sotterraneo',
             es: 'Subterráneo',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'UNHASTY': {
         label: {
@@ -911,13 +758,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Valoroso',
             es: 'Valiente',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'VILLAGER': {
         label: {
@@ -927,13 +768,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Villico',
             es: 'Aldeano',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'WARG-RIDER': {
         label: {
@@ -943,13 +778,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Cavaliere di uargo',
             es: 'Jinete de huargo',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
     'WEATHER': {
         label: {
@@ -959,13 +788,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             it: 'Clima',
             es: 'Clima',
         },
-        description: {
-            fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-            en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-            de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-            it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-            es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
-        },
+        description: GENERIC_KEYWORD_DESCRIPTION,
     },
 };
 
