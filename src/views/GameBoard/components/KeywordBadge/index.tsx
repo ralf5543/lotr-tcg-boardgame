@@ -39,11 +39,8 @@ export const KeywordBadge: React.FC<KeywordBadgeProps> = ({
             const rect = badgeRef.current.getBoundingClientRect();
             setCoords({
                 top: rect.top - 8,
-                // left : ancre le bord droit du tooltip près du picto
-                left:
-                    tooltipPlacement === 'left'
-                        ? rect.left - 4
-                        : rect.left + rect.width / 2,
+                // Toujours le centre du picto ; le placement gère le translate.
+                left: rect.left + rect.width / 2,
             });
             setIsHovered(true);
         }

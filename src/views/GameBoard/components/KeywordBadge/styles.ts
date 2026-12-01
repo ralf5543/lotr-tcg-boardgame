@@ -15,15 +15,18 @@ export const fadeInCenter = keyframes`
     }
 `;
 
-/** Ancré à droite du tooltip → se déploie vers la gauche (pictos de sites). */
+/**
+ * Ancré sur le centre du picto (= left JS) : le +17px colle la flèche
+ * (right: 12px + demi-triangle 5px) sous ce point, le corps part à gauche.
+ */
 export const fadeInLeft = keyframes`
     from {
         opacity: 0;
-        transform: translate(-100%, -95%);
+        transform: translate(calc(-100% + 17px), -95%);
     }
     to {
         opacity: 1;
-        transform: translate(-100%, -100%);
+        transform: translate(calc(-100% + 17px), -100%);
     }
 `;
 

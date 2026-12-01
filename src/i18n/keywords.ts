@@ -8,11 +8,11 @@ type KeywordEntry = {
 
 /** Description partagée des mots-clés « spot only » (pas d’effet propre). */
 export const GENERIC_KEYWORD_DESCRIPTION: Record<SupportedLanguage, string> = {
-    fr: 'Mot-clé générique, sans effet particulier. Il peut être désigné par d\'autres cartes pour déclencher des effets.',
-    en: 'Generic keyword with no special rules. Other cards may spot it to trigger effects.',
-    de: 'Allgemeines Schlüsselwort ohne besondere Wirkung. Andere Karten können es benennen, um Effekte auszulösen.',
-    it: 'Parola chiave generica, senza effetti particolari. Altre carte possono individuarla per attivare effetti.',
-    es: 'Palabra clave genérica, sin efecto especial. Otras cartas pueden designarla para activar efectos.',
+    fr: 'Mot-clé générique, sans effet particulier.',
+    en: 'Generic keyword with no special rules.',
+    de: 'Allgemeines Schlüsselwort ohne besondere Wirkung.',
+    it: 'Parola chiave generica, senza effetti particolari.',
+    es: 'Palabra clave genérica, sin efecto especial.',
 };
 
 const KEYWORDS: Record<string, KeywordEntry> = {
