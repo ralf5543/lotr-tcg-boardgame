@@ -8,6 +8,7 @@ import {
 import { getCurrentSiteIndex } from '../../logic/sites';
 import type { SupportedLanguage } from '../../../i18n/languages';
 import { localizeGameTerms } from '../../../i18n/terms';
+import { getKeywordInfo, getKeywordLabel } from '../../../i18n/keywords';
 
 export function abilityMatchesPhase(ability: Ability, rawPhase: string): boolean {
     const currentPhase = (rawPhase || '').toUpperCase();
@@ -387,10 +388,8 @@ function translateCriterionToken(token: string): string {
         TRANSLATIONS.culture[upper as keyof typeof TRANSLATIONS.culture];
     if (cultureLabel) return cultureSymbol(upper);
 
-    const keywordLabel =
-        TRANSLATIONS.keyword[token as CardKeyword]?.label ||
-        TRANSLATIONS.keyword[upper as CardKeyword]?.label;
-    if (keywordLabel) return keywordLabel.toLowerCase();
+    const keywordInfo = getKeywordInfo(token) || getKeywordInfo(upper);
+    if (keywordInfo) return keywordInfo.label.toLowerCase();
 
     if (token !== token.toUpperCase()) return token;
     return token.toLowerCase();
@@ -556,10 +555,7 @@ function formatArticleForFilters(
 }
 
 function translateKeyword(keyword: CardKeyword | string): string {
-    return (
-        TRANSLATIONS.keyword[keyword as CardKeyword]?.label ||
-        String(keyword)
-    );
+    return getKeywordLabel(String(keyword));
 }
 
 function formatEffectBit(

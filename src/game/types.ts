@@ -2573,11 +2573,6 @@ export interface GameState {
     mulliganChoices?: Record<string, 'kept' | 'mulliganed' | null>;
 }
 
-export interface KeywordData {
-    label: string;
-    description: string;
-}
-
 export interface ActionWindow {
     isOpen: boolean;
     title?: string;
