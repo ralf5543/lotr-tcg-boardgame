@@ -105470,6 +105470,37 @@
     "keywords": [
       "RANGER"
     ],
+    "abilities": [
+      {
+        "id": "11C62:0",
+        "phases": [
+          "FELLOWSHIP"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "requiresAtSiteKeyword": "FOREST",
+        "effects": [
+          {
+            "type": "PLAY_NEXT_SITE",
+            "from": "SITES_DECK"
+          }
+        ],
+        "source": "SELF",
+        "text": "Fellowship: If Madril is at a forest site, exert him to play the fellowship's next site.",
+        "textFr": "**Compagnie :** Si Madril est à un site de forêt, affaiblissez-le pour jouer le prochain site de la compagnie."
+      }
+    ],
+    "actionPhases": [
+      "FELLOWSHIP"
+    ],
     "culture": "GONDOR",
     "race": "MAN",
     "twilightCost": 2,
@@ -105601,6 +105632,25 @@
     "type": "COMPANION",
     "keywords": [
       "RANGER"
+    ],
+    "abilities": [
+      {
+        "id": "11S65:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLAY_NEXT_SITE",
+            "from": "SITES_DECK"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this companion, you may play the fellowship's next site."
+      }
     ],
     "culture": "GONDOR",
     "race": "MAN",
@@ -109453,6 +109503,38 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S142:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "requiresAtSiteKeyword": "UNDERGROUND",
+        "effects": [
+          {
+            "type": "EXERT",
+            "count": 1,
+            "target": "SKIRMISHING"
+          }
+        ],
+        "source": "SELF",
+        "text": "Skirmish: If this minion is at an underground site, exert it to exert a companion it is skirmishing.",
+        "textFr": "**Combat :** Si ce séide est à un site souterrain, affaiblissez-le pour affaiblir un compagnon qu'il combat."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 2,

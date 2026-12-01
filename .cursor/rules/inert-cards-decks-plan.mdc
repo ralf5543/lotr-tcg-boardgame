@@ -1,0 +1,43 @@
+---
+description: Plan actif — cartes inertes / buggées via decks (puis pool)
+alwaysApply: true
+---
+
+# Cartes inertes — via decks, puis pool
+
+> **Plan actif.** Suite après Phase 3 comptes ([`accounts-plan.mdc`](accounts-plan.mdc), livré). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+Credo : **mieux vaut inerte que faux** ; parser = **fragments** sûrs ; exceptions par id en dernier ([`card-exceptions.mdc`](card-exceptions.mdc)).
+
+## Procédure
+
+Le jeu est **quasi fini** mécaniquement. Il reste surtout à **réveiller / corriger** les centaines de cartes encore inertes ou partiellement buggées.
+
+1. **Phase decks** (actuelle) — Ralf fournit un deck (`code LOTR1.…` ou listing). On balaye ses cartes, on fixe **2–3** inertes / buggées par vague, **preset DEV** + playtest, on retire le preset après validation. Puis deck suivant.
+2. **Phase pool** (plus tard, quand les decks de Ralf seront couverts) — on tape directement dans le pool de cartes restantes (listing / filtres), toujours par vagues + preset.
+
+Playtest : toujours un **preset DEV** (`presets.ts` + bouton panneau / accueil DEV). `devLoadPreset` atterrit sur la phase renvoyée.
+
+## Deck courant
+
+Code : `LOTR1.…` (Shadows — Hobbits/Gondor rôdeurs vs Orques souterrains).
+
+Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S53` Aragorn.
+
+Inertes repérées (hors sites déjà OK) : `11S53`, `11C62`, `11S65`, `11S64`, `11S56`, `11C63`, `11C167`, `11S126`, `11S138`, `11S142`, `11S130`, `11S112`, `11U114`, `11C122` (+ `11U55` partiel : manque défenseur +1 battleground/non blessé). `11S166` Hobbit Sword = restriction de porteur seule (OK inerte).
+
+## Vague 1 (en cours)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S65` | Ranger of Westernesse | When played → may play next site (`PLAY_NEXT_SITE`) |
+| `11C62` | Madril | Fellowship : at forest → exert → play next site (`requiresAtSiteKeyword`) |
+| `11S142` | Unyielding Goblin | Skirmish : at underground → exert self → exert companion skirmishing |
+
+Preset : `DECK_SHADOWS_WAVE1`.
+
+## Suite (ce deck)
+
+Prioriser ensuite : `11S138` Skulking Goblin (site courant gagne underground) · `11S112` Conquered Halls · `11S130` Orc Hammer · événements PL `11S64` / `11S56` / `11C63` / `11C167` · `11U114` Demoralized · `11S126` Marauding · `11C122` Frenzied · `11S53` Aragorn · `11U55` clause défenseur.

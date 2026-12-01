@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { useUiMessages } from '../../../../i18n/ui/useUiMessages';
+import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
 
 interface BiddingWidgetProps {
     currentBid: number | null;
@@ -24,7 +25,10 @@ export const BiddingWidget: React.FC<BiddingWidgetProps> = ({
             <WaitingState>
                 {ui.chrome.bidding.bidRecorded(points(currentBid ?? 0))}
                 {opponentName
-                    ? ui.chrome.bidding.waitingSuffix(opponentName)
+                    ? withToasterPlayerName(
+                          ui.chrome.bidding.waitingSuffix,
+                          opponentName
+                      )
                     : '.'}
             </WaitingState>
         );

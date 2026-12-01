@@ -1,8 +1,9 @@
-import type { Ability, CardState, GameState } from '../../types';
+import type { Ability, CardKeyword, CardState, GameState } from '../../types';
 import {
     countSitesControlledBy,
     getCurrentSite,
     getCurrentSiteIndex,
+    isAtSiteWithKeyword,
     isCardStackedOnControlledSite,
 } from '../../logic/sites';
 import { playerHasInitiative } from '../../logic/initiative';
@@ -122,6 +123,15 @@ export function abilityMeetsPlayRestrictions(
         siteNumber < ability.requiresAtSiteNumberAtLeast
     ) {
         return false;
+    }
+    if (ability.requiresAtSiteKeyword) {
+        const kw = ability.requiresAtSiteKeyword as CardKeyword;
+        if (kw === 'SANCTUARY') {
+            const n = getCurrentSiteNumber(G);
+            if (n !== 3 && n !== 6) return false;
+        } else if (!isAtSiteWithKeyword(G, kw)) {
+            return false;
+        }
     }
     if (ability.requiresStackedOnControlledSite) {
         const ownerId = abilityOwnerPlayerId(G, source);

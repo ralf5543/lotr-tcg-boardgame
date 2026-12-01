@@ -1410,6 +1410,15 @@ function formatAbilityLabelFromAst(
             ? `${siteBit}, ${effectRaw}`
             : siteBit;
     }
+    if (ability.requiresAtSiteKeyword) {
+        const kw = String(ability.requiresAtSiteKeyword)
+            .toLowerCase()
+            .replace(/_/g, ' ');
+        const siteBit = `sur un site ${kw}`;
+        effectRaw = effectRaw
+            ? `${siteBit}, ${effectRaw}`
+            : siteBit;
+    }
     const effect = cost ? effectRaw : capitalizeLabel(effectRaw);
     return { cost, effect };
 }

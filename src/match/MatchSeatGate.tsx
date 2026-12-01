@@ -41,32 +41,36 @@ export const MatchSeatGate: React.FC<{
 
         (async () => {
             try {
-                // Siège demandé d’abord ; si pris, premier libre (invité).
+                // Uniquement le siège demandé. Pas de repli « premier libre » :
+                // ça volait le siège Ombre en DEV (join hôte déjà fait → SEAT_TAKEN
+                // → join siège 1 → second onglet bloqué).
                 let joined;
                 try {
                     joined = await joinMatchSeat(matchID, playerID);
                 } catch (err) {
                     if (
                         err instanceof MatchJoinError &&
-                        err.code === 'SEAT_TAKEN' &&
-                        playerID === '0'
+                        err.code === 'SEAT_TAKEN'
                     ) {
-                        joined = await joinMatchSeat(matchID);
-                    } else {
-                        throw err;
+                        // Double effet Strict Mode / reload : credentials déjà là.
+                        const existing = loadMatchCredentials(
+                            matchID,
+                            playerID
+                        );
+                        if (existing) {
+                            if (cancelled) return;
+                            setState({
+                                status: 'ready',
+                                credentials: existing,
+                                playerID,
+                            });
+                            return;
+                        }
                     }
+                    throw err;
                 }
 
                 if (cancelled) return;
-
-                if (joined.playerID !== playerID) {
-                    const url = new URL(window.location.href);
-                    url.searchParams.set('player', joined.playerID);
-                    url.searchParams.set('match', joined.matchID);
-                    url.searchParams.set('view', 'play');
-                    window.location.replace(url.toString());
-                    return;
-                }
 
                 setState({
                     status: 'ready',

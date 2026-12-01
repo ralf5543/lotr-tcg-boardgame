@@ -11,7 +11,7 @@ Document **vivant** : précisé, modifié, complété au fur et à mesure. **Lis
 
 ## Mode de travail
 
-1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement Phase 3 comptes.
+1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement cartes inertes via decks.
 2. **Cette roadmap** = vision d’ensemble + statut des grands axes.
 3. À la bascule : figer / désactiver le plan courant (`alwaysApply: false`), activer le suivant, mettre à jour le statut ici.
 
@@ -27,9 +27,9 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 | | |
 | --- | --- |
-| **Chantier** | Comptes + persistance (Phase 3) — étapes 0–9 **faites** (reste : brancher Resend en prod) |
-| **Plan** | [`accounts-plan.mdc`](accounts-plan.mdc) |
-| **Statut** | Actif — code livré ; `RESEND_API_KEY` / domaine à poser sur le VPS |
+| **Chantier** | Cartes inertes / buggées — d’abord via decks (`LOTR1.…`), puis pool restant |
+| **Plan** | [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc) |
+| **Statut** | Actif — vague 1 deck Shadows (Rôdeur / Madril / Gobelin inflexible) |
 
 ## Grands axes
 
@@ -47,7 +47,8 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Gagner / Perdre** | **fait** | Site 9 / corruption / mort Porteur + overlay. Plan : [`win-lose-plan.mdc`](win-lose-plan.mdc) (embellisement plus tard). |
 | **Options** | **fait** | UI 5 langues en l’état (chrome, consignes, status/journal, mots-clés, deck builder). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Écran de bienvenue** | **en cours** | Design / tutoriel en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
-| **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). **Phase 3 active** (comptes / decks / vérif e-mail). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc) (figé), [`accounts-plan.mdc`](accounts-plan.mdc). |
+| **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
+| **Cartes inertes** | **en cours** | Via decks d’abord, puis pool. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
 | **Jeu sans compte / starters** | **plus tard** | Jouer sans inscription avec une liste de decks préfabriqués (starters de différentes éditions). Bloqué sur le listing papier des starters à retrouver. Hors Phase 3. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |

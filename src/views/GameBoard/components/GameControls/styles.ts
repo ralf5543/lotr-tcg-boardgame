@@ -184,9 +184,14 @@ export const CloseHint = styled.span`
     font-size: 10px;
 `;
 
+/** Corps toaster. Noms joueurs = span.toaster-player-name (à styler ici). */
 export const ToastBody = styled.div`
     color: #f1f5f9;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
+
+    .toaster-player-name {
+        font-family: 'DecipherTitle', Georgia, serif;
+    }
 `;

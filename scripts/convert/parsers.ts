@@ -10881,6 +10881,123 @@ function parseSiteRegroupPlayNextSiteAbilities(
 }
 
 /**
+ * When you play this companion, you may play the fellowship's next site.
+ * (Ranger of Westernesse…)
+ */
+function parseWhenPlayedMayPlayNextSiteAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /When you play this(?:\s+companion)?,\s*you may play the fellowship[''\u2019]?s next site\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-play-next-site`,
+            phases: [],
+            trigger: { type: 'WHEN_PLAYED' },
+            optional: true,
+            cost: [],
+            effects: [{ type: 'PLAY_NEXT_SITE', from: 'SITES_DECK' }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Phase: If Name / this companion is at a [terrain] site, exert him/it to play
+ * the fellowship's next site. (Madril…)
+ */
+function parsePhaseAtSiteExertPlayNextSiteAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const phaseTok =
+        '(?:\\*\\*|<(?:keyword)>)(Fellowship|Shadow|Maneuver|Archery|Assignment|Skirmish|Regroup):?(?:\\s*</(?:keyword)>)?(?:\\*\\*)?';
+    const nameTok =
+        '([A-ZÀ-Ÿ][a-zà-ÿéèêëàâäùûüôöîïç\'’-]+|this companion|this minion)';
+    const re = new RegExp(
+        `${phaseTok}\\s*If\\s+${nameTok}\\s+is at an?\\s+([^,]+?)\\s+site,\\s*exert\\s+(?:him|her|it)\\s+to play the fellowship[''\\u2019]?s next site\\.`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const phase = (match[1] || '').toUpperCase();
+        const whoRaw = (match[2] || '').trim();
+        const siteKw = parseSiteLocationKeyword(match[3] || '');
+        if (!phase || !siteKw) continue;
+        const isThis = /^this (?:companion|minion)$/i.test(whoRaw);
+        if (!isThis) {
+            if (!isProperNameToken(whoRaw)) continue;
+            // Nom propre : uniquement sur la carte du même titre.
+            if (
+                !cardTitle ||
+                whoRaw.toLowerCase() !== cardTitle.toLowerCase()
+            ) {
+                continue;
+            }
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:phase-at-site-play-next`,
+            phases: [phase],
+            cost: [
+                {
+                    exert: [{ count: 1, target: 'SELF' }],
+                },
+            ],
+            requiresAtSiteKeyword: siteKw,
+            effects: [{ type: 'PLAY_NEXT_SITE', from: 'SITES_DECK' }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Skirmish: If this minion is at a [terrain] site, exert it to exert a companion
+ * it is skirmishing. (Unyielding Goblin…)
+ */
+function parseSkirmishAtSiteExertExertSkirmishingAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)?Skirmish:?\s*(?:<\/(?:keyword)>)?(?:\*\*)?\s*If this minion is at an?\s+([^,]+?)\s+site,\s*exert it to exert a companion it is skirmishing\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1] || '');
+        if (!siteKw) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:skirmish-at-site-exert-skirmishing`,
+            phases: ['SKIRMISH'],
+            cost: [
+                {
+                    exert: [{ count: 1, target: 'SELF' }],
+                },
+            ],
+            requiresAtSiteKeyword: siteKw,
+            effects: [
+                {
+                    type: 'EXERT',
+                    count: 1,
+                    target: 'SKIRMISHING',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * At the start of the maneuver phase, the Free Peoples player must add a burden
  * or discard N cards from hand. (Pelennor Flat…)
  */
@@ -19535,6 +19652,35 @@ export function parseAbilities(
             id: `${cardId || 'ability'}:${abilities.length}`,
         });
     });
+
+    parseWhenPlayedMayPlayNextSiteAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parsePhaseAtSiteExertPlayNextSiteAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
+    parseSkirmishAtSiteExertExertSkirmishingAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
 
     parseCultureTokenAbilities(text, cardId).forEach((ability) => {
         abilities.push({

@@ -377,8 +377,8 @@ export const JournalAvatar = styled.img`
 `;
 
 export const JournalActor = styled.span`
-    font-weight: 700;
-    color: #cbd5e1;
+    color: white;
+    font-family: 'DecipherTitle', Georgia, serif;
 `;
 
 export const JournalCardLink = styled.button`

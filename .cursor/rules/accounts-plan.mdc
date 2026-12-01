@@ -1,11 +1,11 @@
 ---
-description: Plan actif — Comptes + persistance collection / decks (Phase 3)
-alwaysApply: true
+description: ARCHIVÉ — Comptes / decks serveur / auth Phase 3 (figé ; suite = inert-cards-decks-plan)
+alwaysApply: false
 ---
 
 # Comptes & persistance — Phase 3
 
-> **Plan actif.** Phase 2 figée : [`online-play-plan.mdc`](online-play-plan.mdc). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
+> **Plan figé** (code livré ; reste ops : Resend en prod). Suite active : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). Phase 2 : [`online-play-plan.mdc`](online-play-plan.mdc). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 

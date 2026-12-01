@@ -204,6 +204,72 @@ export const applyDevPreset = (
             return { startPhase: 'fellowship' };
         }
 
+        case 'DECK_SHADOWS_WAVE1': {
+            // Vague 1 deck Shadows : Rôdeur Westernesse / Madril / Gobelin inflexible.
+            resetBoardForPreset(G);
+            // Seulement le site 1 (forêt) : le reste vide pour PLAY_NEXT_SITE.
+            // (Si le chemin est plein, getReplaceSiteCandidates exclut les ids déjà posés.)
+            G.path = [
+                clonePresetSite('11S251', fpId, 1),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+            ];
+            Object.values(G.players).forEach((player) => {
+                if (player) player.currentSiteIndex = 0;
+            });
+            G.currentSiteIndex = 0;
+            G.twilightPool = 4;
+
+            const frodo = {
+                ...clonePresetCard('11S164', 'dev-sw1-frodo'),
+                keywords: [
+                    ...(getCardById('11S164')?.keywords || []),
+                    'RING-BEARER',
+                    'RING-BOUND',
+                ],
+                attachments: [clonePresetCard('11S2', 'dev-sw1-ring')],
+            };
+            const madril = clonePresetCard('11C62', 'dev-sw1-madril');
+            const aragorn = clonePresetCard('11S53', 'dev-sw1-aragorn');
+            fpPlayer.fellowshipArea = [frodo, madril, aragorn];
+            fpPlayer.hand = [clonePresetCard('11S65', 'dev-sw1-ranger')];
+            // Deck d’aventure FP : plusieurs sites (dont souterrain pour l’étape Gobelin).
+            fpPlayer.sitesDeck = [
+                clonePresetSite('11S232', fpId), // underground — utile en site 2
+                clonePresetSite('11S250', fpId),
+                clonePresetSite('11S256', fpId),
+                clonePresetSite('11S265', fpId),
+                clonePresetSite('11S263', fpId),
+                clonePresetSite('11S248', fpId),
+                clonePresetSite('11S234', fpId),
+                clonePresetSite('11S238', fpId),
+            ];
+
+            // Gobelin en main Ombre — après pose d’un souterrain + déplacement.
+            shadowPlayer.hand = [
+                clonePresetCard('11S142', 'dev-sw1-unyielding'),
+                clonePresetCard('11S115', 'dev-sw1-denizen'),
+            ];
+            shadowPlayer.sitesDeck = [
+                clonePresetSite('11S262', shadowId),
+                clonePresetSite('11S234', shadowId),
+                clonePresetSite('11S238', shadowId),
+                clonePresetSite('11S248', shadowId),
+            ];
+
+            setRawStatus(
+                G,
+                '[DEV] Vague 1 Shadows — 1) Madril (forêt) : affaiblir → prochain site. 2) Jouer Rôdeur → when-played prochain site (plusieurs choix). 3) Poser un souterrain, avancer, jouer Gobelin inflexible → Combat.'
+            );
+            return { startPhase: 'fellowship' };
+        }
+
         case 'ARTIFACT_OVERLAYS': {
             // Calques artefact md (main) + survol lg ; plateau = sm (sans calque).
             resetBoardForPreset(G);

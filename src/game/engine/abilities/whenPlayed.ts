@@ -19,7 +19,11 @@ import {
     canReplaceOpponentPathSiteForPlayer,
     canReplaceSiteInCurrentRegionForPlayer,
 } from '../../logic/siteReplaceRestrictions';
-import { canExchangeOwnedPathSite, countSitesWithKeyword } from '../../logic/sites';
+import {
+    canExchangeOwnedPathSite,
+    canPlayNextSiteFromDeck,
+    countSitesWithKeyword,
+} from '../../logic/sites';
 import { abilityNeedsEffectDesignation } from './designation';
 import {
     getDeckOrDiscardPlayCandidates,
@@ -130,10 +134,16 @@ function canFulfillWhenPlayedEffects(
         return canExchangeOwnedPathSite(G, ownerId);
     }
     if (!abilityNeedsSiteReplace(ability)) return true;
-    const effect = abilityReplaceSiteEffect(ability);
-    if (!effect) return false;
     const ownerId = abilityOwnerPlayerId(G, card);
     if (!ownerId) return false;
+    // PLAY_NEXT_SITE (Rôdeur de Westernesse…) — pas un REPLACE_SITE.
+    if (
+        (ability.effects || []).some((item) => item.type === 'PLAY_NEXT_SITE')
+    ) {
+        return canPlayNextSiteFromDeck(G, ownerId);
+    }
+    const effect = abilityReplaceSiteEffect(ability);
+    if (!effect) return false;
     if (effect.scope === 'REGION') {
         return canReplaceSiteInCurrentRegionForPlayer(
             G,

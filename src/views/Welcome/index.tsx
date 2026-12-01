@@ -15,6 +15,7 @@ import { OptionsModal } from '../GameBoard/components/OptionsModal';
 import { usePreferencesOptional } from '../../contexts/PreferencesContext';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
+    createDevHotseatMatch,
     createMatchWithSelectedDecks,
     MatchCreateError,
     prepareGuestLoadout,
@@ -374,7 +375,7 @@ export const Welcome: React.FC = () => {
      * DEV : lance un BOT local. Deck actif si dispo / valide,
      * sinon repli seeds (prepareBotMatch → loadDeckForPlayer).
      */
-    const launchDevBotMatch = async (preset?: string) => {
+    const launchDevBotMatch = async () => {
         if (busy) return;
         if (activeDeck) {
             const deckCheck = validateDeck(activeDeck);
@@ -387,7 +388,6 @@ export const Welcome: React.FC = () => {
         setBusy(true);
         setError(null);
         try {
-            if (preset) stashPendingDevPreset(preset);
             const matchID = await prepareBotMatch();
             goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
         } catch (err) {
@@ -395,6 +395,45 @@ export const Welcome: React.FC = () => {
             setError(
                 err instanceof Error ? err.message : db.errors.startBot
             );
+            setBusy(false);
+        }
+    };
+
+    /**
+     * DEV playtest : partie SocketIO 2 humains (pas de BOT).
+     * Onglet Ombre via le lien du panneau DEV.
+     */
+    const launchDevPresetMatch = async (preset: string) => {
+        if (busy) return;
+        if (activeDeck) {
+            const deckCheck = validateDeck(activeDeck);
+            if (!deckCheck.ok) {
+                setError(
+                    deckCheck.errors[0]?.message || db.errors.startMatch
+                );
+                return;
+            }
+            assignDeckToPlayer('0', activeDeck.id);
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            stashPendingDevPreset(preset);
+            const { matchID } = await createDevHotseatMatch(
+                activeDeck || undefined
+            );
+            goTo(
+                `?view=play&player=0&match=${encodeURIComponent(matchID)}`
+            );
+        } catch (err) {
+            console.error(err);
+            const message =
+                err instanceof MatchCreateError && err.code === 'SERVER_FULL'
+                    ? db.errors.serverFull
+                    : err instanceof Error
+                      ? err.message
+                      : db.errors.startMatch;
+            setError(message);
             setBusy(false);
         }
     };
@@ -581,9 +620,23 @@ export const Welcome: React.FC = () => {
                                     <DevS.ActionButton
                                         type="button"
                                         disabled={busy}
-                                        title="1C20 Laissez-les Venir ! — soutien + main"
+                                        title="Vague 1 Shadows — Madril / Rôdeur / Gobelin inflexible (2 onglets, pas de BOT)"
                                         onClick={() => {
-                                            void launchDevBotMatch('CARD_1C20');
+                                            void launchDevPresetMatch(
+                                                'DECK_SHADOWS_WAVE1'
+                                            );
+                                        }}
+                                    >
+                                        Shadows vague 1
+                                    </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        title="1C20 Laissez-les Venir ! — soutien + main (2 onglets)"
+                                        onClick={() => {
+                                            void launchDevPresetMatch(
+                                                'CARD_1C20'
+                                            );
                                         }}
                                     >
                                         1C20 rendu
@@ -591,9 +644,9 @@ export const Welcome: React.FC = () => {
                                     <DevS.ActionButton
                                         type="button"
                                         disabled={busy}
-                                        title="Calques artefact par culture"
+                                        title="Calques artefact par culture (2 onglets)"
                                         onClick={() => {
-                                            void launchDevBotMatch(
+                                            void launchDevPresetMatch(
                                                 'ARTIFACT_OVERLAYS'
                                             );
                                         }}

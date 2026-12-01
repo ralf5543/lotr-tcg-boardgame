@@ -1722,6 +1722,11 @@ export interface Ability {
      */
     requiresAtSiteNumberAtLeast?: number;
     /**
+     * Capacité utilisable seulement si la Compagnie est sur un site
+     * portant ce terrain (Madril forêt ; Gobelin inflexible souterrain…).
+     */
+    requiresAtSiteKeyword?: CardKeyword;
+    /**
      * Attachement : activable seulement si le porteur a l’un de ces titres
      * (Sting : Bilbo ou Frodo…).
      */

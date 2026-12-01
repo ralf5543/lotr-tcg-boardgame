@@ -346,6 +346,16 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         <S.ButtonGroup>
                             <S.ActionButton
                                 onClick={() =>
+                                    moves.devLoadPreset?.(
+                                        'DECK_SHADOWS_WAVE1'
+                                    )
+                                }
+                                title="Vague 1 Shadows — Madril / Rôdeur Westernesse / Gobelin inflexible"
+                            >
+                                Shadows vague 1
+                            </S.ActionButton>
+                            <S.ActionButton
+                                onClick={() =>
                                     moves.devLoadPreset?.('CARD_1C20')
                                 }
                                 title="1C20 Laissez-les Venir ! — soutien + main"
@@ -372,7 +382,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                             </S.ActionButton>
                         </S.ButtonGroup>
                         <S.SessionLink
-                            href={`?player=1&match=${currentMatchId}`}
+                            href={`?view=play&player=1&match=${currentMatchId}`}
                             target="_blank"
                             rel="noreferrer"
                         >

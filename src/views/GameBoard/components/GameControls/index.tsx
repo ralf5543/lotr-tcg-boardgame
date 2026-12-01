@@ -27,6 +27,7 @@ import {
     otherPlayerId,
     playerDisplayName,
 } from '../../../../game/logic/playerName';
+import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
 import { submitLobbyLoadout } from '../../../../match/submitLobbyLoadout';
 
 /** Libellé court d'un mode de capacité de site « play… » (boutons du toaster). */
@@ -147,6 +148,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
     const currentPlayerId = playerID ?? '0';
     const opponentPlayerId = otherPlayerId(currentPlayerId);
     const opponentName = playerDisplayName(G, opponentPlayerId);
+    /** Phrase toaster avec le nom adversaire dans un span stylable. */
+    const named = (format: (name: string) => string) =>
+        withToasterPlayerName(format, opponentName);
 
     // 🟢 RÔLES DYNAMIQUES
     const fpPlayerId = G.fpPlayerId || '0';
@@ -388,7 +392,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             body: (
                 <>
                     {lobbyReady
-                        ? c.toast.lobbyReadyWaiting(opponentName)
+                        ? named(c.toast.lobbyReadyWaiting)
                         : c.toast.lobbyWaiting}
                     <br />
                     {c.toast.lobbyCampsHint}
@@ -419,7 +423,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             title: c.toast.chooseFirst,
             body: isAuctionWinner
                 ? c.toast.chooseFirstWin
-                : c.toast.chooseFirstWaitNamed(opponentName),
+                : named(c.toast.chooseFirstWaitNamed),
             showPassButton: false,
             type: 'CHOOSING_FIRST',
         };
@@ -428,7 +432,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             show: true,
             title: c.toast.mulligan,
             body: hasMadeMulliganChoice
-                ? c.common.waitingFor(opponentName)
+                ? named(c.common.waitingFor)
                 : c.toast.mulliganBody,
             showPassButton: false,
             type: 'MULLIGAN',
@@ -438,7 +442,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             show: true,
             title: c.toast.muster,
             body: myMusterState.isDone
-                ? c.common.waitingFor(opponentName)
+                ? named(c.common.waitingFor)
                 : c.toast.musterBody(myMusterState.allowedCount),
             showPassButton: false,
             type: 'MUSTER',
@@ -447,7 +451,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: G.pendingForcedChoice?.title || c.toast.forcedChoice,
-            body: c.common.waitingFor(opponentName),
+            body: named(c.common.waitingFor),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -561,7 +565,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: c.toast.siteEffect,
-            body: c.toast.siteDecideWait(opponentName),
+            body: named(c.toast.siteDecideWait),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -597,7 +601,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: c.toast.siteEffect,
-            body: c.toast.siteDecideWait(opponentName),
+            body: named(c.toast.siteDecideWait),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -631,7 +635,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: c.toast.siteEffect,
-            body: c.toast.siteDecideWait(opponentName),
+            body: named(c.toast.siteDecideWait),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -665,7 +669,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: c.toast.siteEffect,
-            body: c.toast.siteDecideWait(opponentName),
+            body: named(c.toast.siteDecideWait),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -737,7 +741,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             show: true,
             title: c.toast.startOfPhase,
             body: myStartOfPhaseState.isDone
-                ? c.common.waitingFor(opponentName)
+                ? named(c.common.waitingFor)
                 : startOfPhaseHasActions
                   ? ins.startOfPhaseAct
                   : ins.startOfPhaseValidate,
@@ -812,8 +816,8 @@ export const GameControls: React.FC<GameControlsProps> = ({
                   : pendingType === 'ABOUT_TO_ADD_THREATS'
                     ? c.toast.preventThreatsWait
                     : pendingType === 'ABOUT_TO_CANCEL_SKIRMISH'
-                      ? c.toast.preventCancelSkirmishWait(opponentName)
-                      : ins.responseWait(opponentName);
+                      ? named(c.toast.preventCancelSkirmishWait)
+                      : named(ins.responseWait);
         toastConfig = {
             show: true,
             title: c.toast.response,
@@ -877,7 +881,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             title: isStartOfSkirmish
                 ? c.toast.startOfSkirmish
                 : c.toast.optionalEffect,
-            body: c.common.waitingFor(opponentName),
+            body: named(c.common.waitingFor),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -911,8 +915,8 @@ export const GameControls: React.FC<GameControlsProps> = ({
                 title: c.toast.reveal,
                 body:
                     revealZone === 'HAND'
-                        ? c.toast.revealHandWait(opponentName)
-                        : c.toast.revealCardsWait(opponentName),
+                        ? named(c.toast.revealHandWait)
+                        : named(c.toast.revealCardsWait),
                 showPassButton: false,
                 type: 'STANDARD',
             };
@@ -937,7 +941,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             title: c.toast.siteWounds,
             body: isAssigner
                 ? c.toast.siteWoundsAssign(pending.remaining)
-                : c.toast.siteWoundsWait(opponentName),
+                : named(c.toast.siteWoundsWait),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -955,7 +959,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: G.actionWindow?.title || c.toast.yourTurnToAct,
-            body: c.common.waitingFor(opponentName),
+            body: named(c.common.waitingFor),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -978,7 +982,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: c.toast.siteChoice,
-            body: c.common.waitingFor(opponentName),
+            body: named(c.common.waitingFor),
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -1128,7 +1132,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
         toastConfig = {
             show: true,
             title: c.toast.pendingCard,
-            body: ins.opponentDesignating(opponentName),
+            body: named(ins.opponentDesignating),
             showPassButton: false,
             type: 'STANDARD',
         };
