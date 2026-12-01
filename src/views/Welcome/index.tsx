@@ -620,38 +620,14 @@ export const Welcome: React.FC = () => {
                                     <DevS.ActionButton
                                         type="button"
                                         disabled={busy}
-                                        title="Vague 1 Shadows — Madril / Rôdeur / Gobelin inflexible (2 onglets, pas de BOT)"
+                                        title="Vague 2 Shadows — Gobelin furtif / Marteau / Salles conquises (2 onglets)"
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'DECK_SHADOWS_WAVE1'
+                                                'DECK_SHADOWS_WAVE2'
                                             );
                                         }}
                                     >
-                                        Shadows vague 1
-                                    </DevS.ActionButton>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        disabled={busy}
-                                        title="1C20 Laissez-les Venir ! — soutien + main (2 onglets)"
-                                        onClick={() => {
-                                            void launchDevPresetMatch(
-                                                'CARD_1C20'
-                                            );
-                                        }}
-                                    >
-                                        1C20 rendu
-                                    </DevS.ActionButton>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        disabled={busy}
-                                        title="Calques artefact par culture (2 onglets)"
-                                        onClick={() => {
-                                            void launchDevPresetMatch(
-                                                'ARTIFACT_OVERLAYS'
-                                            );
-                                        }}
-                                    >
-                                        Calques artefacts
+                                        Shadows vague 2
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>

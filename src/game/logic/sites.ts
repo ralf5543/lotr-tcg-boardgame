@@ -62,6 +62,18 @@ function addGrantedSiteKeywords(
                 if (!whileConditionHolds(G, card, ability)) continue;
                 for (const effect of ability.effects || []) {
                     if (effect.type !== 'GRANT_SITE_KEYWORD') continue;
+                    if (effect.currentSite) {
+                        const curIdx = getCurrentSiteIndex(G);
+                        const siteIdx = (G.path || []).findIndex(
+                            (entry) =>
+                                entry &&
+                                ((entry.instanceId &&
+                                    site.instanceId &&
+                                    entry.instanceId === site.instanceId) ||
+                                    entry === site)
+                        );
+                        if (siteIdx < 0 || siteIdx !== curIdx) continue;
+                    }
                     if (typeof effect.siteNumber === 'number') {
                         const num = siteNumberOnPath(G, site);
                         if (num !== effect.siteNumber) continue;

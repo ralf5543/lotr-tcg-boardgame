@@ -356,6 +356,14 @@ export type AbilityEffect =
               /** Plafond du bonus (Trust Me… limit +3). */
               limit?: number;
           };
+          /**
+           * Bonus = value × sites du chemin avec ce terrain
+           * (Conquered Halls : +1 par site souterrain).
+           */
+          perSpotSiteKeyword?: {
+              keyword: CardKeyword;
+              limit?: number;
+          };
           /** Bonus = value × menaces FP (At His Command…). */
           perThreats?: boolean;
           /** Bonus = value × cultures distinctes spotées (Unabated…). */
@@ -1369,6 +1377,11 @@ export type AbilityEffect =
           keyword: CardKeyword;
           /** Emplacement Standard 1–9 ; omis = tout le chemin. */
           siteNumber?: number;
+          /**
+           * Uniquement le site courant de la Compagnie
+           * (Skulking Goblin…).
+           */
+          currentSite?: boolean;
       }
     | {
           /** Annule l’effet d’une capacité en cours (coût déjà payé). */

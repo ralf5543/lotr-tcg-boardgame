@@ -347,28 +347,12 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                             <S.ActionButton
                                 onClick={() =>
                                     moves.devLoadPreset?.(
-                                        'DECK_SHADOWS_WAVE1'
+                                        'DECK_SHADOWS_WAVE2'
                                     )
                                 }
-                                title="Vague 1 Shadows — Madril / Rôdeur Westernesse / Gobelin inflexible"
+                                title="Vague 2 Shadows — Gobelin furtif / Marteau orque / Salles conquises"
                             >
-                                Shadows vague 1
-                            </S.ActionButton>
-                            <S.ActionButton
-                                onClick={() =>
-                                    moves.devLoadPreset?.('CARD_1C20')
-                                }
-                                title="1C20 Laissez-les Venir ! — soutien + main"
-                            >
-                                1C20 rendu
-                            </S.ActionButton>
-                            <S.ActionButton
-                                onClick={() =>
-                                    moves.devLoadPreset?.('ARTIFACT_OVERLAYS')
-                                }
-                                title="Calques artefact par culture — main (md) + plateau (survol lg)"
-                            >
-                                Calques artefacts
+                                Shadows vague 2
                             </S.ActionButton>
                         </S.ButtonGroup>
                     </S.Section>

@@ -28,16 +28,26 @@ Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S53` Aragorn.
 
 Inertes repérées (hors sites déjà OK) : `11S53`, `11C62`, `11S65`, `11S64`, `11S56`, `11C63`, `11C167`, `11S126`, `11S138`, `11S142`, `11S130`, `11S112`, `11U114`, `11C122` (+ `11U55` partiel : manque défenseur +1 battleground/non blessé). `11S166` Hobbit Sword = restriction de porteur seule (OK inerte).
 
-## Vague 1 (en cours)
+## Vague 1 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
-| `11S65` | Ranger of Westernesse | When played → may play next site (`PLAY_NEXT_SITE`) |
-| `11C62` | Madril | Fellowship : at forest → exert → play next site (`requiresAtSiteKeyword`) |
-| `11S142` | Unyielding Goblin | Skirmish : at underground → exert self → exert companion skirmishing |
+| `11S65` | Ranger of Westernesse | ✅ When played → may play next site |
+| `11C62` | Madril | ✅ Fellowship : at forest → exert → play next site |
+| `11S142` | Unyielding Goblin | ✅ Skirmish : at underground → exert → exert skirmishing |
 
-Preset : `DECK_SHADOWS_WAVE1`.
+Preset retiré après validation.
+
+## Vague 2 (en cours)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S138` | Skulking Goblin | Site courant gagne underground (`GRANT_SITE_KEYWORD` + `currentSite`) |
+| `11S130` | Orc Hammer | When played → may exert a companion |
+| `11S112` | Conquered Halls | Force +1 par site souterrain (`perSpotSiteKeyword`) |
+
+Preset : `DECK_SHADOWS_WAVE2`.
 
 ## Suite (ce deck)
 
-Prioriser ensuite : `11S138` Skulking Goblin (site courant gagne underground) · `11S112` Conquered Halls · `11S130` Orc Hammer · événements PL `11S64` / `11S56` / `11C63` / `11C167` · `11U114` Demoralized · `11S126` Marauding · `11C122` Frenzied · `11S53` Aragorn · `11U55` clause défenseur.
+Événements PL `11S64` / `11S56` / `11C63` / `11C167` · `11U114` Demoralized · `11S126` Marauding · `11C122` Frenzied · `11S53` Aragorn · `11U55` clause défenseur.

@@ -72,6 +72,7 @@ import {
     replacePathSiteFromDeck,
     playNextSiteFromDeck,
     canPlayNextSiteFromDeck,
+    countSitesWithKeyword,
     getCurrentSiteIndex,
     takeControlOfSite,
     liberateSite,
@@ -2170,6 +2171,20 @@ function applyOneEffect(
                 effect.perSpot.limit > 0
             ) {
                 value = Math.min(value, effect.perSpot.limit);
+            }
+            if (value <= 0) return false;
+        }
+        if (effect.perSpotSiteKeyword) {
+            const n = countSitesWithKeyword(
+                G,
+                effect.perSpotSiteKeyword.keyword
+            );
+            value = effect.value * n;
+            if (
+                typeof effect.perSpotSiteKeyword.limit === 'number' &&
+                effect.perSpotSiteKeyword.limit > 0
+            ) {
+                value = Math.min(value, effect.perSpotSiteKeyword.limit);
             }
             if (value <= 0) return false;
         }

@@ -10998,6 +10998,119 @@ function parseSkirmishAtSiteExertExertSkirmishingAbilities(
 }
 
 /**
+ * The fellowship's current site gains underground.
+ * (Skulking Goblin…)
+ */
+function parseCurrentSiteGainsKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /The fellowship[''\u2019]?s current site gains\s+(?:\*\*|<(?:keyword)>)?([A-Za-z][A-Za-z-]*)\.?(?:\*\*|<\/(?:keyword)>)?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1] || '');
+        if (!siteKw) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:current-site-gains`,
+            phases: [],
+            trigger: { type: 'WHILE' },
+            cost: [],
+            effects: [
+                {
+                    type: 'GRANT_SITE_KEYWORD',
+                    keyword: siteKw,
+                    currentSite: true,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * When you play this possession, you may exert a companion.
+ * (Orc Hammer…)
+ */
+function parseWhenPlayedMayExertCompanionAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /When you play this(?:\s+possession)?,\s*you may exert a companion\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-may-exert-companion`,
+            phases: [],
+            trigger: { type: 'WHEN_PLAYED' },
+            optional: true,
+            cost: [],
+            effects: [
+                {
+                    type: 'EXERT',
+                    count: 1,
+                    target: [['COMPANION']],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Make an [culture] minion strength +N for each underground site you can spot.
+ * (Conquered Halls…) — event, phase = colonne Class.
+ */
+function parseStandaloneMakePerSiteKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = text
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Make\s+(?:a|an)\s+([\s\S]+?)\s+strength\s*\+\s*(\d+)\s+for each\s+([a-z-]+)\s+site you can spot\.?$/i
+    );
+    if (!match) return [];
+    if (/\b(and|or|each)\b/i.test(match[1])) return [];
+    const filters = parseClassFilters(match[1]);
+    if (filters.length === 0) return [];
+    const value = parseInt(match[2], 10);
+    if (!Number.isFinite(value) || value <= 0) return [];
+    const siteKw = parseSiteLocationKeyword(match[3] || '');
+    if (!siteKw) return [];
+    return [
+        {
+            id: `${cardId || 'ability'}:0:make-per-site-kw`,
+            phases: [],
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: [filters],
+                    expiresAtPhase: 'SKIRMISH',
+                    perSpotSiteKeyword: { keyword: siteKw },
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        },
+    ];
+}
+
+/**
  * At the start of the maneuver phase, the Free Peoples player must add a burden
  * or discard N cards from hand. (Pelennor Flat…)
  */
@@ -19662,6 +19775,15 @@ export function parseAbilities(
         }
     );
 
+    parseWhenPlayedMayExertCompanionAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
     parsePhaseAtSiteExertPlayNextSiteAbilities(
         text,
         cardTitle,
@@ -19681,6 +19803,13 @@ export function parseAbilities(
             });
         }
     );
+
+    parseCurrentSiteGainsKeywordAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
 
     parseCultureTokenAbilities(text, cardId).forEach((ability) => {
         abilities.push({
@@ -21003,6 +21132,14 @@ export function parseAbilities(
             }
         );
         parseStandaloneMakeInitiativeAbilities(text, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
+        parseStandaloneMakePerSiteKeywordAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({
                     ...ability,

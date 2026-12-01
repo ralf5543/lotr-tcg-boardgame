@@ -106597,6 +106597,25 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S82:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "GRANT_SITE_KEYWORD",
+            "keyword": "PLAINS",
+            "currentSite": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The fellowship's current site gains plains."
+      }
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -108085,6 +108104,32 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S112:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "ORC",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perSpotSiteKeyword": {
+              "keyword": "UNDERGROUND"
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an orc minion strength +1 for each underground site you can spot."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -108920,6 +108965,30 @@
         "ORC"
       ]
     ],
+    "abilities": [
+      {
+        "id": "11S130:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "EXERT",
+            "count": 1,
+            "target": [
+              [
+                "COMPANION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession, you may exert a companion."
+      }
+    ],
     "culture": "ORC",
     "twilightCost": 2,
     "strength": 1,
@@ -109322,6 +109391,25 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S138:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "GRANT_SITE_KEYWORD",
+            "keyword": "UNDERGROUND",
+            "currentSite": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The fellowship's current site gains underground."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 2,
@@ -111832,6 +111920,32 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S180:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "URUK-HAI",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perSpotSiteKeyword": {
+              "keyword": "BATTLEGROUND"
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an urukhai minion strength +1 for each battleground site you can spot."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -112561,6 +112675,25 @@
     "type": "MINION",
     "keywords": [
       "DAMAGE +1"
+    ],
+    "abilities": [
+      {
+        "id": "11S193:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "GRANT_SITE_KEYWORD",
+            "keyword": "BATTLEGROUND",
+            "currentSite": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The fellowship's current site gains battleground."
+      }
     ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
@@ -160211,6 +160344,25 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "19P21:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "GRANT_SITE_KEYWORD",
+            "keyword": "MARSH",
+            "currentSite": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The fellowship’s current site gains marsh."
+      }
+    ],
     "culture": "MORIA",
     "race": "CREATURE",
     "twilightCost": 4,
