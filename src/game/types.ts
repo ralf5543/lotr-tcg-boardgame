@@ -333,6 +333,14 @@ export type AbilityEffect =
           /** Si tu as l’initiative, utiliser cette valeur à la place de `value`. */
           valueIfInitiative?: number;
           /**
+           * Si la cible a résistance effective ≥ `min`, utiliser `value`
+           * (Pledge of Loyalty : +3 si résistance 4+).
+           */
+          valueIfResistance?: {
+              min: number;
+              value: number;
+          };
+          /**
            * Si la cible escarmouche un adversaire matchant `match`,
            * utiliser `value` à la place (Fine Lame… : +4 vs séide errant).
            */

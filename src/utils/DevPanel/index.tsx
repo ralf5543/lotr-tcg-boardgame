@@ -354,12 +354,12 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                             <S.ActionButton
                                 onClick={() =>
                                     moves.devLoadPreset?.(
-                                        'DECK_SHADOWS_WAVE2'
+                                        'DECK_SHADOWS_WAVE3'
                                     )
                                 }
-                                title="Vague 2 Shadows — Gobelin furtif / Marteau orque / Salles conquises"
+                                title="Vague 3 Shadows — Serment / Cri de guerre / Repos bien mérité"
                             >
-                                Shadows vague 2
+                                Shadows vague 3
                             </S.ActionButton>
                         </S.ButtonGroup>
                     </S.Section>

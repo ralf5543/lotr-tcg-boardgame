@@ -1603,11 +1603,14 @@ function parseOrInitiativeBonus(effectText: string): {
     return { base: match[1].trim(), value };
 }
 
-/** « … strength +N (or +M when skirmishing a roaming minion) » */
-function parseOrSkirmishingBonus(effectText: string): {
+/**
+ * « … strength +N (or +M if he or she has resistance K or more) »
+ * (Pledge of Loyalty…)
+ */
+function parseOrResistanceBonus(effectText: string): {
     base: string;
     value: number;
-    match: string[][];
+    min: number;
 } | null {
     const match = effectText
         .replace(/<\/?keyword>/gi, '')
@@ -1615,8 +1618,54 @@ function parseOrSkirmishingBonus(effectText: string): {
         .replace(/\s+/g, ' ')
         .trim()
         .match(
-            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+when skirmishing\s+((?:a|an)\s+.+?)\s*\)\s*\.?$/i
+            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+if (?:he or she|he|she|it) has resistance\s+(\d+)\s+or more\s*\)\s*\.?$/i
         );
+    if (!match) return null;
+    if (/\b(and|damage|discard|wound|fierce|initiative|hand)\b/i.test(match[0])) {
+        return null;
+    }
+    const value = parseInt(match[2], 10);
+    const min = parseInt(match[3], 10);
+    if (
+        !Number.isFinite(value) ||
+        value === 0 ||
+        !Number.isFinite(min) ||
+        min < 0
+    ) {
+        return null;
+    }
+    return { base: match[1].trim(), value, min };
+}
+
+/** « … strength +N (or +M when skirmishing a roaming minion) » */
+function parseOrSkirmishingBonus(effectText: string): {
+    base: string;
+    value: number;
+    match: string[][];
+} | null {
+    const cleaned = effectText
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    // Battle Cry : « or +3 if he or she is skirmishing a minion who has a damage bonus »
+    const damageBonus = cleaned.match(
+        /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+if (?:he or she|he|she|it) is skirmishing (?:a|an) minion who has a damage bonus\s*\)\s*\.?$/i
+    );
+    if (damageBonus) {
+        const value = parseInt(damageBonus[2], 10);
+        if (!Number.isFinite(value) || value === 0) return null;
+        return {
+            base: damageBonus[1].trim(),
+            value,
+            match: [['MINION', 'DAMAGE']],
+        };
+    }
+
+    const match = cleaned.match(
+        /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+when skirmishing\s+((?:a|an)\s+.+?)\s*\)\s*\.?$/i
+    );
     if (!match) return null;
     if (
         /\b(and|damage|discard|wound|fierce|initiative|hand)\b/i.test(
@@ -1675,20 +1724,26 @@ function parseMakeTargetAndEffects(
     | undefined {
     const bearing = parseOrBearingBonus(effectText);
     const initiative = bearing ? null : parseOrInitiativeBonus(effectText);
+    const resistance =
+        bearing || initiative ? null : parseOrResistanceBonus(effectText);
     const skirmishing =
-        bearing || initiative ? null : parseOrSkirmishingBonus(effectText);
+        bearing || initiative || resistance
+            ? null
+            : parseOrSkirmishingBonus(effectText);
     const fewerHand =
-        bearing || initiative || skirmishing
+        bearing || initiative || resistance || skirmishing
             ? null
             : parseOrFewerCardsInHandBonus(effectText);
     const textToParse =
         bearing?.base ??
         initiative?.base ??
+        resistance?.base ??
         skirmishing?.base ??
         fewerHand?.base ??
         effectText;
     if (bearing && bearing.value <= 0) return undefined;
     if (initiative && initiative.value <= 0) return undefined;
+    if (resistance && resistance.value <= 0) return undefined;
     if (skirmishing && skirmishing.value <= 0) return undefined;
     if (fewerHand && fewerHand.value <= 0) return undefined;
 
@@ -1812,6 +1867,27 @@ function parseMakeTargetAndEffects(
             return undefined;
         }
         (statEffect as AddTempStatEffect).valueIfInitiative = initiative.value;
+    }
+
+    if (resistance) {
+        const statEffects = parsed.effects.filter(
+            (effect) => effect.type === 'ADD_TEMP_STAT'
+        );
+        if (statEffects.length !== 1 || parsed.effects.length !== 1) {
+            return undefined;
+        }
+        const statEffect = statEffects[0];
+        if (
+            !statEffect ||
+            statEffect.type !== 'ADD_TEMP_STAT' ||
+            resistance.value <= statEffect.value
+        ) {
+            return undefined;
+        }
+        (statEffect as AddTempStatEffect).valueIfResistance = {
+            min: resistance.min,
+            value: resistance.value,
+        };
     }
 
     if (skirmishing) {
@@ -14702,6 +14778,7 @@ function parseStandaloneExertMakePerThreatAbilities(
  * Événements sans balise de phase (phase = colonne Class) :
  * « Make a raider Man strength +3 (or +6 if you have initiative). »
  * (New Strength Came Now…) — refuse and / Damage / named-only complex.
+ * Aussi : résistance (Pledge of Loyalty) / escarmouche damage bonus (Battle Cry).
  */
 function parseStandaloneMakeInitiativeAbilities(
     text: string,
@@ -14714,7 +14791,7 @@ function parseStandaloneMakeInitiativeAbilities(
         .replace(/\s+/g, ' ')
         .trim();
     const match = working.match(
-        /^Make\s+((?:a|an)\s+.+?\s+strength\s*\+\s*\d+\s*\(\s*or\s*\+\s*\d+\s+if you have initiative\s*\))\.?$/i
+        /^Make\s+((?:a|an)\s+.+?\s+strength\s*\+\s*\d+\s*\(\s*or\s*\+\s*\d+\s+if[\s\S]+?\))\s*\.?$/i
     );
     if (!match) return [];
 
@@ -14731,22 +14808,71 @@ function parseStandaloneMakeInitiativeAbilities(
         return [];
     }
     if (
-        !parsedMake.effects.every(
-            (e) =>
-                e.type === 'ADD_TEMP_STAT' &&
-                'valueIfInitiative' in e &&
-                e.valueIfInitiative != null
-        )
+        !parsedMake.effects.every((e) => {
+            if (e.type !== 'ADD_TEMP_STAT') return false;
+            return (
+                e.valueIfInitiative != null ||
+                e.valueIfResistance != null ||
+                e.valueIfSkirmishing != null ||
+                e.valueIfFewerCardsInHand != null
+            );
+        })
     ) {
         return [];
     }
 
     return [
         {
-            id: `${cardId || 'ability'}:0:make-initiative`,
+            id: `${cardId || 'ability'}:0:make-or-bonus`,
             phases: [],
             cost: [],
-            effects: parsedMake.effects,
+            effects: parsedMake.effects.map((effect) =>
+                effect.type === 'ADD_TEMP_STAT'
+                    ? { ...effect, target: parsedMake.target }
+                    : effect
+            ),
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        },
+    ];
+}
+
+/**
+ * « Heal each [filters] who has resistance N or more. » (Much-needed Rest…)
+ */
+function parseStandaloneHealEachMinResistanceAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = text
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Heal each\s+([\s\S]+?)\s+who has resistance\s+(\d+)\s+or more\.?$/i
+    );
+    if (!match) return [];
+    const filters = parseClassFilters(match[1]);
+    if (filters.length === 0) return [];
+    const minResistance = parseInt(match[2], 10);
+    if (!Number.isFinite(minResistance) || minResistance < 0) return [];
+
+    return [
+        {
+            id: `${cardId || 'ability'}:0:heal-each-min-res`,
+            phases: [],
+            cost: [],
+            effects: [
+                {
+                    type: 'HEAL',
+                    count: 1,
+                    all: true,
+                    minResistance,
+                    target: [filters],
+                },
+            ],
             source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         },
@@ -21132,6 +21258,14 @@ export function parseAbilities(
             }
         );
         parseStandaloneMakeInitiativeAbilities(text, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
+        parseStandaloneHealEachMinResistanceAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({
                     ...ability,

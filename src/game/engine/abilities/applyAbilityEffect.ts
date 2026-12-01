@@ -550,8 +550,21 @@ export function applyAbilityEffect(
             Array.isArray(effect.target)
         ) {
             if (areHealsForbidden(G)) return false;
+            const fpIdForHeal = G.fpPlayerId || '0';
+            const burdensForHeal = G.players[fpIdForHeal]?.burdens || 0;
+            const minRes =
+                typeof effect.minResistance === 'number'
+                    ? effect.minResistance
+                    : null;
             const matches = resolveCostTarget(G, source, effect.target).filter(
-                (card) => !card.isDead && (card.wounds || 0) > 0
+                (card) => {
+                    if (card.isDead || (card.wounds || 0) <= 0) return false;
+                    if (minRes == null) return true;
+                    return (
+                        getEffectiveResistance(card, burdensForHeal, G) >=
+                        minRes
+                    );
+                }
             );
             // Aucun blessé : succès inerte (Valley si Hobbits sains).
             const byFreePeoples =
@@ -2210,6 +2223,16 @@ function applyOneEffect(
             )
         ) {
             value = effect.valueIfInitiative;
+        }
+        if (effect.valueIfResistance) {
+            const fpId = G.fpPlayerId || '0';
+            const burdens = G.players[fpId]?.burdens || 0;
+            if (
+                getEffectiveResistance(target, burdens, G) >=
+                effect.valueIfResistance.min
+            ) {
+                value = effect.valueIfResistance.value;
+            }
         }
         if (effect.valueIfSkirmishing) {
             const opponents = resolveSkirmishingOpponents(G, target);

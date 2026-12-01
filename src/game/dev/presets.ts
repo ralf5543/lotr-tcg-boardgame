@@ -138,13 +138,12 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
-        case 'DECK_SHADOWS_WAVE2': {
-            // Vague 2 : Gobelin furtif / Marteau orque / Salles conquises.
+        case 'DECK_SHADOWS_WAVE3': {
+            // Vague 3 : Serment / Cri de guerre / Repos bien mérité.
             resetBoardForPreset(G);
-            // Site 1 sans underground — le Gobelin furtif doit le conférer.
             setupDevPath(G, 0, [
-                '11S250', // North Undeep (RIVER)
-                '11S232', // Cavern Entrance (UNDERGROUND) — 2ᵉ site pour le compteur
+                '11S251', // forêt
+                '11S232',
                 '11S265',
                 '11S263',
                 '11S248',
@@ -153,33 +152,54 @@ export const applyDevPreset = (
                 '11S262',
                 '11S256',
             ]);
-            G.twilightPool = 8;
+            G.twilightPool = 4;
 
             const frodo = {
-                ...clonePresetCard('11S164', 'dev-sw2-frodo'),
+                ...clonePresetCard('11S164', 'dev-sw3-frodo'),
                 keywords: [
                     ...(getCardById('11S164')?.keywords || []),
                     'RING-BEARER',
                     'RING-BOUND',
                 ],
-                attachments: [clonePresetCard('11S2', 'dev-sw2-ring')],
+                attachments: [clonePresetCard('11S2', 'dev-sw3-ring')],
             };
-            const aragorn = clonePresetCard('11S53', 'dev-sw2-aragorn');
-            fpPlayer.fellowshipArea = [frodo, aragorn];
-
-            const denizen = clonePresetCard('11S115', 'dev-sw2-denizen');
-            const skulking = clonePresetCard('11S138', 'dev-sw2-skulking');
-            G.battlefield = [denizen, skulking];
-            shadowPlayer.hand = [
-                clonePresetCard('11S130', 'dev-sw2-hammer'),
-                clonePresetCard('11S112', 'dev-sw2-halls'),
+            const aragorn = {
+                ...clonePresetCard('11S53', 'dev-sw3-aragorn'),
+                wounds: 1,
+            };
+            const madril = {
+                ...clonePresetCard('11C62', 'dev-sw3-madril'),
+                wounds: 1,
+            };
+            fpPlayer.fellowshipArea = [frodo, aragorn, madril];
+            fpPlayer.hand = [
+                clonePresetCard('11S64', 'dev-sw3-pledge'),
+                clonePresetCard('11S56', 'dev-sw3-battlecry'),
+                clonePresetCard('11C63', 'dev-sw3-rest'),
             ];
+
+            const goblin = {
+                ...clonePresetCard('11S142', 'dev-sw3-goblin'),
+                keywords: [
+                    ...(getCardById('11S142')?.keywords || []),
+                    'DAMAGE +1',
+                ],
+            };
+            G.battlefield = [goblin];
+            G.skirmishes = [
+                {
+                    id: 'dev-sw3-sk',
+                    companionId: aragorn.instanceId!,
+                    minionIds: [goblin.instanceId!],
+                },
+            ];
+            G.activeSkirmishId = 'dev-sw3-sk';
 
             setRawStatus(
                 G,
-                '[DEV] Vague 2 Shadows — 1) Gobelin furtif : site courant = souterrain (force Denizen). 2) Jouer Marteau orque sur un Orque → when-played affaiblir un compagnon. 3) Salles conquises en Combat : +1 force / site souterrain repéré.'
+                '[DEV] Vague 3 Shadows — 1) Serment : Gondor +2 (ou +3 si rés. ≥4). 2) Cri de guerre : rôdeur +2 (ou +3 vs séide avec bonus de dégâts — Aragorn vs Gobelin). 3) Repos : soigne chaque Gondor rés. ≥5 blessé (Compagnie).'
             );
-            return { startPhase: 'shadow' };
+            return { startPhase: 'skirmish' };
         }
 
         default:

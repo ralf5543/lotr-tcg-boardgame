@@ -422,12 +422,8 @@ export const Welcome: React.FC = () => {
             const { matchID } = await createDevHotseatMatch(
                 activeDeck || undefined
             );
-            // Vague Ombre : ouvrir le siège Ombre (main à tester).
-            // Sinon siège 0 (PL).
-            const seat =
-                preset === 'DECK_SHADOWS_WAVE2' ? '1' : '0';
             goTo(
-                `?view=play&player=${seat}&match=${encodeURIComponent(matchID)}`
+                `?view=play&player=0&match=${encodeURIComponent(matchID)}`
             );
         } catch (err) {
             console.error(err);
@@ -624,14 +620,14 @@ export const Welcome: React.FC = () => {
                                     <DevS.ActionButton
                                         type="button"
                                         disabled={busy}
-                                        title="Vague 2 Shadows — Gobelin furtif / Marteau / Salles conquises (2 onglets)"
+                                        title="Vague 3 Shadows — Serment / Cri de guerre / Repos bien mérité"
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'DECK_SHADOWS_WAVE2'
+                                                'DECK_SHADOWS_WAVE3'
                                             );
                                         }}
                                     >
-                                        Shadows vague 2
+                                        Shadows vague 3
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>

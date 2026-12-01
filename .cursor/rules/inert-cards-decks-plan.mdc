@@ -38,16 +38,26 @@ Inertes repérées (hors sites déjà OK) : `11S53`, `11C62`, `11S65`, `11S64`, 
 
 Preset retiré après validation.
 
-## Vague 2 (en cours)
+## Vague 2 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
-| `11S138` | Skulking Goblin | Site courant gagne underground (`GRANT_SITE_KEYWORD` + `currentSite`) |
-| `11S130` | Orc Hammer | When played → may exert a companion |
-| `11S112` | Conquered Halls | Force +1 par site souterrain (`perSpotSiteKeyword`) |
+| `11S138` | Skulking Goblin | ✅ Site courant gagne underground |
+| `11S130` | Orc Hammer | ✅ When played → may exert a companion |
+| `11S112` | Conquered Halls | ✅ Force +1 par site souterrain |
 
-Preset : `DECK_SHADOWS_WAVE2`.
+Preset retiré après validation.
+
+## Vague 3 (en cours)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S64` | Pledge of Loyalty | Force +2 (ou +3 si résistance ≥4) — `valueIfResistance` |
+| `11S56` | Battle Cry | Rôdeur +2 (ou +3 vs séide avec bonus de dégâts) |
+| `11C63` | Much-needed Rest | Soigne chaque Gondor résistance ≥5 (`HEAL` all + `minResistance`) |
+
+Preset : `DECK_SHADOWS_WAVE3`.
 
 ## Suite (ce deck)
 
-Événements PL `11S64` / `11S56` / `11C63` / `11C167` · `11U114` Demoralized · `11S126` Marauding · `11C122` Frenzied · `11S53` Aragorn · `11U55` clause défenseur.
+`11C167` Incognito · `11U114` Demoralized · `11S126` Marauding · `11C122` Frenzied · `11S53` Aragorn · `11U55` clause défenseur.
