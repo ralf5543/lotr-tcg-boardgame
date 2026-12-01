@@ -424,6 +424,12 @@ export function whileConditionHolds(
     for (const req of trigger.spot || []) {
         const count = req.count || 1;
         let cards = resolveCostTarget(G, source, req.target);
+        if (req.excludeSource) {
+            const sid = source.instanceId || source.id;
+            cards = cards.filter(
+                (card) => (card.instanceId || card.id) !== sid
+            );
+        }
         if (req.bearing && req.bearing.length > 0) {
             cards = cards.filter((card) =>
                 (card.attachments || []).some(
@@ -432,6 +438,34 @@ export function whileConditionHolds(
             );
         }
         if (cards.length < count) return false;
+    }
+
+    if (trigger.cannotSpot && trigger.cannotSpot.length > 0) {
+        for (const req of trigger.cannotSpot) {
+            const count = req.count || 1;
+            let cards = resolveCostTarget(G, source, req.target);
+            if (req.excludeSource) {
+                const sid = source.instanceId || source.id;
+                cards = cards.filter(
+                    (card) => (card.instanceId || card.id) !== sid
+                );
+            }
+            if (req.bearing && req.bearing.length > 0) {
+                cards = cards.filter((card) =>
+                    (card.attachments || []).some(
+                        (att) =>
+                            att && cardMatchesTarget(att, req.bearing!)
+                    )
+                );
+            }
+            // On « spot » encore assez → la condition « cannot spot » échoue.
+            if (cards.length >= count) return false;
+        }
+    }
+
+    if (trigger.unwounded) {
+        const fighter = findBearer(G, source) || source;
+        if (fighter.isDead || (fighter.wounds || 0) > 0) return false;
     }
 
     if (trigger.spotAny && trigger.spotAny.length > 0) {
@@ -850,12 +884,39 @@ export function getWhileStrengthBonus(
             for (const effect of ability.effects || []) {
                 if (effect.type !== 'MODIFY_STAT') continue;
                 if (effect.stat !== 'STRENGTH') continue;
+                if (effect.target === 'SKIRMISHING') {
+                    // Frenzied : « each character skirmishing it »
+                    const opponents = getSkirmishOpponents(G, source);
+                    if (
+                        !opponents.some(
+                            (opp) =>
+                                (opp.instanceId || opp.id) === cardId
+                        )
+                    ) {
+                        continue;
+                    }
+                    bonus += modifyStatMagnitude(G, source, effect, card);
+                    continue;
+                }
                 if (!Array.isArray(effect.target)) continue;
                 if (!cardMatchesTarget(card, effect.target)) continue;
                 if (!cardBearsMatching(card, effect.bearing)) continue;
                 if (effect.excludeSource) {
                     const sourceId = source.instanceId || source.id;
                     if ((card.instanceId || card.id) === sourceId) continue;
+                }
+                if (effect.onlyIfSkirmishing) {
+                    const opponents = getSkirmishOpponents(G, card);
+                    if (
+                        !opponents.some((opp) =>
+                            cardMatchesTarget(
+                                opp,
+                                effect.onlyIfSkirmishing!
+                            )
+                        )
+                    ) {
+                        continue;
+                    }
                 }
                 bonus += modifyStatMagnitude(G, source, effect, card);
             }

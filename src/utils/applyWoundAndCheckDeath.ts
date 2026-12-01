@@ -1,5 +1,6 @@
 import type { GameState, CardState } from '../game/types';
 import { canCardTakeWound } from '../game/logic/sites';
+import { notifyBoardCardsChanged } from '../game/logic/boardPassives';
 import {
     getSkirmishWoundLimit,
     skirmishWoundsTaken,
@@ -13,6 +14,8 @@ function enqueueCharacterDeath(G: GameState, card: CardState): void {
     if (!G.pendingDeathQueue.includes(cardId)) {
         G.pendingDeathQueue.push(cardId);
     }
+    // Maraudeurs / Balrog… : mort = plus spotable → rescan immédiat.
+    notifyBoardCardsChanged(G);
 }
 
 /**

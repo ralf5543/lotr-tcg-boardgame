@@ -1,8 +1,19 @@
 import type { CardState, GameState } from '../game/types';
 import { displayTitle } from '../decks/cardMeta';
 import { appendJournalNotice } from '../game/logic/journal';
+import { notifyBoardCardsChanged } from '../game/logic/boardPassives';
 import { reconcileActiveSkirmishAfterLeave } from '../game/logic/skirmishVacated';
 import { discardDestinationPile } from '../game/logic/sites';
+
+function afterCharacterLeftPlay(G: GameState, card: CardState): void {
+    if (
+        card.type === 'COMPANION' ||
+        card.type === 'ALLY' ||
+        card.type === 'MINION'
+    ) {
+        notifyBoardCardsChanged(G);
+    }
+}
 
 /**
  * Match strict : si la carte a un `instanceId`, on ne matche que celui-ci.
@@ -131,6 +142,7 @@ export function discardCardFromPlay(
             reconcileActiveSkirmishAfterLeave(G, targetId, 'DISCARD');
         }
         journalDiscard(G, removed);
+        afterCharacterLeftPlay(G, removed);
         return true;
     }
 
@@ -152,6 +164,7 @@ export function discardCardFromPlay(
             reconcileActiveSkirmishAfterLeave(G, targetId, 'DISCARD');
         }
         journalDiscard(G, fromBattle);
+        afterCharacterLeftPlay(G, fromBattle);
         return true;
     }
 

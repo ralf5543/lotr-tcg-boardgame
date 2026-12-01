@@ -48,16 +48,26 @@ Preset retiré après validation.
 
 Preset retiré après validation.
 
-## Vague 3 (en cours)
+## Vague 3 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
-| `11S64` | Pledge of Loyalty | Force +2 (ou +3 si résistance ≥4) — `valueIfResistance` |
-| `11S56` | Battle Cry | Rôdeur +2 (ou +3 vs séide avec bonus de dégâts) |
-| `11C63` | Much-needed Rest | Soigne chaque Gondor résistance ≥5 (`HEAL` all + `minResistance`) |
+| `11S64` | Pledge of Loyalty | ✅ Force +2 (ou +3 si résistance ≥4) |
+| `11S56` | Battle Cry | ✅ Rôdeur +2 (ou +3 vs séide avec bonus de dégâts) |
+| `11C63` | Much-needed Rest | ✅ Soigne chaque Gondor résistance ≥5 |
 
-Preset : `DECK_SHADOWS_WAVE3`.
+Preset retiré après validation.
+
+## Vague 4 (en cours)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S126` | Marauding Orcs (Orques maraudeurs) | Défausse si cannot spot another Orque (`cannotSpot` + `excludeSource`) |
+| `11C122` | Frenzied Orc | −2 force escarmoucheurs (`SKIRMISHING` / `onlyIfSkirmishing`) |
+| `11U55` | Armor of the Citadel | ✅ clause défenseur +1 battleground / non blessé (`unwounded`) |
+
+Preset : `DECK_SHADOWS_WAVE4`.
 
 ## Suite (ce deck)
 
-`11C167` Incognito · `11U114` Demoralized · `11S126` Marauding · `11C122` Frenzied · `11S53` Aragorn · `11U55` clause défenseur.
+`11C167` Incognito · `11U114` Demoralized · `11S53` Aragorn.

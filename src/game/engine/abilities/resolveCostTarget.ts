@@ -147,6 +147,8 @@ function cardMatchesGroupInPlay(
 function resolveDnfTargets(G: GameState, target: string[][]): CardState[] {
     const matches: CardState[] = [];
     forEachInPlayCard(G, (card) => {
+        // Mort en attente d’enterrement : plus « spotable ».
+        if (card.isDead) return;
         if (target.some((group) => cardMatchesGroupInPlay(G, card, group))) {
             matches.push(card);
         }

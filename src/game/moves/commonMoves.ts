@@ -37,6 +37,7 @@ import {
 } from '../logic/initiative';
 import { applyAutomaticToPlayCosts } from '../logic/applyToPlayCosts';
 import { checkRingBearerKilledLoss } from '../logic/gameEnd';
+import { notifyBoardCardsChanged } from '../logic/boardPassives';
 import { setStatus } from '../../i18n/status';
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
 import {
@@ -1286,6 +1287,9 @@ export const cleanupPendingDeaths = ({ G }: LotrMoveContext) => {
     if (killedFpCharacters.length > 0) {
         beginThreatWoundAssignment(G);
     }
+
+    // Filet : après enterrement (au cas où la mort n’a pas notifié).
+    notifyBoardCardsChanged(G);
 
     // Après enterrement : Porteur mort sans relève → Ombre gagne.
     checkRingBearerKilledLoss(G);

@@ -5648,6 +5648,158 @@ function parseWhileSkipArcheryAbilities(
 }
 
 /**
+ * « When you cannot spot another X, discard this minion from play. »
+ * (Marauding Orcs…) — WHILE cannotSpot + excludeSource.
+ */
+function parseDiscardWhenCannotSpotAnotherAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /When you cannot spot another\s+([\s\S]+?),\s*discard this(?:\s+(?:minion|companion|condition|possession|card))?(?:\s+from play)?\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const filters = parseClassFilters(match[1]);
+        if (filters.length === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:discard-cannot-spot-another`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                cannotSpot: [
+                    {
+                        count: 1,
+                        target: [filters],
+                        excludeSource: true,
+                    },
+                ],
+            },
+            cost: [],
+            effects: [{ type: 'DISCARD', count: 1, target: 'SELF' }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Frenzied Orc :
+ * - While this minion is at an underground site, each character skirmishing it is strength –2.
+ * - While you can spot 6 companions, each character skirmishing an orc minion is strength –2.
+ */
+function parseWhileSkirmishingCharactersStrengthAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+
+    const atSiteRe =
+        /While this minion is at an? ([^,]+?) site,\s*each character skirmishing it is strength\s*([+\-–−]\d+)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = atSiteRe.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        const value = parseInt(match[2].replace(/[–−]/g, '-'), 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-skirmish-chars`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeyword: siteKw },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: 'SKIRMISHING',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    const spotSkirmishRe =
+        /While you can spot\s+(\d+)\s+companions?,\s*each character skirmishing\s+(?:a|an)\s+([\s\S]+?)\s+is strength\s*([+\-–−]\d+)\.?/gi;
+    while ((match = spotSkirmishRe.exec(text)) !== null) {
+        const count = parseInt(match[1], 10);
+        if (!Number.isFinite(count) || count <= 0) continue;
+        const filters = parseClassFilters(match[2]);
+        if (filters.length === 0) continue;
+        const value = parseInt(match[3].replace(/[–−]/g, '-'), 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-spot-skirmish-chars`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                spot: [{ count, target: [['COMPANION']] }],
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: [['CHARACTER']],
+                    onlyIfSkirmishing: [filters],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    return found;
+}
+
+/**
+ * « While bearer is at a X site and unwounded, he or she is defender +N. »
+ * (Armor of the Citadel…)
+ */
+function parseWhileBearerAtSiteUnwoundedKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const kwTail =
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|defender\\s*\\+\\s*\\d+|damage\\s*\\+\\s*\\d+|fierce)\\.?)';
+    const re = new RegExp(
+        `While bearer is at an? ([^,]+?) site and unwounded,\\s*(?:he or she|bearer)\\s+is\\s+${kwTail}`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        const grant = parseWhileKeywordGrant(match[2]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-bearer-site-unwounded-kw`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                atSiteKeyword: siteKw,
+                unwounded: true,
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target: 'BEARER',
+                },
+            ],
+            source: 'ATTACHMENT',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * Discard The Balrog if not underground.
  * (SELF si le nom matche le titre de la carte.)
  */
@@ -21107,6 +21259,30 @@ export function parseAbilities(
         });
     });
 
+    parseDiscardWhenCannotSpotAnotherAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseWhileSkirmishingCharactersStrengthAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseWhileBearerAtSiteUnwoundedKeywordAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
     parseDiscardIfNotUndergroundAbilities(text, cardTitle, cardId).forEach(
         (ability) => {
             abilities.push({

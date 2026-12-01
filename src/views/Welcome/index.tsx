@@ -620,14 +620,14 @@ export const Welcome: React.FC = () => {
                                     <DevS.ActionButton
                                         type="button"
                                         disabled={busy}
-                                        title="Vague 3 Shadows — Serment / Cri de guerre / Repos bien mérité"
+                                        title="Vague 4 Shadows — Orques maraudeurs / Orque frénétique / Armure"
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'DECK_SHADOWS_WAVE3'
+                                                'DECK_SHADOWS_WAVE4'
                                             );
                                         }}
                                     >
-                                        Shadows vague 3
+                                        Shadows vague 4
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>

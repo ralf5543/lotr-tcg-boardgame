@@ -138,11 +138,12 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
-        case 'DECK_SHADOWS_WAVE3': {
-            // Vague 3 : Serment / Cri de guerre / Repos bien mérité.
+        case 'DECK_SHADOWS_WAVE4': {
+            // Vague 4 : Orques maraudeurs / Orque frénétique / Armure (défenseur).
             resetBoardForPreset(G);
+            // Pont de Khazad-dûm = champ de bataille + souterrain.
             setupDevPath(G, 0, [
-                '11S251', // forêt
+                '12U186',
                 '11S232',
                 '11S265',
                 '11S263',
@@ -152,52 +153,59 @@ export const applyDevPreset = (
                 '11S262',
                 '11S256',
             ]);
-            G.twilightPool = 4;
+            G.twilightPool = 6;
 
             const frodo = {
-                ...clonePresetCard('11S164', 'dev-sw3-frodo'),
+                ...clonePresetCard('11S164', 'dev-sw4-frodo'),
                 keywords: [
                     ...(getCardById('11S164')?.keywords || []),
                     'RING-BEARER',
                     'RING-BOUND',
                 ],
-                attachments: [clonePresetCard('11S2', 'dev-sw3-ring')],
+                attachments: [clonePresetCard('11S2', 'dev-sw4-ring')],
             };
+            // Force élevée pour submerger les séides fragiles malgré le −2/−4 Frénétique.
             const aragorn = {
-                ...clonePresetCard('11S53', 'dev-sw3-aragorn'),
-                wounds: 1,
+                ...clonePresetCard('11S53', 'dev-sw4-aragorn'),
+                strength: 20,
+                attachments: [clonePresetCard('11U55', 'dev-sw4-armor')],
             };
-            const madril = {
-                ...clonePresetCard('11C62', 'dev-sw3-madril'),
-                wounds: 1,
-            };
-            fpPlayer.fellowshipArea = [frodo, aragorn, madril];
-            fpPlayer.hand = [
-                clonePresetCard('11S64', 'dev-sw3-pledge'),
-                clonePresetCard('11S56', 'dev-sw3-battlecry'),
-                clonePresetCard('11C63', 'dev-sw3-rest'),
+            // 6 compagnons pour la 2ᵉ clause de Frenzied.
+            fpPlayer.fellowshipArea = [
+                frodo,
+                aragorn,
+                clonePresetCard('11C62', 'dev-sw4-c3'),
+                clonePresetCard('11S65', 'dev-sw4-c4'),
+                clonePresetCard('11C62', 'dev-sw4-c5'),
+                clonePresetCard('11S65', 'dev-sw4-c6'),
             ];
 
-            const goblin = {
-                ...clonePresetCard('11S142', 'dev-sw3-goblin'),
-                keywords: [
-                    ...(getCardById('11S142')?.keywords || []),
-                    'DAMAGE +1',
-                ],
+            // Maraudeurs hors combat : restent après le kill → must défausse.
+            const marauding = clonePresetCard('11S126', 'dev-sw4-maraud');
+            // Frénétique + buddy en vit. 1 : Aragorn les tue → plus d’autre Orque.
+            const frenzied = {
+                ...clonePresetCard('11C122', 'dev-sw4-frenzy'),
+                strength: 1,
+                vitality: 1,
             };
-            G.battlefield = [goblin];
+            const buddy = {
+                ...clonePresetCard('11S142', 'dev-sw4-buddy'),
+                strength: 1,
+                vitality: 1,
+            };
+            G.battlefield = [marauding, frenzied, buddy];
             G.skirmishes = [
                 {
-                    id: 'dev-sw3-sk',
+                    id: 'dev-sw4-sk',
                     companionId: aragorn.instanceId!,
-                    minionIds: [goblin.instanceId!],
+                    minionIds: [frenzied.instanceId!, buddy.instanceId!],
                 },
             ];
-            G.activeSkirmishId = 'dev-sw3-sk';
+            G.activeSkirmishId = 'dev-sw4-sk';
 
             setRawStatus(
                 G,
-                '[DEV] Vague 3 Shadows — 1) Serment : Gondor +2 (ou +3 si rés. ≥4). 2) Cri de guerre : rôdeur +2 (ou +3 vs séide avec bonus de dégâts — Aragorn vs Gobelin). 3) Repos : soigne chaque Gondor rés. ≥5 blessé (Compagnie).'
+                '[DEV] Vague 4 Shadows — Avant résolution : Armure (défenseur +1) + Frénétique (−2/−4). Puis résous : dès que les séides vit. 1 meurent (plus d’autre Orque spotable), les Orques maraudeurs doivent se défausser.'
             );
             return { startPhase: 'skirmish' };
         }

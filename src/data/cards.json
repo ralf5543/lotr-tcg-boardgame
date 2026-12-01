@@ -105157,6 +105157,25 @@
         ],
         "source": "ATTACHMENT",
         "text": "Each minion skirmishing bearer loses all damage bonuses."
+      },
+      {
+        "id": "11U55:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "BATTLEGROUND",
+          "unwounded": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DEFENDER +1",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "While bearer is at a battleground site and unwounded, he or she is defender +1."
       }
     ],
     "culture": "GONDOR",
@@ -105197,6 +105216,37 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S56:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "RANGER"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfSkirmishing": {
+              "value": 3,
+              "match": [
+                [
+                  "MINION",
+                  "DAMAGE"
+                ]
+              ]
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a ranger strength +2 (or +3 if he or she is skirmishing a minion who has a damage bonus)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -105548,6 +105598,29 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11C63:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "HEAL",
+            "count": 1,
+            "all": true,
+            "minResistance": 5,
+            "target": [
+              [
+                "GONDOR",
+                "COMPANION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Heal each gondor companion who has resistance 5 or more."
+      }
+    ],
     "phases": [
       "FELLOWSHIP"
     ],
@@ -105589,6 +105662,33 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S64:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "GONDOR",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfResistance": {
+              "min": 4,
+              "value": 3
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a gondor companion strength +2 (or +3 if he or she has resistance 4 or more)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -106658,6 +106758,37 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11C83:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "cannotSpot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "MEN",
+                  "MINION"
+                ]
+              ],
+              "excludeSource": true
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you cannot spot another men minion, discard this minion."
+      }
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 4,
@@ -108660,6 +108791,65 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11C122:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "UNDERGROUND"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": -2,
+            "target": "SKIRMISHING"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is at an underground site, each character skirmishing it is strength –2."
+      },
+      {
+        "id": "11C122:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spot": [
+            {
+              "count": 6,
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ]
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": -2,
+            "target": [
+              [
+                "CHARACTER"
+              ]
+            ],
+            "onlyIfSkirmishing": [
+              [
+                "ORC",
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "While you can spot 6 companions, each character skirmishing an orc minion is strength –2."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 4,
@@ -108786,6 +108976,37 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S126:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "cannotSpot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "ORC",
+                  "MINION"
+                ]
+              ],
+              "excludeSource": true
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you cannot spot another orc minion, discard this minion from play."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 3,
@@ -114645,6 +114866,47 @@
     "subtype": "SUPPORT-AREA",
     "keywords": [
       "TOIL 2"
+    ],
+    "abilities": [
+      {
+        "id": "12C6:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": [
+              [
+                "DWARF"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfResistance": {
+              "min": 4,
+              "value": 4
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make a Dwarf strength +3 (or +4 if he has resistance 4 or more).",
+        "textFr": "**Combat :** Défaussez cette situation pour donner +3 en force à un Nain (ou +4 si sa résistance est de 4 ou plus)."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
     ],
     "culture": "DWARVEN",
     "twilightCost": 3,
@@ -120631,6 +120893,37 @@
     "keywords": [
       "DAMAGE +1",
       "MUSTER"
+    ],
+    "abilities": [
+      {
+        "id": "12C134:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "cannotSpot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "URUK-HAI",
+                  "MINION"
+                ]
+              ],
+              "excludeSource": true
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you cannot spot another urukhai minion, discard this minion."
+      }
     ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",

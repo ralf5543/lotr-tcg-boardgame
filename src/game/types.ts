@@ -503,6 +503,11 @@ export type AbilityEffect =
            * (`SELF` = la source du While doit être l’hôte d’attachement).
            */
           playedOn?: 'SELF';
+          /**
+           * N’applique le malus/bonus que si le bénéficiaire escarmouche
+           * un adversaire matchant (Frenzied Orc : skirmishing an orc).
+           */
+          onlyIfSkirmishing?: string[][];
       }
     | {
           /** Mot-clé passif (While…) — pas d’expiration de phase. */
@@ -1537,6 +1542,16 @@ export type AbilityTrigger =
            */
           type: 'WHILE';
           spot?: CostSelector[];
+          /**
+           * « When/While you cannot spot another X… » — vrai si aucun
+           * sélecteur n’atteint son compte (excludeSource pour « another »).
+           */
+          cannotSpot?: CostSelector[];
+          /**
+           * Source / porteur sans blessure (Armure de la Citadelle…).
+           * Attachment → porteur ; sinon la source.
+           */
+          unwounded?: boolean;
           spotTwilight?: number;
           /** « While you can spot N [culture] tokens » (cartes actives du joueur). */
           spotCultureTokens?: { culture: CultureTokenSpec; count: number };
