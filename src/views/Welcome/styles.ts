@@ -207,8 +207,8 @@ export const Foliage = styled.div`
     }
 `;
 export const TitleLogo = styled.h1`
-position: absolute;
-inset-inline-start: 50%;
+    position: absolute;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     inset-block-start: 75px;
     width: 340px;
@@ -230,6 +230,21 @@ inset-inline-start: 50%;
         -webkit-text-stroke: 0.1px black;
         color: #ffdf60;
         filter: drop-shadow(2px 4px 6px black);
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-image: url(interface/home_composition/the_one_ring.png);
+        background-repeat: no-repeat;
+        background-size: 100%;
+        width: 100%;
+        aspect-ratio: 1057/992;
+        opacity: 0.3;
+        filter: drop-shadow(9px -3px 34px orange);
     }
 `;
 
