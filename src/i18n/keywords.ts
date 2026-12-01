@@ -15,6 +15,131 @@ export const GENERIC_KEYWORD_DESCRIPTION: Record<SupportedLanguage, string> = {
     es: 'Palabra clave genérica, sin efecto especial.',
 };
 
+function entriesForLevels(
+    levels: number[],
+    keyOf: (n: number) => string,
+    entryOf: (n: number) => KeywordEntry
+): Record<string, KeywordEntry> {
+    return Object.fromEntries(levels.map((n) => [keyOf(n), entryOf(n)]));
+}
+
+const ambushEntries = entriesForLevels([1, 2, 3, 5], (n) => `AMBUSH ${n}`, (n) => ({
+    label: {
+        fr: `Embuscade ${n}`,
+        en: `Ambush ${n}`,
+        de: `Hinterhalt ${n}`,
+        it: `Imboscata ${n}`,
+        es: `Emboscada ${n}`,
+    },
+    description: {
+        fr: `${n} est ajouté à la réserve crépusculaire si le joueur des Peuples Libres affecte le séide avec ce mot-clé lors de la phase d'affectation.`,
+        en: `Add ${n} to the twilight pool when the Free Peoples player assigns this minion during the assignment phase.`,
+        de: `${n} wird dem Zwielichtvorrat hinzugefügt, wenn der Freie-Völker-Spieler diesen Diener in der Zuweisungsphase zuweist.`,
+        it: `Aggiungi ${n} alla riserva crepuscolare se i Popoli Liberi assegnano questo servitore durante la fase di assegnazione.`,
+        es: `Añade ${n} a la reserva crepuscular si los Pueblos Libres asignan a este esbirro durante la fase de asignación.`,
+    },
+}));
+
+const damagePlusEntries = entriesForLevels([1, 2, 3, 4], (n) => `DAMAGE +${n}`, (n) => ({
+    label: {
+        fr: `Dégâts + ${n}`,
+        en: `Damage +${n}`,
+        de: `Schaden +${n}`,
+        it: `Danni +${n}`,
+        es: `Daño +${n}`,
+    },
+    description: {
+        fr:
+            n === 1
+                ? 'Le personnage inflige 1 blessure supplémentaire en combat.'
+                : `Le personnage inflige ${n} blessures supplémentaires en combat.`,
+        en:
+            n === 1
+                ? 'This character deals 1 additional wound in a skirmish.'
+                : `This character deals ${n} additional wounds in a skirmish.`,
+        de:
+            n === 1
+                ? 'Dieser Charakter fügt im Kampf 1 zusätzliche Wunde zu.'
+                : `Dieser Charakter fügt im Kampf ${n} zusätzliche Wunden zu.`,
+        it:
+            n === 1
+                ? 'Questo personaggio infligge 1 ferita aggiuntiva in schermaglia.'
+                : `Questo personaggio infligge ${n} ferite aggiuntive in schermaglia.`,
+        es:
+            n === 1
+                ? 'Este personaje inflige 1 herida adicional en una escaramuza.'
+                : `Este personaje inflige ${n} heridas adicionales en una escaramuza.`,
+    },
+}));
+
+const defenderPlusEntries = entriesForLevels([1, 2, 3, 4], (n) => `DEFENDER +${n}`, (n) => ({
+    label: {
+        fr: `Défenseur + ${n}`,
+        en: `Defender +${n}`,
+        de: `Verteidiger +${n}`,
+        it: `Difensore +${n}`,
+        es: `Defensor +${n}`,
+    },
+    description: {
+        fr:
+            n === 1
+                ? "Le personnage peut être affecté à 1 séide supplémentaire pendant la phase d'affectation."
+                : `Le personnage peut être affecté à ${n} séides supplémentaires pendant la phase d'affectation.`,
+        en:
+            n === 1
+                ? 'This character may be assigned to 1 additional minion during the assignment phase.'
+                : `This character may be assigned to ${n} additional minions during the assignment phase.`,
+        de:
+            n === 1
+                ? 'Dieser Charakter darf in der Zuweisungsphase 1 zusätzlichen Diener zugewiesen werden.'
+                : `Dieser Charakter darf in der Zuweisungsphase ${n} zusätzlichen Dienern zugewiesen werden.`,
+        it:
+            n === 1
+                ? 'Questo personaggio può essere assegnato a 1 servitore aggiuntivo durante la fase di assegnazione.'
+                : `Questo personaggio può essere assegnato a ${n} servitori aggiuntivi durante la fase di assegnazione.`,
+        es:
+            n === 1
+                ? 'Este personaje puede asignarse a 1 esbirro adicional durante la fase de asignación.'
+                : `Este personaje puede asignarse a ${n} esbirros adicionales durante la fase de asignación.`,
+    },
+}));
+
+const hunterEntries = entriesForLevels([1, 2, 3, 4], (n) => `HUNTER ${n}`, (n) => ({
+    label: {
+        fr: `Chasseur ${n}`,
+        en: `Hunter ${n}`,
+        de: `Jäger ${n}`,
+        it: `Cacciatore ${n}`,
+        es: `Cazador ${n}`,
+    },
+    description: {
+        fr: `Ce personnage a + ${n} en Force s'il combat un adversaire sans le mot-clé Chasseur.`,
+        en: `This character is strength +${n} while skirmishing a character without the Hunter keyword.`,
+        de: `Dieser Charakter hat +${n} Stärke, wenn er gegen einen Charakter ohne das Schlüsselwort Jäger kämpft.`,
+        it: `Questo personaggio ha +${n} di forza se combatte un avversario senza la parola chiave Cacciatore.`,
+        es: `Este personaje tiene +${n} de fuerza si combate a un adversario sin la palabra clave Cazador.`,
+    },
+}));
+
+const toilEntries = entriesForLevels([1, 2, 3], (n) => `TOIL ${n}`, (n) => ({
+    label: {
+        fr: `Éreintement ${n}`,
+        en: `Toil ${n}`,
+        de: `Mühsal ${n}`,
+        it: `Fatica ${n}`,
+        es: `Afán ${n}`,
+    },
+    description: {
+        fr: `Pour chaque personnage différent (de la même culture que la carte avec Éreintement) affaibli, le coût de la carte est réduit de ${n}.`,
+        en: `For each different character (of the same culture as this card) you exert, the twilight cost of this card is −${n}.`,
+        de: `Für jeden unterschiedlichen Charakter (derselben Kultur wie diese Karte), den du schwächst, sinkt die Zwielichtkosten dieser Karte um ${n}.`,
+        it: `Per ogni personaggio diverso (della stessa cultura di questa carta) che affatichi, il costo crepuscolare di questa carta è −${n}.`,
+        es: `Por cada personaje distinto (de la misma cultura que esta carta) que agotes, el coste crepuscular de esta carta se reduce en ${n}.`,
+    },
+}));
+
+
+
 const KEYWORDS: Record<string, KeywordEntry> = {
     'AID': {
         label: {
@@ -32,70 +157,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
             es: 'Al inicio de la fase de maniobra, puedes pagar el coste indicado para adjuntar el seguidor a un compañero o esbirro hasta la fase de reagrupación y beneficiarte de sus efectos.',
         },
     },
-    'AMBUSH 1': {
-        label: {
-            fr: 'Embuscade 1',
-            en: 'Ambush 1',
-            de: 'Hinterhalt 1',
-            it: 'Imboscata 1',
-            es: 'Emboscada 1',
-        },
-        description: {
-            fr: '1 est ajouté à la réserve crépusculaire si le joueur des Peuples Libres affecte le séide avec ce mot-clé lors de la phase d\'affectation.',
-            en: 'Add 1 to the twilight pool when the Free Peoples player assigns this minion during the assignment phase.',
-            de: '1 wird dem Zwielichtvorrat hinzugefügt, wenn der Freie-Völker-Spieler diesen Diener in der Zuweisungsphase zuweist.',
-            it: 'Aggiungi 1 alla riserva crepuscolare se i Popoli Liberi assegnano questo servitore durante la fase di assegnazione.',
-            es: 'Añade 1 a la reserva crepuscular si los Pueblos Libres asignan a este esbirro durante la fase de asignación.',
-        },
-    },
-    'AMBUSH 2': {
-        label: {
-            fr: 'Embuscade 2',
-            en: 'Ambush 2',
-            de: 'Hinterhalt 2',
-            it: 'Imboscata 2',
-            es: 'Emboscada 2',
-        },
-        description: {
-            fr: '2 est ajouté à la réserve crépusculaire si le joueur des Peuples Libres affecte le séide avec ce mot-clé lors de la phase d\'affectation.',
-            en: 'Add 2 to the twilight pool when the Free Peoples player assigns this minion during the assignment phase.',
-            de: '2 wird dem Zwielichtvorrat hinzugefügt, wenn der Freie-Völker-Spieler diesen Diener in der Zuweisungsphase zuweist.',
-            it: 'Aggiungi 2 alla riserva crepuscolare se i Popoli Liberi assegnano questo servitore durante la fase di assegnazione.',
-            es: 'Añade 2 a la reserva crepuscular si los Pueblos Libres asignan a este esbirro durante la fase de asignación.',
-        },
-    },
-    'AMBUSH 3': {
-        label: {
-            fr: 'Embuscade 3',
-            en: 'Ambush 3',
-            de: 'Hinterhalt 3',
-            it: 'Imboscata 3',
-            es: 'Emboscada 3',
-        },
-        description: {
-            fr: '3 est ajouté à la réserve crépusculaire si le joueur des Peuples Libres affecte le séide avec ce mot-clé lors de la phase d\'affectation.',
-            en: 'Add 3 to the twilight pool when the Free Peoples player assigns this minion during the assignment phase.',
-            de: '3 wird dem Zwielichtvorrat hinzugefügt, wenn der Freie-Völker-Spieler diesen Diener in der Zuweisungsphase zuweist.',
-            it: 'Aggiungi 3 alla riserva crepuscolare se i Popoli Liberi assegnano questo servitore durante la fase di assegnazione.',
-            es: 'Añade 3 a la reserva crepuscular si los Pueblos Libres asignan a este esbirro durante la fase de asignación.',
-        },
-    },
-    'AMBUSH 5': {
-        label: {
-            fr: 'Embuscade 5',
-            en: 'Ambush 5',
-            de: 'Hinterhalt 5',
-            it: 'Imboscata 5',
-            es: 'Emboscada 5',
-        },
-        description: {
-            fr: '5 est ajouté à la réserve crépusculaire si le joueur des Peuples Libres affecte le séide avec ce mot-clé lors de la phase d\'affectation.',
-            en: 'Add 5 to the twilight pool when the Free Peoples player assigns this minion during the assignment phase.',
-            de: '5 wird dem Zwielichtvorrat hinzugefügt, wenn der Freie-Völker-Spieler diesen Diener in der Zuweisungsphase zuweist.',
-            it: 'Aggiungi 5 alla riserva crepuscolare se i Popoli Liberi assegnano questo servitore durante la fase di assegnazione.',
-            es: 'Añade 5 a la reserva crepuscular si los Pueblos Libres asignan a este esbirro durante la fase de asignación.',
-        },
-    },
+    ...ambushEntries,
     'ARCHER': {
         label: {
             fr: 'Archer',
@@ -152,134 +214,8 @@ const KEYWORDS: Record<string, KeywordEntry> = {
         },
         description: GENERIC_KEYWORD_DESCRIPTION,
     },
-    'DAMAGE +1': {
-        label: {
-            fr: 'Dégâts + 1',
-            en: 'Damage +1',
-            de: 'Schaden +1',
-            it: 'Danni +1',
-            es: 'Daño +1',
-        },
-        description: {
-            fr: 'Le personnage inflige 1 blessure supplémentaire en combat.',
-            en: 'This character deals 1 additional wound in a skirmish.',
-            de: 'Dieser Charakter fügt im Kampf 1 zusätzliche Wunde zu.',
-            it: 'Questo personaggio infligge 1 ferita aggiuntiva in schermaglia.',
-            es: 'Este personaje inflige 1 herida adicional en una escaramuza.',
-        },
-    },
-    'DAMAGE +2': {
-        label: {
-            fr: 'Dégâts + 2',
-            en: 'Damage +2',
-            de: 'Schaden +2',
-            it: 'Danni +2',
-            es: 'Daño +2',
-        },
-        description: {
-            fr: 'Le personnage inflige 2 blessures supplémentaires en combat.',
-            en: 'This character deals 2 additional wounds in a skirmish.',
-            de: 'Dieser Charakter fügt im Kampf 2 zusätzliche Wunden zu.',
-            it: 'Questo personaggio infligge 2 ferite aggiuntive in schermaglia.',
-            es: 'Este personaje inflige 2 heridas adicionales en una escaramuza.',
-        },
-    },
-    'DAMAGE +3': {
-        label: {
-            fr: 'Dégâts + 3',
-            en: 'Damage +3',
-            de: 'Schaden +3',
-            it: 'Danni +3',
-            es: 'Daño +3',
-        },
-        description: {
-            fr: 'Le personnage inflige 3 blessures supplémentaires en combat.',
-            en: 'This character deals 3 additional wounds in a skirmish.',
-            de: 'Dieser Charakter fügt im Kampf 3 zusätzliche Wunden zu.',
-            it: 'Questo personaggio infligge 3 ferite aggiuntive in schermaglia.',
-            es: 'Este personaje inflige 3 heridas adicionales en una escaramuza.',
-        },
-    },
-    'DAMAGE +4': {
-        label: {
-            fr: 'Dégâts + 4',
-            en: 'Damage +4',
-            de: 'Schaden +4',
-            it: 'Danni +4',
-            es: 'Daño +4',
-        },
-        description: {
-            fr: 'Le personnage inflige 4 blessures supplémentaires en combat.',
-            en: 'This character deals 4 additional wounds in a skirmish.',
-            de: 'Dieser Charakter fügt im Kampf 4 zusätzliche Wunden zu.',
-            it: 'Questo personaggio infligge 4 ferite aggiuntive in schermaglia.',
-            es: 'Este personaje inflige 4 heridas adicionales en una escaramuza.',
-        },
-    },
-    'DEFENDER +1': {
-        label: {
-            fr: 'Défenseur + 1',
-            en: 'Defender +1',
-            de: 'Verteidiger +1',
-            it: 'Difensore +1',
-            es: 'Defensor +1',
-        },
-        description: {
-            fr: 'Le personnage peut être affecté à 1 séide supplémentaire pendant la phase d\'affectation.',
-            en: 'This character may be assigned to 1 additional minion during the assignment phase.',
-            de: 'Dieser Charakter darf in der Zuweisungsphase 1 zusätzlichen Diener zugewiesen werden.',
-            it: 'Questo personaggio può essere assegnato a 1 servitore aggiuntivo durante la fase di assegnazione.',
-            es: 'Este personaje puede asignarse a 1 esbirro adicional durante la fase de asignación.',
-        },
-    },
-    'DEFENDER +2': {
-        label: {
-            fr: 'Défenseur + 2',
-            en: 'Defender +2',
-            de: 'Verteidiger +2',
-            it: 'Difensore +2',
-            es: 'Defensor +2',
-        },
-        description: {
-            fr: 'Le personnage peut être affecté à 2 séides supplémentaires pendant la phase d\'affectation.',
-            en: 'This character may be assigned to 2 additional minions during the assignment phase.',
-            de: 'Dieser Charakter darf in der Zuweisungsphase 2 zusätzlichen Dienern zugewiesen werden.',
-            it: 'Questo personaggio può essere assegnato a 2 servitori aggiuntivi durante la fase di assegnazione.',
-            es: 'Este personaje puede asignarse a 2 esbirros adicionales durante la fase de asignación.',
-        },
-    },
-    'DEFENDER +3': {
-        label: {
-            fr: 'Défenseur + 3',
-            en: 'Defender +3',
-            de: 'Verteidiger +3',
-            it: 'Difensore +3',
-            es: 'Defensor +3',
-        },
-        description: {
-            fr: 'Le personnage peut être affecté à 3 séides supplémentaires pendant la phase d\'affectation.',
-            en: 'This character may be assigned to 3 additional minions during the assignment phase.',
-            de: 'Dieser Charakter darf in der Zuweisungsphase 3 zusätzlichen Dienern zugewiesen werden.',
-            it: 'Questo personaggio può essere assegnato a 3 servitori aggiuntivi durante la fase di assegnazione.',
-            es: 'Este personaje puede asignarse a 3 esbirros adicionales durante la fase de asignación.',
-        },
-    },
-    'DEFENDER +4': {
-        label: {
-            fr: 'Défenseur + 4',
-            en: 'Defender +4',
-            de: 'Verteidiger +4',
-            it: 'Difensore +4',
-            es: 'Defensor +4',
-        },
-        description: {
-            fr: 'Le personnage peut être affecté à 4 séides supplémentaires pendant la phase d\'affectation.',
-            en: 'This character may be assigned to 4 additional minions during the assignment phase.',
-            de: 'Dieser Charakter darf in der Zuweisungsphase 4 zusätzlichen Dienern zugewiesen werden.',
-            it: 'Questo personaggio può essere assegnato a 4 servitori aggiuntivi durante la fase di assegnazione.',
-            es: 'Este personaje puede asignarse a 4 esbirros adicionales durante la fase de asignación.',
-        },
-    },
+    ...damagePlusEntries,
+    ...defenderPlusEntries,
     'DWELLING': {
         label: {
             fr: 'Résidence',
@@ -362,70 +298,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
         },
         description: GENERIC_KEYWORD_DESCRIPTION,
     },
-    'HUNTER 1': {
-        label: {
-            fr: 'Chasseur 1',
-            en: 'Hunter 1',
-            de: 'Jäger 1',
-            it: 'Cacciatore 1',
-            es: 'Cazador 1',
-        },
-        description: {
-            fr: 'Ce personnage a + 1 en Force s\'il combat un adversaire sans le mot-clé Chasseur.',
-            en: 'This character is strength +1 while skirmishing a character without the Hunter keyword.',
-            de: 'Dieser Charakter hat +1 Stärke, wenn er gegen einen Charakter ohne das Schlüsselwort Jäger kämpft.',
-            it: 'Questo personaggio ha +1 di forza se combatte un avversario senza la parola chiave Cacciatore.',
-            es: 'Este personaje tiene +1 de fuerza si combate a un adversario sin la palabra clave Cazador.',
-        },
-    },
-    'HUNTER 2': {
-        label: {
-            fr: 'Chasseur 2',
-            en: 'Hunter 2',
-            de: 'Jäger 2',
-            it: 'Cacciatore 2',
-            es: 'Cazador 2',
-        },
-        description: {
-            fr: 'Ce personnage a + 2 en Force s\'il combat un adversaire sans le mot-clé Chasseur.',
-            en: 'This character is strength +2 while skirmishing a character without the Hunter keyword.',
-            de: 'Dieser Charakter hat +2 Stärke, wenn er gegen einen Charakter ohne das Schlüsselwort Jäger kämpft.',
-            it: 'Questo personaggio ha +2 di forza se combatte un avversario senza la parola chiave Cacciatore.',
-            es: 'Este personaje tiene +2 de fuerza si combate a un adversario sin la palabra clave Cazador.',
-        },
-    },
-    'HUNTER 3': {
-        label: {
-            fr: 'Chasseur 3',
-            en: 'Hunter 3',
-            de: 'Jäger 3',
-            it: 'Cacciatore 3',
-            es: 'Cazador 3',
-        },
-        description: {
-            fr: 'Ce personnage a + 3 en Force s\'il combat un adversaire sans le mot-clé Chasseur.',
-            en: 'This character is strength +3 while skirmishing a character without the Hunter keyword.',
-            de: 'Dieser Charakter hat +3 Stärke, wenn er gegen einen Charakter ohne das Schlüsselwort Jäger kämpft.',
-            it: 'Questo personaggio ha +3 di forza se combatte un avversario senza la parola chiave Cacciatore.',
-            es: 'Este personaje tiene +3 de fuerza si combate a un adversario sin la palabra clave Cazador.',
-        },
-    },
-    'HUNTER 4': {
-        label: {
-            fr: 'Chasseur 4',
-            en: 'Hunter 4',
-            de: 'Jäger 4',
-            it: 'Cacciatore 4',
-            es: 'Cazador 4',
-        },
-        description: {
-            fr: 'Ce personnage a + 4 en Force s\'il combat un adversaire sans le mot-clé Chasseur.',
-            en: 'This character is strength +4 while skirmishing a character without the Hunter keyword.',
-            de: 'Dieser Charakter hat +4 Stärke, wenn er gegen einen Charakter ohne das Schlüsselwort Jäger kämpft.',
-            it: 'Questo personaggio ha +4 di forza se combatte un avversario senza la parola chiave Cacciatore.',
-            es: 'Este personaje tiene +4 de fuerza si combate a un adversario sin la palabra clave Cazador.',
-        },
-    },
+    ...hunterEntries,
     'KNIGHT': {
         label: {
             fr: 'Chevalier',
@@ -640,54 +513,7 @@ const KEYWORDS: Record<string, KeywordEntry> = {
         },
         description: GENERIC_KEYWORD_DESCRIPTION,
     },
-    'TOIL 1': {
-        label: {
-            fr: 'Éreintement 1',
-            en: 'Toil 1',
-            de: 'Mühsal 1',
-            it: 'Fatica 1',
-            es: 'Afán 1',
-        },
-        description: {
-            fr: 'Pour chaque personnage différent (de la même culture que la carte avec Éreintement) affaibli, le coût de la carte est réduit de 1.',
-            en: 'For each different character (of the same culture as this card) you exert, the twilight cost of this card is −1.',
-            de: 'Für jeden unterschiedlichen Charakter (derselben Kultur wie diese Karte), den du schwächst, sinkt die Zwielichtkosten dieser Karte um 1.',
-            it: 'Per ogni personaggio diverso (della stessa cultura di questa carta) che affatichi, il costo crepuscolare di questa carta è −1.',
-            es: 'Por cada personaje distinto (de la misma cultura que esta carta) que agotes, el coste crepuscular de esta carta se reduce en 1.',
-        },
-    },
-    'TOIL 2': {
-        label: {
-            fr: 'Éreintement 2',
-            en: 'Toil 2',
-            de: 'Mühsal 2',
-            it: 'Fatica 2',
-            es: 'Afán 2',
-        },
-        description: {
-            fr: 'Pour chaque personnage différent (de la même culture que la carte avec Éreintement) affaibli, le coût de la carte est réduit de 2.',
-            en: 'For each different character (of the same culture as this card) you exert, the twilight cost of this card is −2.',
-            de: 'Für jeden unterschiedlichen Charakter (derselben Kultur wie diese Karte), den du schwächst, sinkt die Zwielichtkosten dieser Karte um 2.',
-            it: 'Per ogni personaggio diverso (della stessa cultura di questa carta) che affatichi, il costo crepuscolare di questa carta è −2.',
-            es: 'Por cada personaje distinto (de la misma cultura que esta carta) que agotes, el coste crepuscular de esta carta se reduce en 2.',
-        },
-    },
-    'TOIL 3': {
-        label: {
-            fr: 'Éreintement 3',
-            en: 'Toil 3',
-            de: 'Mühsal 3',
-            it: 'Fatica 3',
-            es: 'Afán 3',
-        },
-        description: {
-            fr: 'Pour chaque personnage différent (de la même culture que la carte avec Éreintement) affaibli, le coût de la carte est réduit de 3.',
-            en: 'For each different character (of the same culture as this card) you exert, the twilight cost of this card is −3.',
-            de: 'Für jeden unterschiedlichen Charakter (derselben Kultur wie diese Karte), den du schwächst, sinkt die Zwielichtkosten dieser Karte um 3.',
-            it: 'Per ogni personaggio diverso (della stessa cultura di questa carta) che affatichi, il costo crepuscolare di questa carta è −3.',
-            es: 'Por cada personaje distinto (de la misma cultura que esta carta) que agotes, el coste crepuscular de esta carta se reduce en 3.',
-        },
-    },
+    ...toilEntries,
     'TRACKER': {
         label: {
             fr: 'Traqueur',
