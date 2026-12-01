@@ -1,4 +1,43 @@
-import styled, { keyframes } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
+
+/** Barres de défilement discrètes (Firefox + Chromium). */
+const niceScrollbar = css`
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 184, 134, 0.5) rgba(255, 255, 255, 0.04);
+    scrollbar-gutter: stable;
+
+    &::-webkit-scrollbar {
+        width: 9px;
+        height: 9px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 999px;
+        margin-block: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: linear-gradient(
+            180deg,
+            rgba(226, 192, 68, 0.65),
+            rgba(212, 184, 134, 0.4)
+        );
+        border-radius: 999px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(226, 192, 68, 0.85);
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+
+    &::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+`;
 
 /** Ratio du PNG `background_home.png` (2048×768). */
 const BG_ASPECT = '2048 / 768';
@@ -36,7 +75,7 @@ export const AccountBanner = styled.div`
     background: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(4px);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
-    max-width: min(88vw, 460px);
+    max-width: min(92vw, 560px);
 `;
 
 export const AccountBannerAvatar = styled.img`
@@ -52,12 +91,16 @@ export const AccountBannerAvatar = styled.img`
 export const AccountBannerText = styled.p`
     margin: 0;
     font-size: 1rem;
-    line-height: 1.2;
+    line-height: 1.25;
     color: rgba(232, 230, 225, 0.92);
-    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-family: 'DecipherTitle';
+    min-width: 0;
+`;
+
+export const AccountBannerDeck = styled.span`
+    color: rgba(226, 192, 68, 0.92);
 `;
 
 /**
@@ -569,7 +612,7 @@ export const TextInput = styled.input<{ $mono?: boolean }>`
     }
 `;
 
-export const Select = styled.select`
+export const ChoiceButton = styled.button`
     appearance: none;
     width: 100%;
     box-sizing: border-box;
@@ -579,7 +622,12 @@ export const Select = styled.select`
     color: #e8e6e1;
     font: inherit;
     font-size: 1rem;
+    text-align: left;
     cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: rgba(226, 192, 68, 0.55);
+    }
 
     &:focus {
         outline: none;
@@ -590,10 +638,73 @@ export const Select = styled.select`
         opacity: 0.55;
         cursor: default;
     }
+`;
 
-    option {
-        background: #1a1a1a;
-        color: #e8e6e1;
+export const ModalBackdrop = styled.div`
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.62);
+`;
+
+export const ModalCard = styled.div`
+    width: min(420px, 100%);
+    max-height: min(70vh, 520px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px;
+    border: 1px solid rgba(232, 230, 225, 0.28);
+    background: rgba(12, 12, 14, 0.96);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+`;
+
+export const ModalTitle = styled.h3`
+    margin: 0;
+    font-family: 'DecipherTitle';
+    font-weight: 100;
+    font-variant: small-caps;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+`;
+
+export const ModalList = styled.ul`
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    ${niceScrollbar}
+`;
+
+export const ModalListItem = styled.button<{ $active?: boolean }>`
+    appearance: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid
+        ${(p) =>
+            p.$active
+                ? 'rgba(226, 192, 68, 0.7)'
+                : 'rgba(232, 230, 225, 0.18)'};
+    background: ${(p) =>
+        p.$active ? 'rgba(226, 192, 68, 0.12)' : 'rgba(0, 0, 0, 0.35)'};
+    color: #e8e6e1;
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        border-color: rgba(226, 192, 68, 0.55);
     }
 `;
 

@@ -52,4 +52,6 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
 
+| **Visuel de couverture de deck** | plus tard | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
+
 Axes futurs possibles (non listés ici volontairement) : à ajouter quand ils deviennent concrets.

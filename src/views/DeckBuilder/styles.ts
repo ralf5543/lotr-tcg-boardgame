@@ -103,6 +103,24 @@ export const SideLabel = styled.div`
     opacity: 0.55;
 `;
 
+export const SideLabelRow = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-block-end: 16px;
+
+    ${SideLabel} {
+        flex: 1;
+    }
+
+    button {
+        border: 0;
+        text-decoration: underline;
+    }
+`;
+
 /** Qui joue quel deck (humain siège 0 / BOT siège 1). */
 export const SeatSummary = styled.div`
     padding: 0 12px 10px;
@@ -691,28 +709,42 @@ export const IssueLine = styled.div<{ $error?: boolean }>`
     line-height: 1.35;
 `;
 
-export const CodePanel = styled.div`
+export const CodeModalBackdrop = styled.div`
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px 12px;
-    border-top: 1px solid rgba(212, 184, 134, 0.2);
-    background: #0c0e13;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.62);
 `;
 
-export const CodePanelTitle = styled.div`
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    opacity: 0.6;
+export const CodeModalCard = styled.div`
+    width: min(460px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px;
+    border-radius: 6px;
+    border: 1px solid rgba(212, 184, 134, 0.35);
+    background: rgba(18, 20, 26, 0.98);
+    box-shadow: 6px 12px 32px rgba(0, 0, 0, 0.55);
+`;
+
+export const CodeModalTitle = styled.h3`
+    margin: 0;
+    font-size: 1.05rem;
+    text-align: center;
 `;
 
 export const CodeTextArea = styled.textarea`
     width: 100%;
-    min-height: 88px;
+    min-height: 110px;
+    max-height: min(40vh, 280px);
     resize: vertical;
     box-sizing: border-box;
-    padding: 8px 10px;
+    padding: 10px 12px;
     border-radius: 3px;
     border: 1px solid rgba(212, 184, 134, 0.35);
     background: #16181f;
@@ -720,15 +752,73 @@ export const CodeTextArea = styled.textarea`
     font: inherit;
     font-size: 0.95rem;
     line-height: 1.35;
+    word-break: break-all;
+    overflow: auto;
+    ${niceScrollbar}
 
     &:focus {
         outline: none;
         border-color: rgba(226, 192, 68, 0.7);
     }
+
+    &:read-only {
+        cursor: text;
+    }
+`;
+
+export const CodeModalHint = styled.p<{ $error?: boolean }>`
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    text-align: center;
+    color: ${(p) => (p.$error ? '#f0c4ba' : '#d8c89a')};
 `;
 
 export const CodeActions = styled.div`
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    justify-content: center;
+    gap: 8px;
+`;
+
+export const CodeModalButton = styled.button`
+    appearance: none;
+    font: inherit;
+    cursor: pointer;
+    padding: 10px 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(212, 184, 134, 0.35);
+    color: #f3ead7;
+    transition: background 0.2s ease-in-out;
+
+    &:hover {
+        background: rgba(212, 184, 134, 0.28);
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.55;
+    }
+`;
+
+export const CodeModalPrimaryButton = styled.button`
+    appearance: none;
+    font: inherit;
+    cursor: pointer;
+    padding: 10px 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(212, 184, 134, 0.35);
+    color: #f3ead7;
+    transition: background 0.2s ease-in-out;
+    background: rgba(226, 192, 68, 0.18);
+
+    &:hover {
+        background: rgba(212, 184, 134, 0.28);
+    }
+
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.55;
+    }
 `;

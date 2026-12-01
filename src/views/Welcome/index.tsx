@@ -42,7 +42,7 @@ import { stashPendingDevPreset } from '../../game/dev/pendingPreset';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
-type Panel = 'menu' | 'play' | 'host' | 'join' | 'auth';
+type Panel = 'menu' | 'play' | 'playOnline' | 'playBot' | 'host' | 'join' | 'auth';
 
 function goTo(search: string) {
     const url = new URL(window.location.href);
@@ -81,7 +81,11 @@ export const Welcome: React.FC = () => {
     const [joinCode, setJoinCode] = useState('');
     const [copied, setCopied] = useState(false);
     const [decks, setDecks] = useState<DeckConfig[]>([]);
-    const [deckId, setDeckId] = useState('');
+    /** Deck actif (siège 0) — utilisé pour créer / rejoindre / BOT. */
+    const [activeDeckId, setActiveDeckId] = useState('');
+    /** Deck choisi pour le BOT (siège 1) dans l’étape playBot. */
+    const [botDeckId, setBotDeckId] = useState('');
+    const [botDeckPickerOpen, setBotDeckPickerOpen] = useState(false);
     const [devOpen, setDevOpen] = useState(false);
     const [welcomeProfile, setWelcomeProfile] = useState(() =>
         loadSessionProfile()
@@ -130,7 +134,8 @@ export const Welcome: React.FC = () => {
     useEffect(() => {
         if (!account.user) {
             setDecks([]);
-            setDeckId('');
+            setActiveDeckId('');
+            setBotDeckId('');
             return;
         }
         let cancelled = false;
@@ -138,17 +143,26 @@ export const Welcome: React.FC = () => {
             .then((list) => {
                 if (cancelled) return;
                 setDecks(list);
-                const preferred = getSelectedDeckIds()['0'];
-                const initial =
-                    (preferred && list.some((d) => d.id === preferred)
-                        ? preferred
+                const seats = getSelectedDeckIds();
+                const active =
+                    (seats['0'] && list.some((d) => d.id === seats['0'])
+                        ? seats['0']
                         : list[0]?.id) || '';
-                setDeckId(initial);
+                setActiveDeckId(active);
+                if (active) assignDeckToPlayer('0', active);
+                const botPreferred =
+                    (seats['1'] && list.some((d) => d.id === seats['1'])
+                        ? seats['1']
+                        : list.find((d) => d.id !== active)?.id) ||
+                    list[0]?.id ||
+                    '';
+                setBotDeckId(botPreferred);
             })
             .catch(() => {
                 if (cancelled) return;
                 setDecks([]);
-                setDeckId('');
+                setActiveDeckId('');
+                setBotDeckId('');
             });
         return () => {
             cancelled = true;
@@ -209,11 +223,22 @@ export const Welcome: React.FC = () => {
         return () => window.removeEventListener('pagehide', onPageHide);
     }, [panel]);
 
-    const selectedDeck = decks.find((d) => d.id === deckId);
+    const activeDeck = decks.find((d) => d.id === activeDeckId);
+    const botDeck = decks.find((d) => d.id === botDeckId);
 
-    const onDeckChange = (nextId: string) => {
-        setDeckId(nextId);
-        if (nextId) assignDeckToPlayer('0', nextId);
+    const requireActiveDeck = (): DeckConfig | null => {
+        if (!activeDeck) {
+            setError(welcome.needActiveDeck);
+            return null;
+        }
+        const deckCheck = validateDeck(activeDeck);
+        if (!deckCheck.ok) {
+            setError(
+                deckCheck.errors[0]?.message || db.errors.startMatch
+            );
+            return null;
+        }
+        return activeDeck;
     };
 
     const createMatch = async () => {
@@ -222,22 +247,13 @@ export const Welcome: React.FC = () => {
             openAuth('login');
             return;
         }
-        if (!selectedDeck) {
-            setError(db.errors.startMatch);
-            return;
-        }
-        const deckCheck = validateDeck(selectedDeck);
-        if (!deckCheck.ok) {
-            setError(
-                deckCheck.errors[0]?.message || db.errors.startMatch
-            );
-            return;
-        }
+        const deck = requireActiveDeck();
+        if (!deck) return;
         setBusy(true);
         setError(null);
         try {
-            assignDeckToPlayer('0', selectedDeck.id);
-            const joined = await createMatchWithSelectedDecks(selectedDeck);
+            assignDeckToPlayer('0', deck.id);
+            const joined = await createMatchWithSelectedDecks(deck);
             enteringMatchRef.current = false;
             setHostMatch(joined);
             setGuestReady(false);
@@ -278,22 +294,13 @@ export const Welcome: React.FC = () => {
             setError(mt.invalidCode);
             return;
         }
-        if (!selectedDeck) {
-            setError(db.errors.startMatch);
-            return;
-        }
-        const deckCheck = validateDeck(selectedDeck);
-        if (!deckCheck.ok) {
-            setError(
-                deckCheck.errors[0]?.message || db.errors.startMatch
-            );
-            return;
-        }
+        const deck = requireActiveDeck();
+        if (!deck) return;
         setBusy(true);
         setError(null);
         try {
-            assignDeckToPlayer('0', selectedDeck.id);
-            await prepareGuestLoadout(selectedDeck);
+            assignDeckToPlayer('0', deck.id);
+            await prepareGuestLoadout(deck);
             const joined = await joinMatchSeat(code);
             goToMatch(joined);
         } catch (err) {
@@ -347,6 +354,12 @@ export const Welcome: React.FC = () => {
         setJoinCode('');
     };
 
+    const backToPlayOnline = () => {
+        setPanel('playOnline');
+        setError(null);
+        setJoinCode('');
+    };
+
     /** Decks du compte seulement. */
     const openMyDecks = () => {
         goTo('?view=decks');
@@ -358,23 +371,52 @@ export const Welcome: React.FC = () => {
     };
 
     /**
-     * DEV : lance un BOT local. Deck compte si dispo / valide,
+     * DEV : lance un BOT local. Deck actif si dispo / valide,
      * sinon repli seeds (prepareBotMatch → loadDeckForPlayer).
      */
     const launchDevBotMatch = async (preset?: string) => {
         if (busy) return;
-        if (selectedDeck) {
-            const deckCheck = validateDeck(selectedDeck);
+        if (activeDeck) {
+            const deckCheck = validateDeck(activeDeck);
             if (!deckCheck.ok) {
                 setError(deckCheck.errors[0]?.message || db.errors.startBot);
                 return;
             }
-            assignDeckToPlayer('0', selectedDeck.id);
+            assignDeckToPlayer('0', activeDeck.id);
         }
         setBusy(true);
         setError(null);
         try {
             if (preset) stashPendingDevPreset(preset);
+            const matchID = await prepareBotMatch();
+            goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
+        } catch (err) {
+            console.error(err);
+            setError(
+                err instanceof Error ? err.message : db.errors.startBot
+            );
+            setBusy(false);
+        }
+    };
+
+    const launchBotMatch = async () => {
+        if (busy) return;
+        const you = requireActiveDeck();
+        if (!you) return;
+        if (!botDeck) {
+            setError(welcome.needBotDeck);
+            return;
+        }
+        const botCheck = validateDeck(botDeck);
+        if (!botCheck.ok) {
+            setError(botCheck.errors[0]?.message || db.errors.startBot);
+            return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            assignDeckToPlayer('0', you.id);
+            assignDeckToPlayer('1', botDeck.id);
             const matchID = await prepareBotMatch();
             goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
         } catch (err) {
@@ -394,26 +436,6 @@ export const Welcome: React.FC = () => {
     const welcomeAvatar = account.user
         ? `/${avatarPathForId(String(welcomeProfile.avatarId || account.user.avatarId))}`
         : null;
-
-    const deckField =
-        decks.length === 0 ? (
-            <S.PanelHint>{welcome.noDecksHint}</S.PanelHint>
-        ) : (
-            <S.Field>
-                {mt.deckLabel}
-                <S.Select
-                    value={deckId}
-                    disabled={busy}
-                    onChange={(event) => onDeckChange(event.target.value)}
-                >
-                    {decks.map((deck) => (
-                        <option key={deck.id} value={deck.id}>
-                            {deck.name}
-                        </option>
-                    ))}
-                </S.Select>
-            </S.Field>
-        );
 
     return (
         <S.Root>
@@ -436,7 +458,7 @@ export const Welcome: React.FC = () => {
                 <img src={logoSrc} alt="The Lord of The Rings - TCG" />
                 <span>Trading card game</span>
             </S.TitleLogo>
-            {panel === 'menu' && account.user && welcomeAvatar && (
+            {account.user && welcomeAvatar && (
                 <S.AccountBanner>
                     <S.AccountBannerAvatar
                         src={welcomeAvatar}
@@ -444,7 +466,12 @@ export const Welcome: React.FC = () => {
                         loading="lazy"
                     />
                     <S.AccountBannerText>
-                        {welcome.welcomeBack.replace('{name}', welcomeName)}
+                        {welcome.welcomeBack.replace('{name}', welcomeName)}{' '}
+                        <S.AccountBannerDeck>
+                            {activeDeck
+                                ? welcome.activeDeck(activeDeck.name)
+                                : welcome.noActiveDeck}
+                        </S.AccountBannerDeck>
                     </S.AccountBannerText>
                 </S.AccountBanner>
             )}
@@ -664,26 +691,36 @@ export const Welcome: React.FC = () => {
             {panel === 'play' && (
                 <S.Panel>
                     <S.PanelTitle>{welcome.play}</S.PanelTitle>
-                    {deckField}
+                    {decks.length === 0 ? (
+                        <S.PanelHint>{welcome.noDecksHint}</S.PanelHint>
+                    ) : null}
                     <S.ButtonRow>
                         <S.MenuButton
                             type="button"
-                            disabled={busy || !selectedDeck}
+                            disabled={busy || !activeDeck}
                             onClick={() => {
-                                void createMatch();
+                                setError(null);
+                                setPanel('playOnline');
                             }}
                         >
-                            {busy ? mt.creating : welcome.create}
+                            {welcome.playWithDeck}
                         </S.MenuButton>
                         <S.MenuButton
                             type="button"
-                            disabled={busy}
+                            disabled
+                            title={welcome.soon}
+                        >
+                            {welcome.quickMatch}
+                        </S.MenuButton>
+                        <S.MenuButton
+                            type="button"
+                            disabled={busy || decks.length === 0}
                             onClick={() => {
                                 setError(null);
-                                setPanel('join');
+                                setPanel('playBot');
                             }}
                         >
-                            {welcome.join}
+                            {welcome.playVsBot}
                         </S.MenuButton>
                         <S.MenuButton
                             type="button"
@@ -695,6 +732,132 @@ export const Welcome: React.FC = () => {
                     </S.ButtonRow>
                     {error && <S.ErrorText>{error}</S.ErrorText>}
                 </S.Panel>
+            )}
+
+            {panel === 'playOnline' && (
+                <S.Panel>
+                    <S.PanelTitle>{welcome.playWithDeck}</S.PanelTitle>
+                    {!activeDeck && (
+                        <S.PanelHint>{welcome.needActiveDeck}</S.PanelHint>
+                    )}
+                    <S.ButtonRow>
+                        <S.MenuButton
+                            type="button"
+                            disabled={busy || !activeDeck}
+                            onClick={() => {
+                                void createMatch();
+                            }}
+                        >
+                            {busy ? mt.creating : welcome.create}
+                        </S.MenuButton>
+                        <S.MenuButton
+                            type="button"
+                            disabled={busy || !activeDeck}
+                            onClick={() => {
+                                setError(null);
+                                setPanel('join');
+                            }}
+                        >
+                            {welcome.join}
+                        </S.MenuButton>
+                        <S.MenuButton
+                            type="button"
+                            disabled={busy}
+                            onClick={backToPlay}
+                        >
+                            {mt.cancel}
+                        </S.MenuButton>
+                    </S.ButtonRow>
+                    {error && <S.ErrorText>{error}</S.ErrorText>}
+                </S.Panel>
+            )}
+
+            {panel === 'playBot' && (
+                <S.Panel>
+                    <S.PanelTitle>{welcome.playVsBot}</S.PanelTitle>
+                    {!activeDeck && (
+                        <S.PanelHint>{welcome.needActiveDeck}</S.PanelHint>
+                    )}
+                    {decks.length === 0 ? (
+                        <S.PanelHint>{welcome.noDecksHint}</S.PanelHint>
+                    ) : (
+                        <S.Field>
+                            {welcome.botOpponentLabel}
+                            <S.ChoiceButton
+                                type="button"
+                                disabled={busy}
+                                onClick={() => setBotDeckPickerOpen(true)}
+                            >
+                                {botDeck?.name || welcome.chooseBotDeck}
+                            </S.ChoiceButton>
+                        </S.Field>
+                    )}
+                    <S.ButtonRow>
+                        <S.MenuButton
+                            type="button"
+                            disabled={busy || !activeDeck || !botDeck}
+                            onClick={() => {
+                                void launchBotMatch();
+                            }}
+                        >
+                            {busy ? mt.creating : welcome.launchBotMatch}
+                        </S.MenuButton>
+                        <S.MenuButton
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                                setBotDeckPickerOpen(false);
+                                backToPlay();
+                            }}
+                        >
+                            {mt.cancel}
+                        </S.MenuButton>
+                    </S.ButtonRow>
+                    {error && <S.ErrorText>{error}</S.ErrorText>}
+                </S.Panel>
+            )}
+
+            {botDeckPickerOpen && (
+                <S.ModalBackdrop
+                    role="presentation"
+                    onClick={() => setBotDeckPickerOpen(false)}
+                >
+                    <S.ModalCard
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={welcome.botOpponentLabel}
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <S.ModalTitle>
+                            {welcome.botOpponentLabel}
+                        </S.ModalTitle>
+                        <S.ModalList>
+                            {decks.map((deck) => (
+                                <li key={deck.id}>
+                                    <S.ModalListItem
+                                        type="button"
+                                        $active={deck.id === botDeckId}
+                                        onClick={() => {
+                                            setBotDeckId(deck.id);
+                                            assignDeckToPlayer('1', deck.id);
+                                            setBotDeckPickerOpen(false);
+                                        }}
+                                    >
+                                        {deck.name}
+                                    </S.ModalListItem>
+                                </li>
+                            ))}
+                        </S.ModalList>
+                        <S.ButtonRow>
+                            <S.MenuButton
+                                type="button"
+                                onClick={() => setBotDeckPickerOpen(false)}
+                            >
+                                {mt.cancel}
+                            </S.MenuButton>
+                        </S.ButtonRow>
+                    </S.ModalCard>
+                </S.ModalBackdrop>
             )}
 
             {panel === 'host' && hostMatch && (
@@ -735,7 +898,9 @@ export const Welcome: React.FC = () => {
                     }}
                 >
                     <S.PanelTitle>{welcome.join}</S.PanelTitle>
-                    {deckField}
+                    {!activeDeck && (
+                        <S.PanelHint>{welcome.needActiveDeck}</S.PanelHint>
+                    )}
                     <S.Field>
                         {mt.joinCodeLabel}
                         <S.TextInput
@@ -755,14 +920,14 @@ export const Welcome: React.FC = () => {
                     <S.ButtonRow>
                         <S.MenuButton
                             type="submit"
-                            disabled={busy || !selectedDeck}
+                            disabled={busy || !activeDeck}
                         >
                             {busy ? mt.joining : mt.joinSubmit}
                         </S.MenuButton>
                         <S.MenuButton
                             type="button"
                             disabled={busy}
-                            onClick={backToPlay}
+                            onClick={backToPlayOnline}
                         >
                             {mt.cancel}
                         </S.MenuButton>

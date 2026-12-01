@@ -34,3 +34,4 @@ Pool large ; sites **11–18** ; X-list structurelle (`src/decks/formatRules.ts`
 
 - Accueil, import/export fichier manuel, X-list remplie, multi-formats, stockage en ligne
 - BOT → [`bot-plan.mdc`](bot-plan.mdc)
+- **Visuel de couverture** : choisir une carte du deck comme image représentative (accueil, listes, choix BOT) — plus rapide à identifier qu’un seul nom

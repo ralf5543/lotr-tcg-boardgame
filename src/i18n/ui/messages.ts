@@ -139,12 +139,23 @@ export type UiMessages = {
         login: string;
         register: string;
         welcomeBack: string;
+        /** Suite de l’encart : nom du deck actif. */
+        activeDeck: (name: string) => string;
+        noActiveDeck: string;
         create: string;
         join: string;
+        playWithDeck: string;
+        quickMatch: string;
+        playVsBot: string;
+        botOpponentLabel: string;
+        chooseBotDeck: string;
+        launchBotMatch: string;
         tutorial: string;
         soon: string;
         myDecks: string;
         noDecksHint: string;
+        needActiveDeck: string;
+        needBotDeck: string;
         devTools: string;
         devDeckBuilder: string;
         devBotMatch: string;
@@ -320,13 +331,24 @@ const fr: UiBase = {
         login: 'Me connecter',
         register: 'Créer un compte',
         welcomeBack: 'Bienvenue {name} !',
+        activeDeck: (name) => `Deck actif : ${name}`,
+        noActiveDeck: 'Aucun deck actif',
         create: 'Créer une partie',
         join: 'Rejoindre une partie',
+        playWithDeck: 'Jouer avec votre deck actif',
+        quickMatch: 'Jouer une partie rapide',
+        playVsBot: 'Jouer contre un BOT',
+        botOpponentLabel: 'Deck utilisé par le BOT :',
+        chooseBotDeck: 'Choisir un deck',
+        launchBotMatch: 'Lancer la partie contre le BOT',
         tutorial: 'Tutoriel',
         soon: 'Bientôt',
         myDecks: 'Mes decks',
         noDecksHint:
             'Aucun deck sur ce compte — ouvrez Mes decks pour en ajouter ou importer un code.',
+        needActiveDeck:
+            'Choisissez un deck actif dans Mes decks avant de jouer.',
+        needBotDeck: 'Choisissez un deck pour le BOT.',
         devTools: 'Outils DEV',
         devDeckBuilder: 'Ouvrir le builder',
         devBotMatch: 'Lancer une partie BOT locale',
@@ -343,7 +365,7 @@ const fr: UiBase = {
         creating: 'Création de la partie…',
         joining: 'Entrée en cours…',
         codeLabel: 'Code de partie',
-        codeHint: 'Donnez ce code à votre adversaire. La partie ne démarre que lorsqu’il a rejoint.',
+        codeHint: 'Code à transmettre',
         copyCode: 'Copier le code',
         copied: 'Copié',
         enterMatch: 'Entrer dans la partie',
@@ -500,13 +522,23 @@ const en: UiBase = {
         login: 'Sign in',
         register: 'Create account',
         welcomeBack: 'Welcome {name}!',
+        activeDeck: (name) => `Active deck: ${name}`,
+        noActiveDeck: 'No active deck',
         create: 'Create a match',
         join: 'Join a match',
+        playWithDeck: 'Play with your active deck',
+        quickMatch: 'Quick match',
+        playVsBot: 'Play against a BOT',
+        botOpponentLabel: 'Deck used by the BOT:',
+        chooseBotDeck: 'Choose a deck',
+        launchBotMatch: 'Start the match against the BOT',
         tutorial: 'Tutorial',
         soon: 'Coming soon',
         myDecks: 'My decks',
         noDecksHint:
             'No decks on this account — open My decks to add one or import a code.',
+        needActiveDeck: 'Pick an active deck in My decks before playing.',
+        needBotDeck: 'Choose a deck for the BOT.',
         devTools: 'DEV tools',
         devDeckBuilder: 'Open deck builder',
         devBotMatch: 'Start a local BOT match',
@@ -523,7 +555,7 @@ const en: UiBase = {
         creating: 'Creating the match…',
         joining: 'Joining…',
         codeLabel: 'Match code',
-        codeHint: 'Give this code to your opponent. The match starts only once they have joined.',
+        codeHint: 'Code to share',
         copyCode: 'Copy code',
         copied: 'Copied',
         enterMatch: 'Enter the match',
@@ -684,13 +716,24 @@ const de: UiBase = {
         login: 'Anmelden',
         register: 'Konto erstellen',
         welcomeBack: 'Willkommen, {name}!',
+        activeDeck: (name) => `Aktives Deck: ${name}`,
+        noActiveDeck: 'Kein aktives Deck',
         create: 'Partie erstellen',
         join: 'Einer Partie beitreten',
+        playWithDeck: 'Mit deinem aktiven Deck spielen',
+        quickMatch: 'Schnelle Partie',
+        playVsBot: 'Gegen einen BOT spielen',
+        botOpponentLabel: 'Deck des BOT:',
+        chooseBotDeck: 'Deck wählen',
+        launchBotMatch: 'Partie gegen den BOT starten',
         tutorial: 'Tutorial',
         soon: 'Demnächst',
         myDecks: 'Meine Decks',
         noDecksHint:
             'Keine Decks auf diesem Konto — öffne Meine Decks, um eines hinzuzufügen oder einen Code zu importieren.',
+        needActiveDeck:
+            'Wähle zuerst ein aktives Deck unter Meine Decks.',
+        needBotDeck: 'Wähle ein Deck für den BOT.',
         devTools: 'DEV-Werkzeuge',
         devDeckBuilder: 'Deck-Builder öffnen',
         devBotMatch: 'Lokales BOT-Spiel starten',
@@ -707,7 +750,7 @@ const de: UiBase = {
         creating: 'Partie wird erstellt…',
         joining: 'Beitritt läuft…',
         codeLabel: 'Partiecode',
-        codeHint: 'Gib diesen Code deinem Gegner. Die Partie startet erst, wenn er beigetreten ist.',
+        codeHint: 'Code zum Weitergeben',
         copyCode: 'Code kopieren',
         copied: 'Kopiert',
         enterMatch: 'Zur Partie',
@@ -867,13 +910,24 @@ const it: UiBase = {
         login: 'Accedi',
         register: 'Crea un account',
         welcomeBack: 'Benvenuto, {name}!',
+        activeDeck: (name) => `Mazzo attivo: ${name}`,
+        noActiveDeck: 'Nessun mazzo attivo',
         create: 'Crea una partita',
         join: 'Unisciti a una partita',
+        playWithDeck: 'Gioca con il tuo mazzo attivo',
+        quickMatch: 'Partita rapida',
+        playVsBot: 'Gioca contro un BOT',
+        botOpponentLabel: 'Mazzo usato dal BOT:',
+        chooseBotDeck: 'Scegli un mazzo',
+        launchBotMatch: 'Avvia la partita contro il BOT',
         tutorial: 'Tutorial',
         soon: 'Presto',
         myDecks: 'I miei mazzi',
         noDecksHint:
             'Nessun mazzo su questo account — apri I miei mazzi per aggiungerne uno o importare un codice.',
+        needActiveDeck:
+            'Scegli un mazzo attivo in I miei mazzi prima di giocare.',
+        needBotDeck: 'Scegli un mazzo per il BOT.',
         devTools: 'Strumenti DEV',
         devDeckBuilder: 'Apri il builder',
         devBotMatch: 'Avvia una partita BOT locale',
@@ -890,7 +944,7 @@ const it: UiBase = {
         creating: 'Creazione della partita…',
         joining: 'Ingresso in corso…',
         codeLabel: 'Codice partita',
-        codeHint: 'Dai questo codice al tuo avversario. La partita inizia solo quando è entrato.',
+        codeHint: 'Codice da trasmettere',
         copyCode: 'Copia il codice',
         copied: 'Copiato',
         enterMatch: 'Entra nella partita',
@@ -1050,13 +1104,24 @@ const es: UiBase = {
         login: 'Iniciar sesión',
         register: 'Crear una cuenta',
         welcomeBack: 'Bienvenido, {name}!',
+        activeDeck: (name) => `Mazo activo: ${name}`,
+        noActiveDeck: 'Ningún mazo activo',
         create: 'Crear una partida',
         join: 'Unirse a una partida',
+        playWithDeck: 'Jugar con tu mazo activo',
+        quickMatch: 'Partida rápida',
+        playVsBot: 'Jugar contra un BOT',
+        botOpponentLabel: 'Mazo usado por el BOT:',
+        chooseBotDeck: 'Elegir un mazo',
+        launchBotMatch: 'Lanzar la partida contra el BOT',
         tutorial: 'Tutorial',
         soon: 'Pronto',
         myDecks: 'Mis mazos',
         noDecksHint:
             'Ningún mazo en esta cuenta — abre Mis mazos para añadir uno o importar un código.',
+        needActiveDeck:
+            'Elige un mazo activo en Mis mazos antes de jugar.',
+        needBotDeck: 'Elige un mazo para el BOT.',
         devTools: 'Herramientas DEV',
         devDeckBuilder: 'Abrir el creador de mazos',
         devBotMatch: 'Iniciar una partida BOT local',
@@ -1073,7 +1138,7 @@ const es: UiBase = {
         creating: 'Creando la partida…',
         joining: 'Entrando…',
         codeLabel: 'Código de partida',
-        codeHint: 'Dale este código a tu adversario. La partida solo empieza cuando se haya unido.',
+        codeHint: 'Código a transmitir',
         copyCode: 'Copiar código',
         copied: 'Copiado',
         enterMatch: 'Entrar en la partida',

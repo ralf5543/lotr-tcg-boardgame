@@ -17,11 +17,7 @@ import {
     saveDeck,
     type DeckSource,
 } from '../../decks/deckStorage';
-import {
-    createMatchWithSelectedDecks,
-    MatchCreateError,
-} from '../../decks/startMatch';
-import { prepareBotMatch } from '../../decks/startBotMatch';
+import { MAX_COPIES_PER_TITLE } from '../../decks/formatRules';
 import { validateDeck } from '../../decks/validateDeck';
 import { startingCompanionTwilightCost } from '../../decks/validateDeck';
 import {
@@ -58,15 +54,6 @@ function goToBoard(matchId?: string, playerId: string = '0') {
         url.searchParams.set('match', 'default');
     }
     url.searchParams.set('player', playerId);
-    window.location.href = url.toString();
-}
-
-function goToBotBoard(matchId: string) {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('view');
-    url.searchParams.set('match', matchId);
-    url.searchParams.set('bot', '1');
-    url.searchParams.set('player', '0');
     window.location.href = url.toString();
 }
 
@@ -326,24 +313,20 @@ export const DeckBuilder: React.FC = () => {
     const [needsLogin, setNeedsLogin] = useState(false);
     const [draft, setDraft] = useState<DeckConfig | null>(null);
     const [issuesOpen, setIssuesOpen] = useState(false);
-    const [importOpen, setImportOpen] = useState(false);
+    const [codeModal, setCodeModal] = useState<'import' | 'export' | null>(
+        null
+    );
     const [importCode, setImportCode] = useState('');
     const [importError, setImportError] = useState<string | null>(null);
-    const [seatDecks, setSeatDecks] = useState(() => getSelectedDeckIds());
+    const [exportCode, setExportCode] = useState('');
+    const [exportCopied, setExportCopied] = useState(false);
+    const [exportCopyError, setExportCopyError] = useState(false);
     const { hoveredData, setHoveredCard } = useHoverCard();
 
     /** JSON locaux : seulement via `?local=1` (bouton DEV « Ouvrir le builder »). */
     const showLocalDev =
         import.meta.env.DEV &&
         new URLSearchParams(window.location.search).get('local') === '1';
-
-    const allDecks = useMemo(
-        () =>
-            showLocalDev
-                ? [...accountDecks, ...localDecks]
-                : accountDecks,
-        [accountDecks, localDecks, showLocalDev]
-    );
 
     const formatImportError = (code: string): string => {
         switch (code) {
@@ -373,11 +356,6 @@ export const DeckBuilder: React.FC = () => {
         );
     }, [db, uiLanguage]);
 
-    const refreshSeatDecks = () => setSeatDecks(getSelectedDeckIds());
-
-    const deckNameById = (id: string) =>
-        allDecks.find((d) => d.id === id)?.name || db.missingDeck;
-
     const refreshLists = async (): Promise<{
         account: DeckConfig[];
         local: DeckConfig[];
@@ -395,6 +373,7 @@ export const DeckBuilder: React.FC = () => {
     };
 
     const goHome = () => {
+        if (selectedId) assignDeckToPlayer('0', selectedId);
         const url = new URL(window.location.href);
         url.search = '';
         window.location.href = url.toString();
@@ -525,6 +504,149 @@ export const DeckBuilder: React.FC = () => {
         [query, filters]
     );
 
+    const closeCodeModal = () => {
+        setCodeModal(null);
+        setImportCode('');
+        setImportError(null);
+        setExportCode('');
+        setExportCopied(false);
+        setExportCopyError(false);
+    };
+
+    const openImportModal = () => {
+        setImportCode('');
+        setImportError(null);
+        setCodeModal('import');
+    };
+
+    const openExportModal = async () => {
+        if (!draft || !validation?.ok) return;
+        const code = exportDeckCode(draft);
+        setExportCode(code);
+        setExportCopied(false);
+        setExportCopyError(false);
+        setCodeModal('export');
+        try {
+            await navigator.clipboard.writeText(code);
+            setExportCopied(true);
+        } catch {
+            setExportCopyError(true);
+        }
+    };
+
+    const copyExportCode = async () => {
+        if (!exportCode) return;
+        try {
+            await navigator.clipboard.writeText(exportCode);
+            setExportCopied(true);
+            setExportCopyError(false);
+        } catch {
+            setExportCopied(false);
+            setExportCopyError(true);
+        }
+    };
+
+    const handleImportSubmit = async () => {
+        setBusy(true);
+        setImportError(null);
+        const res = await importDeckFromCode(importCode);
+        setBusy(false);
+        if (!res.ok) {
+            setImportError(formatImportError(res.error));
+            return;
+        }
+        const { account, local } = await refreshLists();
+        closeCodeModal();
+        selectDeck(res.deck.id, account, local);
+    };
+
+    const codeModalNode =
+        codeModal &&
+        createPortal(
+            <S.CodeModalBackdrop
+                role="presentation"
+                onClick={closeCodeModal}
+            >
+                <S.CodeModalCard
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={
+                        codeModal === 'export'
+                            ? db.exportCodeTitle
+                            : db.importCodeTitle
+                    }
+                    onClick={(event) => event.stopPropagation()}
+                >
+                    <S.CodeModalTitle>
+                        {codeModal === 'export'
+                            ? db.exportCodeTitle
+                            : db.importCodeTitle}
+                    </S.CodeModalTitle>
+                    <S.CodeTextArea
+                        value={
+                            codeModal === 'export' ? exportCode : importCode
+                        }
+                        placeholder={
+                            codeModal === 'import'
+                                ? db.importCodePlaceholder
+                                : undefined
+                        }
+                        readOnly={codeModal === 'export'}
+                        spellCheck={false}
+                        onChange={(event) => {
+                            if (codeModal !== 'import') return;
+                            setImportCode(event.target.value);
+                        }}
+                    />
+                    {codeModal === 'export' && exportCopied && (
+                        <S.CodeModalHint>{db.exportCopied}</S.CodeModalHint>
+                    )}
+                    {codeModal === 'export' && exportCopyError && (
+                        <S.CodeModalHint $error>
+                            {db.exportFailed}
+                        </S.CodeModalHint>
+                    )}
+                    {codeModal === 'import' && importError && (
+                        <S.CodeModalHint $error>
+                            {importError}
+                        </S.CodeModalHint>
+                    )}
+                    <S.CodeActions>
+                        {codeModal === 'export' ? (
+                            <>
+                                <S.CodeModalButton
+                                    type="button"
+                                    onClick={closeCodeModal}
+                                >
+                                    {db.close}
+                                </S.CodeModalButton>
+                            </>
+                        ) : (
+                            <>
+                                <S.CodeModalPrimaryButton
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        void handleImportSubmit();
+                                    }}
+                                >
+                                    {db.importCodeSubmit}
+                                </S.CodeModalPrimaryButton>
+                                <S.CodeModalButton
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={closeCodeModal}
+                                >
+                                    {db.cancel}
+                                </S.CodeModalButton>
+                            </>
+                        )}
+                    </S.CodeActions>
+                </S.CodeModalCard>
+            </S.CodeModalBackdrop>,
+            document.body
+        );
+
     if (loading) {
         return (
             <S.Root data-deck-builder-root>
@@ -604,10 +726,7 @@ export const DeckBuilder: React.FC = () => {
                     <S.Button
                         type="button"
                         disabled={busy}
-                        onClick={() => {
-                            setImportOpen(true);
-                            setImportError(null);
-                        }}
+                        onClick={openImportModal}
                     >
                         {db.importCode}
                     </S.Button>
@@ -615,70 +734,7 @@ export const DeckBuilder: React.FC = () => {
                         {db.backHome}
                     </S.Button>
                 </S.TopBar>
-                {importOpen && (
-                    <S.Main>
-                        <S.CodePanel>
-                            <S.CodePanelTitle>
-                                {db.importCodeTitle}
-                            </S.CodePanelTitle>
-                            <S.CodeTextArea
-                                value={importCode}
-                                placeholder={db.importCodePlaceholder}
-                                spellCheck={false}
-                                onChange={(event) =>
-                                    setImportCode(event.target.value)
-                                }
-                            />
-                            {importError && (
-                                <S.IssueLine $error>{importError}</S.IssueLine>
-                            )}
-                            <S.CodeActions>
-                                <S.Button
-                                    type="button"
-                                    $primary
-                                    disabled={busy}
-                                    onClick={async () => {
-                                        setBusy(true);
-                                        setImportError(null);
-                                        const res =
-                                            await importDeckFromCode(
-                                                importCode
-                                            );
-                                        setBusy(false);
-                                        if (!res.ok) {
-                                            setImportError(
-                                                formatImportError(res.error)
-                                            );
-                                            return;
-                                        }
-                                        const { account, local } =
-                                            await refreshLists();
-                                        setImportOpen(false);
-                                        setImportCode('');
-                                        selectDeck(
-                                            res.deck.id,
-                                            account,
-                                            local
-                                        );
-                                    }}
-                                >
-                                    {db.importCodeSubmit}
-                                </S.Button>
-                                <S.Button
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => {
-                                        setImportOpen(false);
-                                        setImportCode('');
-                                        setImportError(null);
-                                    }}
-                                >
-                                    {db.cancel}
-                                </S.Button>
-                            </S.CodeActions>
-                        </S.CodePanel>
-                    </S.Main>
-                )}
+                {codeModalNode}
             </S.Root>
         );
     }
@@ -702,6 +758,10 @@ export const DeckBuilder: React.FC = () => {
             return;
         }
         if (addTarget === 'startingCompanionIds') {
+            const copies = draft.startingCompanionIds.filter(
+                (x) => x === id
+            ).length;
+            if (copies >= MAX_COPIES_PER_TITLE) return;
             mutate({
                 ...draft,
                 startingCompanionIds: [...draft.startingCompanionIds, id],
@@ -709,9 +769,13 @@ export const DeckBuilder: React.FC = () => {
             return;
         }
         if (addTarget === 'freePeople') {
+            const copies = draft.freePeople.filter((x) => x === id).length;
+            if (copies >= MAX_COPIES_PER_TITLE) return;
             mutate({ ...draft, freePeople: [...draft.freePeople, id] });
             return;
         }
+        const copies = draft.shadow.filter((x) => x === id).length;
+        if (copies >= MAX_COPIES_PER_TITLE) return;
         mutate({ ...draft, shadow: [...draft.shadow, id] });
     };
 
@@ -734,7 +798,7 @@ export const DeckBuilder: React.FC = () => {
             if (draft.siteIds.includes(id) || draft.siteIds.length >= 9) return;
         } else {
             const copies = draft[key].filter((x) => x === id).length;
-            if (copies >= 4) return;
+            if (copies >= MAX_COPIES_PER_TITLE) return;
         }
         mutate({ ...draft, [key]: [...draft[key], id] });
     };
@@ -806,97 +870,6 @@ export const DeckBuilder: React.FC = () => {
         }
     };
 
-    const handleExportCode = async () => {
-        if (!validation?.ok) {
-            window.alert(db.exportInvalid);
-            return;
-        }
-        const code = exportDeckCode(draft);
-        try {
-            await navigator.clipboard.writeText(code);
-            window.alert(db.exportCopied);
-        } catch {
-            window.prompt(db.exportFailed, code);
-        }
-    };
-
-    const handleImportSubmit = async () => {
-        setBusy(true);
-        setImportError(null);
-        const res = await importDeckFromCode(importCode);
-        setBusy(false);
-        if (!res.ok) {
-            setImportError(formatImportError(res.error));
-            return;
-        }
-        const { account, local } = await refreshLists();
-        setImportOpen(false);
-        setImportCode('');
-        selectDeck(res.deck.id, account, local);
-    };
-
-    const assignSeat = async (playerId: '0' | '1') => {
-        if (!draft) return;
-        setBusy(true);
-        try {
-            await saveDeck(draft, draftSource);
-            assignDeckToPlayer(playerId, draft.id);
-            await refreshLists();
-            refreshSeatDecks();
-        } catch (err) {
-            window.alert(
-                err instanceof Error
-                    ? err.message
-                    : db.errors.assign
-            );
-        } finally {
-            setBusy(false);
-        }
-    };
-
-    const playAs = async (playerId: '0' | '1') => {
-        setBusy(true);
-        try {
-            await saveDeck(draft, draftSource);
-            assignDeckToPlayer(playerId, draft.id);
-            refreshSeatDecks();
-            await refreshLists();
-            const joined = await createMatchWithSelectedDecks(draft);
-            goToBoard(joined.matchID, joined.playerID);
-        } catch (err) {
-            console.error(err);
-            const message =
-                err instanceof MatchCreateError && err.code === 'SERVER_FULL'
-                    ? db.errors.serverFull
-                    : err instanceof Error
-                      ? err.message
-                      : db.errors.startMatch;
-            window.alert(message);
-            setBusy(false);
-        }
-    };
-
-    const playVsBot = async () => {
-        setBusy(true);
-        try {
-            await saveDeck(draft, draftSource);
-            // Deck ouvert → siège 0 (toi) ; le BOT garde le deck déjà attribué au siège 1.
-            assignDeckToPlayer('0', draft.id);
-            refreshSeatDecks();
-            await refreshLists();
-            const matchID = await prepareBotMatch();
-            goToBotBoard(matchID);
-        } catch (err) {
-            console.error(err);
-            window.alert(
-                err instanceof Error
-                    ? err.message
-                    : db.errors.startBot
-            );
-            setBusy(false);
-        }
-    };
-
     const fpCounts = countIds(draft.freePeople);
     const shadowCounts = countIds(draft.shadow);
     const startCounts = countIds(draft.startingCompanionIds);
@@ -945,45 +918,10 @@ export const DeckBuilder: React.FC = () => {
                         validation?.ok ? undefined : db.exportInvalid
                     }
                     onClick={() => {
-                        void handleExportCode();
+                        void openExportModal();
                     }}
                 >
                     {db.exportCode}
-                </S.Button>
-                <S.Button
-                    type="button"
-                    $compact
-                    disabled={busy}
-                    onClick={() => {
-                        setImportOpen((open) => !open);
-                        setImportError(null);
-                    }}
-                >
-                    {db.importCode}
-                </S.Button>
-                <S.Button
-                    type="button"
-                    $primary
-                    disabled={busy}
-                    onClick={() => playAs('0')}
-                >
-                    {db.playAs0}
-                </S.Button>
-                <S.Button
-                    type="button"
-                    $primary
-                    disabled={busy}
-                    onClick={() => playAs('1')}
-                >
-                    {db.playAs1}
-                </S.Button>
-                <S.Button
-                    type="button"
-                    $primary
-                    disabled={busy}
-                    onClick={playVsBot}
-                >
-                    {db.playVsBot}
                 </S.Button>
                 <S.Button type="button" onClick={goHome}>
                     {db.backHome}
@@ -992,81 +930,18 @@ export const DeckBuilder: React.FC = () => {
 
             <S.Body>
             <S.Side>
-                <S.SeatSummary>
-                    <S.SeatRow>
-                        <S.SeatRole>{db.you}</S.SeatRole>
-                        <S.SeatDeckName title={deckNameById(seatDecks['0'])}>
-                            {deckNameById(seatDecks['0'])}
-                        </S.SeatDeckName>
-                    </S.SeatRow>
-                    <S.SeatRow>
-                        <S.SeatRole>{db.bot}</S.SeatRole>
-                        <S.SeatDeckName title={deckNameById(seatDecks['1'])}>
-                            {deckNameById(seatDecks['1'])}
-                        </S.SeatDeckName>
-                    </S.SeatRow>
-                    <S.SeatActions>
-                        <S.Button
-                            type="button"
-                            $compact
-                            disabled={busy || !draft}
-                            onClick={() => assignSeat('0')}
-                        >
-                            {db.assignYou}
-                        </S.Button>
-                        <S.Button
-                            type="button"
-                            $compact
-                            disabled={busy || !draft}
-                            onClick={() => assignSeat('1')}
-                        >
-                            {db.assignBot}
-                        </S.Button>
-                    </S.SeatActions>
-                </S.SeatSummary>
-                {importOpen && (
-                    <S.CodePanel>
-                        <S.CodePanelTitle>{db.importCodeTitle}</S.CodePanelTitle>
-                        <S.CodeTextArea
-                            value={importCode}
-                            placeholder={db.importCodePlaceholder}
-                            spellCheck={false}
-                            onChange={(event) =>
-                                setImportCode(event.target.value)
-                            }
-                        />
-                        {importError && (
-                            <S.IssueLine $error>{importError}</S.IssueLine>
-                        )}
-                        <S.CodeActions>
-                            <S.Button
-                                type="button"
-                                $compact
-                                $primary
-                                disabled={busy}
-                                onClick={() => {
-                                    void handleImportSubmit();
-                                }}
-                            >
-                                {db.importCodeSubmit}
-                            </S.Button>
-                            <S.Button
-                                type="button"
-                                $compact
-                                disabled={busy}
-                                onClick={() => {
-                                    setImportOpen(false);
-                                    setImportCode('');
-                                    setImportError(null);
-                                }}
-                            >
-                                {db.cancel}
-                            </S.Button>
-                        </S.CodeActions>
-                    </S.CodePanel>
-                )}
                 <S.DeckList>
-                    <S.SideLabel>{db.decksAccount}</S.SideLabel>
+                    <S.SideLabelRow>
+                        <S.SideLabel>{db.decksAccount}</S.SideLabel>
+                        <S.Button
+                            type="button"
+                            $compact
+                            disabled={busy}
+                            onClick={openImportModal}
+                        >
+                            {db.importCode}
+                        </S.Button>
+                    </S.SideLabelRow>
                     {accountDecks.length === 0 && (
                         <S.IssueLine>{db.decksAccountEmpty}</S.IssueLine>
                     )}
@@ -1074,10 +949,6 @@ export const DeckBuilder: React.FC = () => {
                         const live =
                             d.id === selectedId && draft ? draft : d;
                         const v = validateDeck(live);
-                        const roles = [
-                            d.id === seatDecks['0'] ? db.youLower : null,
-                            d.id === seatDecks['1'] ? db.bot : null,
-                        ].filter(Boolean);
                         return (
                             <S.DeckItem
                                 key={`account-${d.id}`}
@@ -1093,9 +964,6 @@ export const DeckBuilder: React.FC = () => {
                                         live.shadow.length,
                                         live.siteIds.length
                                     )}
-                                    {roles.length > 0
-                                        ? ` · ${roles.join(' · ')}`
-                                        : ''}
                                 </S.DeckMeta>
                             </S.DeckItem>
                         );
@@ -1107,12 +975,6 @@ export const DeckBuilder: React.FC = () => {
                                 const live =
                                     d.id === selectedId && draft ? draft : d;
                                 const v = validateDeck(live);
-                                const roles = [
-                                    d.id === seatDecks['0']
-                                        ? db.youLower
-                                        : null,
-                                    d.id === seatDecks['1'] ? db.bot : null,
-                                ].filter(Boolean);
                                 return (
                                     <S.DeckItem
                                         key={`local-${d.id}`}
@@ -1132,9 +994,6 @@ export const DeckBuilder: React.FC = () => {
                                                 live.shadow.length,
                                                 live.siteIds.length
                                             )}
-                                            {roles.length > 0
-                                                ? ` · ${roles.join(' · ')}`
-                                                : ''}
                                         </S.DeckMeta>
                                     </S.DeckItem>
                                 );
@@ -1264,7 +1123,7 @@ export const DeckBuilder: React.FC = () => {
                                         card={c}
                                         count={n}
                                         suffix={db.costSuffix(costHint)}
-                                        canAddCopy={n < 4}
+                                        canAddCopy={n < MAX_COPIES_PER_TITLE}
                                         onAddCopy={() =>
                                             addCopyToList(
                                                 'startingCompanionIds',
@@ -1307,7 +1166,7 @@ export const DeckBuilder: React.FC = () => {
                                         key={id}
                                         card={c}
                                         count={n}
-                                        canAddCopy={n < 4}
+                                        canAddCopy={n < MAX_COPIES_PER_TITLE}
                                         onAddCopy={() =>
                                             addCopyToList('freePeople', id)
                                         }
@@ -1344,7 +1203,7 @@ export const DeckBuilder: React.FC = () => {
                                         key={id}
                                         card={c}
                                         count={n}
-                                        canAddCopy={n < 4}
+                                        canAddCopy={n < MAX_COPIES_PER_TITLE}
                                         onAddCopy={() =>
                                             addCopyToList('shadow', id)
                                         }
@@ -1529,6 +1388,7 @@ export const DeckBuilder: React.FC = () => {
                     )}
                 </S.HoveredCardsZone>
             )}
+            {codeModalNode}
         </S.Root>
     );
 };
