@@ -63,9 +63,8 @@ export const Root = styled.div`
 export const AccountBanner = styled.div`
     position: absolute;
     top: 18px;
-    left: 50%;
+    right: 18px;
     z-index: 1;
-    transform: translateX(-50%);
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -76,6 +75,7 @@ export const AccountBanner = styled.div`
     backdrop-filter: blur(4px);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
     max-width: min(92vw, 560px);
+    padding-inline-end: 25px;
 `;
 
 export const AccountBannerAvatar = styled.img`
@@ -95,12 +95,27 @@ export const AccountBannerText = styled.p`
     color: rgba(232, 230, 225, 0.92);
     overflow: hidden;
     text-overflow: ellipsis;
-    font-family: 'DecipherTitle';
+    font-family: 'DecipherRegular', Georgia, serif;
     min-width: 0;
 `;
 
-export const AccountBannerDeck = styled.span`
+export const AccountBannerTextContainer = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+`;
+
+export const AccountBannerName = styled.span`
+    font-family: 'DecipherTitle', Georgia, serif;
+`;
+
+export const AccountBannerDeck = styled.p`
     color: rgba(226, 192, 68, 0.92);
+    font-size: 12px;
+`;
+
+export const AccountBannerDeckName = styled.span`
+    font-family: 'DecipherTitle', Georgia, serif;
 `;
 
 /**

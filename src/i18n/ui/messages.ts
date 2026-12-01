@@ -139,8 +139,8 @@ export type UiMessages = {
         login: string;
         register: string;
         welcomeBack: string;
-        /** Suite de l’encart : nom du deck actif. */
-        activeDeck: (name: string) => string;
+        /** Suite de l’encart : libellé avec `{name}` pour le deck actif. */
+        activeDeck: string;
         noActiveDeck: string;
         create: string;
         join: string;
@@ -330,8 +330,8 @@ const fr: UiBase = {
         play: 'Jouer',
         login: 'Me connecter',
         register: 'Créer un compte',
-        welcomeBack: 'Bienvenue {name} !',
-        activeDeck: (name) => `Deck actif : ${name}`,
+        welcomeBack: 'Bienvenue {name}.',
+        activeDeck: 'Deck actif : {name}',
         noActiveDeck: 'Aucun deck actif',
         create: 'Créer une partie',
         join: 'Rejoindre une partie',
@@ -521,8 +521,8 @@ const en: UiBase = {
         play: 'Play',
         login: 'Sign in',
         register: 'Create account',
-        welcomeBack: 'Welcome {name}!',
-        activeDeck: (name) => `Active deck: ${name}`,
+        welcomeBack: 'Welcome {name}.',
+        activeDeck: 'Active deck: {name}',
         noActiveDeck: 'No active deck',
         create: 'Create a match',
         join: 'Join a match',
@@ -715,8 +715,8 @@ const de: UiBase = {
         play: 'Spielen',
         login: 'Anmelden',
         register: 'Konto erstellen',
-        welcomeBack: 'Willkommen, {name}!',
-        activeDeck: (name) => `Aktives Deck: ${name}`,
+        welcomeBack: 'Willkommen, {name}.',
+        activeDeck: 'Aktives Deck: {name}',
         noActiveDeck: 'Kein aktives Deck',
         create: 'Partie erstellen',
         join: 'Einer Partie beitreten',
@@ -909,8 +909,8 @@ const it: UiBase = {
         play: 'Gioca',
         login: 'Accedi',
         register: 'Crea un account',
-        welcomeBack: 'Benvenuto, {name}!',
-        activeDeck: (name) => `Mazzo attivo: ${name}`,
+        welcomeBack: 'Benvenuto, {name}.',
+        activeDeck: 'Mazzo attivo: {name}',
         noActiveDeck: 'Nessun mazzo attivo',
         create: 'Crea una partita',
         join: 'Unisciti a una partita',
@@ -1103,8 +1103,8 @@ const es: UiBase = {
         play: 'Jugar',
         login: 'Iniciar sesión',
         register: 'Crear una cuenta',
-        welcomeBack: 'Bienvenido, {name}!',
-        activeDeck: (name) => `Mazo activo: ${name}`,
+        welcomeBack: 'Bienvenido, {name}.',
+        activeDeck: 'Mazo activo: {name}',
         noActiveDeck: 'Ningún mazo activo',
         create: 'Crear una partida',
         join: 'Unirse a una partida',

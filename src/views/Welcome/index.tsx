@@ -433,6 +433,10 @@ export const Welcome: React.FC = () => {
         account.user?.displayName?.trim() ||
         account.user?.email?.split('@')[0] ||
         '';
+    const [welcomePre = '', welcomePost = ''] =
+        welcome.welcomeBack.split('{name}');
+    const [activeDeckPre = '', activeDeckPost = ''] =
+        welcome.activeDeck.split('{name}');
     const welcomeAvatar = account.user
         ? `/${avatarPathForId(String(welcomeProfile.avatarId || account.user.avatarId))}`
         : null;
@@ -465,14 +469,27 @@ export const Welcome: React.FC = () => {
                         alt=""
                         loading="lazy"
                     />
+
+                    <S.AccountBannerTextContainer>
                     <S.AccountBannerText>
-                        {welcome.welcomeBack.replace('{name}', welcomeName)}{' '}
-                        <S.AccountBannerDeck>
-                            {activeDeck
-                                ? welcome.activeDeck(activeDeck.name)
-                                : welcome.noActiveDeck}
-                        </S.AccountBannerDeck>
+                        {welcomePre}
+                        <S.AccountBannerName>{welcomeName}</S.AccountBannerName>
+                        {welcomePost}
                     </S.AccountBannerText>
+                        <S.AccountBannerDeck>
+                            {activeDeck ? (
+                                <>
+                                    {activeDeckPre}
+                                    <S.AccountBannerDeckName>
+                                        {activeDeck.name}
+                                    </S.AccountBannerDeckName>
+                                    {activeDeckPost}
+                                </>
+                            ) : (
+                                welcome.noActiveDeck
+                            )}
+                        </S.AccountBannerDeck>
+                    </S.AccountBannerTextContainer>
                 </S.AccountBanner>
             )}
             {panel === 'menu' && (
