@@ -34,7 +34,7 @@ const fr: Record<StatusKey, Template> = {
     ARCHERY_DONE: 'Phase d’Archerie terminée : Début de la phase d’Affectation.',
     ARCHERY_SKIPPED: 'Archerie ignorée (effet en jeu). Passage à la suite.',
     ARCHERY_NO_MINIONS:
-        'Plus aucun séide en jeu après l’archerie : passage direct au Regroupement.',
+        'Plus aucun séide en jeu après l’archerie : passage direct au Ralliement.',
     ASSIGNMENT_START: 'Début de la phase d’affectation : Capacités spéciales.',
     ASSIGNMENT_NO_COMPANIONS:
         'Aucun compagnon ne peut combattre. Les séides restants ne sont pas affectés.',
@@ -50,9 +50,9 @@ const fr: Record<StatusKey, Template> = {
     SHADOW_REFILL_HAND:
         'Ombre : Vous pouvez défausser 1 carte, puis validez votre main à 8 cartes.',
     REGROUP_START:
-        'Phase de Regroupement : Étape initiale (Capacités).',
+        'Phase de Ralliement : Étape initiale (Capacités).',
     REGROUP_ACTIONS:
-        'Phase de Regroupement : Jouer des cartes/effets de regroupement.',
+        'Phase de Ralliement : Jouer des cartes/effets de ralliement.',
     OPTIONAL_EFFECT_AVAILABLE:
         'Vous pouvez activer l’effet optionnel de cette carte.',
     SITE_EFFECT_APPLIED: (p) => `${p.site || 'Le site'} : effet appliqué.`,
@@ -85,11 +85,11 @@ const fr: Record<StatusKey, Template> = {
         'Toutes les affectations sont terminées. Début des combats !',
     ASSIGNMENT_SHADOW_LEFT: (p) =>
         `L’Ombre laisse ${p.count} séide${Number(p.count) > 1 ? 's' : ''} hors combat. Début des combats !`,
-    ASSIGNED: (p) => `${p.minion} est assigné à ${p.companion}.`,
+    ASSIGNED: (p) => `${p.minion} est affecté à ${p.companion}.`,
     ASSIGNED_AMBUSH: (p) =>
-        `${p.minion} est assigné à ${p.companion}. Embuscade : +${p.twilight} Crépuscule.`,
+        `${p.minion} est affecté à ${p.companion}. Embuscade : +${p.twilight} Crépuscule.`,
     ASSIGNED_STRENGTH_BONUS: (p) =>
-        `${p.minion} est assigné à ${p.companion} (force +${p.bonus} jusqu’au regroupement).`,
+        `${p.minion} est affecté à ${p.companion} (force +${p.bonus} jusqu’au ralliement).`,
     SKIRMISH_ENDED_DISCARD:
         'Escarmouche terminée : un combattant a quitté le combat (défausse). Pas de vainqueur.',
     SKIRMISH_ENDED_FP_WIN:
@@ -105,7 +105,7 @@ const fr: Record<StatusKey, Template> = {
     ARCHERY_SHADOW_REMAINING: (p) =>
         `Ombre : Assignez encore ${p.count} blessure(s).`,
     ARCHERY_ALL_MINIONS_DEAD:
-        'Tous les séides ont été éliminés ! Passage au Regroupement.',
+        'Tous les séides ont été éliminés ! Passage au Ralliement.',
     SANCTUARY_HEAL_PROMPT:
         'Sanctuaire : soignez jusqu’à 5 blessures sur vos compagnons.',
     SANCTUARY_HEAL_REMAINING: (p) =>
@@ -188,6 +188,7 @@ const fr: Record<StatusKey, Template> = {
     RESPONSE_PREVENT_DISCARD_BURDENS: (p) => `Réponse Peuples Libres : ajouter ${p.count} fardeau${Number(p.count) > 1 ? 'x' : ''} pour empêcher la défausse, ou passer.`,
     RESPONSE_PREVENT_DISCARD: 'Réponse : empêcher la défausse ou passer.',
     RESPONSE_HEAL_SHADOW: 'Réponse Ombre : un compagnon a été soigné. Jouez une réponse ou passez.',
+    RESPONSE_EXERT_SHADOW: 'Réponse Ombre : un compagnon a été affaibli. Jouez une réponse ou passez.',
     RESPONSE_WINDOW_ABOUT_TO_WOUND: (p) => `${p.name} va prendre ${p.count} blessure${Number(p.count) > 1 ? 's' : ''}. Jouez une réponse ou passez.`,
     RESPONSE_WINDOW_ABOUT_TO_WOUND_GENERIC: 'Un personnage va prendre une blessure. Jouez une réponse ou passez.',
     RESPONSE_WINDOW_RING_WORN: 'L’Anneau Unique est porté. Jouez une autre réponse ou passez (fardeaux à la place).',
@@ -205,10 +206,11 @@ const fr: Record<StatusKey, Template> = {
     RESPONSE_WINDOW_DISCARD_TWILIGHT: (p) => `Une carte va être défaussée. Ajoutez ${p.count} crépuscule${Number(p.count) > 1 ? 's' : ''} pour empêcher, ou passez.`,
     RESPONSE_WINDOW_DISCARD_BURDENS: (p) => `Une carte va être défaussée. Ajoutez ${p.count} fardeau${Number(p.count) > 1 ? 'x' : ''} pour empêcher, ou passez.`,
     RESPONSE_WINDOW_HEALED: 'Un personnage a été soigné. Jouez une réponse ou passez.',
+    RESPONSE_WINDOW_EXERTED: 'Un personnage a été affaibli. Jouez une réponse ou passez.',
     RESPONSE_WINDOW_MOVED: 'La compagnie s’est déplacée. Jouez une réponse ou passez.',
     RESPONSE_WINDOW_PUT_ON_RING: 'Le Porteur a mis l’Anneau Unique. Jouez une réponse ou passez.',
     FELLOWSHIP_CARD_REVEALED: 'Une carte de la Compagnie a été révélée !',
-    SITE_START_SHADOW_REGROUP: 'Début de regroupement : l’Ombre peut utiliser l’effet du site.',
+    SITE_START_SHADOW_REGROUP: 'Début de ralliement : l’Ombre peut utiliser l’effet du site.',
     SITE_START_FELLOWSHIP: 'Début de compagnie : vous pouvez utiliser l’effet du site.',
     FELLOWSHIP_START_ABILITIES: 'Début de la phase de compagnie : Capacités spéciales.',
     SITE_PHASE_OPTIONAL_SPOT: 'Ombre : vous pouvez utiliser l’effet du site (Spot requis).',
@@ -465,6 +467,7 @@ const en: Record<StatusKey, Template> = {
     RESPONSE_PREVENT_DISCARD_BURDENS: (p) => `Free Peoples response: add ${p.count} burden(s) to prevent the discard, or pass.`,
     RESPONSE_PREVENT_DISCARD: 'Response: prevent the discard or pass.',
     RESPONSE_HEAL_SHADOW: 'Shadow response: a companion was healed. Play a response or pass.',
+    RESPONSE_EXERT_SHADOW: 'Shadow response: a companion was exerted. Play a response or pass.',
     RESPONSE_WINDOW_ABOUT_TO_WOUND: (p) => `${p.name} is about to take ${p.count} wound${Number(p.count) > 1 ? 's' : ''}. Play a response or pass.`,
     RESPONSE_WINDOW_ABOUT_TO_WOUND_GENERIC: 'A character is about to take a wound. Play a response or pass.',
     RESPONSE_WINDOW_RING_WORN: 'The One Ring is worn. Play another response or pass (burdens instead).',
@@ -482,6 +485,7 @@ const en: Record<StatusKey, Template> = {
     RESPONSE_WINDOW_DISCARD_TWILIGHT: (p) => `A card is about to be discarded. Add ${p.count} Twilight to prevent, or pass.`,
     RESPONSE_WINDOW_DISCARD_BURDENS: (p) => `A card is about to be discarded. Add ${p.count} burden${Number(p.count) > 1 ? 's' : ''} to prevent, or pass.`,
     RESPONSE_WINDOW_HEALED: 'A character was healed. Play a response or pass.',
+    RESPONSE_WINDOW_EXERTED: 'A character was exerted. Play a response or pass.',
     RESPONSE_WINDOW_MOVED: 'The fellowship moved. Play a response or pass.',
     RESPONSE_WINDOW_PUT_ON_RING: 'The Ring-bearer put on the One Ring. Play a response or pass.',
     FELLOWSHIP_CARD_REVEALED: 'A Fellowship card was revealed!',
@@ -745,6 +749,7 @@ const de: Record<StatusKey, Template> = {
     RESPONSE_PREVENT_DISCARD_BURDENS: (p) => `Reaktion Freie Völker: Füge ${p.count} Lastmarke(n) hinzu, um die Ablage zu verhindern, oder passe.`,
     RESPONSE_PREVENT_DISCARD: 'Reaktion: Ablage verhindern oder passen.',
     RESPONSE_HEAL_SHADOW: 'Schattenreaktion: Ein Gefährte wurde geheilt. Spiele eine Reaktion oder passe.',
+    RESPONSE_EXERT_SHADOW: 'Schattenreaktion: Ein Gefährte wurde angespannt. Spiele eine Reaktion oder passe.',
     RESPONSE_WINDOW_ABOUT_TO_WOUND: (p) => `${p.name} erhält ${p.count} Wunde${Number(p.count) > 1 ? 'n' : ''}. Spiele eine Reaktion oder passe.`,
     RESPONSE_WINDOW_ABOUT_TO_WOUND_GENERIC: 'Ein Charakter erhält eine Wunde. Spiele eine Reaktion oder passe.',
     RESPONSE_WINDOW_RING_WORN: 'Der Eine Ring wird getragen. Spiele eine weitere Reaktion oder passe (Lastmarken statt).',
@@ -762,6 +767,7 @@ const de: Record<StatusKey, Template> = {
     RESPONSE_WINDOW_DISCARD_TWILIGHT: (p) => `Eine Karte wird abgelegt. Füge ${p.count} Einfluss hinzu, um zu verhindern, oder passe.`,
     RESPONSE_WINDOW_DISCARD_BURDENS: (p) => `Eine Karte wird abgelegt. Füge ${p.count} Lastmarke${Number(p.count) > 1 ? 'n' : ''} hinzu, um zu verhindern, oder passe.`,
     RESPONSE_WINDOW_HEALED: 'Ein Charakter wurde geheilt. Spiele eine Reaktion oder passe.',
+    RESPONSE_WINDOW_EXERTED: 'Ein Charakter wurde angespannt. Spiele eine Reaktion oder passe.',
     RESPONSE_WINDOW_MOVED: 'Die Gemeinschaft ist gezogen. Spiele eine Reaktion oder passe.',
     RESPONSE_WINDOW_PUT_ON_RING: 'Der Ringträger hat den Einen Ring aufgesetzt. Spiele eine Reaktion oder passe.',
     FELLOWSHIP_CARD_REVEALED: 'Eine Karte der Gemeinschaft wurde aufgedeckt!',
@@ -1025,6 +1031,7 @@ const it: Record<StatusKey, Template> = {
     RESPONSE_PREVENT_DISCARD_BURDENS: (p) => `Risposta Popoli Liberi: aggiungi ${p.count} fardello/i per impedire lo scarto, o passa.`,
     RESPONSE_PREVENT_DISCARD: 'Risposta: impedisci lo scarto o passa.',
     RESPONSE_HEAL_SHADOW: 'Risposta Ombra: un compagno è stato curato. Gioca una risposta o passa.',
+    RESPONSE_EXERT_SHADOW: 'Risposta Ombra: un compagno è stato indebolito. Gioca una risposta o passa.',
     RESPONSE_WINDOW_ABOUT_TO_WOUND: (p) => `${p.name} sta per subire ${p.count} ferit${Number(p.count) > 1 ? 'e' : 'a'}. Gioca una risposta o passa.`,
     RESPONSE_WINDOW_ABOUT_TO_WOUND_GENERIC: 'Un personaggio sta per subire una ferita. Gioca una risposta o passa.',
     RESPONSE_WINDOW_RING_WORN: 'L’Unico Anello è indossato. Gioca un’altra risposta o passa (fardelli al posto).',
@@ -1042,6 +1049,7 @@ const it: Record<StatusKey, Template> = {
     RESPONSE_WINDOW_DISCARD_TWILIGHT: (p) => `Una carta sta per essere scartata. Aggiungi ${p.count} Crepuscolo per impedire, o passa.`,
     RESPONSE_WINDOW_DISCARD_BURDENS: (p) => `Una carta sta per essere scartata. Aggiungi ${p.count} fardello/i per impedire, o passa.`,
     RESPONSE_WINDOW_HEALED: 'Un personaggio è stato curato. Gioca una risposta o passa.',
+    RESPONSE_WINDOW_EXERTED: 'Un personaggio è stato indebolito. Gioca una risposta o passa.',
     RESPONSE_WINDOW_MOVED: 'La compagnia si è mossa. Gioca una risposta o passa.',
     RESPONSE_WINDOW_PUT_ON_RING: 'Il Portatore ha indossato l’Unico Anello. Gioca una risposta o passa.',
     FELLOWSHIP_CARD_REVEALED: 'Una carta della Compagnia è stata rivelata!',
@@ -1305,6 +1313,7 @@ const es: Record<StatusKey, Template> = {
     RESPONSE_PREVENT_DISCARD_BURDENS: (p) => `Respuesta Pueblos Libres: añade ${p.count} carga(s) para impedir el descarte, o pasa.`,
     RESPONSE_PREVENT_DISCARD: 'Respuesta: impide el descarte o pasa.',
     RESPONSE_HEAL_SHADOW: 'Respuesta Sombra: se curó a un compañero. Juega una respuesta o pasa.',
+    RESPONSE_EXERT_SHADOW: 'Respuesta Sombra: se debilitó a un compañero. Juega una respuesta o pasa.',
     RESPONSE_WINDOW_ABOUT_TO_WOUND: (p) => `${p.name} va a recibir ${p.count} herida${Number(p.count) > 1 ? 's' : ''}. Juega una respuesta o pasa.`,
     RESPONSE_WINDOW_ABOUT_TO_WOUND_GENERIC: 'Un personaje va a recibir una herida. Juega una respuesta o pasa.',
     RESPONSE_WINDOW_RING_WORN: 'El Anillo Único está puesto. Juega otra respuesta o pasa (cargas en su lugar).',
@@ -1322,6 +1331,7 @@ const es: Record<StatusKey, Template> = {
     RESPONSE_WINDOW_DISCARD_TWILIGHT: (p) => `Una carta va a descartarse. Añade ${p.count} Crepúsculo para impedir, o pasa.`,
     RESPONSE_WINDOW_DISCARD_BURDENS: (p) => `Una carta va a descartarse. Añade ${p.count} carga${Number(p.count) > 1 ? 's' : ''} para impedir, o pasa.`,
     RESPONSE_WINDOW_HEALED: 'Se curó a un personaje. Juega una respuesta o pasa.',
+    RESPONSE_WINDOW_EXERTED: 'Se debilitó a un personaje. Juega una respuesta o pasa.',
     RESPONSE_WINDOW_MOVED: 'La compañía se desplazó. Juega una respuesta o pasa.',
     RESPONSE_WINDOW_PUT_ON_RING: 'El Portador se puso el Anillo Único. Juega una respuesta o pasa.',
     FELLOWSHIP_CARD_REVEALED: '¡Se reveló una carta de la Compañía!',

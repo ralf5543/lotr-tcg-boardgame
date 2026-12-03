@@ -105080,6 +105080,46 @@
     "keywords": [
       "RANGER"
     ],
+    "abilities": [
+      {
+        "id": "11S53:0",
+        "phases": [],
+        "optional": true,
+        "trigger": {
+          "type": "YOU_PLAY",
+          "played": [
+            [
+              "SKIRMISH",
+              "EVENT"
+            ]
+          ]
+        },
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "WOUND",
+            "count": 1,
+            "target": "SKIRMISHING",
+            "match": [
+              [
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time a Free Peoples skirmish event is played, you may exert Aragorn to wound a minion he is skirmishing."
+      }
+    ],
     "culture": "GONDOR",
     "race": "MAN",
     "twilightCost": 4,
@@ -108360,6 +108400,42 @@
         ]
       }
     ],
+    "abilities": [
+      {
+        "id": "11U114:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "responsePlayer": "SHADOW",
+        "trigger": {
+          "type": "EXERTS",
+          "target": [
+            [
+              "COMPANION"
+            ]
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TWILIGHT",
+            "count": 1,
+            "countIfSpot": {
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ],
+              "min": 6,
+              "count": 2
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time a companion exerts, you may add twilight1 (or twilight2 if you can spot 6 companions)."
+      }
+    ],
     "culture": "ORC",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_11_114.jpg",
@@ -111187,7 +111263,85 @@
     "keywords": [
       "STEALTH"
     ],
+    "abilities": [
+      {
+        "id": "11C167:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 2,
+                "target": [
+                  [
+                    "HOBBIT"
+                  ]
+                ],
+                "mode": "DESIGNATION",
+                "distinctTargets": true
+              }
+            ]
+          }
+        ],
+        "requiresAtSiteKeyword": "DWELLING",
+        "effects": [
+          {
+            "type": "CANCEL_SKIRMISH",
+            "involving": [
+              [
+                "HOBBIT"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "If the fellowship is at a dwelling site, exert 2 Hobbits to cancel a skirmish involving a Hobbit."
+      },
+      {
+        "id": "11C167:1",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 2,
+                "target": [
+                  [
+                    "HOBBIT"
+                  ]
+                ],
+                "mode": "DESIGNATION",
+                "distinctTargets": true
+              }
+            ]
+          }
+        ],
+        "requiresNotAtSiteKeyword": "DWELLING",
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": [
+              [
+                "HOBBIT"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "At any other site, exert 2 Hobbits to make a Hobbit strength +3."
+      }
+    ],
     "phases": [
+      "SKIRMISH"
+    ],
+    "actionPhases": [
       "SKIRMISH"
     ],
     "culture": "SHIRE",

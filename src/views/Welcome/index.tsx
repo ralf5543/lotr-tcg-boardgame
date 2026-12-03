@@ -614,23 +614,7 @@ export const Welcome: React.FC = () => {
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>
-                            <DevS.Section>
-                                <DevS.Label>Preset playtest</DevS.Label>
-                                <DevS.ButtonGroup>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        disabled={busy}
-                                        title="Vague 4 Shadows — Orques maraudeurs / Orque frénétique / Armure"
-                                        onClick={() => {
-                                            void launchDevPresetMatch(
-                                                'DECK_SHADOWS_WAVE4'
-                                            );
-                                        }}
-                                    >
-                                        Shadows vague 4
-                                    </DevS.ActionButton>
-                                </DevS.ButtonGroup>
-                            </DevS.Section>
+                            {/* Preset playtest : aucun (deck Shadows terminé). */}
                             {error && panel === 'menu' ? (
                                 <S.ErrorText>{error}</S.ErrorText>
                             ) : null}

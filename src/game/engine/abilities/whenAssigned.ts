@@ -3,6 +3,7 @@ import { applyAbilityEffect } from './applyAbilityEffect';
 import { forEachInPlayCard } from './resolveCostTarget';
 import { cardMatchesTarget } from '../validations/matchers';
 import { applyExert } from '../../../utils/applyExert';
+import { tryOpenExertResponse } from '../responseWindow';
 
 /**
  * À l’affectation FP d’un séide : effets WHEN_ASSIGNED (Mad Thing : +3 force
@@ -36,4 +37,7 @@ export function resolveWhenFpAssignsTo(
             applyExert(G, companion);
         }
     });
+    if (G.pendingExertQueue?.length) {
+        tryOpenExertResponse(G);
+    }
 }

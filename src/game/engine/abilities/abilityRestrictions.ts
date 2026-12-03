@@ -133,6 +133,15 @@ export function abilityMeetsPlayRestrictions(
             return false;
         }
     }
+    if (ability.requiresNotAtSiteKeyword) {
+        const kw = ability.requiresNotAtSiteKeyword as CardKeyword;
+        if (kw === 'SANCTUARY') {
+            const n = getCurrentSiteNumber(G);
+            if (n === 3 || n === 6) return false;
+        } else if (isAtSiteWithKeyword(G, kw)) {
+            return false;
+        }
+    }
     if (ability.requiresStackedOnControlledSite) {
         const ownerId = abilityOwnerPlayerId(G, source);
         if (!ownerId) return false;

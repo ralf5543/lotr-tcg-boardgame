@@ -20,15 +20,15 @@ Le jeu est **quasi fini** mécaniquement. Il reste surtout à **réveiller / cor
 
 Playtest : toujours un **preset DEV** (`presets.ts` + bouton panneau / accueil DEV). `devLoadPreset` atterrit sur la phase renvoyée.
 
-## Deck courant
+## Deck précédent (Shadows) ✅
 
 Code : `LOTR1.…` (Shadows — Hobbits/Gondor rôdeurs vs Orques souterrains).
 
 Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S53` Aragorn.
 
-Inertes repérées (hors sites déjà OK) : `11S53`, `11C62`, `11S65`, `11S64`, `11S56`, `11C63`, `11C167`, `11S126`, `11S138`, `11S142`, `11S130`, `11S112`, `11U114`, `11C122` (+ `11U55` partiel : manque défenseur +1 battleground/non blessé). `11S166` Hobbit Sword = restriction de porteur seule (OK inerte).
+Inertes traitées (hors sites) : `11S53`, `11C62`, `11S65`, `11S64`, `11S56`, `11C63`, `11C167`, `11S126`, `11S138`, `11S142`, `11S130`, `11S112`, `11U114`, `11C122`, `11U55`. `11S166` Hobbit Sword = restriction de porteur seule (OK inerte).
 
-## Vague 1 ✅
+### Vague 1 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
@@ -36,9 +36,7 @@ Inertes repérées (hors sites déjà OK) : `11S53`, `11C62`, `11S65`, `11S64`, 
 | `11C62` | Madril | ✅ Fellowship : at forest → exert → play next site |
 | `11S142` | Unyielding Goblin | ✅ Skirmish : at underground → exert → exert skirmishing |
 
-Preset retiré après validation.
-
-## Vague 2 ✅
+### Vague 2 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
@@ -46,9 +44,7 @@ Preset retiré après validation.
 | `11S130` | Orc Hammer | ✅ When played → may exert a companion |
 | `11S112` | Conquered Halls | ✅ Force +1 par site souterrain |
 
-Preset retiré après validation.
-
-## Vague 3 ✅
+### Vague 3 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
@@ -56,18 +52,24 @@ Preset retiré après validation.
 | `11S56` | Battle Cry | ✅ Rôdeur +2 (ou +3 vs séide avec bonus de dégâts) |
 | `11C63` | Much-needed Rest | ✅ Soigne chaque Gondor résistance ≥5 |
 
-Preset retiré après validation.
-
-## Vague 4 (en cours)
+### Vague 4 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
-| `11S126` | Marauding Orcs (Orques maraudeurs) | Défausse si cannot spot another Orque (`cannotSpot` + `excludeSource`) |
-| `11C122` | Frenzied Orc | −2 force escarmoucheurs (`SKIRMISHING` / `onlyIfSkirmishing`) |
-| `11U55` | Armor of the Citadel | ✅ clause défenseur +1 battleground / non blessé (`unwounded`) |
+| `11S126` | Marauding Orcs | ✅ Défausse si cannot spot another Orque |
+| `11C122` | Frenzied Orc | ✅ −2 force escarmoucheurs |
+| `11U55` | Armor of the Citadel | ✅ défenseur +1 battleground / non blessé |
 
-Preset : `DECK_SHADOWS_WAVE4`.
+### Vague 5 ✅
 
-## Suite (ce deck)
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11C167` | Incognito | ✅ Dwelling → cancel / ailleurs Hobbit +3 |
+| `11U114` | Demoralized | ✅ Each time companion exerts → +1/+2 crépuscule |
+| `11S53` | Aragorn, Guide and Protector | ✅ FP skirmish event → exert → wound skirmishing |
 
-`11C167` Incognito · `11U114` Demoralized · `11S53` Aragorn.
+Preset retiré après validation.
+
+## Deck courant
+
+**En attente** — Ralf fournit le prochain code `LOTR1.…` / listing.

@@ -20,5 +20,11 @@ export const applyExert = (G: GameState, card: CardState): boolean => {
         G.lastExertedCardIds.push(cardId);
     }
 
+    // File « each time a companion exerts » (Demoralized…).
+    if (cardId && card.type === 'COMPANION') {
+        if (!G.pendingExertQueue) G.pendingExertQueue = [];
+        G.pendingExertQueue.push({ targetId: cardId });
+    }
+
     return true;
 };

@@ -1303,6 +1303,15 @@ export type AbilityEffect =
           perInPlay?: string[][];
           /** +count × cultures distinctes spotables (Gate of Mordor…). */
           perDistinctCulture?: boolean;
+          /**
+           * Demoralized : si tu peux spotter `min` cartes matchant `target`,
+           * utiliser `count` à la place du crépuscule de base.
+           */
+          countIfSpot?: {
+              target: string[][];
+              min?: number;
+              count: number;
+          };
       }
     | {
           /** Ajoute N fardeaux au joueur FP (contraintes de Porteur alternatif…). */
@@ -1440,6 +1449,14 @@ export type AbilityTrigger =
           type: 'HEAL';
           target: AbilityTargetRef;
           byFreePeoples?: boolean;
+      }
+    | {
+          /**
+           * Après un affaiblissement réel (Demoralized…).
+           * Déclenché via `pendingExertQueue` / `tryOpenExertResponse`.
+           */
+          type: 'EXERTS';
+          target: AbilityTargetRef;
       }
     | {
           /**
@@ -1762,6 +1779,11 @@ export interface Ability {
      * portant ce terrain (Madril forêt ; Gobelin inflexible souterrain…).
      */
     requiresAtSiteKeyword?: CardKeyword;
+    /**
+     * Capacité utilisable seulement si la Compagnie n’est **pas** sur un site
+     * portant ce terrain (Incognito : hors dwelling…).
+     */
+    requiresNotAtSiteKeyword?: CardKeyword;
     /**
      * Attachement : activable seulement si le porteur a l’un de ces titres
      * (Sting : Bilbo ou Frodo…).
@@ -2104,6 +2126,12 @@ export interface PendingHealEvent {
     byFreePeoples?: boolean;
 }
 
+/** Affaiblissement réel ; réponses type Demoralized. */
+export interface PendingExertsEvent {
+    type: 'EXERTS';
+    targetId: string;
+}
+
 /** Exhaust engagé ; le joueur FP peut encore l’empêcher (fardeaux). */
 export interface PendingExhaustEvent {
     type: 'ABOUT_TO_EXHAUST';
@@ -2154,6 +2182,7 @@ export type PendingEvent =
     | PendingAddBurdenEvent
     | PendingDiscardEvent
     | PendingHealEvent
+    | PendingExertsEvent
     | PendingExhaustEvent
     | PendingForceAssignEvent
     | PendingFellowshipMovesEvent
@@ -2338,6 +2367,8 @@ export interface GameState {
     takesWoundQueue?: { targetId: string; skirmishId?: string }[];
     /** Soins réels — réponses « each time the Free Peoples player heals… ». */
     pendingHealQueue?: { targetId: string; byFreePeoples?: boolean }[];
+    /** File « each time a companion exerts » (Demoralized…). */
+    pendingExertQueue?: { targetId: string }[];
     skirmishes: SkirmishState[];
     archeryState?: ArcheryState;
     assignmentStep?: 'ACTIONS' | 'FP_ASSIGN' | 'SHADOW_ASSIGN' | 'COMPLETED';

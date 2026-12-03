@@ -836,13 +836,21 @@ export const resolveWhenPlayedChoice = (
         declinePendingWhenPlayed(G, playerID);
     }
 
+    // Mort mid-combat (Aragorn Guide…) : clôturer avant de tenter de rouvrir.
+    for (const deadId of [...(G.pendingDeadCardIds || [])]) {
+        reconcileActiveSkirmishAfterLeave(G, deadId, 'DEATH');
+    }
+
     flushPendingActionYield(G);
-    // Bilbo (début de combat) : rouvrir la fenêtre d’escarmouche après le toaster.
+    // Bilbo (début de combat) : rouvrir la fenêtre après le toaster —
+    // openSkirmishActionWindow refuse un combat déjà vidé / résolu.
     if (
         G.activeSkirmishId &&
         !G.actionWindow?.isOpen &&
         !G.pendingWhenPlayed &&
-        !G.pendingForcedChoice
+        !G.pendingForcedChoice &&
+        !G.responseWindow?.isOpen &&
+        !G.pendingEvent
     ) {
         openSkirmishActionWindow(G);
     }
@@ -1277,6 +1285,11 @@ export const cleanupPendingDeaths = ({ G }: LotrMoveContext) => {
             G.skirmishes.splice(skirmishIndex, 1);
             G.activeSkirmishId = undefined;
             clearExpiredTempKeywords(G, 'SKIRMISH');
+            // Efface le récit de résolution du bandeau (reste au journal).
+            if (G.statusNotice?.journalJoin?.length) {
+                G.statusNotice = null;
+                G.statusMessage = '';
+            }
         }
     }
     G.pendingDeadCardIds = [];

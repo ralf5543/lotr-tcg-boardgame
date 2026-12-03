@@ -327,6 +327,20 @@ export function abilityMatchesTrigger(
         return false;
     }
 
+    if (event.type === 'EXERTS') {
+        if (ability.trigger.type !== 'EXERTS') return false;
+        const exerted = findTargetCard(G, event.targetId) as CardState | null;
+        if (!exerted || exerted.isDead) return false;
+        const target = ability.trigger.target;
+        if (target === 'SELF') {
+            return matchCard(exerted, source.instanceId || source.id);
+        }
+        if (Array.isArray(target)) {
+            return cardMatchesTarget(exerted, target);
+        }
+        return false;
+    }
+
     if (event.type !== 'ABOUT_TO_WOUND') return false;
     if (ability.trigger.type !== 'ABOUT_TO_WOUND') return false;
     if (ability.trigger.inSkirmish && !isInSkirmish(G)) return false;
@@ -477,6 +491,9 @@ function responseEventIsActive(event: PendingEvent | undefined): boolean {
         return Boolean(event.targetId);
     }
     if (event.type === 'HEAL') {
+        return Boolean(event.targetId);
+    }
+    if (event.type === 'EXERTS') {
         return Boolean(event.targetId);
     }
     if (event.type === 'FELLOWSHIP_MOVES') return true;
@@ -635,6 +652,9 @@ function responseWindowNotice(G: GameState): {
     }
     if (G.pendingEvent?.type === 'HEAL') {
         return { key: 'RESPONSE_WINDOW_HEALED' };
+    }
+    if (G.pendingEvent?.type === 'EXERTS') {
+        return { key: 'RESPONSE_WINDOW_EXERTED' };
     }
     if (G.pendingEvent?.type === 'FELLOWSHIP_MOVES') {
         return { key: 'RESPONSE_WINDOW_MOVED' };
@@ -1353,6 +1373,15 @@ function concludeOpenResponse(G: GameState): 'APPLIED' | 'WAITING' {
         G.pendingEvent = undefined;
         closeResponseWindow(G);
         if (tryOpenHealResponse(G) === 'WAITING') return 'WAITING';
+        if (tryOpenExertResponse(G) === 'WAITING') return 'WAITING';
+        flushPendingActionYield(G);
+        return 'APPLIED';
+    }
+
+    if (G.pendingEvent?.type === 'EXERTS') {
+        G.pendingEvent = undefined;
+        closeResponseWindow(G);
+        if (tryOpenExertResponse(G) === 'WAITING') return 'WAITING';
         flushPendingActionYield(G);
         return 'APPLIED';
     }
@@ -2080,6 +2109,35 @@ export function tryOpenHealResponse(G: GameState): 'APPLIED' | 'WAITING' {
         return 'WAITING';
     }
     G.pendingHealQueue = undefined;
+    return 'APPLIED';
+}
+
+/**
+ * Après un affaiblissement réel (file `pendingExertQueue`) : ouvre EXERTS
+ * s’il existe une réponse (Demoralized…).
+ */
+export function tryOpenExertResponse(G: GameState): 'APPLIED' | 'WAITING' {
+    while (G.pendingExertQueue && G.pendingExertQueue.length > 0) {
+        if (G.responseWindow?.isOpen || G.pendingEvent) {
+            return 'WAITING';
+        }
+        const next = G.pendingExertQueue.shift()!;
+        const exerted = findTargetCard(G, next.targetId) as CardState | null;
+        if (!exerted || exerted.isDead) continue;
+
+        G.pendingEvent = {
+            type: 'EXERTS',
+            targetId: next.targetId,
+        };
+        if (!hasAnyEligibleResponse(G)) {
+            G.pendingEvent = undefined;
+            continue;
+        }
+        openResponseWindow(G);
+        setStatus(G, 'RESPONSE_EXERT_SHADOW');
+        return 'WAITING';
+    }
+    G.pendingExertQueue = undefined;
     return 'APPLIED';
 }
 

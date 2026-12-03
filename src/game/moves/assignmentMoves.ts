@@ -14,6 +14,7 @@ import {
     resolveWhenFpAssignsTo,
 } from '../engine/abilities/whenAssigned';
 import { appendJournalNotice } from '../logic/journal';
+import { findUniqueCardByTargetId } from '../engine/abilities/designation';
 import { getCardText } from '../../utils/i18n';
 
 export const assignMinion = (
@@ -34,8 +35,8 @@ export const assignMinion = (
     // ⚔️ Sécurité : Vérifie que le séide est bien éligible pour CETTE passe d'assignation
     // (En passe Acharnée, seuls les séides FIERCE non encore assignés dans cette passe sont renvoyés)
     const availableMinions = getUnassignedMinions(G);
-    const isMinionEligible = availableMinions.some(
-        (m) => m.id === minionId || (m as any).instanceId === minionId
+    const isMinionEligible = Boolean(
+        findUniqueCardByTargetId(availableMinions, minionId)
     );
 
     if (!isMinionEligible) {
@@ -45,11 +46,14 @@ export const assignMinion = (
         return 'INVALID_MOVE';
     }
 
-    const compCard = G.players[fpId]?.fellowshipArea?.find(
-        (c) => c.id === companionId || c.instanceId === companionId
+    // instanceId d’abord — deux Frodon (même id imprimé) ne doivent pas se confondre.
+    const compCard = findUniqueCardByTargetId(
+        G.players[fpId]?.fellowshipArea || [],
+        companionId
     );
-    const minionCard = G.battlefield?.find(
-        (c) => c.id === minionId || c.instanceId === minionId
+    const minionCard = findUniqueCardByTargetId(
+        G.battlefield || [],
+        minionId
     );
 
     if (!compCard) return 'INVALID_MOVE';
@@ -61,16 +65,16 @@ export const assignMinion = (
         return 'INVALID_MOVE';
     }
 
-    const existingSkirmish = G.skirmishes.find(
-        (s) =>
-            s.companionId === companionId ||
-            s.companionId === compCard.instanceId ||
-            s.companionId === compCard.id
-    );
-
+    // Toujours l’instance : ne jamais retomber sur l’id imprimé (copies non uniques).
     const resolvedCompanionId = compCard.instanceId || compCard.id;
     const resolvedMinionId =
         (minionCard?.instanceId || minionCard?.id || minionId) as string;
+
+    const existingSkirmish = G.skirmishes.find(
+        (s) =>
+            s.companionId === resolvedCompanionId ||
+            s.companionId === companionId
+    );
 
     // Capacité : Defender +X, plafonnée par le site (Caras = 1 pour FP et Ombre).
     const siteCap = getSiteMaxMinionsPerSkirmish(G);
@@ -223,11 +227,9 @@ export const passShadowAssignment = ({
     } else {
         appendJournalNotice(G, 'ASSIGNMENT_DONE');
     }
-    if (leftover > 0) {
-        setStatus(G, 'ASSIGNMENT_SHADOW_LEFT', { count: leftover });
-    } else {
-        setStatus(G, 'ASSIGNMENT_DONE_START_SKIRMISH');
-    }
+    // Pas de setStatus récit : le bandeau doit afficher la consigne de combat.
+    G.statusNotice = null;
+    G.statusMessage = '';
     events?.endPhase?.();
 };
 

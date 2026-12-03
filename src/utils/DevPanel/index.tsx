@@ -347,22 +347,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
-                    {/* Presets playtest (vague en cours) */}
-                    <S.Section>
-                        <S.Label>Preset playtest :</S.Label>
-                        <S.ButtonGroup>
-                            <S.ActionButton
-                                onClick={() =>
-                                    moves.devLoadPreset?.(
-                                        'DECK_SHADOWS_WAVE4'
-                                    )
-                                }
-                                title="Vague 4 Shadows — Orques maraudeurs / Orque frénétique / Armure"
-                            >
-                                Shadows vague 4
-                            </S.ActionButton>
-                        </S.ButtonGroup>
-                    </S.Section>
+                    {/* Presets playtest : aucun (deck Shadows terminé — en attente du suivant). */}
 
                     {/* Session / debug UI */}
                     <S.Section>

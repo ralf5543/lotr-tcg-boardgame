@@ -52,6 +52,11 @@ export type InstructionMessages = {
     assignShadowYou: string;
     assignShadowWait: string;
     assignOngoing: string;
+    /** Phase combat : choisir quel combat engager (pas encore de activeSkirmish). */
+    skirmishSelectYou: string;
+    skirmishSelectWait: (name: string) => string;
+    /** Combat engagé (activeSkirmishId posé, non résolu). */
+    skirmishActive: (companion: string, minion: string) => string;
     regroupShadowRefillYou: string;
     regroupShadowRefillWait: string;
     regroupFpRefillYou: string;
@@ -133,6 +138,10 @@ const fr: InstructionMessages = {
         'Assignez vos séides restants aux compagnons de votre choix.',
     assignShadowWait: 'L’Ombre assigne ses séides restants...',
     assignOngoing: 'Phase d’Assignation des combats.',
+    skirmishSelectYou: 'Choisissez un combat à engager.',
+    skirmishSelectWait: (name) => `${name} choisit le combat à engager.`,
+    skirmishActive: (companion, minion) =>
+        `Combat en cours entre ${companion} et ${minion}.`,
     regroupShadowRefillYou:
         'Ajustez votre main (max 8 cartes) et validez.',
     regroupShadowRefillWait: "L'Ombre réorganise sa main...",
@@ -207,6 +216,10 @@ const en: InstructionMessages = {
     assignShadowYou: 'Assign your remaining minions to companions of your choice.',
     assignShadowWait: 'Shadow is assigning remaining minions…',
     assignOngoing: 'Skirmish assignment phase.',
+    skirmishSelectYou: 'Choose a combat to engage.',
+    skirmishSelectWait: (name) => `${name} is choosing which combat to engage.`,
+    skirmishActive: (companion, minion) =>
+        `Combat in progress between ${companion} and ${minion}.`,
     regroupShadowRefillYou: 'Adjust your hand (max 8 cards) and confirm.',
     regroupShadowRefillWait: 'Shadow is reorganizing their hand…',
     regroupFpRefillYou: 'Adjust your hand to 8 cards and end the turn.',
@@ -277,6 +290,10 @@ const de: InstructionMessages = {
     assignShadowYou: 'Weise verbleibende Diener Gefährten deiner Wahl zu.',
     assignShadowWait: 'Schatten weist verbleibende Diener zu…',
     assignOngoing: 'Kampf-Zuweisungsphase.',
+    skirmishSelectYou: 'Wähle einen Kampf zum Beginnen.',
+    skirmishSelectWait: (name) => `${name} wählt den Kampf zum Beginnen.`,
+    skirmishActive: (companion, minion) =>
+        `Kampf läuft zwischen ${companion} und ${minion}.`,
     regroupShadowRefillYou: 'Passe deine Hand an (max. 8) und bestätige.',
     regroupShadowRefillWait: 'Schatten ordnet die Hand neu…',
     regroupFpRefillYou: 'Passe deine Hand auf 8 an und beende den Zug.',
@@ -348,6 +365,10 @@ const it: InstructionMessages = {
     assignShadowYou: 'Assegna i servitori restanti ai compagni che scegli.',
     assignShadowWait: 'L’Ombra assegna i servitori restanti…',
     assignOngoing: 'Fase di assegnazione dei combattimenti.',
+    skirmishSelectYou: 'Scegli un combattimento da impegnare.',
+    skirmishSelectWait: (name) => `${name} sceglie il combattimento da impegnare.`,
+    skirmishActive: (companion, minion) =>
+        `Combattimento in corso tra ${companion} e ${minion}.`,
     regroupShadowRefillYou: 'Sistema la mano (max 8 carte) e conferma.',
     regroupShadowRefillWait: 'L’Ombra riorganizza la mano…',
     regroupFpRefillYou: 'Sistema la mano a 8 carte e termina il turno.',
@@ -419,6 +440,10 @@ const es: InstructionMessages = {
     assignShadowYou: 'Asigna tus esbirros restantes a los compañeros que elijas.',
     assignShadowWait: 'La Sombra asigna sus esbirros restantes…',
     assignOngoing: 'Fase de asignación de combates.',
+    skirmishSelectYou: 'Elige un combate que enfrentar.',
+    skirmishSelectWait: (name) => `${name} elige el combate que enfrentar.`,
+    skirmishActive: (companion, minion) =>
+        `Combate en curso entre ${companion} y ${minion}.`,
     regroupShadowRefillYou: 'Ajusta tu mano (máx. 8 cartas) y valida.',
     regroupShadowRefillWait: 'La Sombra reorganiza su mano…',
     regroupFpRefillYou: 'Ajusta tu mano a 8 cartas y termina el turno.',

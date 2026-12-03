@@ -5756,6 +5756,201 @@ function parseWhileSkirmishingCharactersStrengthAbilities(
 }
 
 /**
+ * Incognito :
+ * If the fellowship is at a dwelling site, exert 2 Hobbits to cancel a skirmish
+ * involving a Hobbit. At any other site, exert 2 Hobbits to make a Hobbit strength +3.
+ */
+function parseDwellingOrOtherSiteExertEventAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /If the fellowship is at an? ([^,]+?) site,\s*exert\s+(\d+)\s+([\s\S]+?)\s+to cancel a skirmish involving\s+([\s\S]+?)\.\s*At any other site,\s*exert\s+(\d+)\s+([\s\S]+?)\s+to make\s+(?:a|an)\s+([\s\S]+?)\s+strength\s*\+(\d+)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        const cancelExert = parseExertSubject(
+            `${match[2]} ${match[3]}`.trim(),
+            undefined,
+            text
+        );
+        const involving = parseCancelInvolving(match[4], [['']], undefined);
+        const otherExert = parseExertSubject(
+            `${match[5]} ${match[6]}`.trim(),
+            undefined,
+            text
+        );
+        const buffFilters = parseClassFilters(match[7]);
+        const buff = parseInt(match[8], 10);
+        if (
+            !cancelExert ||
+            !involving ||
+            !otherExert ||
+            buffFilters.length === 0 ||
+            !Number.isFinite(buff) ||
+            buff <= 0
+        ) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:dwelling-cancel`,
+            phases: ['SKIRMISH'],
+            cost: [
+                {
+                    exert: [
+                        {
+                            count: cancelExert.count,
+                            target: cancelExert.target,
+                            mode: 'DESIGNATION',
+                            ...(cancelExert.distinctTargets
+                                ? { distinctTargets: true }
+                                : {}),
+                        },
+                    ],
+                },
+            ],
+            requiresAtSiteKeyword: siteKw,
+            effects: [{ type: 'CANCEL_SKIRMISH', involving }],
+            source: 'SELF',
+            text: stripAbilityMarkup(
+                `If the fellowship is at a ${match[1]} site, exert ${match[2]} ${match[3]} to cancel a skirmish involving ${match[4]}.`
+            ),
+        });
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:other-site-buff`,
+            phases: ['SKIRMISH'],
+            cost: [
+                {
+                    exert: [
+                        {
+                            count: otherExert.count,
+                            target: otherExert.target,
+                            mode: 'DESIGNATION',
+                            ...(otherExert.distinctTargets
+                                ? { distinctTargets: true }
+                                : {}),
+                        },
+                    ],
+                },
+            ],
+            requiresNotAtSiteKeyword: siteKw,
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value: buff,
+                    target: [buffFilters],
+                    expiresAtPhase: 'SKIRMISH',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(
+                `At any other site, exert ${match[5]} ${match[6]} to make a ${match[7]} strength +${buff}.`
+            ),
+        });
+    }
+    return found;
+}
+
+/**
+ * Demoralized : Each time a companion exerts, you may add twilight1
+ * (or twilight2 if you can spot 6 companions).
+ */
+function parseEachTimeCompanionExertsAddTwilightAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time a companion exerts,\s*you may add\s*<symbol>twilight(\d+)<\/symbol>\s*\(or\s*<symbol>twilight(\d+)<\/symbol>\s+if you can spot\s+(\d+)\s+companions?\)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const base = parseInt(match[1], 10);
+        const boosted = parseInt(match[2], 10);
+        const spotMin = parseInt(match[3], 10);
+        if (
+            !Number.isFinite(base) ||
+            base <= 0 ||
+            !Number.isFinite(boosted) ||
+            boosted <= 0 ||
+            !Number.isFinite(spotMin) ||
+            spotMin <= 0
+        ) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:companion-exerts-twilight`,
+            phases: ['RESPONSE'],
+            optional: true,
+            responsePlayer: 'SHADOW',
+            trigger: { type: 'EXERTS', target: [['COMPANION']] },
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TWILIGHT',
+                    count: base,
+                    countIfSpot: {
+                        target: [['COMPANION']],
+                        min: spotMin,
+                        count: boosted,
+                    },
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Aragorn Guide : Each time a Free Peoples skirmish event is played,
+ * you may exert Aragorn to wound a minion he is skirmishing.
+ */
+function parseEachTimeFpSkirmishEventWoundSkirmishingAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time a Free Peoples skirmish event is played,\s*you may exert\s+([\p{L}’'\-]+)\s+to wound a minion (?:he or she|he|she|it) is skirmishing\.?/giu;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const name = match[1].trim();
+        if (
+            !cardTitle ||
+            name.toLowerCase() !== cardTitle.toLowerCase()
+        ) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:fp-skirmish-event-wound`,
+            phases: [],
+            optional: true,
+            trigger: {
+                type: 'YOU_PLAY',
+                played: [['SKIRMISH', 'EVENT']],
+            },
+            cost: [{ exert: [{ count: 1, target: 'SELF' }] }],
+            effects: [
+                {
+                    type: 'WOUND',
+                    count: 1,
+                    target: 'SKIRMISHING',
+                    match: [['MINION']],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * « While bearer is at a X site and unwounded, he or she is defender +N. »
  * (Armor of the Citadel…)
  */
@@ -21283,6 +21478,32 @@ export function parseAbilities(
             });
         }
     );
+    parseDwellingOrOtherSiteExertEventAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseEachTimeCompanionExertsAddTwilightAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseEachTimeFpSkirmishEventWoundSkirmishingAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
     parseDiscardIfNotUndergroundAbilities(text, cardTitle, cardId).forEach(
         (ability) => {
             abilities.push({

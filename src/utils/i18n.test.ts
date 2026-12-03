@@ -22,8 +22,20 @@ describe('getAbilityToastClause', () => {
         );
         expect(ability).toBeTruthy();
         const clause = getAbilityToastClause(ability, card, 'fr');
-        expect(clause).toMatch(/each time you play saruman/i);
-        expect(clause).toMatch(/fierce/i);
-        expect(clause).not.toMatch(/each wizard/i);
+        expect(clause).toMatch(/chaque fois que vous jouez saroumane/i);
+        expect(clause).toMatch(/acharné|fierce/i);
+        expect(clause).not.toMatch(/chaque magicien|each wizard/i);
+    });
+
+    it('Aragorn Guide : toaster = clause « Chaque fois », pas le mot-clé Rôdeur', () => {
+        const card = getCardById('11S53');
+        const ability = card?.abilities?.find(
+            (a) => a.trigger?.type === 'YOU_PLAY'
+        );
+        expect(ability).toBeTruthy();
+        const clause = getAbilityToastClause(ability, card, 'fr');
+        expect(clause).toMatch(/chaque fois/i);
+        expect(clause).toMatch(/aragorn/i);
+        expect(clause).not.toMatch(/rôdeur/i);
     });
 });

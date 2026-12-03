@@ -592,7 +592,22 @@ function formatEffectBit(
             : `épuiser${except}`;
     }
     if (effect.type === 'ADD_TWILIGHT') {
-        return `ajouter <symbol>twilight${effect.count}</symbol>`;
+        const base = `ajouter <symbol>twilight${effect.count}</symbol>`;
+        if (effect.countIfSpot) {
+            const min = effect.countIfSpot.min ?? 1;
+            const who =
+                formatTargetPhrase(effect.countIfSpot.target) || 'une carte';
+            const bare = who
+                .replace(/^un(?:e)?\s+/i, '')
+                .replace(/^./, (ch) => ch.toLowerCase());
+            const plural =
+                min > 1 && !bare.endsWith('s') ? `${bare}s` : bare;
+            return (
+                `${base} (ou <symbol>twilight${effect.countIfSpot.count}</symbol>` +
+                ` si vous pouvez désigner ${min} ${plural})`
+            );
+        }
+        return base;
     }
     if (effect.type === 'DRAW') {
         return `piocher ${effect.count} carte${effect.count > 1 ? 's' : ''}`;
@@ -877,7 +892,7 @@ function formatEffectBit(
             ? 'fierce '
             : '';
         const race = effect.race ? `${effect.race.toLowerCase()} ` : '';
-        return `devenir un séide ${fierce}${race}(force ${effect.strength}, vitalité ${effect.vitality}) jusqu’au regroupement`;
+        return `devenir un séide ${fierce}${race}(force ${effect.strength}, vitalité ${effect.vitality}) jusqu’au ralliement`;
     }
     if (effect.type === 'RETURN_ATTACHMENTS_TO_HAND') {
         return 'retourner les attachements Peuples Libres en main';
@@ -886,7 +901,7 @@ function formatEffectBit(
         return 'annuler la force des possessions adverses';
     }
     if (effect.type === 'SUPPRESS_CHARACTER_PLAY_RESTRICTIONS') {
-        return 'ignorer les restrictions d’affectation / archerie jusqu’au regroupement';
+        return 'ignorer les restrictions d’affectation / archerie jusqu’au ralliement';
     }
     if (effect.type === 'CLEAR_CULTURE_TOKENS') {
         return 'retirer tous les jetons ici';
@@ -1328,7 +1343,7 @@ function stripPhasePrefixFromClause(clause: string): string {
     return clause
         .replace(/^\*\*[^*]+?\s*:?\*\*\s*:?\s*/i, '')
         .replace(
-            /^(?:Combat|Skirmish|Manœuvre|Manoeuvre|Maneuver|Compagnie|Communauté|Fellowship|Archerie|Archery|Affectationt?|Assignment|Regroupement|Regroup|Réponse|Response|Ombre|Shadow)\s*:?\s*/i,
+            /^(?:Combat|Skirmish|Manœuvre|Manoeuvre|Maneuver|Compagnie|Communauté|Fellowship|Archerie|Archery|Affectationt?|Assignment|Ralliement|Regroupement|Regroup|Réponse|Response|Ombre|Shadow)\s*:?\s*/i,
             ''
         )
         .trim();

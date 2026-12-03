@@ -51,7 +51,7 @@ const ability: Ability = {
             type: 'CHOOSE_ONE',
             title: 'CHOIX DE CULTURE',
             message:
-                'Choisissez une culture : tous les compagnons dissociés de cette culture (sauf Gandalf) ont force +3 jusqu’au regroupement.',
+                'Choisissez une culture : tous les compagnons dissociés de cette culture (sauf Gandalf) ont force +3 jusqu’au ralliement.',
             options: CULTURES.map((culture) => ({
                 label: CULTURE_LABEL_FR[culture] || culture,
                 effects: [buffForCulture(culture)],
@@ -61,7 +61,7 @@ const ability: Ability = {
     source: 'SELF',
     text: 'MANEUVER: Exert Gandalf three times (or twice if you have initiative) to make all unbound companions of one culture (except gandalf) strength +3 until the regroup phase.',
     textFr:
-        'Manœuvre : Affaiblir Gandalf 3 fois (ou 2 si initiative) pour donner force +3 jusqu’au regroupement à tous les compagnons dissociés d’une culture (sauf Gandalf).',
+        'Manœuvre : Affaiblir Gandalf 3 fois (ou 2 si initiative) pour donner force +3 jusqu’au ralliement à tous les compagnons dissociés d’une culture (sauf Gandalf).',
 };
 
 /** Light the Beacons — choix de culture + coût exert variable (initiative). */

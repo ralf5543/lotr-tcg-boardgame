@@ -154,8 +154,11 @@ export const DragProvider: React.FC<{ children: React.ReactNode }> = ({
 
         const candidates: HitCandidate[] = [];
 
-        targetsRef.current.forEach((targetEl, id) => {
-            if (!targetEl) return;
+        // Dédupliquer par élément : plusieurs clés Map (id imprimé + instance)
+        // ne doivent pas produire deux candidats, et l’id utile est celui du DOM.
+        const seenEls = new Set<HTMLElement>();
+        targetsRef.current.forEach((targetEl, mapId) => {
+            if (!targetEl || seenEls.has(targetEl)) return;
 
             const rect = targetEl.getBoundingClientRect();
 
@@ -166,8 +169,11 @@ export const DragProvider: React.FC<{ children: React.ReactNode }> = ({
                 clientY <= rect.bottom;
 
             if (!isCursorInside) return;
+            seenEls.add(targetEl);
 
-            const isZone = isGlobalZoneId(id);
+            const boardId = targetEl.getAttribute('data-board-card-id');
+            const id = boardId || mapId;
+            const isZone = isGlobalZoneId(id) || isGlobalZoneId(mapId);
             candidates.push({
                 id,
                 isZone,

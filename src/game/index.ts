@@ -291,9 +291,9 @@ export function initStandardRegroup(G: GameState, fpId: string) {
     G.actionWindow = {
         isOpen: true,
         activePlayerId: fpId,
-        title: 'PHASE DE REGROUPEMENT',
+        title: 'PHASE DE RALLIEMENT',
         message:
-            'Voulez-vous jouer une carte / un effet de Regroupement ou PASSER ?',
+            'Voulez-vous jouer une carte / un effet de Ralliement ou PASSER ?',
         canPass: true,
         passesCount: 0,
     };

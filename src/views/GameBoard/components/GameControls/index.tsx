@@ -16,7 +16,7 @@ import {
 } from '../../../../i18n/status';
 import { localizeGameTerms } from '../../../../i18n/terms';
 import { findTargetCard } from '../../../../utils/cardUtils';
-import { getAbilityToastClause } from '../../../../utils/i18n';
+import { getAbilityToastClause, getCardText } from '../../../../utils/i18n';
 import { FormattedText } from '../../../../utils/FormattedText';
 import { findOptionalToasterResponseAbility } from '../../../../game/engine/responseWindow';
 import { formatAbilityLabelParts } from '../../../../game/engine/abilities/collectAbilities';
@@ -29,6 +29,32 @@ import {
 } from '../../../../game/logic/playerName';
 import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
 import { submitLobbyLoadout } from '../../../../match/submitLobbyLoadout';
+import { findUniqueCardByTargetId } from '../../../../game/engine/abilities/designation';
+
+function skirmishFighterLabels(
+    G: GameState,
+    skirmish: { companionId: string; minionIds: string[] },
+    lang: 'fr' | 'en' | 'de' | 'it' | 'es'
+): { companion: string; minion: string } {
+    const fpId = G.fpPlayerId || '0';
+    const companion =
+        findUniqueCardByTargetId(
+            G.players[fpId]?.fellowshipArea || [],
+            skirmish.companionId
+        ) || findTargetCard(G, skirmish.companionId);
+    const minion =
+        findUniqueCardByTargetId(G.battlefield || [], skirmish.minionIds[0] || '') ||
+        (skirmish.minionIds[0]
+            ? findTargetCard(G, skirmish.minionIds[0])
+            : null);
+    const companionName = companion
+        ? getCardText(companion as CardState, lang).title || '…'
+        : '…';
+    const minionName = minion
+        ? getCardText(minion as CardState, lang).title || '…'
+        : '…';
+    return { companion: companionName, minion: minionName };
+}
 
 /** Libellé court d'un mode de capacité de site « play… » (boutons du toaster). */
 function sitePhaseModeLabel(ability: any, labels: ChromeMessages): string {
@@ -837,10 +863,10 @@ export const GameControls: React.FC<GameControlsProps> = ({
         );
         const fromSite = Boolean(G.pendingWhenPlayed?.fromSite);
         const triggerType = whenPlayedAbility?.trigger?.type;
-        const isEachTime =
-            triggerType === 'YOU_PLAY' ||
-            /\beach time\b/i.test(whenPlayedAbility?.text || '');
         const isStartOfSkirmish = triggerType === 'START_OF_SKIRMISH';
+        // YOU_PLAY = réponse optionnelle : titre RÉPONSE (le corps a déjà
+        // « Chaque fois… » — pas un second bandeau « CHAQUE FOIS »).
+        const isYouPlayResponse = triggerType === 'YOU_PLAY';
         // Clause de l’ability seule (pas tout le gametext) — textFr ou alignement EN→FR.
         const clause = getAbilityToastClause(whenPlayedAbility, whenPlayedSource, cardLanguage);
         toastConfig = {
@@ -849,8 +875,8 @@ export const GameControls: React.FC<GameControlsProps> = ({
                 ? 'EFFET DU SITE'
                 : isStartOfSkirmish
                   ? c.toast.startOfSkirmish
-                  : isEachTime
-                    ? c.toast.eachTime
+                  : isYouPlayResponse
+                    ? c.toast.response
                     : c.toast.whenYouPlay,
             body: clause ? (
                 <FormattedText text={clause} />
@@ -946,12 +972,16 @@ export const GameControls: React.FC<GameControlsProps> = ({
             type: 'STANDARD',
         };
     } else if (isActionWindowActive && isMyTurnToAct) {
+        const phaseForAct = shortPhaseLabel(
+            c,
+            canonicalPhaseName(ctx.phase)
+        );
         toastConfig = {
             show: true,
             title: G.actionWindow?.title || c.toast.yourTurnToRespond,
             // Message moteur = « Au tour de {nom}… » (vue partagée) ;
-            // côté local on parle à la 2ᵉ personne.
-            body: c.toast.actOrPass,
+            // côté local : actions/cartes de la phase courante.
+            body: c.toast.actOrPass(phaseForAct),
             showPassButton: G.actionWindow?.canPass ?? true,
             type: 'STANDARD',
         };
@@ -1212,6 +1242,14 @@ export const GameControls: React.FC<GameControlsProps> = ({
                 : ins.siteWoundsWait(opponentName);
         }
 
+        if (isTargetingActive && targetingKind === 'SKIRMISH_SELECT') {
+            const fpName = playerDisplayName(G, fpPlayerId);
+            // Consigne de choix : les deux camps (PL agit, Ombre attend).
+            return currentPlayerId === fpPlayerId
+                ? ins.skirmishSelectYou
+                : ins.skirmishSelectWait(fpName);
+        }
+
         if (
             isTargetingActive &&
             (targetingKind === 'DESIGNATION' ||
@@ -1272,7 +1310,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
 
         if (isActionWindowActive) {
             return isMyTurnToAct
-                ? c.toast.actOrPass
+                ? c.toast.actOrPass(
+                      shortPhaseLabel(c, canonicalPhaseName(ctx.phase))
+                  )
                 : ins.actionWait(opponentName);
         }
 
@@ -1328,7 +1368,48 @@ export const GameControls: React.FC<GameControlsProps> = ({
                     ? ins.assignShadowYou
                     : ins.assignShadowWait;
             }
+            // COMPLETED (fin d’affectation, phase pas encore basculée) :
+            // déjà la consigne de choix de combat si des combats existent.
+            if (step === 'COMPLETED') {
+                const ready = (G.skirmishes || []).some(
+                    (s) => !s.resolved && (s.minionIds?.length || 0) > 0
+                );
+                if (ready) {
+                    const fpName = playerDisplayName(G, fpPlayerId);
+                    return currentPlayerId === fpPlayerId
+                        ? ins.skirmishSelectYou
+                        : ins.skirmishSelectWait(fpName);
+                }
+            }
             return ins.assignOngoing;
+        }
+
+        if (ctx.phase === 'skirmish') {
+            const pendingSkirmishes = (G.skirmishes || []).filter(
+                (s) => !s.resolved && (s.minionIds?.length || 0) > 0
+            );
+            const active = (G.skirmishes || []).find(
+                (s) => s.id === G.activeSkirmishId
+            );
+            // Combat courant déjà résolu (anim / cleanup) : on attend le choix
+            // du suivant — ne pas laisser le bandeau vide ou un vieux récit.
+            const needsSelect =
+                pendingSkirmishes.length > 0 &&
+                (!G.activeSkirmishId || Boolean(active?.resolved));
+            if (needsSelect) {
+                const fpName = playerDisplayName(G, fpPlayerId);
+                return currentPlayerId === fpPlayerId
+                    ? ins.skirmishSelectYou
+                    : ins.skirmishSelectWait(fpName);
+            }
+            if (active && !active.resolved && active.minionIds?.length) {
+                const { companion, minion } = skirmishFighterLabels(
+                    G,
+                    active,
+                    cardLanguage
+                );
+                return ins.skirmishActive(companion, minion);
+            }
         }
 
         if (ctx.phase === 'regroup') {
@@ -1350,21 +1431,20 @@ export const GameControls: React.FC<GameControlsProps> = ({
         return '';
     };
 
-    const currentNarrativeLog =
-        formatStoredStatus(
-            uiLanguage,
-            G.statusNotice,
-            G.statusMessage || statusMessage
-        ) || c.toast.gameInProgress;
     const instructionText = getInstructionText();
 
-    // Toaster ouvert = source live. Sinon : une seule ligne dans le bandeau.
-    // Consigne locale (par joueur) prioritaire — le statusMessage moteur est
-    // partagé (« Vous pouvez… ») et s’affiche mal chez l’adversaire.
-    const showBannerNarrative = !toastConfig.show;
-    const bannerMessage = showBannerNarrative
-        ? instructionText || currentNarrativeLog
-        : null;
+    // Toaster ouvert = source live → on masque souvent le bandeau.
+    // Exception : combat engagé — garder « Combat en cours entre X et Y »
+    // même si la fenêtre d’action est ouverte.
+    const keepSkirmishBanner =
+        ctx.phase === 'skirmish' &&
+        Boolean(instructionText) &&
+        (Boolean(G.activeSkirmishId) ||
+            targetingKind === 'SKIRMISH_SELECT');
+    const bannerMessage =
+        !toastConfig.show || keepSkirmishBanner
+            ? instructionText || null
+            : null;
 
     const phaseLabelKey = canonicalPhaseName(ctx.phase);
     const phaseLabel =
@@ -1380,6 +1460,13 @@ export const GameControls: React.FC<GameControlsProps> = ({
                     <S.InfoGroup>
                         <S.PhaseBadge>{c.banner.phase} {phaseLabel}</S.PhaseBadge>
 
+                        <S.PlayerBadge $isCurrentPlayer={isMyTurnToAct}>
+                            {c.banner.activePlayer}{' '}
+                            <strong>
+                                {playerDisplayName(G, actingPlayerId)}
+                            </strong>
+                        </S.PlayerBadge>
+
                         {actingPlayer?.profile?.avatar && (
                             <img
                                 src={actingPlayer.profile.avatar}
@@ -1394,13 +1481,6 @@ export const GameControls: React.FC<GameControlsProps> = ({
                                 }}
                             />
                         )}
-
-                        <S.PlayerBadge $isCurrentPlayer={isMyTurnToAct}>
-                            {c.banner.activePlayer}{' '}
-                            <strong>
-                                {playerDisplayName(G, actingPlayerId)}
-                            </strong>
-                        </S.PlayerBadge>
                     </S.InfoGroup>
 
                     {/* Zone de Texte : consigne locale ou récit partagé

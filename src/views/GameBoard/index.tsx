@@ -49,6 +49,7 @@ import {
     abilityEffectWantsTargetingArrow,
     costAndEffectShareHandDesignation,
     cardTargetIds,
+    findUniqueCardByTargetId,
     formatDesignationPrompt,
     abilityHasLegalEffectTarget,
     getCostDesignationCandidates,
@@ -1025,13 +1026,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         [G, myId, startTargeting, stopTargeting]
     );
 
-    /** Coût « affaiblir N personnages distincts » (Legolas hunter…). */
+    /** Coût « affaiblir N personnages distincts » (Legolas hunter / Incognito…). */
     const requestMultiCostDesignation = useCallback(
         (
             source: CardState,
             ability: NonNullable<CardState['abilities']>[number],
             need: number,
-            onChosen: (cardIds: string[]) => void
+            onChosen: (cardIds: string[]) => void,
+            /** Event depuis la main : garder la carte en pendingPlay. */
+            handIndex?: number
         ): boolean => {
             if (need <= 1) return false;
             const allCandidates = getCostDesignationCandidates(
@@ -1041,6 +1044,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 myId
             );
             if (allCandidates.length < need) return false;
+
+            const prompt = formatDesignationPrompt(
+                ability,
+                'cost',
+                uiLanguage
+            );
+            if (source.type === 'EVENT' && typeof handIndex === 'number') {
+                moves.beginPendingPlay?.(handIndex, prompt);
+            }
 
             const collect = (picked: string[]) => {
                 const targetableCardIds = allCandidates
@@ -1054,22 +1066,23 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     kind: 'DESIGNATION',
                     targetableCardIds,
                     selectedCardIds: picked,
+                    pendingCard:
+                        source.type === 'EVENT' ? source : undefined,
                     message:
                         picked.length === 0
-                            ? formatDesignationPrompt(
-                                  ability,
-                                  'cost',
-                                  uiLanguage
-                              )
+                            ? prompt
                             : tg.multiProgress(remaining, picked.length, need),
                     onSelectTarget: (cardId) => {
-                        const card = allCandidates.find(
-                            (item) =>
-                                item.instanceId === cardId || item.id === cardId
+                        // Toujours l’instanceId : deux cartes même id imprimé
+                        // (deux Frodon) ne doivent pas se confondre.
+                        const card = findUniqueCardByTargetId(
+                            allCandidates,
+                            cardId
                         );
                         const canonical =
-                            card?.instanceId || card?.id || cardId;
-                        if (picked.includes(canonical)) return;
+                            card?.instanceId ||
+                            (card ? card.id : undefined);
+                        if (!canonical || picked.includes(canonical)) return;
                         const next = [...picked, canonical];
                         if (next.length >= need) {
                             // Évite le flash Activer/Passer avant openDeckPick.
@@ -1086,7 +1099,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             collect([]);
             return true;
         },
-        [G, myId, startTargeting, stopTargeting]
+        [G, moves, myId, startTargeting, stopTargeting, tg, uiLanguage]
     );
 
     const handleActivateAbility = (
@@ -3157,6 +3170,54 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         card,
                         eventAbility
                     );
+                    const costNeed = getCostDesignationCount(eventAbility);
+                    const afterCostChosen = (
+                        costIds: string | string[]
+                    ) => {
+                        const costPayload = Array.isArray(costIds)
+                            ? costIds
+                            : [costIds];
+                        const arrowFrom =
+                            costPayload.length === 1
+                                ? costPayload[0]
+                                : undefined;
+                        if (effectNeed > 1) {
+                            if (
+                                !requestMultiEffectDesignation(
+                                    card,
+                                    eventAbility,
+                                    effectNeed,
+                                    (effectIds) => {
+                                        finishEventPlay(
+                                            [...costPayload, ...effectIds],
+                                            toilIds
+                                        );
+                                    }
+                                )
+                            ) {
+                                console.warn(
+                                    `❌ Impossible de désigner ${effectNeed} cibles.`
+                                );
+                            }
+                            return;
+                        }
+                        requestDesignation(
+                            card,
+                            eventAbility,
+                            (effectId) => {
+                                finishEventPlay(
+                                    [...costPayload, effectId],
+                                    toilIds
+                                );
+                            },
+                            index,
+                            'effect',
+                            // Défausse / soin : pas de flèche
+                            abilityEffectWantsTargetingArrow(eventAbility)
+                                ? arrowFrom
+                                : undefined
+                        );
+                    };
                     // Coût à désigner + effet (Vengeance de Gondor…) : halo coût
                     // puis effet — avant le raccourci « 1 cible d’effet seule ».
                     if (
@@ -3164,50 +3225,23 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         needsEffect &&
                         !costAndEffectShareHandDesignation(eventAbility)
                     ) {
-                        if (
+                        if (costNeed > 1) {
+                            if (
+                                requestMultiCostDesignation(
+                                    card,
+                                    eventAbility,
+                                    costNeed,
+                                    afterCostChosen,
+                                    index
+                                )
+                            ) {
+                                return;
+                            }
+                        } else if (
                             requestDesignation(
                                 card,
                                 eventAbility,
-                                (costId) => {
-                                    if (effectNeed > 1) {
-                                        if (
-                                            !requestMultiEffectDesignation(
-                                                card,
-                                                eventAbility,
-                                                effectNeed,
-                                                (effectIds) => {
-                                                    finishEventPlay(
-                                                        [costId, ...effectIds],
-                                                        toilIds
-                                                    );
-                                                }
-                                            )
-                                        ) {
-                                            console.warn(
-                                                `❌ Impossible de désigner ${effectNeed} cibles.`
-                                            );
-                                        }
-                                        return;
-                                    }
-                                    requestDesignation(
-                                        card,
-                                        eventAbility,
-                                        (effectId) => {
-                                            finishEventPlay(
-                                                [costId, effectId],
-                                                toilIds
-                                            );
-                                        },
-                                        index,
-                                        'effect',
-                                        // Défausse / soin : pas de flèche
-                                        abilityEffectWantsTargetingArrow(
-                                            eventAbility
-                                        )
-                                            ? costId
-                                            : undefined
-                                    );
-                                },
+                                afterCostChosen,
                                 index,
                                 'cost'
                             )
@@ -3215,9 +3249,27 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             return;
                         }
                     }
-                    // Coût seul (À leurs Trousses / Courroux Sanguinaire…) :
+                    // Coût seul (Incognito ×2 / À leurs Trousses…) :
                     // halo coût — pas le raccourci « 1 cible d’effet ».
                     if (needsCost && !needsEffect) {
+                        if (costNeed > 1) {
+                            if (
+                                requestMultiCostDesignation(
+                                    card,
+                                    eventAbility,
+                                    costNeed,
+                                    (costIds) =>
+                                        finishEventPlay(costIds, toilIds),
+                                    index
+                                )
+                            ) {
+                                return;
+                            }
+                            console.warn(
+                                '❌ Impossible de désigner le coût de cet événement.'
+                            );
+                            return;
+                        }
                         const costCandidateIds = getCostDesignationCandidates(
                             G,
                             card,
@@ -3604,9 +3656,20 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     targetId !== 'sitePath'
                 ) {
                     if (moves.assignMinion) {
+                        // Cible = instanceId (data-board-card-id). Pas de
+                        // repli sur l’id imprimé : deux Frodon → ambigu.
+                        const fpId = G.fpPlayerId || '0';
+                        const resolved = findUniqueCardByTargetId(
+                            G.players[fpId]?.fellowshipArea || [],
+                            targetId
+                        );
+                        const companionTarget =
+                            (resolved &&
+                                (resolved.instanceId || resolved.id)) ||
+                            targetId;
                         moves.assignMinion(
                             card.instanceId || card.id,
-                            targetId
+                            companionTarget
                         );
                     }
                     return;
@@ -3941,12 +4004,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             return;
         }
 
-        if (G.activeSkirmishId) {
+        const activeSkirmish = G.skirmishes.find(
+            (s) => s.id === G.activeSkirmishId
+        );
+        // Combat encore en cours → pas de sélection. Résolu (anim) ou aucun
+        // → proposer les combats restants tout de suite.
+        if (G.activeSkirmishId && activeSkirmish && !activeSkirmish.resolved) {
             if (targetingKind === 'SKIRMISH_SELECT') stopTargeting();
             return;
         }
 
-        const targetableCompanionIds = G.skirmishes
+        const pendingSkirmishes = G.skirmishes.filter(
+            (s) => !s.resolved && (s.minionIds?.length || 0) > 0
+        );
+        if (pendingSkirmishes.length === 0) {
+            if (targetingKind === 'SKIRMISH_SELECT') stopTargeting();
+            return;
+        }
+
+        const targetableCompanionIds = pendingSkirmishes
             .map((s) => s.companionId)
             .filter(Boolean);
 
@@ -3955,7 +4031,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             targetableCardIds: targetableCompanionIds,
             message: tg.skirmishSelect,
             onSelectTarget: (companionCardId) => {
-                const chosenSkirmish = G.skirmishes.find(
+                const chosenSkirmish = pendingSkirmishes.find(
                     (s) =>
                         s.companionId === companionCardId ||
                         s.id === `skirmish_${companionCardId}`

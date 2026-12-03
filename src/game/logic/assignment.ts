@@ -3,6 +3,7 @@ import { setStatus } from '../../i18n/status';
 import type { GameState, CardState } from '../types';
 import { getKeywordValue } from '../engine/keywords/keywordUtils';
 import { getCurrentSite } from './sites';
+import { appendJournalNotice } from './journal';
 
 export const isFierceMinion = (card: CardState, G?: GameState): boolean =>
     getKeywordValue(card, 'FIERCE', G) >= 0;
@@ -229,7 +230,10 @@ export const checkAssignmentProgress = (
 
     if (unassignedMinions.length === 0) {
         G.assignmentStep = 'COMPLETED';
-        setStatus(G, 'ASSIGNMENT_DONE_START_SKIRMISH');
+        // Récit → journal ; le bandeau passera à « Choisissez un combat… ».
+        appendJournalNotice(G, 'ASSIGNMENT_DONE');
+        G.statusNotice = null;
+        G.statusMessage = '';
         events?.endPhase?.();
         return;
     }
@@ -245,10 +249,9 @@ export const checkAssignmentProgress = (
     if (G.assignmentStep === 'FP_ASSIGN') {
         const allCompanionsFull = assignableCompanions.every(
             (comp: CardState) => {
+                const compKey = comp.instanceId || comp.id;
                 const skirmish = G.skirmishes.find(
-                    (s) =>
-                        s.companionId === comp.id ||
-                        s.companionId === comp.instanceId
+                    (s) => s.companionId === compKey
                 );
                 const assignedCount = skirmish ? skirmish.minionIds.length : 0;
                 const maxCapacity = getAssignableMinionCapacity(comp, G);

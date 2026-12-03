@@ -290,9 +290,40 @@ export function cancelForcedChoice(
     return true;
 }
 
+/** Combat encore jouable : les deux côtés ont au moins un vivant. */
+function activeSkirmishStillContested(G: GameState): boolean {
+    if (!G.activeSkirmishId) return false;
+    const skirmish = (G.skirmishes || []).find(
+        (s) => s.id === G.activeSkirmishId
+    );
+    if (!skirmish || skirmish.resolved) return false;
+
+    const fpId = G.fpPlayerId || '0';
+    const companion = (G.players[fpId]?.fellowshipArea || []).find(
+        (c) =>
+            (c.instanceId || c.id) === skirmish.companionId &&
+            !c.isDead &&
+            getEffectiveVitality(c) > 0
+    );
+    if (!companion) return false;
+
+    const minionIds =
+        skirmish.minionIds ||
+        (skirmish.minionId ? [skirmish.minionId] : []);
+    return (G.battlefield || []).some(
+        (c) =>
+            !c.isDead &&
+            getEffectiveVitality(c) > 0 &&
+            (minionIds.includes(c.instanceId || '') ||
+                minionIds.includes(c.id))
+    );
+}
+
 export function openSkirmishActionWindow(G: GameState): void {
     const fpId = G.fpPlayerId || '0';
-    if (!G.activeSkirmishId) return;
+    // Aragorn Guide / blessure mid-combat : ne pas rouvrir un combat déjà
+    // vidé ou résolu (le toaster YOU_PLAY le rouvrait à tort).
+    if (!activeSkirmishStillContested(G)) return;
     G.actionWindow = {
         isOpen: true,
         activePlayerId: fpId,

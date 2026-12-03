@@ -28,6 +28,9 @@ export function getCardText(
 function splitGameTextClauses(gameText: string): string[] {
     return gameText
         .replace(/\r/g, '')
+        // Mot-clé imprimé collé sur la même ligne EN (« **Ranger.** Each time… »)
+        // → même découpe que le FR avec retour à la ligne.
+        .replace(/(\*\*[^*]+?\.\*\*)\s+(?=\S)/g, '$1\n')
         .split(/\n+|(?<=[.!?…])\s+(?=[A-ZÀ-Ÿ**])/)
         .map((part) => part.replace(/\s+/g, ' ').trim())
         .filter(Boolean);

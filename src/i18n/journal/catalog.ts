@@ -642,7 +642,7 @@ function catalogFor(lang: SupportedLanguage): Record<JournalKey, Template> {
             })[lang],
         ASSIGNED: (p) =>
             ({
-                fr: { named: `${p.minion} est assigné à ${p.companion}.` },
+                fr: { named: `${p.minion} est affecté à ${p.companion}.` },
                 en: { named: `${p.minion} is assigned to ${p.companion}.` },
                 de: {
                     named: `${p.minion} wird ${p.companion} zugewiesen.`,
@@ -657,7 +657,7 @@ function catalogFor(lang: SupportedLanguage): Record<JournalKey, Template> {
         ASSIGNED_AMBUSH: (p) =>
             ({
                 fr: {
-                    named: `${p.minion} est assigné à ${p.companion}. Embuscade : +${p.twilight} crépuscule.`,
+                    named: `${p.minion} est affecté à ${p.companion}. Embuscade : +${p.twilight} crépuscule.`,
                 },
                 en: {
                     named: `${p.minion} is assigned to ${p.companion}. Ambush: +${p.twilight} twilight.`,
@@ -675,7 +675,7 @@ function catalogFor(lang: SupportedLanguage): Record<JournalKey, Template> {
         ASSIGNED_STRENGTH: (p) =>
             ({
                 fr: {
-                    named: `${p.minion} est assigné à ${p.companion} (force +${p.bonus} jusqu’au regroupement).`,
+                    named: `${p.minion} est affecté à ${p.companion} (force +${p.bonus} jusqu’au ralliement).`,
                 },
                 en: {
                     named: `${p.minion} is assigned to ${p.companion} (strength +${p.bonus} until regroup).`,

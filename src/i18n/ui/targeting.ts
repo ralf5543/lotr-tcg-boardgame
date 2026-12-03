@@ -150,8 +150,7 @@ const fr: TargetingMessages = {
         'Site : cliquez sur un de vos personnages pour lui assigner 1 blessure.',
     siteWoundMany: (n) =>
         `Site : cliquez sur un de vos personnages (${n} blessures restantes).`,
-    skirmishSelect:
-        'Escarmouche : Cliquez sur un groupe pour résoudre son combat.',
+    skirmishSelect: 'Choisissez un combat à engager.',
     revealedOpponentHand: 'Main adverse révélée',
     yourHandRevealed: 'Votre main est révélée',
     yourDiscard: 'Votre défausse',
@@ -249,7 +248,7 @@ const en: TargetingMessages = {
         'Site: click one of your characters to assign 1 wound.',
     siteWoundMany: (n) =>
         `Site: click one of your characters (${n} wounds remaining).`,
-    skirmishSelect: 'Skirmish: Click a group to resolve its combat.',
+    skirmishSelect: 'Choose a skirmish to engage.',
     revealedOpponentHand: 'Opponent’s hand revealed',
     yourHandRevealed: 'Your hand is revealed',
     yourDiscard: 'Your discard pile',
@@ -352,8 +351,7 @@ const de: TargetingMessages = {
         'Ort: Klicke einen deiner Charaktere, um 1 Wunde zuzuweisen.',
     siteWoundMany: (n) =>
         `Ort: Klicke einen deiner Charaktere (${n} Wunden übrig).`,
-    skirmishSelect:
-        'Kampf: Klicke eine Gruppe, um ihren Kampf zu lösen.',
+    skirmishSelect: 'Wähle einen Kampf zum Beginnen.',
     revealedOpponentHand: 'Gegnerische Hand aufgedeckt',
     yourHandRevealed: 'Deine Hand ist aufgedeckt',
     yourDiscard: 'Dein Ablagestapel',
@@ -454,8 +452,7 @@ const it: TargetingMessages = {
         'Sito: clicca uno dei tuoi personaggi per assegnare 1 ferita.',
     siteWoundMany: (n) =>
         `Sito: clicca uno dei tuoi personaggi (${n} ferite rimanenti).`,
-    skirmishSelect:
-        'Schermaglia: clicca un gruppo per risolvere il combattimento.',
+    skirmishSelect: 'Scegli un combattimento da impegnare.',
     revealedOpponentHand: 'Mano avversaria rivelata',
     yourHandRevealed: 'La tua mano è rivelata',
     yourDiscard: 'I tuoi scarti',
@@ -555,8 +552,7 @@ const es: TargetingMessages = {
         'Sitio: haz clic en uno de tus personajes para asignar 1 herida.',
     siteWoundMany: (n) =>
         `Sitio: haz clic en uno de tus personajes (${n} heridas restantes).`,
-    skirmishSelect:
-        'Escaramuza: haz clic en un grupo para resolver su combate.',
+    skirmishSelect: 'Elige un combate que enfrentar.',
     revealedOpponentHand: 'Mano rival revelada',
     yourHandRevealed: 'Tu mano está revelada',
     yourDiscard: 'Tu descarte',

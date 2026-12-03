@@ -182,7 +182,9 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
         | CardType
         | undefined;
 
-    const isBeingDragged = dragged?.card?.id === character.id;
+    const isBeingDragged =
+        Boolean(dragged?.card) &&
+        (dragged!.card.instanceId || dragged!.card.id) === cardKey;
 
     const isFpOwner = playerID === (G.fpPlayerId || '0');
 
@@ -452,20 +454,16 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
                                             el
                                         ) {
                                             registerTarget(minionKey, el);
-                                            if (
-                                                minion.id &&
-                                                minion.id !== minionKey
-                                            ) {
-                                                registerTarget(minion.id, el);
-                                            }
                                         } else {
                                             registerTarget(minionKey, null);
-                                            if (
-                                                minion.id &&
-                                                minion.id !== minionKey
-                                            ) {
-                                                registerTarget(minion.id, null);
-                                            }
+                                        }
+                                        // Jamais l’id imprimé : deux Gobelins
+                                        // identiques s’écraseraient.
+                                        if (
+                                            minion.id &&
+                                            minion.id !== minionKey
+                                        ) {
+                                            registerTarget(minion.id, null);
                                         }
                                     }}
                                     $haloTone={minionHaloTone}
@@ -657,24 +655,22 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
                         data-draggable={canDragCharacter ? 'true' : undefined}
                         ref={(el) => {
                             companionAnchorRef.current = el;
+                            // Drop / clic : uniquement l’instanceId.
                             const id = character.instanceId || character.id;
                             registerTarget(id, el);
                             registerArrowAnchor(id, el);
+                            // Purge l’id imprimé (HMR / anciens renders) —
+                            // sinon le drop renvoie 11S164 et refuse le 2ᵉ Frodon.
                             if (
                                 character.id &&
                                 character.id !== id
                             ) {
-                                registerTarget(character.id, el);
-                                registerArrowAnchor(character.id, el);
+                                registerTarget(character.id, null);
+                                registerArrowAnchor(character.id, null);
                             }
                             // Groupe de copies soutien : chaque instance reste ciblable.
                             for (const dupId of duplicateInstanceIds || []) {
-                                if (
-                                    !dupId ||
-                                    dupId === id ||
-                                    dupId === character.id
-                                )
-                                    continue;
+                                if (!dupId || dupId === id) continue;
                                 registerTarget(dupId, el);
                                 registerArrowAnchor(dupId, el);
                             }
@@ -786,7 +782,7 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
                                             attachment.id &&
                                             attachment.id !== attKey
                                         ) {
-                                            registerTarget(attachment.id, el);
+                                            registerTarget(attachment.id, null);
                                         }
                                     }}
                                     onPointerDown={(e) => {
@@ -883,7 +879,7 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
                                             stacked.id &&
                                             stacked.id !== stackedKey
                                         ) {
-                                            registerTarget(stacked.id, el);
+                                            registerTarget(stacked.id, null);
                                         }
                                     }}
                                     onPointerDown={(e) => {

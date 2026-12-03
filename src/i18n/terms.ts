@@ -241,7 +241,7 @@ const TERM_TABLE: TermPair[] = [
         es: 'añadir',
     },
     {
-        fr: /jusqu’au regroupement/gi,
+        fr: /jusqu’au (?:ralliement|regroupement)/gi,
         en: 'until regroup',
         de: 'bis zum Sammeln',
         it: 'fino al raduno',

@@ -97,7 +97,8 @@ export type ChromeMessages = {
         yourTurnToRespond: string;
         yourTurnToAct: string;
         respondOrPass: string;
-        actOrPass: string;
+        /** Fenêtre d’action : phase courte (Compagnie, Ombre…). */
+        actOrPass: (phaseLabel: string) => string;
         siteChoice: string;
         siteChoiceN: (n: number) => string;
         shadowRefill: string;
@@ -339,7 +340,13 @@ const fr: ChromeMessages = {
         yourTurnToRespond: 'À VOTRE TOUR DE RÉAGIR',
         yourTurnToAct: 'TOUR D’ACTION',
         respondOrPass: 'À votre tour de répondre ou de passer.',
-        actOrPass: 'À votre tour d’agir ou de passer.',
+        actOrPass: (phaseLabel) => {
+            const p = phaseLabel.trim() || 'phase';
+            const de = /^[aeiouyàâäæéèêëïîôöœùûü]/i.test(p)
+                ? `d’${p}`
+                : `de ${p}`;
+            return `Jouer des actions/cartes ${de}, ou passez.`;
+        },
         siteChoice: 'CHOIX DU SITE',
         siteChoiceN: (n) => `CHOIX DU SITE ${n}`,
         shadowRefill: 'RECONSTITUTION DE L’OMBRE',
@@ -360,7 +367,7 @@ const fr: ChromeMessages = {
         validateDrawn: (n) =>
             `Valider (${n} piochée${n > 1 ? 's' : ''})`,
         ignoreMuster: 'Ignorer « Rassembleur »',
-        endStartOfPhase: 'Terminer le début de phase ➔',
+        endStartOfPhase: 'Terminer le début de phase',
         validate: 'Valider',
         proceedToSkirmishes: 'Passer aux combats',
         validateWithoutDiscard: 'Valider sans défausser',
@@ -373,7 +380,7 @@ const fr: ChromeMessages = {
             'Empêcher (défausser un compagnon dissocié)',
         preventExertCompanion: 'Empêcher (affaiblir ce compagnon)',
         preventWoundBearer: 'Empêcher (blesser le Porteur)',
-        passPlayNothing: 'PASSER (Ne rien jouer)',
+        passPlayNothing: 'PASSER',
         leaveShadowAssign: 'Laissez l’Ombre affecter ses séides…',
         assignRemaining: 'Affectez vos séides restants, ou validez.',
         discardPossessionOrCondition:
@@ -614,7 +621,8 @@ const en: ChromeMessages = {
         yourTurnToRespond: 'YOUR TURN TO RESPOND',
         yourTurnToAct: 'ACTION TURN',
         respondOrPass: 'Your turn to respond or pass.',
-        actOrPass: 'Your turn to act or pass.',
+        actOrPass: (phaseLabel) =>
+            `Play ${phaseLabel.trim() || 'phase'} actions/cards, or pass.`,
         siteChoice: 'CHOOSE SITE',
         siteChoiceN: (n) => `CHOOSE SITE ${n}`,
         shadowRefill: 'SHADOW HAND REFILL',
@@ -635,7 +643,7 @@ const en: ChromeMessages = {
         validateDrawn: (n) =>
             `Confirm (${n} drawn)`,
         ignoreMuster: 'Ignore Muster',
-        endStartOfPhase: 'End start of phase ➔',
+        endStartOfPhase: 'End start of phase',
         validate: 'Confirm',
         proceedToSkirmishes: 'Proceed to skirmishes',
         validateWithoutDiscard: 'Confirm without discarding',
@@ -646,7 +654,7 @@ const en: ChromeMessages = {
         preventDiscardUnbound: 'Prevent (discard an unbound companion)',
         preventExertCompanion: 'Prevent (exert this companion)',
         preventWoundBearer: 'Prevent (wound the Ring-bearer)',
-        passPlayNothing: 'PASS (Play nothing)',
+        passPlayNothing: 'PASS',
         leaveShadowAssign: 'Let Shadow assign minions…',
         assignRemaining: 'Assign your remaining minions, or confirm.',
         discardPossessionOrCondition: 'Discard a possession or condition.',
@@ -882,7 +890,8 @@ const de: ChromeMessages = {
         yourTurnToRespond: 'DU BIST AM ZUG ZU REAGIEREN',
         yourTurnToAct: 'AKTIONSZUG',
         respondOrPass: 'Du kannst reagieren oder passen.',
-        actOrPass: 'Du kannst handeln oder passen.',
+        actOrPass: (phaseLabel) =>
+            `Spiele ${phaseLabel.trim() || 'Phasen'}-Aktionen/Karten, oder passe.`,
         siteChoice: 'ORT WÄHLEN',
         siteChoiceN: (n) => `ORT ${n} WÄHLEN`,
         shadowRefill: 'SCHATTEN-HAND AUFFÜLLEN',
@@ -902,7 +911,7 @@ const de: ChromeMessages = {
         mulliganDraw: 'Mulligan (8 neue)',
         validateDrawn: (n) => `Bestätigen (${n} gezogen)`,
         ignoreMuster: 'Muster ignorieren',
-        endStartOfPhase: 'Phasenbeginn beenden ➔',
+        endStartOfPhase: 'Phasenbeginn beenden',
         validate: 'Bestätigen',
         proceedToSkirmishes: 'Zu den Kämpfen',
         validateWithoutDiscard: 'Ohne Ablegen bestätigen',
@@ -915,7 +924,7 @@ const de: ChromeMessages = {
             'Verhindern (ungebundenen Gefährten ablegen)',
         preventExertCompanion: 'Verhindern (diesen Gefährten erschöpfen)',
         preventWoundBearer: 'Verhindern (Ringträger verwunden)',
-        passPlayNothing: 'PASSEN (Nichts spielen)',
+        passPlayNothing: 'PASSEN',
         leaveShadowAssign: 'Lass den Schatten Diener zuweisen…',
         assignRemaining: 'Weise restliche Diener zu oder bestätige.',
         discardPossessionOrCondition: 'Lege einen Besitz oder Zustand ab.',
@@ -1153,7 +1162,8 @@ const it: ChromeMessages = {
         yourTurnToRespond: 'TOCCA A TE RISPONDERE',
         yourTurnToAct: 'TURNO DI AZIONE',
         respondOrPass: 'Tocca a te rispondere o passare.',
-        actOrPass: 'Tocca a te agire o passare.',
+        actOrPass: (phaseLabel) =>
+            `Gioca azioni/carte di ${phaseLabel.trim() || 'fase'}, o passa.`,
         siteChoice: 'SCELTA DEL SITO',
         siteChoiceN: (n) => `SCELTA DEL SITO ${n}`,
         shadowRefill: 'RIFORNIMENTO MANO OMBRA',
@@ -1173,7 +1183,7 @@ const it: ChromeMessages = {
         mulliganDraw: 'Mulligan (8 nuove)',
         validateDrawn: (n) => `Conferma (${n} pescate)`,
         ignoreMuster: 'Ignora Muster',
-        endStartOfPhase: 'Termina inizio fase ➔',
+        endStartOfPhase: 'Termina inizio fase',
         validate: 'Conferma',
         proceedToSkirmishes: 'Passa alle schermaglie',
         validateWithoutDiscard: 'Conferma senza scartare',
@@ -1186,7 +1196,7 @@ const it: ChromeMessages = {
             'Impedisci (scarta un compagno non vincolato)',
         preventExertCompanion: 'Impedisci (sfini questo compagno)',
         preventWoundBearer: 'Impedisci (ferisci il Portatore)',
-        passPlayNothing: 'PASSA (Non giocare nulla)',
+        passPlayNothing: 'PASSA',
         leaveShadowAssign: 'Lascia che l’Ombra assegni i servitori…',
         assignRemaining: 'Assegna i servitori restanti, o conferma.',
         discardPossessionOrCondition: 'Scarta un possesso o una condizione.',
@@ -1426,7 +1436,8 @@ const es: ChromeMessages = {
         yourTurnToRespond: 'TE TOCA RESPONDER',
         yourTurnToAct: 'TURNO DE ACCIÓN',
         respondOrPass: 'Te toca responder o pasar.',
-        actOrPass: 'Te toca actuar o pasar.',
+        actOrPass: (phaseLabel) =>
+            `Juega acciones/cartas de ${phaseLabel.trim() || 'fase'}, o pasa.`,
         siteChoice: 'ELEGIR SITIO',
         siteChoiceN: (n) => `ELEGIR SITIO ${n}`,
         shadowRefill: 'RECOMPOSICIÓN DE MANO SOMBRA',
@@ -1446,7 +1457,7 @@ const es: ChromeMessages = {
         mulliganDraw: 'Mulligan (8 nuevas)',
         validateDrawn: (n) => `Validar (${n} robada${n > 1 ? 's' : ''})`,
         ignoreMuster: 'Ignorar Muster',
-        endStartOfPhase: 'Terminar inicio de fase ➔',
+        endStartOfPhase: 'Terminar inicio de fase',
         validate: 'Validar',
         proceedToSkirmishes: 'Pasar a las escaramuzas',
         validateWithoutDiscard: 'Validar sin descartar',
@@ -1459,7 +1470,7 @@ const es: ChromeMessages = {
             'Impedir (descartar un compañero no vinculado)',
         preventExertCompanion: 'Impedir (agotar este compañero)',
         preventWoundBearer: 'Impedir (herir al Portador)',
-        passPlayNothing: 'PASAR (No jugar nada)',
+        passPlayNothing: 'PASAR',
         leaveShadowAssign: 'Deja que la Sombra asigne esbirros…',
         assignRemaining: 'Asigna tus esbirros restantes, o valida.',
         discardPossessionOrCondition: 'Descarta una posesión o condición.',

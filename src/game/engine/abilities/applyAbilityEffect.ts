@@ -23,6 +23,7 @@ import {
     requestAddThreats,
     requestAddBurdens,
     requestDiscardFromPlay,
+    tryOpenExertResponse,
     tryOpenHealResponse,
 } from '../responseWindow';
 import { cardMatchesTarget } from '../validations/matchers';
@@ -378,7 +379,21 @@ export function applyAbilityEffect(
         }
 
         if (effect.type === 'ADD_TWILIGHT') {
-            G.twilightPool = (G.twilightPool || 0) + (effect.count || 0);
+            let amount = effect.count || 0;
+            if (effect.countIfSpot) {
+                const min = effect.countIfSpot.min ?? 1;
+                const spotted = resolveCostTarget(
+                    G,
+                    source,
+                    effect.countIfSpot.target
+                ).length;
+                if (spotted >= min) {
+                    amount = effect.countIfSpot.count;
+                }
+            }
+            if (amount > 0) {
+                G.twilightPool = (G.twilightPool || 0) + amount;
+            }
             continue;
         }
 
@@ -2074,6 +2089,9 @@ export function applyAbilityEffect(
     }
     if (G.pendingHealQueue?.length) {
         tryOpenHealResponse(G);
+    }
+    if (G.pendingExertQueue?.length) {
+        tryOpenExertResponse(G);
     }
     return true;
 }

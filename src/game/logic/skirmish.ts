@@ -1,5 +1,4 @@
 import type { Ctx } from 'boardgame.io';
-import { setJournalJoinStatus } from '../../i18n/status';
 import type { GameState, CardState, SkirmishState } from '../types';
 import {
     getEffectiveStrength,
@@ -276,9 +275,8 @@ export const resolveSkirmish = (G: GameState, _ctx?: Ctx) => {
     for (const { key, params } of journalPending) {
         appendJournalNotice(G, key, params);
     }
-    if (!G.responseWindow?.isOpen && journalPending.length > 0) {
-        setJournalJoinStatus(G, journalPending);
-    }
+    // Pas de setJournalJoinStatus : le récit va au journal ; le bandeau
+    // n’affiche que la consigne d’attente (choix du prochain combat…).
     if (tryOpenCharacterDies(G) === 'WAITING') return;
     if (tryOpenWinsSkirmish(G) === 'WAITING') return;
     tryOpenLosesSkirmish(G);

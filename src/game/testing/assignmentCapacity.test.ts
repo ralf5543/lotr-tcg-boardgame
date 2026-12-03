@@ -73,4 +73,6 @@ describe('capacité d’affectation', () => {
         expect(engine.getG().skirmishes[0]?.minionIds).toHaveLength(2);
         expect(engine.getCtx().phase).toBe('skirmish');
     });
+
 });
+
