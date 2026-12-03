@@ -1045,7 +1045,11 @@ export const Card: React.FC<CardProps> = ({
                     <S.ResistanceWrapper>
                         <S.CardResistance
                             $isRingBearer={
-                                Boolean(isRingBearer) && !useAttachmentChrome
+                                // canBe = chrome papier ; isRingBearer = Porteur actuel.
+                                Boolean(
+                                    (card.canBeRingbearer || isRingBearer) &&
+                                        !useAttachmentChrome
+                                )
                             }
                             $pulseGen={resistancePulse}
                         >
