@@ -347,7 +347,18 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
-                    {/* Presets playtest : aucun (deck Shadows terminé — en attente du suivant). */}
+                    <S.Section>
+                        <S.Label>Preset playtest :</S.Label>
+                        <S.ButtonGroup>
+                            <S.ActionButton
+                                onClick={() =>
+                                    moves.devLoadPreset?.('FR_TITLES_CHECK')
+                                }
+                            >
+                                Titres FR (longs)
+                            </S.ActionButton>
+                        </S.ButtonGroup>
+                    </S.Section>
 
                     {/* Session / debug UI */}
                     <S.Section>

@@ -15,6 +15,7 @@ export type JournalKey =
     | 'MULLIGAN_DONE'
     | 'MULLIGAN_KEPT'
     | 'BID_PLACED'
+    | 'BID_REVEALED'
     | 'BID_WON'
     | 'ABILITY_USED_CHARACTER'
     | 'ABILITY_USED_SUPPORT'

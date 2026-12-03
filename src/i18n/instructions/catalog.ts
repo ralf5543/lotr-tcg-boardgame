@@ -2,8 +2,10 @@ import type { SupportedLanguage } from '../languages';
 
 /** Consignes locales (bandeau) — par joueur, pas partagées dans G. */
 export type InstructionMessages = {
-    bidRecorded: (pointsLabel: string) => string;
+    /** Enchère : encore à miser. */
     bidChoose: string;
+    /** Enchère : mise posée, adversaire pas encore. */
+    bidWait: (name: string) => string;
     chooseSideWin: string;
     chooseSideWait: (name: string) => string;
     mulliganRecorded: string;
@@ -66,10 +68,8 @@ export type InstructionMessages = {
 };
 
 const fr: InstructionMessages = {
-    bidRecorded: (pointsLabel) =>
-        `Votre mise (${pointsLabel}) est enregistrée.`,
-    bidChoose:
-        'Choisissez le nombre de points-fardeau que vous êtes prêt à miser.',
+    bidChoose: 'Misez vos points-fardeau.',
+    bidWait: (name) => `En attente de la mise de ${name}.`,
     chooseSideWin: "Vous avez remporté l'enchère ! Choisissez votre camp.",
     chooseSideWait: (name) => `${name} détermine l'ordre des joueurs…`,
     mulliganRecorded: 'Votre choix de Mulligan est enregistré.',
@@ -156,8 +156,8 @@ const fr: InstructionMessages = {
 };
 
 const en: InstructionMessages = {
-    bidRecorded: (pointsLabel) => `Your bid (${pointsLabel}) is recorded.`,
-    bidChoose: 'Choose how many burdens you are willing to bid.',
+    bidChoose: 'Bid your burdens.',
+    bidWait: (name) => `Waiting for ${name}’s bid.`,
     chooseSideWin: 'You won the auction! Choose your side.',
     chooseSideWait: (name) => `${name} is deciding player order…`,
     mulliganRecorded: 'Your mulligan choice is recorded.',
@@ -229,8 +229,8 @@ const en: InstructionMessages = {
 };
 
 const de: InstructionMessages = {
-    bidRecorded: (pointsLabel) => `Dein Gebot (${pointsLabel}) ist gespeichert.`,
-    bidChoose: 'Wähle, wie viele Lastmarken du bieten willst.',
+    bidChoose: 'Biete deine Lastmarken.',
+    bidWait: (name) => `Warte auf das Gebot von ${name}.`,
     chooseSideWin: 'Du hast die Auktion gewonnen! Wähle deine Seite.',
     chooseSideWait: (name) => `${name} bestimmt die Spielreihenfolge…`,
     mulliganRecorded: 'Deine Mulligan-Wahl ist gespeichert.',
@@ -304,8 +304,8 @@ const de: InstructionMessages = {
 };
 
 const it: InstructionMessages = {
-    bidRecorded: (pointsLabel) => `La tua puntata (${pointsLabel}) è registrata.`,
-    bidChoose: 'Scegli quanti fardelli sei disposto a puntare.',
+    bidChoose: 'Punta i tuoi fardelli.',
+    bidWait: (name) => `In attesa della puntata di ${name}.`,
     chooseSideWin: 'Hai vinto l’asta! Scegli il tuo schieramento.',
     chooseSideWait: (name) => `${name} decide l’ordine dei giocatori…`,
     mulliganRecorded: 'La tua scelta di mulligan è registrata.',
@@ -379,8 +379,8 @@ const it: InstructionMessages = {
 };
 
 const es: InstructionMessages = {
-    bidRecorded: (pointsLabel) => `Tu puja (${pointsLabel}) está registrada.`,
-    bidChoose: 'Elige cuántas cargas estás dispuesto a pujar.',
+    bidChoose: 'Puja tus cargas.',
+    bidWait: (name) => `Esperando la puja de ${name}.`,
     chooseSideWin: '¡Ganaste la subasta! Elige tu bando.',
     chooseSideWait: (name) => `${name} determina el orden de jugadores…`,
     mulliganRecorded: 'Tu elección de mulligan está registrada.',

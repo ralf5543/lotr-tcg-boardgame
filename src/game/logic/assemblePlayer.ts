@@ -22,10 +22,14 @@ function createCardInstance(
     if (!baseCard) {
         throw new Error(`Carte introuvable : ${cardId}`);
     }
+    // Cloner les tableaux : le catalogue peut être non extensible (freeze).
     return {
         ...baseCard,
         printedId: baseCard.printedId || baseCard.id,
         id: `p${playerId}-${baseCard.id}-${suffix}`,
+        keywords: [...(baseCard.keywords || [])],
+        abilities: baseCard.abilities ? [...baseCard.abilities] : [],
+        attachments: [],
         isFaceDown: false,
     };
 }

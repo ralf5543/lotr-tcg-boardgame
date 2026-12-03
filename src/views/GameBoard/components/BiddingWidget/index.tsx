@@ -1,38 +1,17 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { useUiMessages } from '../../../../i18n/ui/useUiMessages';
-import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
 
 interface BiddingWidgetProps {
-    currentBid: number | null;
     onSubmitBid: (amount: number) => void;
-    isWaitingForOpponent: boolean;
-    opponentName?: string;
 }
 
 export const BiddingWidget: React.FC<BiddingWidgetProps> = ({
-    currentBid,
     onSubmitBid,
-    isWaitingForOpponent,
-    opponentName,
 }) => {
     const [selectedBid, setSelectedBid] = useState<number>(0);
     const ui = useUiMessages();
     const points = (n: number) => ui.chrome.pointsFardeau(n);
-
-    if (isWaitingForOpponent) {
-        return (
-            <WaitingState>
-                {ui.chrome.bidding.bidRecorded(points(currentBid ?? 0))}
-                {opponentName
-                    ? withToasterPlayerName(
-                          ui.chrome.bidding.waitingSuffix,
-                          opponentName
-                      )
-                    : '.'}
-            </WaitingState>
-        );
-    }
 
     return (
         <WidgetBox>
@@ -121,10 +100,4 @@ const SubmitButton = styled.button`
     &:hover {
         background: #e0b868;
     }
-`;
-
-const WaitingState = styled.div`
-    font-size: 0.9rem;
-    color: #c8a050;
-    font-style: italic;
 `;

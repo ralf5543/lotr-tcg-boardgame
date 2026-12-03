@@ -433,8 +433,6 @@ export const CardContainer = styled.div<CardContainerProps>`
             css`
                 border: 0px;
 
-
-
                 ${StatsDisplay} {
                     inset-block-start: 29px;
                     inset-inline-start: 6px;
@@ -675,7 +673,8 @@ export const CardContainer = styled.div<CardContainerProps>`
                 font-weight: 700;
             }
             ${CardSubtitle} {
-                inset: 240px -310px -60px -10px;
+                inset: 240px -310px -60px 80px;
+                text-align: center;
                 font-size: 24px;
                 position: absolute;
                 writing-mode: initial;

@@ -182,8 +182,9 @@ async function convert() {
 
         const titleVO = (data['Title'] || '').trim();
         const bottomIcon = (data['Bottom Icon'] || '').trim();
+        // CSV : parfois Icon_ringbearer (set 9), parfois Icon_Ringbearer (13/17…).
         const isRingbearer =
-            bottomIcon === 'Icon_ringbearer' ||
+            bottomIcon.toLowerCase() === 'icon_ringbearer' ||
             titleVO.toLowerCase() === 'frodo';
         const isFemale = FEMALE_TITLES.has(titleVO) ? true : undefined;
         const rawImageCode = (data['Image'] || '').trim();

@@ -435,7 +435,8 @@ export const GameControls: React.FC<GameControlsProps> = ({
             showPassButton: false,
             type: 'LOBBY',
         };
-    } else if (isBiddingStep) {
+    } else if (isBiddingStep && !hasAlreadyBid) {
+        // Toaster = widget de mise seulement. Après mise → bandeau d’attente.
         toastConfig = {
             show: true,
             title: c.toast.burdenBid,
@@ -1172,7 +1173,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
     const getInstructionText = (): string => {
         if (isBiddingStep) {
             return hasAlreadyBid
-                ? ins.bidRecorded(c.pointsFardeau(currentBid ?? 0))
+                ? ins.bidWait(opponentName)
                 : ins.bidChoose;
         }
 
@@ -1436,14 +1437,15 @@ export const GameControls: React.FC<GameControlsProps> = ({
     // Toaster ouvert = source live → on masque souvent le bandeau.
     // Exception : combat engagé — garder « Combat en cours entre X et Y »
     // même si la fenêtre d’action est ouverte.
-    const keepSkirmishBanner =
-        ctx.phase === 'skirmish' &&
+    const keepBannerWithToast =
         Boolean(instructionText) &&
-        (Boolean(G.activeSkirmishId) ||
-            targetingKind === 'SKIRMISH_SELECT');
+        ((ctx.phase === 'skirmish' &&
+            (Boolean(G.activeSkirmishId) ||
+                targetingKind === 'SKIRMISH_SELECT')) ||
+            isBiddingStep);
     const bannerMessage =
-        !toastConfig.show || keepSkirmishBanner
-            ? instructionText || null
+        !toastConfig.show || keepBannerWithToast
+            ? instructionText || c.toast.gameInProgress
             : null;
 
     const phaseLabelKey = canonicalPhaseName(ctx.phase);
@@ -1602,12 +1604,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
 
                         {toastConfig.type === 'BIDDING' && (
                             <BiddingWidget
-                                currentBid={currentBid ?? null}
                                 onSubmitBid={(amount) =>
                                     moves.submitBid?.(amount)
                                 }
-                                isWaitingForOpponent={hasAlreadyBid}
-                                opponentName={opponentName}
                             />
                         )}
 

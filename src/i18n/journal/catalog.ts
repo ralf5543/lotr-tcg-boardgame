@@ -421,23 +421,42 @@ function catalogFor(lang: SupportedLanguage): Record<JournalKey, Template> {
             ({
                 fr: {
                     vous: `Vous avez misé ${p.bid}.`,
-                    named: `${p.player} a misé ${p.bid}.`,
+                    // Pas le montant : secret jusqu’à la double mise.
+                    named: `${p.player} a placé sa mise.`,
                 },
                 en: {
                     vous: `You bid ${p.bid}.`,
-                    named: `${p.player} bid ${p.bid}.`,
+                    named: `${p.player} placed a bid.`,
                 },
                 de: {
                     vous: `Du hast ${p.bid} geboten.`,
-                    named: `${p.player} hat ${p.bid} geboten.`,
+                    named: `${p.player} hat geboten.`,
                 },
                 it: {
                     vous: `Hai puntato ${p.bid}.`,
-                    named: `${p.player} ha puntato ${p.bid}.`,
+                    named: `${p.player} ha piazzato la puntata.`,
                 },
                 es: {
                     vous: `Has pujado ${p.bid}.`,
-                    named: `${p.player} pujó ${p.bid}.`,
+                    named: `${p.player} ha colocado su puja.`,
+                },
+            })[lang],
+        BID_REVEALED: (p) =>
+            ({
+                fr: {
+                    named: `${p.name0} (${p.bid0}) — ${p.name1} (${p.bid1}).`,
+                },
+                en: {
+                    named: `${p.name0} (${p.bid0}) — ${p.name1} (${p.bid1}).`,
+                },
+                de: {
+                    named: `${p.name0} (${p.bid0}) — ${p.name1} (${p.bid1}).`,
+                },
+                it: {
+                    named: `${p.name0} (${p.bid0}) — ${p.name1} (${p.bid1}).`,
+                },
+                es: {
+                    named: `${p.name0} (${p.bid0}) — ${p.name1} (${p.bid1}).`,
                 },
             })[lang],
         BID_WON: (p) =>

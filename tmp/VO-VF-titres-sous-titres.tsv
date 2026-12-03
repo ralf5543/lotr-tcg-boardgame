@@ -1,0 +1,532 @@
+id	VO	VF	source
+SPD1	Goblet of the White City	Gobelet de la Cité Blanche	ralf-fix
+SPD2	Green Dragon Mug	Chope du Dragon Vert	ralf-fix
+SPD3	Rohirrim Stein	Chope Rohirrim	ralf-fix
+13U128	Háma — Captain of the King’s Guard	Hama — Capitaine de la Garde Royale	ralf-fix
+15R1	The One Ring — The Ring of Doom	L'Anneau Unique — L'Anneau de Perdition	ralf-fix
+15S2	The One Ring — The Ruling Ring	L'Anneau Unique — L'Anneau Souverain	ralf-fix
+15U3	Chamber of Records	Chambre des Archives	ralf-fix
+15U4	The Fortunes of Balin’s Folk	Le Sort du Peuple de Balin	ralf-fix
+15C5	Gimli — Eager Hunter	Gimli — Chasseur Impatient	ralf-fix
+15R6	Glóin — Son of Gróin	Glóin — Fils de Gróin	ralf-fix
+15U7	Heavy Axe	Hache Lourde	ralf-fix
+15C8	Sturdy Stock	Race Vigoureuse	ralf-fix
+15R9	Well-crafted Armor	Armure Bien Façonnée	ralf-fix
+15C10	Whatever End	Quelle qu'en Soit la Fin	ralf-fix
+15R11	Arwen — She-Elf	Arwen — Dame Elfe	ralf-fix
+15R12	Dínendal — Mirkwood Archer	Dínendal — Archer de la Forêt Noire	ralf-fix
+15C13	Elven Bow	Arc Elfique	ralf-fix
+15C14	Elven Warrior	Guerrier Elfe	ralf-fix
+15C15	Focus	Concentration	ralf-fix
+15U16	Gift of the Evenstar — Blessed Light	Don de l'Étoile du Soir — Lumière Bénie	ralf-fix
+15U17	Haldir — Sentry of the Golden Wood	Haldir — Sentinelle de la Forêt Dorée	ralf-fix
+15S18	Legolas — Fleet-footed Hunter	Legolas — Chasseur au Pied Léger	ralf-fix
+15R19	Legolas — Of the Woodland Realm	Legolas — Du Royaume Sylvestre	ralf-fix
+15U20	Lórien’s Blessing	Bénédiction de Lórien	ralf-fix
+15U21	Mighty Shot	Tir Puissant	ralf-fix
+15R22	The Mirror of Galadriel — Dangerous Guide	Le Miroir de Galadriel — Guide Dangereux	ralf-fix
+15C23	Point Blank Range	Tir à Bout Portant	ralf-fix
+15R24	Spied From Afar	Espionné de Loin	ralf-fix
+15C25	Sword of the Fallen	Épée des Déchus	ralf-fix
+15U26	Uruviel — Woodland Maid	Uruviel — Demoiselle des Bois	ralf-fix
+15U27	Be Gone!	Disparaissez !	ralf-fix
+15C28	Ent Avenger	Vengeur Ent	ralf-fix
+15R29	Gandalf — Powerful Guide	Gandalf — Guide Puissant	ralf-fix
+15R30	Leaflock — Finglas	Feuillarbre — Finglas	ralf-fix
+15U31	Mellon!	Mellon !	ralf-fix
+15U32	Momentous Gathering	Rassemblement Décisif	ralf-fix
+15R33	One Last Surprise	Une Dernière Surprise	ralf-fix
+15R34	Quickbeam — Hastiest of All Ents	Vifsorbier — Le Plus Prompt de Tous les Ents	ralf-fix
+15U35	Shadow of the Wood	Ombre du Bois	ralf-fix
+15R36	Shepherd of the Trees	Berger des Arbres	ralf-fix
+15U37	Skinbark — Elder Ent	Peaurude — Ent Ancien	ralf-fix
+15R38	Treebeard — Enraged Shepherd	Sylvebarbe — Berger Enragé	ralf-fix
+15U39	Called to Mordor	Appelé au Mordor	ralf-fix
+15R40	Connected By Fate	Liés par le Destin	ralf-fix
+15U41	Controlled By The Ring	Contrôlé par l'Anneau	ralf-fix
+15R42	Desperate Move	Manoeuvre Désespérée	ralf-fix
+15R43	Gollum — Hopeless	Gollum — Sans Espoir	ralf-fix
+15U44	Herbs and Stewed Rabbit	Herbes et Lapin en Ragoût	ralf-fix
+15C45	Hurry Hobbitses	Vite, Hobbits	ralf-fix
+15C46	Nice Fish	Joli Poisson	ralf-fix
+15R47	Not This Time!	Pas cette Fois !	ralf-fix
+15C48	Release Them	Libérez-les	ralf-fix
+15R49	Sméagol — Wretched and Hungry	Sméagol — Misérable et Affamé	ralf-fix
+15U50	Something Slimy	Quelque Chose de Gluant	ralf-fix
+15U51	Sudden Strike	Frappe Soudaine	ralf-fix
+15U52	Swear by the Precious	Jurer sur le Précieux	ralf-fix
+15R53	Unseen Foe	Ennemi Invisible	ralf-fix
+15S54	Aragorn — Swift Hunter	Aragorn — Chasseur Rapide	ralf-fix
+15R56	Aragorn’s Bow — Ranger’s Longbow	Arc d'Aragorn — Arc Long de Rôdeur	ralf-fix
+15U57	Damrod — Dúnadan of Gondor	Damrod — Dunedain du Gondor	ralf-fix
+15R58	Decorated Barricade	Barricade Ornée	ralf-fix
+15C59	Dúnedain of the South	Dúnedain du Sud	ralf-fix
+15C60	Forth the Three Hunters!	En Avant les Trois Chasseurs !	ralf-fix
+15U61	Gondorian Prowler	Rôdeur Gondorien	ralf-fix
+15C62	Ithilien Blade	Lame d'Ithilien	ralf-fix
+15U63	Mablung — Ranger of Ithilien	Mablung — Rôdeur de L'Ithilien	ralf-fix
+15R64	Madril — Defender of Osgiliath	Madril — Défenseur d'Osgiliath	ralf-fix
+15C65	No Quicker Path	Pas de Chemin Plus Court	ralf-fix
+15U66	No Travellers In This Land	Nul Voyageur en cette Terre	ralf-fix
+15U67	Portico	Portique	ralf-fix
+15C68	Ranger’s Cloak	Cape de Rôdeur	ralf-fix
+15C69	Silent Traveler	Voyageur Silencieux	ralf-fix
+15R70	Tremendous Wall	Mur Immense	ralf-fix
+15C71	Unyielding Ranger	Rôdeur Inflexible	ralf-fix
+15R72	Bill Ferny — Agent of Saruman	Bill Fougeron — Agent de Saroumane	ralf-fix
+15C73	Bold Easterling	Oriental Audacieux	ralf-fix
+15R74	Chieftain of Dunland	Grand Chef du Pays de Dun	ralf-fix
+15C75	Courageous Easterling	Oriental Courageux	ralf-fix
+15R76	Destroyed Homestead	Ferme Détruite	ralf-fix
+15C77	Easterling Scout	Éclaireur Oriental	ralf-fix
+15U78	Engrossed Hillman	Homme des Collines Passionné	ralf-fix
+15U79	Enraged Herdsman	Pâtre Enragé	ralf-fix
+15C80	Great Axe	Grande Hache	ralf-fix
+15U81	Grieving the Fallen	Pleurant les Déchus	ralf-fix
+15C82	Grousing Hillman	Pesteur des Collines	ralf-fix
+15C83	Hunting Herdsman	Pâtre Chasseur	ralf-fix
+15R84	Last Gasp	Dernier Souffle	ralf-fix
+15U85	Lying Counsel	Conseil Menteur	ralf-fix
+15R86	Mûmak Commander — Giant Among the Swertings	Commandant des Mûmak — Géant parmi les Swertings	ralf-fix
+15R87	Primitive Savage	Sauvage Primitif	ralf-fix
+15U88	Pursuing Horde	Horde Poursuivante	ralf-fix
+15U89	Rapid Reload	Rechargement Rapide	ralf-fix
+15U90	Rapt Hillman	Homme des Collines Envoûté	ralf-fix
+15C91	Ravaging Wild Man	Homme Sauvage Ravageur	ralf-fix
+15U92	Savage Southron	Suderon Sauvage	ralf-fix
+15C93	Swarthy Hillman	Métis des Collines	ralf-fix
+15U94	Wandering Hillman	Errant des Collines	ralf-fix
+15S95	Battlefield Recruit	Recrue du Champ de Bataille	ralf-fix
+15S96	Battlefield Veteran	Vétéran du Champ de Bataille	ralf-fix
+15C97	Beasts of Burden	Bêtes de Somme	ralf-fix
+15U98	Black Gate Sentry	Sentinelle de la Porte Noire	ralf-fix
+15R99	Black Land Chieftain	Grand Chef des Terres Noires	ralf-fix
+15C100	Black Land Commander	Commandant des Terres Noires	ralf-fix
+15C101	Black Land Observer	Observateur des Terres Noires	ralf-fix
+15U102	Black Land Overlord	Suzerain des Terres Noires	ralf-fix
+15C103	Black Land Runner	Coureur des Terres Noires	ralf-fix
+15R104	Black Land Shrieker	Hurleur des Terres Noires	ralf-fix
+15C105	Black Land Spy	Espion des Terres Noires	ralf-fix
+15U106	Coordinated Effort	Effort Coordonné	ralf-fix
+15C107	Desolation Orc	Orque de la Désolation	ralf-fix
+15C108	Destructive Orc	Orque Destructeur	ralf-fix
+15R109	Gorbag — Filthy Rebel	Gorbag — Rebelle Immonde	ralf-fix
+15C110	Isengard Marauder	Maraudeur d'Isengard	ralf-fix
+15U111	Moria Menace	Menace de la Moria	ralf-fix
+15R112	Mountain-troll	Troll des Montagnes	ralf-fix
+15U113	Orkish Camp	Campement Orque	ralf-fix
+15U114	Orkish Hunting Spear	Lance de Chasse Orque	ralf-fix
+15U115	Pummeling Blow	Coup Matraquant	ralf-fix
+15C116	Scouting Orc	Orque Éclaireur	ralf-fix
+15R117	Tower Troll	Troll de la Tour	ralf-fix
+15U118	Unmistakable Omen	Présage Indubitable	ralf-fix
+15R119	Unreasonable Choice	Choix Déraisonnable	ralf-fix
+15C120	Veteran War Chief	Chef de Guerre Vétéran	ralf-fix
+15C121	Brilliant Light	Lumière Éclatante	ralf-fix
+15R122	Burial Mounds	Tumulus Funéraires	ralf-fix
+15R123	Éomer — Horsemaster	Éomer — Maître des Chevaux	ralf-fix
+15R124	Éomer’s Spear — Trusty Weapon	La Lance d'Éomer — Arme Fidèle	ralf-fix
+15C125	Éowyn — Willing Fighter	Éowyn — Combattante Volontaire	ralf-fix
+15S126	Gamling — The Old	Gamelin — L'Ancien	ralf-fix
+15C127	Grim Trophy	Sombre Trophée	ralf-fix
+15U128	Haleth — Son of Háma	Haleth — Fils de Háma	ralf-fix
+15U129	Horse of Great Stature	Cheval de Grande Stature	ralf-fix
+15C130	Horseman of the North	Cavalier du Nord	ralf-fix
+15U131	Last Days of My House	Derniers Jours de ma Maison	ralf-fix
+15C132	Our Inspiration	Notre Inspiration	ralf-fix
+15C133	Rider’s Mount	Monture de Cavalier	ralf-fix
+15U134	Rohan Stable Master	Maître d'Écurie du Rohan	ralf-fix
+15R135	Rohan Worker	Travailleur du Rohan	ralf-fix
+15C136	Rohirrim Axe	Hache Rohirrim	ralf-fix
+15U137	Rohirrim Doorwarden	Gardien de la Porte Rohirrim	ralf-fix
+15S138	Rohirrim Soldier	Soldat Rohirrim	ralf-fix
+15U139	Rohirrim Warrior	Guerrier Rohirrim	ralf-fix
+15U140	Spear of the Mark	Lance de la Marche	ralf-fix
+15R141	Sturdy Shield	Bouclier Solide	ralf-fix
+15U142	Swift Stroke	Coup Rapide	ralf-fix
+15C143	Community Living	Vie en Communauté	ralf-fix
+15C144	Frodo — Weary From the Journey	Frodon — Fatigué du Voyage	ralf-fix
+15C145	Hobbit Sword	Épée Hobbite	ralf-fix
+15R146	Hobbiton Brewer — Maker of Fine Ales	Brasseur de Hobbitebourg — Brasseur de Fines Bières	ralf-fix
+15C147	Hobbiton Farmer — Lover of Pipeweed	Fermier de Hobbitebourg — Amateur d'Herbe à Pipe	ralf-fix
+15R148	Little Golden Flower	Petite Fleur Dorée	ralf-fix
+15C149	Merry — The Tall One	Merry — Le Grand	ralf-fix
+15C150	No Visitors	Pas de Visiteurs	ralf-fix
+15C151	Pippin — The Short One	Pippin — Le Petit	ralf-fix
+15R152	Relaxation	Détente	ralf-fix
+15U153	Sam — Innocent Traveler	Sam — Voyageur Innocent	ralf-fix
+15R154	Second Breakfast	Second Déjeuner	ralf-fix
+15R155	Advancing Horde	Horde en Marche	ralf-fix
+15C156	Charging Uruk	Ourouk Chargeant	ralf-fix
+15C157	Chasing Uruk	Ourouk Poursuivant	ralf-fix
+15C158	Covetous Uruk	Ourouk Cupide	ralf-fix
+15U159	Defensive Rush	Ruée Défensive	ralf-fix
+15U160	Following Uruk	Ourouk Suiveur	ralf-fix
+15C161	Hunting Uruk	Ourouk Chasseur	ralf-fix
+15R162	Lurtz — Now Perfected	Lurtz — Désormais Parfait	ralf-fix
+15R163	Lurtz’s Sword — Mighty Longsword	L'Épée de Lurtz — Puissante Épée Longue	ralf-fix
+15S164	Mauhúr — Relentless Hunter	Mauhour — Chasseur Implacable	ralf-fix
+15R165	Merciless Berserker	Fou Furieux Sans Merci	ralf-fix
+15U166	Poised for Assault	Prêt à l'Assaut	ralf-fix
+15C167	Pursuing Uruk	Ourouk Poursuivant	ralf-fix
+15U168	Searching Uruk	Ourouk Chercheur	ralf-fix
+15C169	Seeking Uruk	Ourouk Fouilleur	ralf-fix
+15R170	Sentry Uruk	Sentinelle Ourouk	ralf-fix
+15S171	Tracking Uruk	Ourouk Pisteur	ralf-fix
+15R172	Uglúk — Ugly Fellow	Ouglouk — Sale Personnage	ralf-fix
+15R173	Uglúk’s Sword — Weapon of Command	L'Épée d'Ouglouk — Arme de Commandement	ralf-fix
+15R174	Uruk Cavern Striker	Frappeur des Cavernes Ourouk	ralf-fix
+15U175	Uruk Infantry	Infanterie Ourouk	ralf-fix
+15C176	Uruk Village Assassin	Ourouk Assassin du Village	ralf-fix
+15U177	Uruk Village Rager	Ourouk Enragé du Village	ralf-fix
+15C178	Uruk Village Stormer	Ourouk Assaillant du Village	ralf-fix
+15C179	Violent Hurl	Lancer Violent	ralf-fix
+15R180	With All Possible Speed	Aussi Vite que Possible	ralf-fix
+15U181	Later Than You Think	Plus Tard que Vous ne le Pensez	ralf-fix
+15R182	A Shadow Fell Over Them	Une Ombre Tomba sur Eux	ralf-fix
+15U183	They Feel The Precious	Ils Sentent le Précieux	ralf-fix
+15R184	Úlairë Attëa — Desirous of Power	Úlairë Attëa — Avide de Pouvoir	ralf-fix
+15R185	Úlairë Lemenya — Eternally Threatening	Úlairë Lemenya — Éternellement Menaçant	ralf-fix
+15R186	Úlairë Nelya — Fell Rider	Úlairë Nelya — Cavalier Funeste	ralf-fix
+15U187	Anduin River	Fleuve Anduin	ralf-fix
+15S188	Breeding pit of Isengard	Fosse d'élevage d'Isengard	ralf-fix
+15S189	City Gates	Portes de la Cité	ralf-fix
+15S190	East Wall of Rohan	Le Mur Est de Rohan	ralf-fix
+15S191	Gate of Mordor	Porte du Mordor	ralf-fix
+15U192	Isengard Ruined	L'Isengard en Ruines	ralf-fix
+15R193	Mount Doom	Montagne du Destin	ralf-fix
+15S194	Westfold Village	Village de l'Ouestfolde	ralf-fix
+15O195	Legolas — Of the Woodland Realm	Legolas — Du Royaume Sylvestre	ralf-fix
+15O196	Gandalf — Powerful Guide	Gandalf — Guide Puissant	ralf-fix
+15O197	Quickbeam — Hastiest of All Ents	Vifsorbier — Le Plus Prompt de Tous les Ents	ralf-fix
+15O199	Madril — Defender of Osgiliath	Madril — Défenseur d'Osgiliath	ralf-fix
+15O200	Éomer — Horsemaster	Éomer — Maître des Chevaux	ralf-fix
+15O201	Úlairë Attëa — Desirous of Power	Úlairë Attëa — Avide de Pouvoir	ralf-fix
+15O202	Úlairë Lemenya — Eternally Threatening	Úlairë Lemenya — Éternellement Menaçant	ralf-fix
+15O203	Úlairë Nelya — Fell Rider	Úlairë Nelya — Cavalier Funeste	ralf-fix
+15C2060	Forth the Three Hunters!	En Avant les Trois Chasseurs !	ralf-fix
+15C3060	Forth the Three Hunters!	En Avant les Trois Chasseurs !	ralf-fix
+16R1	Barrow-wight Stalker	Être des Galgals Traqueur	ralf-fix
+16R2	Candle Corpses	Chandelles des Morts	ralf-fix
+16R3	Covetous Wisp	Feu Follet Cupide	ralf-fix
+16R4	Dead Faces	Visages Morts	ralf-fix
+16R5	Spirit of Dread	Esprit d'Effroi	ralf-fix
+16R6	Undead of Angmar	Morts-vivants d'Angmar	ralf-fix
+17U1	Armor of Khazâd	Armure de Khazâd	ralf-fix
+17R2	Balin Avenged	Balin Vengé	ralf-fix
+17U3	Dwarven Stratagem	Stratagème Nain	ralf-fix
+17R4	Ring of Artifice	Anneau d'Artifice	ralf-fix
+17U5	Axe-work	Axe Work	ralf-fix
+17R6	Thorin III — Stonehelm	Thorin III	ralf-fix
+17S7	Elven Guardian	Gardien Elfe	ralf-fix
+17U8	Hearth and Hall	Âtre et Hall	ralf-fix
+17U9	Lothlórien Guides	Guides de Lothlórien	ralf-fix
+17S11	Orophin — Silvan Elf	Orophin — Elfe Sylvain	ralf-fix
+17S12	Rúmil — Silvan Elf	Rúmil — Elfe Sylvain	ralf-fix
+17R13	The World Ahead	Le Monde qui nous Attend	ralf-fix
+17U14	Weapons of Lothlórien	Armes de Lothlórien	ralf-fix
+17U15	A New Light	Une Nouvelle Lumière	ralf-fix
+17U16	Barliman Butterbur — Red-faced Landlord	Prosper Poiredebeurré — Aubergiste Rougeaud	ralf-fix
+17R17	Gandalf — Returned	Gandalf — De Retour	ralf-fix
+17R18	Glamdring — Orc Beater	Glamdring — Brise-Orque	ralf-fix
+17U19	Guidance of the Istari	Conseil des Istari	ralf-fix
+17R20	Gwaihir — The Windlord	Gwaihir — Le Seigneur des Vents	ralf-fix
+17U21	Long-stemmed Pipe	Pipe à Long Tuyau	ralf-fix
+17U22	Meneldor — Misty Mountain Eagle	Meneldor — Aigle des Monts Brumeux	ralf-fix
+17R23	Scintillating Bird	Oiseau Scintillant	ralf-fix
+17R24	Shadowfax — Greatest of the Mearas	Gripoil — Le Plus Grand des Mearas	ralf-fix
+17U25	The Sap is in the Bough	La Sève est dans la Branche	ralf-fix
+17U26	Woodland Onod	Onod des Bois	ralf-fix
+17R27	Andúril — Sword That Was Broken	Andúril — Épée qui fut Brisée	ralf-fix
+17R28	Faramir — Bearer of Quality	Faramir — Porteur de Valeur	ralf-fix
+17R29	Faramir's Bow — Ithilien Longbow	L'Arc de Faramir — Arc Long d'Ithilien	ralf-fix
+17S30	Madril — Loyal Lieutenant	Madril — Lieutenant Loyal	ralf-fix
+17R31	Narsil — Forged by Telchar	Narsil — Forgé par Telchar	ralf-fix
+17U32	Nimble Attack	Attaque Agile	ralf-fix
+17S33	Ranger of the White Tree	Rôdeur de l'Arbre Blanc	ralf-fix
+17U34	Spirit of the White Tree	Esprit de l'Arbre Blanc	ralf-fix
+17S35	Soldier's Cache	Cachette de Soldat	ralf-fix
+17R36	Throne of Minas Tirith	Trône de Minas Tirith	ralf-fix
+17R37	Saruman — Instigator of Insurrection	Saroumane — Instigateur d'Insurrection	ralf-fix
+17R38	Saruman — Servant of Sauron	Saroumane — Serviteur de Sauron	ralf-fix
+17R39	Throne of Isengard	Trône d'Isengard	ralf-fix
+17U40	Beast of War	Bête de Guerre	ralf-fix
+17R41	Ceremonial Armor	Armure Cérémonielle	ralf-fix
+17U42	Easterling Dispatcher	Estafette Orientale	ralf-fix
+17R43	Easterling Sneak	Traqueur Oriental	ralf-fix
+17R44	Gríma's Dagger	Dague de Grima	ralf-fix
+17R45	In the Wild Men's Wake	Dans le Sillage des Hommes Sauvages	ralf-fix
+17C46	Pandemonium	Pandémonium	ralf-fix
+17C47	Primitive Brand	Marque Primitive	ralf-fix
+17S48	Saruman — Coldly Still	Saroumane — Froidement Immobile	ralf-fix
+17R49	Stampeding Chief	Chef Déchaîné	ralf-fix
+17C50	Stampeding Hillsman	Homme des Collines Déchaîné	ralf-fix
+17C51	Stampeding Madman	Fou Déchaîné	ralf-fix
+17R52	Stampeding Ransacker	Saccageur Déchaîné	ralf-fix
+17C53	Stampeding Savage	Sauvage Déchaîné	ralf-fix
+17C54	Stampeding Shepherd	Berger Déchaîné	ralf-fix
+17C55	Sunland Guard	Garde des Terres du Soleil	ralf-fix
+17R56	Sunland Scout	Éclaireur des Terres du Soleil	ralf-fix
+17C57	Sunland Skirmisher	Batailleur des Terres du Soleil	ralf-fix
+17R58	Sunland Sneak	Furet des Terres du Soleil	ralf-fix
+17C59	Sunland Trooper	Fantassin des Terres du Soleil	ralf-fix
+17C60	Sunland Warrior	Guerrier des Terres du Soleil	ralf-fix
+17R61	Sunland Weaponmaster	Maître d'Armes des Terres du Soleil	ralf-fix
+17C62	Vengeful Savage	Sauvage Vengeur	ralf-fix
+17C63	Vengeful Wild Man	Homme Sauvage Vengeur	ralf-fix
+17C64	Vengeful Pillager	Pilleur Vengeur	ralf-fix
+17R65	Vengeful Primitive	Primitif Vengeur	ralf-fix
+17C66	Wildman's Oath	Serment de l'Homme Sauvage	ralf-fix
+17R67	A Defiled Charge	Une Charge Souillée	ralf-fix
+17C68	Chaotic Clash	Affrontement Chaotique	ralf-fix
+17C69	Cry and Panic	Cris et Panique	ralf-fix
+17C70	Feral Ride	Chevauchée Farouche	ralf-fix
+17R71	Grishnákh — Treacherous Captain	Grishnakh — Capitaine Perfide	ralf-fix
+17C72	Orkish Assassin	Assassin Orque	ralf-fix
+17R73	Orkish Berserker	Fou Furieux Orque	ralf-fix
+17R74	Orkish Cavalry	Cavalerie Orque	ralf-fix
+17C75	Orkish Dreg	Rebut Orque	ralf-fix
+17R76	Orkish Fiend	Démon Orque	ralf-fix
+17C77	Orkish Flanker	Flanqueur Orque	ralf-fix
+17C78	Orkish Footman	Fantassin Orque	ralf-fix
+17R79	Orkish Invader	Envahisseur Orque	ralf-fix
+17C80	Orkish Lackey	Laquais Orque	ralf-fix
+17C81	Orkish Marauder	Maraudeur Orque	ralf-fix
+17R82	Orkish Rider	Cavalier Orque	ralf-fix
+17C83	Orkish Runner	Coureur Orque	ralf-fix
+17R84	Orkish Scout	Éclaireur Orque	ralf-fix
+17C85	Orkish Traveler	Voyageur Orque	ralf-fix
+17R86	Orkish Veteran	Vétéran Orque	ralf-fix
+17R87	Orkish Warg-master	Maître des Ouargues Orque	ralf-fix
+17U88	Orkish Warrior	Guerrier Orque	ralf-fix
+17R89	Relentless Warg	Ouargue Implacable	ralf-fix
+17U90	Rider's Gear	Équipement de Cavalier	ralf-fix
+17U91	Threatening Warg	Ouargue Menaceur	ralf-fix
+17C92	Vicious Warg	Ouargue Féroce	ralf-fix
+17R93	Aragorn — Defender of Rohan	Aragorn — Défenseur du Rohan	ralf-fix
+17U94	Dispatched With Haste	Envoyé en Hâte	ralf-fix
+17R95	Éomer — Northman	Éomer — Homme du Nord	ralf-fix
+17R96	Éowyn — Northwoman	Éowyn	ralf-fix
+17U97	For Death and Glory	Pour la Mort et la Gloire	ralf-fix
+17R98	Throne of the Golden Hall	Trône du Hall Doré	ralf-fix
+17R99	Háma — Northman	Hama — Homme du Nord	ralf-fix
+17U100	Into the Caves	Dans les Cavernes	ralf-fix
+17U101	Soldier of Rohan	Soldat du Rohan	ralf-fix
+17R102	Théoden — Northman, King of Rohan	Théoden — Homme du Nord, Roi du Rohan	ralf-fix
+17U103	Where Now The Horse	Où est à Présent le Cheval	ralf-fix
+17U104	Warrior of Rohan	Guerrier de Rohan	ralf-fix
+17R105	Throne of the Dark Lord	Trône du Seigneur Ténébreux	ralf-fix
+17U106	Halfling Leaf	Feuille de Semi-Homme	ralf-fix
+17U107	Merry — In the Bloom of Health	Merry — En Pleine Santé	ralf-fix
+17U108	Hornblower Leaf	Feuille Cornedeviole	ralf-fix
+17U109	Pippin — In the Bloom of Health	Pippin — En Pleine Santé	ralf-fix
+17U110	Southfarthing Leaf	Feuille du Quartier Sud	ralf-fix
+17U111	Southlinch Leaf	Feuille du Coteau du Sud	ralf-fix
+17U112	Blade of the White Hand	Lame de la Main Blanche	ralf-fix
+17C113	Deathly Roar	Rugissement Mortel	ralf-fix
+17R114	Land Had Changed	La Terre Avait Changé	ralf-fix
+17R115	Saruman — Curunír	Saroumane	ralf-fix
+17R116	Saruman — Master of the White Hand	Saroumane — Maître de la Main Blanche	ralf-fix
+17U117	Spear of the White Hand	Lance de la Main Blanche	ralf-fix
+17C118	Vile Pit	Fosse Infâme	ralf-fix
+17C119	White Hand Aggressor	Agresseur de la Main Blanche	ralf-fix
+17C120	White Hand Attacker	Attaquant de la Main Blanche	ralf-fix
+17R121	White Hand Berserker	Fou Furieux de la Main Blanche	ralf-fix
+17C122	White Hand Butcher	Boucher de la Main Blanche	ralf-fix
+17R123	White Hand Captain	Capitaine de la Main Blanche	ralf-fix
+17R124	White Hand Destroyer	Destructeur de la Main Blanche	ralf-fix
+17C125	White Hand Enforcer	Sbire de la Main Blanche	ralf-fix
+17C126	White Hand Guard	Garde de la Main Blanche	ralf-fix
+17C127	White Hand Intruder	Intrus de la Main Blanche	ralf-fix
+17C128	White Hand Invader	Envahisseur de la Main Blanche	ralf-fix
+17R129	White Hand Legion	Légion de la Main Blanche	ralf-fix
+17C130	White Hand Scout	Éclaireur de la Main Blanche	ralf-fix
+17C131	White Hand Slayer	Pourfendeur de la Main Blanche	ralf-fix
+17R132	White Hand Taskmaster	Surveillant de la Main Blanche	ralf-fix
+17C133	White Hand Trooper	Fantassin de la Main Blanche	ralf-fix
+17C134	White Hand Vanquisher	Vainqueur de la Main Blanche	ralf-fix
+17R135	White Hand Veteran	Vétéran de la Main Blanche	ralf-fix
+17C136	White Hand Warrior	Guerrier de la Main Blanche	ralf-fix
+17R137	You Do Not Know Fear	Vous ne Connaissez pas la Peur	ralf-fix
+17U138	You Do Not Know Pain	Vous ne Connaissez pas la Douleur	ralf-fix
+17R139	Úlairë Cantëa — Duplicitous Assassin	Úlairë Cantëa — Assassin Fourbe	ralf-fix
+17R140	Úlairë Enquëa — Duplicitous Lieutenant	Úlairë Enquëa — Lieutenant Fourbe	ralf-fix
+17R141	Úlairë Otsëa — Duplicitous Specter	Úlairë Ostëa — Spectre Fourbe	ralf-fix
+17R142	Ring of Savagery	Anneau de Sauvagerie	ralf-fix
+17R143	Ring of Terror	Anneau de Terreur	ralf-fix
+17R144	The Witch-king — Conqueror of Arthedain	Le Roi-Sorcier — Conquérant de l'Arthedain	ralf-fix
+17U146	Falls of Rauros	Chutes du Rauros	ralf-fix
+18U2	Run Until Found	Courir jusqu'à les Trouver	ralf-fix
+18C3	Thorin's Harp	Harpe de Thorin	ralf-fix
+18R4	Arwen's Bow	Arc d'Arwen	ralf-fix
+18R5	Arwen's Dagger	Dague d'Arwen	ralf-fix
+18R6	Back to the Light	Retour à la Lumière	ralf-fix
+18R7	Celebring — Elven-smith	Celebring — Forgeron Elfe	ralf-fix
+18U8	Elven Armaments	Armement Elfique	ralf-fix
+18C9	Elven Defender	Défenseur Elfe	ralf-fix
+18U10	Elven Supplies	Provisions Elfiques	ralf-fix
+18R11	Galadriel's Silver Ewer	Aiguière d'Argent de Galadriel	ralf-fix
+18R12	Glorfindel — Eldarin Lord	Gil-galad — High King of the Noldor	ralf-fix
+18R13	Haldir — Warrior Messenger	Glorfindel — Eldarin Lord	ralf-fix
+18R14	Lembas Bread	Haldir — Warrior Messenger	ralf-fix
+18C16	Woodhall Elf — Exile	Miruvóre — Exile	ralf-fix
+18R17	Gil-galad — High King of the Noldor	Gil-galad — Haut Roi des Noldor	ralf-fix
+18R18	Beorning Axe	Hache Beornide	ralf-fix
+18C19	Drawn to Full Height	Dressé de Toute sa Hauteur	ralf-fix
+18C20	Ents Marching	Ents en Marche	ralf-fix
+18U21	Last Stand	Dernier Rempart	ralf-fix
+18C22	Librarian — Keeper of Ancient Texts	Bibliothécaire — Gardien des Textes Anciens	ralf-fix
+18U23	One-Upsmanship	Surenchère	ralf-fix
+18R24	Our Time	Notre Heure	ralf-fix
+18R26	Radagast's Herb Bag	Sac d'Herbes de Radagast	ralf-fix
+18U27	Ship of Smoke	Navire de Fumée	ralf-fix
+18R28	Countless Cords	Cordes Innombrables	ralf-fix
+18R29	Deceit	Tromperie	ralf-fix
+18U30	Enemy in Your Midst	Ennemi parmi Vous	ralf-fix
+18R31	It Draws Him	Cela l'Attire	ralf-fix
+18R32	Not Easily Avoided	Pas Facile à Éviter	ralf-fix
+18U33	Set Up	Piégé	ralf-fix
+18R34	Shelob — Menace	Arachne — Menace	ralf-fix
+18R35	Sting of Shelob	Dard d'Araigne	ralf-fix
+18C36	Time for Food	L'Heure de Manger	ralf-fix
+18U37	Trusted Promise	Promesse Fiable	ralf-fix
+18R38	Aragorn — Heir to the Throne of Gondor	Aragorn — Héritier du Trône de Gondor	ralf-fix
+18C39	Armor of the White City	Armure de la Cité Blanche	ralf-fix
+18R40	Boromir — Proud and Noble Man	Boromir — Homme Fier et Noble	ralf-fix
+18R41	Crown of Gondor	Couronne du Gondor	ralf-fix
+18R42	Denethor — On the Edge of Madness	Denethor — Au Bord de la Folie	ralf-fix
+18R43	Denethor's Sword	Épée de Denethor	ralf-fix
+18C44	Defenses Long Held	Défenses Longtemps Tenues	ralf-fix
+18U45	Dúnadan's Bow	Arc de Dúnadan	ralf-fix
+18U46	Disarmed	Désarmé	ralf-fix
+18R47	Elendil's Army	Armée d'Elendil	ralf-fix
+18R48	Faramir — Captain of Ithilien	Faramir — Capitaine d'Ithilien	ralf-fix
+18C49	Faramir's Company	Compagnie de Faramir	ralf-fix
+18R50	The Faithful Stone	La Pierre Fidèle	ralf-fix
+18C51	For Gondor!	Pour le Gondor !	ralf-fix
+18R52	Gondorian Servant — Denethor's Handman	Serviteur Gondorien — Aide de Denethor	ralf-fix
+18R53	Horn of Boromir — The Great Horn	Cor de Boromir — Le Grand Cor	ralf-fix
+18R54	Isildur — Sword-bearer	Isildur — Porteur d'Épée	ralf-fix
+18R55	Ranger of the North	Rôdeur du Nord	ralf-fix
+18C56	Ranger of the South	Rôdeur du Sud	ralf-fix
+18C57	Shield of the White Tree	Bouclier de l'Arbre Blanc	ralf-fix
+18U58	Soldier's Cache	Cachette de Soldat	ralf-fix
+18R59	Watcher at Sarn Ford — Ranger of the North	Guetteur du Gué de Sarn — Rôdeur du Nord	ralf-fix
+18U60	Corsair Boarding Axe	Hache d'Abordage Pirate	ralf-fix
+18U61	Corsair Bow	Arc Pirate	ralf-fix
+18U62	Corsair Grappling Hook	Grappin Pirate	ralf-fix
+18U63	Corsair Halberd	Hallebarde Pirate	ralf-fix
+18U64	Corsair Scimitar	Cimeterre Pirate	ralf-fix
+18C65	Declined Business	Affaires Déclinées	ralf-fix
+18R66	Fleet of Corsair Ships	Flotte de Navires Pirates	ralf-fix
+18R67	Gríma — Witless Worm	Grima — Ver Sans Cervelle	ralf-fix
+18C68	Harry Goatleaf	Harry Chèvrefeuille	ralf-fix
+18R69	Henchman's Dagger	Dague de Sbire	ralf-fix
+18C70	Ill News is an Ill Guest	Ill News is an Ill guest	ralf-fix
+18R71	Mûmakil Commander — Bold and Grim	Commandant des Mûmakil — Audacieux et Sévère	ralf-fix
+18C72	Ruffian	Voyou	ralf-fix
+18R73	Grond — Forged With Black Steel	Broyeur — Forgé d'Acier Noir	ralf-fix
+18C74	Rough Man of the South	Squint-eyed Southerner	ralf-fix
+18R75	Gruesome Meal	Repas Horrible	ralf-fix
+18C76	Squint-eyed Southerner	Méridional aux Yeux Plissés	ralf-fix
+18C77	Orkish Ax	Whisper in the Dark	ralf-fix
+18U78	Ted Sandyman — Chief's Men's Ally	Ted Rouquin — Allié des Hommes du Chef	ralf-fix
+18C79	Orkish Aggressor	Agresseur Orque	ralf-fix
+18R80	Treachery	Gothmog — Morgul Leader	ralf-fix
+18U81	Orkish Archer Troop	Troupe d'Archers Orques	ralf-fix
+18C82	Whisper in the Dark	Murmure dans le Noir	ralf-fix
+18U83	Destroyers and Usurpers	Destructeurs et Usurpateurs	ralf-fix
+18U84	Frenzy of Arrows	Frénésie de Flèches	ralf-fix
+18R85	Gothmog — Morgul Leader	Gothmog — Meneur de Morgul	ralf-fix
+18R86	Gothmog's Warg — Leader's Mount	Le Ouargue de Gothmog — Monture du Meneur	ralf-fix
+18C87	Orkish Breeder	Éleveur Orque	ralf-fix
+18C88	Orkish Defender	Défenseur Orque	ralf-fix
+18C89	Orkish Headsman	Bourreau Orque	ralf-fix
+18C90	Orkish Skirmisher	Batailleur Orque	ralf-fix
+18C91	Orkish Sneak	Furet Orque	ralf-fix
+18U92	War Preparations	Préparatifs de Guerre	ralf-fix
+18U93	Wary Orc	Orque Méfiant	ralf-fix
+18C94	Cast from the Hall	Chassé du Hall	ralf-fix
+18R95	Éomer's Bow	Arc d'Éomer	ralf-fix
+18R96	Erkenbrand's Horn	Cor d'Erkenbrand	ralf-fix
+18R97	Erkenbrand's Shield	Bouclier d'Erkenbrand	ralf-fix
+18R98	Fall Back to Helm's Deep	Repli au Gouffre de Helm	ralf-fix
+18R99	Gamling — Dutiful Marshal	Gamelin — Maréchal Dévoué	ralf-fix
+18R100	Gamling's Horn	Cor de Gamelin	ralf-fix
+18C101	Precise Attack	Attaque Précise	ralf-fix
+18R102	Rohirrim Diadem	Diadème Rohirrim	ralf-fix
+18C103	Rohirrim Recruit	Recrue Rohirrim	ralf-fix
+18U104	Surrendered Weapons	Armes Remises	ralf-fix
+18C106	A Dragon's Tale	Un Récit de Dragon	ralf-fix
+18U108	Golden Perch Ale	Bière de la Perche Dorée	ralf-fix
+18C109	Make a Run For It	Make a Run for It	ralf-fix
+18U110	Prized Lagan	Lagan Précieux	ralf-fix
+18U111	Robin Smallburrow — Shirriff Cock-Robin	Robin Petitterrier — Shiriff	ralf-fix
+18R112	Scouring of the Shire	Nettoyage de la Comté	ralf-fix
+18R113	Sting — Elven Long Knife	Dard — Longue Dague Elfique	ralf-fix
+18R114	Cleaved	Fendu	ralf-fix
+18R115	Final Triumph	Triomphe Final	ralf-fix
+18C116	Fury of the Evil Army	Fureur de l'Armée du Mal	ralf-fix
+18C117	Ghastly Wound	Blessure Atroce	ralf-fix
+18R118	Lurtz — Halfling Hunter	Lurtz — Chasseur de Semi-Hommes	ralf-fix
+18R119	Lurtz's Bow — Black-fletch Bow	Arc de Lurtz — Arc à Empenne Noire	ralf-fix
+18U120	New Forges Built	Nouvelles Forges Érigées	ralf-fix
+18U121	Pikes Upon Pikes	Piques sur Piques	ralf-fix
+18R122	Shagrat — Tower Captain	Shagrat — Capitaine de la Tour	ralf-fix
+18U123	Tracking the Prize	Pister le Butin	ralf-fix
+18C124	White Hand Attacker	Attaquant de la Main Blanche	ralf-fix
+18C125	White Hand Exorciser	Exorciste de la Main Blanche	ralf-fix
+18R126	White Hand Marchers	Marcheurs de la Main Blanche	ralf-fix
+18R127	White Hand Marshal	Maréchal de la Main Blanche	ralf-fix
+18C128	White Hand Mystic	Mystique de la Main Blanche	ralf-fix
+18C129	White Hand Sieger	Assiégeant de la Main Blanche	ralf-fix
+18U130	White Hand Traveler	Voyageur de la Main Blanche	ralf-fix
+18C131	White Hand Uruk	Ourouk de la Main Blanche	ralf-fix
+18U132	All Life Flees	Toute Vie Disparait	ralf-fix
+18R133	Pull of the Ring	Attraction de l'Anneau	ralf-fix
+18U134	Doorway to Doom	Seuil du Destin	ralf-fix
+18U135	Foot of Mount Doom	Pieds de la Montagne du Destin	ralf-fix
+18U137	Morannon Plains	Plaines du Morannon	ralf-fix
+18U138	Sirannon Ruins	Ruines du Sirannon	ralf-fix
+18U139	Steward's Tomb	Tombe de l'Intendant	ralf-fix
+18U140	Streets of Bree	Rues de Bree	ralf-fix
+19P1	The One Ring — The Great Ring	L'Anneau Unique — Le Grand Anneau	ralf-fix
+19P2	Gimli — Opinionated Guide	Gimli — Guide Opinâtre	ralf-fix
+19P3	Still Twitching	Encore en Train de Trembler	ralf-fix
+19P4	That’s Two!	Ça Fait Deux !	ralf-fix
+19P5	Army Long Trained	Armée Longuement Entraînée	ralf-fix
+19P6	Arwen — Royal Maiden	Arwen — Demoiselle Royale	ralf-fix
+19P7	Legolas — Skeptical Guide	Legolas — Guide Sceptique	ralf-fix
+19P8	Gandalf — Wise Guide	Gandalf — Guide Sage	ralf-fix
+19P9	Stern Words	Paroles Sévères	ralf-fix
+19P10	Gollum — Threatening Guide	Gollum — Guide Menaceur	ralf-fix
+19P11	Sméagol — Pitiable Guide	Sméagol — Guide Pitoyable	ralf-fix
+19P12	Aragorn — Well-traveled Guide	Aragorn — Guide Expérimenté	ralf-fix
+19P13	Boromir — Destined Guide	Boromir — Guide Destiné	ralf-fix
+19P14	Not Bound to His Fate	Non Lié à son Destin	ralf-fix
+19P15	Strength in My Blood	Force dans mon Sang	ralf-fix
+19P16	Gríma — Servant of Another Master	Grima — Serviteur d'un Autre Maître	ralf-fix
+19P17	Urgency	Urgence	ralf-fix
+19P18	The Balrog — Demon of Might	Le Balrog — Démon de Puissance	ralf-fix
+19P19	Reaching Tentacle	Tentacule Tendue	ralf-fix
+19P20	Strong Tentacle	Tentacule Puissante	ralf-fix
+19P21	Watcher in the Water — Many-tentacled Creature	Le Guetteur de l'Eau — Créature aux Multiples Tentacules	ralf-fix
+19P22	Pit Troll	Troll de la Fosse	ralf-fix
+19P23	Troll of the Deep — Cave Troll	Troll des Profondeurs — Troll des Cavernes	ralf-fix
+19P24	Brought Down from Inside	Abattu de l'Intérieur	ralf-fix
+19P25	Éomer — Éored Captain	Éomer — Capitaine d'Éored	ralf-fix
+19P26	Éowyn — Lady of the Mark	Éowyn — Dame de la Marche	ralf-fix
+19P27	Sauron’s Might	Puissance de Sauron	ralf-fix
+19P28	Frodo — Little Master	Frodon — Petit Maître	ralf-fix
+19P29	Merry — Resolute Friend	Merry — Ami Résolu	ralf-fix
+19P30	Pippin — Steadfast Friend	Pippin — Ami Inébranlable	ralf-fix
+19P31	Rabbit Stew	Ragoût de Lapin	ralf-fix
+19P32	Sam — Loyal Friend	Sam — Ami Loyal	ralf-fix
+19P33	Lurtz — Resilient Captain	Lurtz — Capitaine Résilient	ralf-fix
+19P34	In Twilight	Dans le Crépuscule	ralf-fix
+19P35	Úlairë Attëa — Dark Predator	Úlairë Attëa — Prédateur Sombre	ralf-fix
+19P36	Úlairë Enquëa — Dark Threat	Úlairë Enquëa — Menace Sombre	ralf-fix
+19P37	Úlairë Lemenya — Dark Enemy	Úlairë Lemenya — Ennemi Sombre	ralf-fix
+19P38	Úlairë Nertëa — Dark Horseman	Úlairë Nertëa — Cavalier Sombre	ralf-fix
+19P39	Úlairë Toldëa — Dark Shadow	Úlairë Toldëa — Ombre Sombre	ralf-fix
+19P40	The Witch-king — Dark Lord	Le Roi-Sorcier — Seigneur Ténébreux	ralf-fix

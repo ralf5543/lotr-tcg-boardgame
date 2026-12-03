@@ -176,8 +176,6 @@ export type ChromeMessages = {
         };
     };
     bidding: {
-        bidRecorded: (pointsLabel: string) => string;
-        waitingSuffix: (name: string) => string;
         placeBid: (pointsLabel: string) => string;
     };
     pointsFardeau: (n: number) => string;
@@ -447,8 +445,6 @@ const fr: ChromeMessages = {
         },
     },
     bidding: {
-        bidRecorded: (points) => `Mise enregistrée : ${points}`,
-        waitingSuffix: (name) => `. En attente de ${name}…`,
         placeBid: (points) => `Miser ${points}`,
     },
     pointsFardeau: (n) =>
@@ -717,8 +713,6 @@ const en: ChromeMessages = {
         },
     },
     bidding: {
-        bidRecorded: (points) => `Bid recorded: ${points}`,
-        waitingSuffix: (name) => `. Waiting for ${name}…`,
         placeBid: (points) => `Bid ${points}`,
     },
     pointsFardeau: (n) => (n === 1 ? `${n} burden` : `${n} burdens`),
@@ -987,8 +981,6 @@ const de: ChromeMessages = {
         },
     },
     bidding: {
-        bidRecorded: (points) => `Gebot gespeichert: ${points}`,
-        waitingSuffix: (name) => `. Warte auf ${name}…`,
         placeBid: (points) => `Bieten ${points}`,
     },
     pointsFardeau: (n) =>
@@ -1261,8 +1253,6 @@ const it: ChromeMessages = {
         },
     },
     bidding: {
-        bidRecorded: (points) => `Punta registrata: ${points}`,
-        waitingSuffix: (name) => `. In attesa di ${name}…`,
         placeBid: (points) => `Punta ${points}`,
     },
     pointsFardeau: (n) =>
@@ -1536,8 +1526,6 @@ const es: ChromeMessages = {
         },
     },
     bidding: {
-        bidRecorded: (points) => `Puja registrada: ${points}`,
-        waitingSuffix: (name) => `. Esperando a ${name}…`,
         placeBid: (points) => `Pujar ${points}`,
     },
     pointsFardeau: (n) => (n === 1 ? `${n} carga` : `${n} cargas`),

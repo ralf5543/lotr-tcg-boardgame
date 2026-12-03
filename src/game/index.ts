@@ -353,6 +353,12 @@ export const LotrGame = {
                     const bid1 = G.setupState.bids['1'];
                     const name = playerDisplayName(G, pId);
 
+                    // Tout de suite : « Vous avez misé X » (le named ne révèle pas le montant).
+                    appendActorJournalNotice(G, pId, 'BID_PLACED', {
+                        player: name,
+                        bid: formatPointsFardeau(validBid),
+                    });
+
                     if (
                         bid0 !== null &&
                         bid0 !== undefined &&
@@ -376,17 +382,14 @@ export const LotrGame = {
                         G.setupState.step = 'CHOOSING_FIRST';
                         const winnerId = G.setupState.auctionWinnerId || '0';
                         const winnerName = playerDisplayName(G, winnerId);
-                        // Confidentialité : les mises ne sont révélées
-                        // dans le journal qu’une fois les deux posées.
                         const name0 = playerDisplayName(G, '0');
                         const name1 = playerDisplayName(G, '1');
-                        appendActorJournalNotice(G, '0', 'BID_PLACED', {
-                            player: name0,
-                            bid: formatPointsFardeau(bid0),
-                        });
-                        appendActorJournalNotice(G, '1', 'BID_PLACED', {
-                            player: name1,
-                            bid: formatPointsFardeau(bid1),
+                        // Montants adverses : seulement quand les deux ont misé.
+                        appendJournalNotice(G, 'BID_REVEALED', {
+                            name0,
+                            bid0: formatPointsFardeau(bid0),
+                            name1,
+                            bid1: formatPointsFardeau(bid1),
                         });
                         appendActorJournalNotice(G, winnerId, 'BID_WON', {
                             player: winnerName,
@@ -399,11 +402,9 @@ export const LotrGame = {
                             winner: winnerName,
                         });
                     } else {
-                        // Pas de montant dans le message partagé (secret jusqu’à révélation).
-                        setStatus(G, 'BID_WAITING', {
-                            name,
-                            other: playerDisplayName(G, otherPlayerId(pId)),
-                        });
+                        // Consigne d’attente = bandeau local (pas de récit partagé).
+                        G.statusNotice = null;
+                        G.statusMessage = '';
                     }
                 },
 

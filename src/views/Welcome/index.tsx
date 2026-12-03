@@ -614,7 +614,22 @@ export const Welcome: React.FC = () => {
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>
-                            {/* Preset playtest : aucun (deck Shadows terminé). */}
+                            <DevS.Section>
+                                <DevS.Label>Preset playtest</DevS.Label>
+                                <DevS.ButtonGroup>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            void launchDevPresetMatch(
+                                                'FR_TITLES_CHECK'
+                                            );
+                                        }}
+                                    >
+                                        Titres FR (longs)
+                                    </DevS.ActionButton>
+                                </DevS.ButtonGroup>
+                            </DevS.Section>
                             {error && panel === 'menu' ? (
                                 <S.ErrorText>{error}</S.ErrorText>
                             ) : null}
