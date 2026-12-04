@@ -26,7 +26,10 @@ import {
     getSelectedDeckIds,
     listDecks,
 } from '../../decks/deckStorage';
-import { validateDeck } from '../../decks/validateDeck';
+import {
+    pickPlayableDeckId,
+    validateDeck,
+} from '../../decks/validateDeck';
 import type { DeckConfig } from '../../decks/types';
 import {
     joinMatchSeat,
@@ -145,19 +148,15 @@ export const Welcome: React.FC = () => {
                 if (cancelled) return;
                 setDecks(list);
                 const seats = getSelectedDeckIds();
-                const active =
-                    (seats['0'] && list.some((d) => d.id === seats['0'])
-                        ? seats['0']
-                        : list[0]?.id) || '';
+                const active = pickPlayableDeckId(seats['0'], list);
                 setActiveDeckId(active);
                 if (active) assignDeckToPlayer('0', active);
+                const others = list.filter((d) => d.id !== active);
                 const botPreferred =
-                    (seats['1'] && list.some((d) => d.id === seats['1'])
-                        ? seats['1']
-                        : list.find((d) => d.id !== active)?.id) ||
-                    list[0]?.id ||
-                    '';
+                    pickPlayableDeckId(seats['1'], others) ||
+                    pickPlayableDeckId(undefined, others);
                 setBotDeckId(botPreferred);
+                if (botPreferred) assignDeckToPlayer('1', botPreferred);
             })
             .catch(() => {
                 if (cancelled) return;
@@ -877,7 +876,9 @@ export const Welcome: React.FC = () => {
                             {welcome.botOpponentLabel}
                         </S.ModalTitle>
                         <S.ModalList>
-                            {decks.map((deck) => (
+                            {decks
+                                .filter((deck) => validateDeck(deck).ok)
+                                .map((deck) => (
                                 <li key={deck.id}>
                                     <S.ModalListItem
                                         type="button"

@@ -18,8 +18,11 @@ import {
     type DeckSource,
 } from '../../decks/deckStorage';
 import { MAX_COPIES_PER_TITLE } from '../../decks/formatRules';
-import { validateDeck } from '../../decks/validateDeck';
-import { startingCompanionTwilightCost } from '../../decks/validateDeck';
+import {
+    computeStartingFellowshipTwilight,
+    pickPlayableDeckId,
+    validateDeck,
+} from '../../decks/validateDeck';
 import {
     type AddTarget,
     type CatalogFilter,
@@ -373,7 +376,12 @@ export const DeckBuilder: React.FC = () => {
     };
 
     const goHome = () => {
-        if (selectedId) assignDeckToPlayer('0', selectedId);
+        // Deck invalide → jamais actif : voisin après / avant (brouillon live).
+        const forPick = [...accountDecks, ...localDecks].map((d) =>
+            d.id === selectedId && draft ? draft : d
+        );
+        const activeId = pickPlayableDeckId(selectedId, forPick);
+        if (activeId) assignDeckToPlayer('0', activeId);
         const url = new URL(window.location.href);
         url.search = '';
         window.location.href = url.toString();
@@ -487,17 +495,29 @@ export const DeckBuilder: React.FC = () => {
     const draftRingBearer = draft
         ? cardOrThrow(draft.ringBearerId)
         : undefined;
-    const startingCost = draft
-        ? draft.startingCompanionIds.reduce((sum, id) => {
-              const c = cardOrThrow(id);
-              return (
-                  sum +
-                  (c
-                      ? startingCompanionTwilightCost(c, draftRingBearer)
-                      : 0)
-              );
-          }, 0)
-        : 0;
+    const startingCompanions = draft
+        ? draft.startingCompanionIds
+              .map((id) => cardOrThrow(id))
+              .filter((c): c is NonNullable<typeof c> => Boolean(c))
+        : [];
+    const startingTwilight = draft
+        ? computeStartingFellowshipTwilight(
+              startingCompanions,
+              draftRingBearer
+          )
+        : { total: 0, unitCosts: [] as number[] };
+    const startingCost = startingTwilight.total;
+    const startingUnitCostById = new Map<string, number>();
+    if (draft) {
+        draft.startingCompanionIds.forEach((id, i) => {
+            if (!startingUnitCostById.has(id)) {
+                startingUnitCostById.set(
+                    id,
+                    startingTwilight.unitCosts[i] ?? 0
+                );
+            }
+        });
+    }
 
     const catalog = useMemo(
         () => catalogCards({ query, filters }),
@@ -520,7 +540,7 @@ export const DeckBuilder: React.FC = () => {
     };
 
     const openExportModal = async () => {
-        if (!draft || !validation?.ok) return;
+        if (!draft) return;
         const code = exportDeckCode(draft);
         setExportCode(code);
         setExportCopied(false);
@@ -913,10 +933,7 @@ export const DeckBuilder: React.FC = () => {
                 <S.Button
                     type="button"
                     $compact
-                    disabled={busy || !validation?.ok}
-                    title={
-                        validation?.ok ? undefined : db.exportInvalid
-                    }
+                    disabled={busy || !draft}
                     onClick={() => {
                         void openExportModal();
                     }}
@@ -1108,10 +1125,9 @@ export const DeckBuilder: React.FC = () => {
                             {[...startCounts.entries()].map(([id, n]) => {
                                 const c = cardOrThrow(id);
                                 if (!c) return null;
-                                const unitCost = startingCompanionTwilightCost(
-                                    c,
-                                    rb
-                                );
+                                const unitCost =
+                                    startingUnitCostById.get(id) ??
+                                    (Number(c.twilightCost) || 0);
                                 const printed = Number(c.twilightCost) || 0;
                                 const costHint =
                                     unitCost !== printed

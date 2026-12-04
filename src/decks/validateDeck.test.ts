@@ -3,6 +3,8 @@ import fumeurs from '../game/decks/fumeurs-gollum-threats.json';
 import gondor from '../game/decks/gondor-uruks.json';
 import type { DeckConfig } from './types';
 import {
+    computeStartingFellowshipTwilight,
+    pickPlayableDeckId,
     startingCompanionTwilightCost,
     validateDeck,
 } from './validateDeck';
@@ -47,6 +49,63 @@ describe('validateDeck', () => {
         expect(result.errors.some((e) => e.code === 'STARTING_COST')).toBe(
             true
         );
+    });
+
+    it('Éomer 11U145 : –1 seulement si un autre Homme Rohan est déjà posé (CR)', () => {
+        const eomer = getCardById('11U145')!;
+        const frodo = getCardById('11S164')!;
+        const rider = getCardById('4C286')!; // Rider of Rohan, coût 2
+        expect(eomer.twilightCost).toBe(3);
+        // Seul (ou avec Frodon) : pas de spot → 3
+        expect(startingCompanionTwilightCost(eomer, frodo)).toBe(3);
+        expect(startingCompanionTwilightCost(eomer, frodo, [frodo])).toBe(3);
+        // Après un Homme Rohan : 2
+        expect(startingCompanionTwilightCost(eomer, frodo, [frodo, rider])).toBe(
+            2
+        );
+        // Meilleur ordre : Rider (2) puis Éomer (2) = 4
+        expect(
+            computeStartingFellowshipTwilight([rider, eomer], frodo).total
+        ).toBe(4);
+        // Sans Homme Rohan (Gondor) : 3+2 = 5
+        const gondorRanger = getCardById('7C116')!;
+        expect(
+            computeStartingFellowshipTwilight([eomer, gondorRanger], frodo)
+                .total
+        ).toBe(5);
+
+        const sites = [
+            '15U187',
+            '13U193',
+            '15S189',
+            '11S237',
+            '18U135',
+            '11S240',
+            '12U194',
+            '11S256',
+            '13U187',
+        ];
+        const base = {
+            id: 'eomer-cost',
+            name: 'Éomer coût',
+            ringBearerId: '11S164',
+            oneRingId: '4R1',
+            freePeople: Array(30).fill('1C106'),
+            shadow: Array(30).fill('4C252'),
+            siteIds: sites,
+        };
+        expect(
+            validateDeck({
+                ...base,
+                startingCompanionIds: ['11U145', '4C286'],
+            } as DeckConfig).errors.filter((e) => e.code === 'STARTING_COST')
+        ).toEqual([]);
+        expect(
+            validateDeck({
+                ...base,
+                startingCompanionIds: ['11U145', '7C116'],
+            } as DeckConfig).errors.some((e) => e.code === 'STARTING_COST')
+        ).toBe(true);
     });
 
     it('Halbarad : –1 si Porteur résist. ≥ 9 (compagnie de départ)', () => {
@@ -131,5 +190,30 @@ describe('validateDeck', () => {
             expect(deck.ringBearerId).toBeTruthy();
             expect(deck.siteIds).toHaveLength(9);
         }
+    });
+
+    it('pickPlayableDeckId : garde le préféré s’il est jouable, sinon voisin', () => {
+        const okA = {
+            ...(gondor as DeckConfig),
+            id: 'ok-a',
+            name: 'A',
+        };
+        const bad = {
+            ...(gondor as DeckConfig),
+            id: 'bad',
+            name: 'Bad',
+            startingCompanionIds: ['9R+16', '8R15', '4C265'], // coût > 4
+        };
+        const okB = {
+            ...(gondor as DeckConfig),
+            id: 'ok-b',
+            name: 'B',
+        };
+        expect(validateDeck(bad).ok).toBe(false);
+        expect(pickPlayableDeckId('ok-a', [okA, bad, okB])).toBe('ok-a');
+        expect(pickPlayableDeckId('bad', [okA, bad, okB])).toBe('ok-b');
+        expect(pickPlayableDeckId('bad', [okA, bad])).toBe('ok-a');
+        expect(pickPlayableDeckId('missing', [okA, bad, okB])).toBe('ok-a');
+        expect(pickPlayableDeckId('bad', [bad])).toBe('');
     });
 });

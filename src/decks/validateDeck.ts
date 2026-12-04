@@ -1,5 +1,7 @@
 import { getCardById } from '../game/cardsData';
-import type { CardState } from '../game/types';
+import { cardMatchesTarget } from '../game/engine/validations/matchers';
+import { getEffectiveKeywords } from '../game/engine/keywords/keywordUtils';
+import type { Ability, CardState, CostSelector } from '../game/types';
 import type { DeckWhereKey } from '../i18n/ui/deckValidation';
 import {
     isOnXList,
@@ -51,8 +53,11 @@ export function isOneRing(card: CardState | undefined): boolean {
 }
 
 /**
- * Réductions WHILE évaluables hors plateau (Halbarad : Porteur résist. ≥ N).
- * Les passifs « spot » en jeu ne s’appliquent pas à la construction.
+ * Réductions WHILE évaluables hors plateau :
+ * - Halbarad : Porteur résist. ≥ N
+ * - Éomer / Théoden… : spot classe déjà en jeu (Porteur + compagnons
+ *   posés avant — CR 4.0 Starting Fellowship : un autre Homme Rohan d’abord ;
+ *   la carte en cours de pose ne se spot pas elle-même).
  */
 /** Résistance imprimée du Porteur (défaut 6, comme en jeu). */
 function ringBearerPrintedResistance(
@@ -63,17 +68,98 @@ function ringBearerPrintedResistance(
     return Number.isFinite(raw) && raw > 0 ? raw : 6;
 }
 
+/** Clés de trigger WHILE qu’on sait évaluer à la construction. */
+const DECK_BUILD_WHILE_KEYS = new Set([
+    'type',
+    'spot',
+    'ringBearerMinResistance',
+]);
+
+function isDeckBuildEvaluableWhile(
+    trigger: Extract<Ability['trigger'], { type: 'WHILE' }>
+): boolean {
+    for (const key of Object.keys(trigger)) {
+        if (DECK_BUILD_WHILE_KEYS.has(key)) continue;
+        const val = (trigger as Record<string, unknown>)[key];
+        if (val === undefined || val === null) continue;
+        if (Array.isArray(val) && val.length === 0) continue;
+        if (typeof val === 'boolean' && !val) continue;
+        // Condition hors portée (site, menaces, jetons…) → ignore ce passif.
+        return false;
+    }
+    const hasSpot = Array.isArray(trigger.spot) && trigger.spot.length > 0;
+    const minRes = trigger.ringBearerMinResistance;
+    const hasRb = typeof minRes === 'number' && minRes > 0;
+    return hasSpot || hasRb;
+}
+
+function deckBuildSpotSatisfied(
+    spot: CostSelector[],
+    source: CardState,
+    alreadyInPlay: CardState[]
+): boolean {
+    for (const req of spot) {
+        // Attachements / force relative : pas connus à la construction.
+        if (req.bearing?.length || req.minAttachments || req.lessStrengthThanBearer) {
+            return false;
+        }
+        const count = req.count || 1;
+        // Jamais la carte en cours de pose (même sans excludeSource papier).
+        let cards = alreadyInPlay.filter(
+            (c) => c !== source && cardMatchesTarget(c, req.target)
+        );
+        if (req.excludeSource) {
+            cards = cards.filter((c) => c.id !== source.id);
+        }
+        if (req.excludeKeywords?.length) {
+            const banned = new Set(
+                req.excludeKeywords.map((k) => String(k).toUpperCase())
+            );
+            cards = cards.filter((c) => {
+                const kws = getEffectiveKeywords(c);
+                return !kws.some(
+                    (kw) =>
+                        banned.has(kw.key) ||
+                        banned.has(String(kw.raw).toUpperCase())
+                );
+            });
+        }
+        if (typeof req.minVitality === 'number' && req.minVitality > 0) {
+            cards = cards.filter(
+                (c) => (Number(c.vitality) || 0) >= req.minVitality!
+            );
+        }
+        if (cards.length < count) return false;
+    }
+    return true;
+}
+
 function deckBuildTwilightCostModifier(
     card: CardState,
-    ringBearer?: CardState | null
+    ringBearer?: CardState | null,
+    alreadyInPlay: CardState[] = []
 ): number {
     let mod = 0;
     const rbRes = ringBearerPrintedResistance(ringBearer);
     for (const ability of card.abilities || []) {
         if (ability.trigger?.type !== 'WHILE') continue;
+        if (!isDeckBuildEvaluableWhile(ability.trigger)) continue;
+
         const minRes = ability.trigger.ringBearerMinResistance;
-        if (typeof minRes !== 'number' || minRes <= 0) continue;
-        if (rbRes < minRes) continue;
+        if (typeof minRes === 'number' && minRes > 0 && rbRes < minRes) {
+            continue;
+        }
+        if (
+            ability.trigger.spot?.length &&
+            !deckBuildSpotSatisfied(
+                ability.trigger.spot,
+                card,
+                alreadyInPlay
+            )
+        ) {
+            continue;
+        }
+
         for (const effect of ability.effects || []) {
             if (effect.type !== 'MODIFY_STAT') continue;
             if (effect.stat !== 'TWILIGHT_COST') continue;
@@ -85,17 +171,76 @@ function deckBuildTwilightCostModifier(
 }
 
 /**
- * Coût crépuscule pour le plafond de compagnie de départ (max 4).
- * `ringBearer` : pour les réductions liées à sa résistance (Halbarad…).
+ * Coût crépuscule d’un compagnon de départ, avec les cartes **déjà posées**
+ * (Porteur + compagnons précédents). Ordre CR : une par une.
  */
 export function startingCompanionTwilightCost(
     card: CardState,
-    ringBearer?: CardState | null
+    ringBearer?: CardState | null,
+    alreadyInPlay?: CardState[] | null
 ): number {
     const printed = Number(card.twilightCost) || 0;
     const reduce = Number(card.startingFellowshipTwilightReduce) || 0;
-    const whileMod = deckBuildTwilightCostModifier(card, ringBearer);
+    const pool =
+        alreadyInPlay ?? (ringBearer ? [ringBearer] : []);
+    const whileMod = deckBuildTwilightCostModifier(card, ringBearer, pool);
     return Math.max(0, printed - reduce + whileMod);
+}
+
+function permuteIndices(n: number): number[][] {
+    if (n <= 0) return [[]];
+    if (n === 1) return [[0]];
+    const out: number[][] = [];
+    const walk = (prefix: number[], rest: number[]) => {
+        if (rest.length === 0) {
+            out.push(prefix);
+            return;
+        }
+        for (let i = 0; i < rest.length; i++) {
+            walk(
+                [...prefix, rest[i]!],
+                [...rest.slice(0, i), ...rest.slice(i + 1)]
+            );
+        }
+    };
+    walk(
+        [],
+        Array.from({ length: n }, (_, i) => i)
+    );
+    return out;
+}
+
+/**
+ * Coût total mini de la compagnie de départ (meilleur ordre de pose).
+ * `unitCosts` aligné sur `companions` (coûts de cet ordre optimal).
+ */
+export function computeStartingFellowshipTwilight(
+    companions: CardState[],
+    ringBearer?: CardState | null
+): { total: number; unitCosts: number[] } {
+    if (companions.length === 0) {
+        return { total: 0, unitCosts: [] };
+    }
+    let bestTotal = Number.POSITIVE_INFINITY;
+    let bestCosts = companions.map(() => 0);
+
+    for (const order of permuteIndices(companions.length)) {
+        const played: CardState[] = ringBearer ? [ringBearer] : [];
+        const costs = new Array<number>(companions.length).fill(0);
+        let total = 0;
+        for (const i of order) {
+            const card = companions[i]!;
+            const cost = startingCompanionTwilightCost(card, ringBearer, played);
+            costs[i] = cost;
+            total += cost;
+            played.push(card);
+        }
+        if (total < bestTotal) {
+            bestTotal = total;
+            bestCosts = costs;
+        }
+    }
+    return { total: bestTotal, unitCosts: bestCosts };
 }
 
 function pushForbiddenCard(
@@ -164,6 +309,7 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
     // Compagnons de départ
     let startingCost = 0;
     const startingIds = config.startingCompanionIds || [];
+    const startingCards: CardState[] = [];
     for (const id of startingIds) {
         const card = resolveCard(id);
         pushForbiddenCard(errors, id, card, 'starting');
@@ -182,8 +328,12 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
         if (rb && cardTitle(card).toLowerCase() === cardTitle(rb).toLowerCase()) {
             // Même titre que le Porteur en départ : inhabituel mais possible (autre version).
         }
-        startingCost += startingCompanionTwilightCost(card, rb);
+        startingCards.push(card);
     }
+    startingCost = computeStartingFellowshipTwilight(
+        startingCards,
+        rb
+    ).total;
     if (startingCost > STARTING_FELLOWSHIP_TWILIGHT_CAP) {
         errors.push(
             issue(
@@ -398,4 +548,36 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
         errors,
         warnings,
     };
+}
+
+/**
+ * Choisit un deck **jouable** pour l’actif (siège).
+ * Si `preferredId` est valide → le garde ; sinon voisin après / avant,
+ * puis premier jouable de la liste. Chaîne vide si aucun.
+ */
+export function pickPlayableDeckId(
+    preferredId: string | undefined | null,
+    decks: DeckConfig[]
+): string {
+    if (decks.length === 0) return '';
+    const preferred =
+        preferredId && decks.find((d) => d.id === preferredId);
+    if (preferred && validateDeck(preferred).ok) {
+        return preferred.id;
+    }
+    const idx = preferredId
+        ? decks.findIndex((d) => d.id === preferredId)
+        : -1;
+    if (idx >= 0) {
+        for (let i = idx + 1; i < decks.length; i++) {
+            const d = decks[i]!;
+            if (validateDeck(d).ok) return d.id;
+        }
+        for (let i = idx - 1; i >= 0; i--) {
+            const d = decks[i]!;
+            if (validateDeck(d).ok) return d.id;
+        }
+    }
+    const any = decks.find((d) => validateDeck(d).ok);
+    return any?.id || '';
 }

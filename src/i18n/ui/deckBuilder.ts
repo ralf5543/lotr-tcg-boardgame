@@ -74,8 +74,6 @@ export type DeckBuilderMessages = {
     cancel: string;
     exportCopied: string;
     exportFailed: string;
-    /** Export refusé tant que le deck a des erreurs de validation. */
-    exportInvalid: string;
     errors: {
         loadDecks: string;
         save: string;
@@ -185,8 +183,6 @@ const fr: DeckBuilderMessages = {
     cancel: 'Annuler',
     exportCopied: 'Code copié dans le presse-papiers.',
     exportFailed: 'Impossible de copier le code.',
-    exportInvalid:
-        'Corrigez les erreurs du deck avant d’exporter le code.',
     errors: {
         loadDecks: 'Impossible de charger les decks.',
         save: 'Sauvegarde impossible (serveur allumé ?).',
@@ -295,7 +291,6 @@ const en: DeckBuilderMessages = {
     cancel: 'Cancel',
     exportCopied: 'Code copied to the clipboard.',
     exportFailed: 'Could not copy the code.',
-    exportInvalid: 'Fix the deck errors before exporting the code.',
     errors: {
         loadDecks: 'Could not load decks.',
         save: 'Save failed (is the server running?).',
@@ -404,8 +399,6 @@ const de: DeckBuilderMessages = {
     cancel: 'Abbrechen',
     exportCopied: 'Code in die Zwischenablage kopiert.',
     exportFailed: 'Code konnte nicht kopiert werden.',
-    exportInvalid:
-        'Behebe die Fehler des Decks, bevor du den Code exportierst.',
     errors: {
         loadDecks: 'Decks konnten nicht geladen werden.',
         save: 'Speichern fehlgeschlagen (Server an?).',
@@ -514,8 +507,6 @@ const it: DeckBuilderMessages = {
     cancel: 'Annulla',
     exportCopied: 'Codice copiato negli appunti.',
     exportFailed: 'Impossibile copiare il codice.',
-    exportInvalid:
-        'Correggi gli errori del mazzo prima di esportare il codice.',
     errors: {
         loadDecks: 'Impossibile caricare i mazzi.',
         save: 'Salvataggio impossibile (server acceso?).',
@@ -624,8 +615,6 @@ const es: DeckBuilderMessages = {
     cancel: 'Cancelar',
     exportCopied: 'Código copiado al portapapeles.',
     exportFailed: 'No se pudo copiar el código.',
-    exportInvalid:
-        'Corrige los errores del mazo antes de exportar el código.',
     errors: {
         loadDecks: 'No se pudieron cargar los mazos.',
         save: 'Guardado imposible (¿servidor encendido?).',

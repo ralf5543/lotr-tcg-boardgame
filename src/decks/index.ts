@@ -17,6 +17,8 @@ export {
     isLegalRingBearer,
     isOneRing,
     startingCompanionTwilightCost,
+    computeStartingFellowshipTwilight,
+    pickPlayableDeckId,
 } from './validateDeck';
 export type { DeckSource } from './deckStorage';
 export {
