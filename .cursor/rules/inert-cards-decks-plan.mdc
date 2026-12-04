@@ -76,7 +76,7 @@ Code : `LOTR1.BjExUzE2NAQxMVMyAAIGMTFTMTQ2BjExVTE0NQAL…`
 
 Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S146` Éowyn + `11U145` Éomer.
 
-Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`, `11S153`, `11S160`, `11S187`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
+Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
 
 ### Vague 1 ✅
 
@@ -95,5 +95,17 @@ Preset retiré après validation.
 | `11S183` | Feral Uruk | ✅ Battleground → +1 force et Damage +1 |
 | `11S190` | Invincible Uruk | ✅ Battleground / spot 6 compagnons → cannot take wounds (submersion OK) |
 | `11U197` | Overpowering Uruk | ✅ Escarmouche vs résist. ≤3 → +3 force |
+
+Preset retiré après validation.
+
+### Vague 3 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S153` | Rider's Spear | ✅ Monté → Damage +1 |
+| `11S160` | War Now Calls Us | ✅ Affaiblir Rohan → +3 (Damage si rés. ≥5) |
+| `11S187` | Furor | ✅ +2 (ou +3 si compagnon épuisé) |
+
+(+ `11U156` Rohirrim Mount : Defender +1 en plaine — « he or she » bloquait le parseur.)
 
 Preset retiré après validation.

@@ -287,6 +287,11 @@ export type AbilityEffect =
           expiresAtPhase: AbilityEffectExpiry;
           /** « another … » : exclure la source des cibles. */
           excludeSource?: boolean;
+          /**
+           * N’accorde le mot-clé que si la cible a résistance ≥ `min`
+           * (War Now Calls Us : damage +1 si résistance 5+).
+           */
+          ifResistance?: { min: number };
       }
     | {
           /**
@@ -332,6 +337,15 @@ export type AbilityEffect =
           limit?: number;
           /** Si tu as l’initiative, utiliser cette valeur à la place de `value`. */
           valueIfInitiative?: number;
+          /**
+           * Si tu peux spotter `count` cartes matchant `target`, utiliser `value`
+           * (Furor : +3 si compagnon épuisé).
+           */
+          valueIfSpot?: {
+              count: number;
+              target: string[][];
+              value: number;
+          };
           /**
            * Si la cible a résistance effective ≥ `min`, utiliser `value`
            * (Pledge of Loyalty : +3 si résistance 4+).

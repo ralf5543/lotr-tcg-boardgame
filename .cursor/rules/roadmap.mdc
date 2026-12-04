@@ -29,7 +29,7 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 | --- | --- |
 | **Chantier** | Cartes inertes / buggées — d’abord via decks (`LOTR1.…`), puis pool restant |
 | **Plan** | [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc) |
-| **Statut** | Actif — deck Rohan/Uruks Shadows, vague 2 validée ; vague 3 suivante |
+| **Statut** | Actif — deck Rohan/Uruks Shadows, vague 3 validée ; vague 4 suivante |
 
 ## Grands axes
 
@@ -48,7 +48,7 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Options** | **fait** | UI 5 langues en l’état (chrome, consignes, status/journal, mots-clés, deck builder). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Écran de bienvenue** | **en cours** | Design / tutoriel en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **en cours** | Deck Rohan/Uruks Shadows — vague 2 ✅ ; vague 3 suivante. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
+| **Cartes inertes** | **en cours** | Deck Rohan/Uruks Shadows — vague 3 ✅ ; vague 4 suivante. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
 | **Jeu sans compte / starters** | **plus tard** | Jouer sans inscription avec une liste de decks préfabriqués (starters de différentes éditions). Bloqué sur le listing papier des starters à retrouver. Hors Phase 3. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |

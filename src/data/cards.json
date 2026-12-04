@@ -3124,6 +3124,26 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "0P56:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "FOREST"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DEFENDER +1",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While at a forest site, Ghan-bûri-Ghan is defender +1."
+      }
+    ],
     "culture": "GANDALF",
     "race": "MAN",
     "twilightCost": 2,
@@ -56907,6 +56927,32 @@
         "MAN"
       ]
     ],
+    "abilities": [
+      {
+        "id": "4C288:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "bearing": {
+            "target": [
+              [
+                "MOUNT"
+              ]
+            ]
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "If bearer is mounted, bearer is damage +1."
+      }
+    ],
     "culture": "ROHAN",
     "twilightCost": 1,
     "strength": 2,
@@ -110605,6 +110651,32 @@
         "MAN"
       ]
     ],
+    "abilities": [
+      {
+        "id": "11S153:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "bearing": {
+            "target": [
+              [
+                "MOUNT"
+              ]
+            ]
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "If bearer is mounted, bearer is Damage +1."
+      }
+    ],
     "culture": "ROHAN",
     "twilightCost": 1,
     "strength": 2,
@@ -110781,6 +110853,24 @@
         ],
         "source": "ATTACHMENT",
         "text": "At the start of each skirmish involving bearer, each minion skirmishing bearer must exert."
+      },
+      {
+        "id": "11U156:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "PLAINS"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DEFENDER +1",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "While bearer is at a plains site, he or she is defender +1."
       }
     ],
     "culture": "ROHAN",
@@ -110960,6 +111050,58 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S160:0",
+        "phases": [],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ROHAN",
+                    "COMPANION"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": [
+              [
+                "ROHAN",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          },
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "ROHAN",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "ifResistance": {
+              "min": 5
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Exert a rohan companion to make him or her strength +3 (and damage +1 if he or she has resistance 5 or more)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -112847,6 +112989,39 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S187:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "URUK-HAI",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfSpot": {
+              "count": 1,
+              "target": [
+                [
+                  "EXHAUSTED",
+                  "COMPANION"
+                ]
+              ],
+              "value": 3
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an urukhai minion strength +2 (or +3 if you can spot an exhausted companion)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -142241,6 +142416,32 @@
         "MAN"
       ]
     ],
+    "abilities": [
+      {
+        "id": "15U140:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "bearing": {
+            "target": [
+              [
+                "MOUNT"
+              ]
+            ]
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DEFENDER +1",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "If bearer is mounted, bearer is defender +1."
+      }
+    ],
     "culture": "ROHAN",
     "twilightCost": 1,
     "strength": 1,
@@ -155724,6 +155925,42 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "18C51:0",
+        "phases": [],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "KNIGHT"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": [
+              [
+                "KNIGHT"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "Exert a knight to make him or her strength +3."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],

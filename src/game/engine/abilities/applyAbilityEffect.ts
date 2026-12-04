@@ -2118,6 +2118,17 @@ function applyOneEffect(
     target: CardState
 ): boolean {
     if (effect.type === 'ADD_TEMP_KEYWORD') {
+        if (effect.ifResistance) {
+            const fpId = G.fpPlayerId || '0';
+            const burdens = G.players[fpId]?.burdens || 0;
+            if (
+                getEffectiveResistance(target, burdens, G) <
+                effect.ifResistance.min
+            ) {
+                // Condition non remplie : pas de mot-clé, le reste de l’effet OK.
+                return true;
+            }
+        }
         if (!target.tempKeywords) target.tempKeywords = [];
         target.tempKeywords.push({
             keyword: effect.keyword,
@@ -2287,6 +2298,16 @@ function applyOneEffect(
                 : 0;
             if (handSize < effect.valueIfFewerCardsInHand.fewerThan) {
                 value = effect.valueIfFewerCardsInHand.value;
+            }
+        }
+        if (effect.valueIfSpot) {
+            const spotted = resolveCostTarget(
+                G,
+                source,
+                effect.valueIfSpot.target
+            ).filter((c) => !c.isDead);
+            if (spotted.length >= (effect.valueIfSpot.count || 1)) {
+                value = effect.valueIfSpot.value;
             }
         }
         if (effect.bearingBonus) {

@@ -499,7 +499,10 @@ export function whileConditionHolds(
     }
 
     if (trigger.bearing) {
-        const attachments = source.attachments || [];
+        // Possession : « If bearer is mounted » → attachements du porteur.
+        // Personnage : « While X bears a mount » → attachements de la source.
+        const host = findBearer(G, source) || source;
+        const attachments = host.attachments || [];
         if (
             !attachments.some((att) =>
                 att ? cardMatchesTarget(att, trigger.bearing!.target) : false

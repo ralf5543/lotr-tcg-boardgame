@@ -1712,6 +1712,74 @@ function parseOrFewerCardsInHandBonus(effectText: string): {
     return { base: match[1].trim(), fewerThan, value };
 }
 
+/** « … strength +N (or +M if you can spot an exhausted companion) » (Furor…) */
+function parseOrSpotBonus(effectText: string): {
+    base: string;
+    value: number;
+    count: number;
+    target: string[][];
+} | null {
+    const match = effectText
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(
+            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+if you can spot\s+((?:a|an|\d+)\s+[\s\S]+?)\s*\)\s*\.?$/i
+        );
+    if (!match) return null;
+    if (
+        /\b(and|damage|discard|wound|fierce|initiative|fewer than)\b/i.test(
+            match[0]
+        )
+    ) {
+        return null;
+    }
+    const value = parseInt(match[2], 10);
+    if (!Number.isFinite(value) || value === 0) return null;
+    const spotRaw = match[3].trim();
+    const countMatch = spotRaw.match(/^(a|an|one|\d+)\s+(.+)$/i);
+    if (!countMatch) return null;
+    const count = parseBurdenWord(countMatch[1]) || 1;
+    const filters = parseClassFilters(countMatch[2]);
+    if (filters.length === 0) return null;
+    return {
+        base: match[1].trim(),
+        value,
+        count,
+        target: [filters],
+    };
+}
+
+/**
+ * « … strength +N (and damage +M if he or she has resistance K or more) »
+ * (War Now Calls Us…)
+ */
+function parseAndDamageIfResistanceBonus(effectText: string): {
+    base: string;
+    keyword: string;
+    minResistance: number;
+} | null {
+    const match = effectText
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(
+            /^([\s\S]+?)\s*\(\s*and\s+((?:damage|defender)\s*\+\s*\d+)\s+if\s+(?:he or she|he|she|it|they|bearer)\s+has resistance\s+(\d+)\s+or more\s*\)\s*\.?$/i
+        );
+    if (!match) return null;
+    const grant = parseWhileKeywordGrant(match[2]);
+    if (!grant) return null;
+    const minResistance = parseInt(match[3], 10);
+    if (!Number.isFinite(minResistance) || minResistance < 0) return null;
+    return {
+        base: match[1].trim(),
+        keyword: grant.keyword,
+        minResistance,
+    };
+}
+
 function parseMakeTargetAndEffects(
     effectText: string,
     costTarget: 'SELF' | 'BEARER' | string[][],
@@ -1722,30 +1790,48 @@ function parseMakeTargetAndEffects(
           effects: NonNullable<ReturnType<typeof parseMakeEffectsFromRemainder>>;
       }
     | undefined {
-    const bearing = parseOrBearingBonus(effectText);
-    const initiative = bearing ? null : parseOrInitiativeBonus(effectText);
+    const andDamageRes = parseAndDamageIfResistanceBonus(effectText);
+    const bearing = andDamageRes
+        ? null
+        : parseOrBearingBonus(effectText);
+    const initiative =
+        andDamageRes || bearing ? null : parseOrInitiativeBonus(effectText);
     const resistance =
-        bearing || initiative ? null : parseOrResistanceBonus(effectText);
+        andDamageRes || bearing || initiative
+            ? null
+            : parseOrResistanceBonus(effectText);
     const skirmishing =
-        bearing || initiative || resistance
+        andDamageRes || bearing || initiative || resistance
             ? null
             : parseOrSkirmishingBonus(effectText);
     const fewerHand =
-        bearing || initiative || resistance || skirmishing
+        andDamageRes || bearing || initiative || resistance || skirmishing
             ? null
             : parseOrFewerCardsInHandBonus(effectText);
+    const spotBonus =
+        andDamageRes ||
+        bearing ||
+        initiative ||
+        resistance ||
+        skirmishing ||
+        fewerHand
+            ? null
+            : parseOrSpotBonus(effectText);
     const textToParse =
+        andDamageRes?.base ??
         bearing?.base ??
         initiative?.base ??
         resistance?.base ??
         skirmishing?.base ??
         fewerHand?.base ??
+        spotBonus?.base ??
         effectText;
     if (bearing && bearing.value <= 0) return undefined;
     if (initiative && initiative.value <= 0) return undefined;
     if (resistance && resistance.value <= 0) return undefined;
     if (skirmishing && skirmishing.value <= 0) return undefined;
     if (fewerHand && fewerHand.value <= 0) return undefined;
+    if (spotBonus && spotBonus.value <= 0) return undefined;
 
     const effectPlain = textToParse
         .replace(/him or her/gi, 'him')
@@ -1930,6 +2016,48 @@ function parseMakeTargetAndEffects(
             fewerThan: fewerHand.fewerThan,
             value: fewerHand.value,
         };
+    }
+
+    if (spotBonus) {
+        const statEffects = parsed.effects.filter(
+            (effect) => effect.type === 'ADD_TEMP_STAT'
+        );
+        if (statEffects.length !== 1 || parsed.effects.length !== 1) {
+            return undefined;
+        }
+        const statEffect = statEffects[0];
+        if (
+            !statEffect ||
+            statEffect.type !== 'ADD_TEMP_STAT' ||
+            spotBonus.value <= statEffect.value
+        ) {
+            return undefined;
+        }
+        (statEffect as AddTempStatEffect).valueIfSpot = {
+            count: spotBonus.count,
+            target: spotBonus.target,
+            value: spotBonus.value,
+        };
+    }
+
+    if (andDamageRes) {
+        const statEffects = parsed.effects.filter(
+            (effect) => effect.type === 'ADD_TEMP_STAT'
+        );
+        if (statEffects.length !== 1 || parsed.effects.length !== 1) {
+            return undefined;
+        }
+        const statEffect = statEffects[0];
+        if (!statEffect || statEffect.type !== 'ADD_TEMP_STAT') {
+            return undefined;
+        }
+        parsed.effects.push({
+            type: 'ADD_TEMP_KEYWORD',
+            keyword: andDamageRes.keyword,
+            target: parsed.target,
+            expiresAtPhase,
+            ifResistance: { min: andDamageRes.minResistance },
+        });
     }
 
     return parsed;
@@ -5325,7 +5453,7 @@ function parseWhileAtSiteKeywordAbilities(
 ): Record<string, unknown>[] {
     const found: Record<string, unknown>[] = [];
     const kwTail =
-        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|damage\\s*\\+\\s*\\d+|fierce|archer|muster)\\.?)';
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|defender\\s*\\+\\s*\\d+|damage\\s*\\+\\s*\\d+|fierce|archer|muster)\\.?)';
     const verb = '(?:is|gains)';
 
     const patterns: { re: RegExp; forceBearer?: boolean }[] = [
@@ -5360,9 +5488,13 @@ function parseWhileAtSiteKeywordAbilities(
         let match: RegExpExecArray | null;
         while ((match = re.exec(text)) !== null) {
             const sentence = match[0];
+            // « he or she » / « him or her » : le « or » n’est pas un choix d’effet.
+            const sentenceForGate = sentence
+                .replace(/\bhe or she\b/gi, 'he')
+                .replace(/\bhim or her\b/gi, 'him');
             if (
                 /\b(and|or|each|may|strength|archery|discard|wound|heal|draw|cannot)\b/i.test(
-                    sentence
+                    sentenceForGate
                 )
             ) {
                 continue;
@@ -15361,6 +15493,110 @@ function parseStandaloneExertWoundSkirmishingAbilities(
 }
 
 /**
+ * Événements sans balise de phase (phase = colonne Class) :
+ * « Exert a Rohan companion to make him or her strength +3 (and damage +1 if…). »
+ * (War Now Calls Us…) — phases vides → carte.phases.
+ */
+function parseStandaloneExertMakeStatAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = String(text || '')
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Exert\s+([\s\S]+?)\s+to make\s+((?:him or her|him|her|it)\s+[\s\S]+)$/i
+    );
+    if (!match) return [];
+    if (/\b(and|or)\b/i.test(match[1])) return [];
+    if (/\bfor each\b/i.test(match[2])) return [];
+    if (/\bto wound\b/i.test(working)) return [];
+
+    const subject = parseExertSubject(match[1], cardTitle, text);
+    if (!subject) return [];
+    // Synthétique : parseUntilExpiry sans marqueur → SKIRMISH (événements buff).
+    const parsedMake = parseMakeTargetAndEffects(
+        match[2],
+        subject.target,
+        'SKIRMISH'
+    );
+    if (!parsedMake || parsedMake.effects.length === 0) return [];
+    if (
+        !parsedMake.effects.every(
+            (e) =>
+                e.type === 'ADD_TEMP_STAT' || e.type === 'ADD_TEMP_KEYWORD'
+        )
+    ) {
+        return [];
+    }
+
+    return [
+        {
+            id: `${cardId || 'ability'}:0:exert-make-stat`,
+            phases: [],
+            cost: [
+                {
+                    exert: [
+                        {
+                            count: subject.count,
+                            target: subject.target,
+                            ...(subject.mode ? { mode: subject.mode } : {}),
+                        },
+                    ],
+                },
+            ],
+            effects: parsedMake.effects,
+            source: subject.target === 'BEARER' ? 'ATTACHMENT' : 'SELF',
+            text: stripAbilityMarkup(working),
+        },
+    ];
+}
+
+/**
+ * « If / While bearer is mounted, bearer is Damage +1. » (Rider's Spear…)
+ */
+function parseIfBearerMountedKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const kwTail =
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|defender\\s*\\+\\s*\\d+|damage\\s*\\+\\s*\\d+|fierce)\\.?)';
+    const re = new RegExp(
+        `(?:If|While)\\s+bearer is mounted,?\\s*(?:he or she|bearer)\\s+is\\s+${kwTail}`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const grant = parseWhileKeywordGrant(match[1]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:bearer-mounted-kw`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                bearing: { target: [['MOUNT']] },
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target: 'BEARER',
+                },
+            ],
+            source: 'ATTACHMENT',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * Exert Name to remove twilightN for each X signet you spot.
  * (Straining Towards Us…) — phases = colonne Class.
  */
@@ -15514,7 +15750,8 @@ function parseStandaloneMakeInitiativeAbilities(
                 e.valueIfInitiative != null ||
                 e.valueIfResistance != null ||
                 e.valueIfSkirmishing != null ||
-                e.valueIfFewerCardsInHand != null
+                e.valueIfFewerCardsInHand != null ||
+                e.valueIfSpot != null
             );
         })
     ) {
@@ -21850,6 +22087,13 @@ export function parseAbilities(
         });
     });
 
+    parseIfBearerMountedKeywordAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
     parseWhileBearingRingOrArtifactGroupAbilities(
         text,
         cardTitle,
@@ -21972,6 +22216,14 @@ export function parseAbilities(
                 id: `${cardId || 'ability'}:${abilities.length}`,
             });
         });
+        parseStandaloneExertMakeStatAbilities(text, cardTitle, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
         parseStandaloneExertRemoveTwilightPerSpotAbilities(
             text,
             cardTitle,
