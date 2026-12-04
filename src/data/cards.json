@@ -110083,6 +110083,38 @@
     "abilities": [
       {
         "id": "11U145:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "FELLOWSHIP_MOVES"
+        },
+        "optional": true,
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "RETURN_TO_HAND",
+            "target": [
+              [
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time the fellowship moves, you may exert Éomer to return a minion to its owner's hand."
+      },
+      {
+        "id": "11U145:1",
         "phases": [],
         "trigger": {
           "type": "WHILE",
@@ -110159,6 +110191,37 @@
     "isFemale": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11S146:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "WINS_SKIRMISH",
+          "winner": "SELF"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "ROHAN",
+                "MAN"
+              ]
+            ],
+            "all": true,
+            "excludeSource": true,
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time Éowyn wins a skirmish, each other rohan Man is strength +1 until the regroup phase."
+      }
+    ],
     "culture": "ROHAN",
     "race": "MAN",
     "twilightCost": 2,
@@ -110466,6 +110529,33 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11S152:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "ROHAN",
+                "COMPANION"
+              ]
+            ],
+            "all": true,
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this companion, each rohan companion is strength +2 until the regroup phase."
+      }
+    ],
     "culture": "ROHAN",
     "race": "MAN",
     "twilightCost": 2,

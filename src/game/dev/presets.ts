@@ -138,67 +138,6 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
-        case 'FR_TITLES_CHECK': {
-            // Relecture titres / sous-titres FR (sets 15–19) — surtout les longs.
-            resetBoardForPreset(G);
-            setupDevPath(G, 0, [
-                '11S251',
-                '11S232',
-                '11S265',
-                '11S263',
-                '11S248',
-                '11S234',
-                '11S238',
-                '11S262',
-                '11S256',
-            ]);
-            G.twilightPool = 4;
-
-            const frodo = {
-                ...clonePresetCard('11S164', 'dev-frt-frodo'),
-                keywords: [
-                    ...(getCardById('11S164')?.keywords || []),
-                    'RING-BEARER',
-                    'RING-BOUND',
-                ],
-                attachments: [clonePresetCard('11S2', 'dev-frt-ring')],
-            };
-            fpPlayer.fellowshipArea = [
-                frodo,
-                clonePresetCard('15R11', 'dev-frt-arwen'), // Dame Elfe
-                clonePresetCard('15C125', 'dev-frt-eowyn'), // Combattante Volontaire
-                clonePresetCard('15S126', 'dev-frt-gamelin'), // L'Ancien
-                clonePresetCard('17R28', 'dev-frt-faramir'), // Porteur de Valeur
-                clonePresetCard('15R34', 'dev-frt-vifsorbier'), // sous-titre long
-            ];
-            fpPlayer.hand = [
-                clonePresetCard('15U16', 'dev-frt-evenstar'), // Don de l'Étoile du Soir
-                clonePresetCard('15U3', 'dev-frt-chamber'), // Chambre des Archives
-                clonePresetCard('18U2', 'dev-frt-run'), // Courir jusqu'à les Trouver
-                clonePresetCard('17R13', 'dev-frt-world'), // Le Monde qui nous Attend
-            ];
-            fpPlayer.supportArea = [
-                clonePresetCard('15R9', 'dev-frt-armor'), // Armure Bien Façonnée (titre moyen)
-            ];
-
-            G.battlefield = [
-                clonePresetCard('15U78', 'dev-frt-engrossed'), // Homme des Collines Passionné
-                clonePresetCard('15C82', 'dev-frt-grousing'), // Pesteur des Collines
-                clonePresetCard('15U90', 'dev-frt-rapt'), // Envoûté
-                clonePresetCard('15C93', 'dev-frt-swarthy'), // Métis
-                clonePresetCard('17R61', 'dev-frt-weaponmaster'), // Maître d'Armes des Terres du Soleil
-                clonePresetCard('17C55', 'dev-frt-sunland-guard'),
-                clonePresetCard('16R1', 'dev-frt-galgal'), // Être des Galgals Traqueur
-                clonePresetCard('15C176', 'dev-frt-assassin'), // Ourouk Assassin du Village
-            ];
-
-            setRawStatus(
-                G,
-                '[DEV] Titres FR — Vérifie à l’écran (langue cartes FR) : Homme des Collines Passionné, Maître d’Armes des Terres du Soleil, Vifsorbier / sous-titres, main (Étoile du Soir, Courir…). Zoom / tooltip si ça déborde.'
-            );
-            return { startPhase: 'startOfFellowship' };
-        }
-
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);
             return { startPhase: 'startOfFellowship' };

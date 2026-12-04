@@ -1860,8 +1860,18 @@ export function applyAbilityEffect(
             effect.all &&
             Array.isArray(effect.target)
         ) {
+            const sourceId = source.instanceId || source.id;
             const matches = resolveCostTarget(G, source, effect.target).filter(
-                (card) => !card.isDead
+                (card) => {
+                    if (card.isDead) return false;
+                    if (
+                        effect.excludeSource &&
+                        (card.instanceId || card.id) === sourceId
+                    ) {
+                        return false;
+                    }
+                    return true;
+                }
             );
             for (const card of matches) {
                 if (!applyOneEffect(G, source, ability, effect, card)) {

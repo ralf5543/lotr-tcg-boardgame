@@ -9748,6 +9748,181 @@ function parseEachTimeWinsRemoveBurdenAbilities(
 }
 
 /**
+ * Each time [Name|this] wins a skirmish, each other [classe] is strength +N
+ * until the regroup phase. (Éowyn 11S146…)
+ */
+function parseEachTimeWinsEachOtherStrengthAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time ([^.]+?) wins a skirmish,\s*each other ((?:<symbol>[^<]+<\/symbol>\s*)?[\w’'\-]+(?:\s+[\w’'\-]+)?)\s+is strength \+(\d+)\s+until the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const winnerParsed = parseWinsSkirmishWinner(
+            match[1].trim(),
+            cardTitle
+        );
+        if (!winnerParsed) continue;
+        const classRaw = match[2].trim();
+        const classPlain = stripAbilityMarkup(classRaw)
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (
+            /\b(and|or|another|each|all|who|whose|that|if|when|except|skirmishing)\b/i.test(
+                classPlain
+            )
+        ) {
+            continue;
+        }
+        const filters = parseClassFilters(classRaw);
+        if (filters.length === 0) continue;
+        const value = parseInt(match[3], 10);
+        if (!Number.isFinite(value) || value <= 0) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:wins-each-other-str`,
+            phases: ['RESPONSE'],
+            trigger: {
+                type: 'WINS_SKIRMISH',
+                winner: winnerParsed.winner,
+                ...(winnerParsed.yours ? { yours: true } : {}),
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: [filters],
+                    all: true,
+                    excludeSource: true,
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * When you play this companion, each [classe] is strength +N until the regroup phase.
+ * (Riddermark Soldier 11S152…)
+ */
+function parseWhenPlayedEachStrengthUntilRegroupAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /When you play this(?:\s+companion)?,\s*each ((?:<symbol>[^<]+<\/symbol>\s*)?[\w’'\-]+(?:\s+[\w’'\-]+)?)\s+is strength \+(\d+)\s+until the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const classRaw = match[1].trim();
+        const classPlain = stripAbilityMarkup(classRaw)
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (
+            /\b(and|or|another|other|all|who|whose|that|if|when|except|skirmishing)\b/i.test(
+                classPlain
+            )
+        ) {
+            continue;
+        }
+        const filters = parseClassFilters(classRaw);
+        if (filters.length === 0) continue;
+        const value = parseInt(match[2], 10);
+        if (!Number.isFinite(value) || value <= 0) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-each-str`,
+            phases: [],
+            trigger: { type: 'WHEN_PLAYED' },
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: [filters],
+                    all: true,
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Each time the fellowship moves, you may exert [Name|this] to return a
+ * [classe] to its owner's hand. (Éomer 11U145…)
+ */
+function parseEachTimeMovesExertReturnToHandAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time the fellowship moves,\s*you may exert ([\s\S]+?) to return (?:a|an) ([\s\S]+?) to (?:its|his|her|their) owner[''\u2019]?s hand\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const subject = parseExertSubject(match[1].trim(), cardTitle, text);
+        if (!subject) continue;
+        const returnRaw = match[2].trim();
+        const returnPlain = stripAbilityMarkup(returnRaw)
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (
+            /\b(and|or|another|each|all|who|whose|that|if|when|except|from)\b/i.test(
+                returnPlain
+            )
+        ) {
+            continue;
+        }
+        const filters = parseClassFilters(returnRaw);
+        if (filters.length === 0) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:move-exert-return`,
+            phases: ['RESPONSE'],
+            trigger: { type: 'FELLOWSHIP_MOVES' },
+            optional: true,
+            cost: [
+                {
+                    exert: [
+                        {
+                            count: subject.count,
+                            target: subject.target,
+                            ...(subject.mode ? { mode: subject.mode } : {}),
+                            ...(subject.excludeSource
+                                ? { excludeSource: true }
+                                : {}),
+                        },
+                    ],
+                },
+            ],
+            effects: [
+                {
+                    type: 'RETURN_TO_HAND',
+                    target: [filters],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * Each time [Name|bearer] wins a skirmish, (you may) heal a [classe].
  * (Boromir 11R57 : soigner un compagnon du Gondor.)
  * Formes sûres seulement : pas de « another », pas d’alternative (« or »),
@@ -20381,6 +20556,37 @@ export function parseAbilities(
             });
         }
     );
+
+    parseEachTimeWinsEachOtherStrengthAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
+    parseWhenPlayedEachStrengthUntilRegroupAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parseEachTimeMovesExertReturnToHandAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
 
     parseWhenFpAssignsToExertAbilities(text, cardId).forEach((ability) => {
         abilities.push({

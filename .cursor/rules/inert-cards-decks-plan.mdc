@@ -70,6 +70,20 @@ Inertes traitées (hors sites) : `11S53`, `11C62`, `11S65`, `11S64`, `11S56`, `1
 
 Preset retiré après validation.
 
-## Deck courant
+## Deck courant (Shadows — Rohan vs Ourouks)
 
-**En attente** — Ralf fournit le prochain code `LOTR1.…` / listing.
+Code : `LOTR1.BjExUzE2NAQxMVMyAAIGMTFTMTQ2BjExVTE0NQAL…`
+
+Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S146` Éowyn + `11U145` Éomer.
+
+Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`, `11S153`, `11S160`, `11S183`, `11S187`, `11S190`, `11U197`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
+
+### Vague 1 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S146` | Éowyn, Shieldmaiden of Rohan | ✅ Victoire → chaque autre Homme Rohan +1 jusqu’au regroupement |
+| `11S152` | Riddermark Soldier | ✅ When played → chaque compagnon Rohan +2 jusqu’au regroupement |
+| `11U145` | Éomer, Guardian of the Eastmark | ✅ Déplacement → affaiblir → renvoyer un séide en main (+ coût −1 déjà OK) |
+
+Preset retiré après validation.
