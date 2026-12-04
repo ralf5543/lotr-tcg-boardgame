@@ -76,7 +76,7 @@ Code : `LOTR1.BjExUzE2NAQxMVMyAAIGMTFTMTQ2BjExVTE0NQAL…`
 
 Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S146` Éowyn + `11U145` Éomer.
 
-Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`, `11S153`, `11S160`, `11S183`, `11S187`, `11S190`, `11U197`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
+Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`, `11S153`, `11S160`, `11S187`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
 
 ### Vague 1 ✅
 
@@ -85,5 +85,15 @@ Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`, `11S153`, `11S160
 | `11S146` | Éowyn, Shieldmaiden of Rohan | ✅ Victoire → chaque autre Homme Rohan +1 jusqu’au regroupement |
 | `11S152` | Riddermark Soldier | ✅ When played → chaque compagnon Rohan +2 jusqu’au regroupement |
 | `11U145` | Éomer, Guardian of the Eastmark | ✅ Déplacement → affaiblir → renvoyer un séide en main (+ coût −1 déjà OK) |
+
+Preset retiré après validation.
+
+### Vague 2 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11S183` | Feral Uruk | ✅ Battleground → +1 force et Damage +1 |
+| `11S190` | Invincible Uruk | ✅ Battleground / spot 6 compagnons → cannot take wounds (submersion OK) |
+| `11U197` | Overpowering Uruk | ✅ Escarmouche vs résist. ≤3 → +3 force |
 
 Preset retiré après validation.

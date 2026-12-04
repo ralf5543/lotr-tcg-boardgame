@@ -8078,6 +8078,184 @@ function parseWhileSkirmishingStrengthAbilities(
 }
 
 /**
+ * While this minion is at a [terrain] site, it is strength +N and Damage +M.
+ * (Feral Uruk…) — une seule clause combinée, pas de « or » / each.
+ */
+function parseWhileAtSiteStrengthAndDamageAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While this (?:minion|companion) is at an? ([^,]+?) site,\s*(?:it|he|she)\s+is strength \+(\d+)\s+and\s+(?:\*\*|<(?:keyword)>)?Damage\s*\+\s*(\d+)\.?(?:\*\*|<\/(?:keyword)>)?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        const strength = parseInt(match[2], 10);
+        const damage = parseInt(match[3], 10);
+        if (
+            !Number.isFinite(strength) ||
+            strength <= 0 ||
+            !Number.isFinite(damage) ||
+            damage <= 0 ||
+            damage > 4
+        ) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-str-damage`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeyword: siteKw },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value: strength,
+                    target: 'SELF',
+                },
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: `DAMAGE +${damage}`,
+                    target: 'SELF',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * While this minion is at a [terrain] site, it cannot take wounds.
+ * (Invincible Uruk…)
+ */
+function parseWhileAtSiteForbidWoundsAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While this (?:minion|companion) is at an? ([^,]+?) site,\s*(?:it|he|she)\s+cannot take wounds\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-forbid-wounds`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeyword: siteKw },
+            cost: [],
+            effects: [
+                {
+                    type: 'FORBID_WOUNDS',
+                    target: 'SELF',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * While you can spot N companions, each [classe] cannot take wounds.
+ * (Invincible Uruk…)
+ */
+function parseWhileSpotCompanionsEachForbidWoundsAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While you can spot (\d+) companions?,\s*each ((?:<symbol>[^<]+<\/symbol>\s*)?[\w’'\-]+(?:\s+[\w’'\-]+)?)\s+cannot take wounds\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const count = parseInt(match[1], 10);
+        if (!Number.isFinite(count) || count <= 0) continue;
+        const classRaw = match[2].trim();
+        const classPlain = stripAbilityMarkup(classRaw)
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (
+            /\b(and|or|another|other|all|who|whose|that|if|when|except|skirmishing)\b/i.test(
+                classPlain
+            )
+        ) {
+            continue;
+        }
+        const filters = parseClassFilters(classRaw);
+        if (filters.length === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-spot-companions-forbid-wounds`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                spot: [{ count, target: [['COMPANION']] }],
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'FORBID_WOUNDS',
+                    target: [filters],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * While this minion is skirmishing a character who has resistance N or less,
+ * this minion is strength +X. (Overpowering Uruk…)
+ */
+function parseWhileSkirmishingResistanceStrengthAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While this minion is skirmishing (?:a|an) (?:Free Peoples )?character who has resistance (\d+) or less,\s*this minion is strength \+(\d+)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const resistanceAtMost = parseInt(match[1], 10);
+        const value = parseInt(match[2], 10);
+        if (!Number.isFinite(resistanceAtMost) || resistanceAtMost < 0) {
+            continue;
+        }
+        if (!Number.isFinite(value) || value <= 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-skirmish-res-str`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                skirmishing: {
+                    target: [['CHARACTER']],
+                    resistanceAtMost,
+                },
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: 'SELF',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * While this minion is skirmishing a character who has resistance N or less,
  * this minion is Damage +1. (Squad of Uruk-hai…)
  */
@@ -21581,6 +21759,36 @@ export function parseAbilities(
     });
 
     parseWhileSkirmishingStrengthAbilities(text, cardTitle, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseWhileAtSiteStrengthAndDamageAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseWhileAtSiteForbidWoundsAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+    parseWhileSpotCompanionsEachForbidWoundsAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseWhileSkirmishingResistanceStrengthAbilities(text, cardId).forEach(
         (ability) => {
             abilities.push({
                 ...ability,

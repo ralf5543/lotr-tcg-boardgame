@@ -112551,6 +112551,32 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S183:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "BATTLEGROUND"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": "SELF"
+          },
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is at a battleground site, it is strength +1 and Damage +1."
+      }
+    ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
     "twilightCost": 3,
@@ -112986,6 +113012,56 @@
     "keywords": [
       "DAMAGE +1"
     ],
+    "abilities": [
+      {
+        "id": "11S190:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "BATTLEGROUND"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "FORBID_WOUNDS",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is at a battleground site, it cannot take wounds."
+      },
+      {
+        "id": "11S190:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spot": [
+            {
+              "count": 6,
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ]
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "FORBID_WOUNDS",
+            "target": [
+              [
+                "URUK-HAI",
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "While you can spot 6 companions, each urukhai minion cannot take wounds."
+      }
+    ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
     "twilightCost": 4,
@@ -113393,6 +113469,34 @@
     "keywords": [
       "DAMAGE +1",
       "MUSTER"
+    ],
+    "abilities": [
+      {
+        "id": "11U197:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "skirmishing": {
+            "target": [
+              [
+                "CHARACTER"
+              ]
+            ],
+            "resistanceAtMost": 3
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is skirmishing a character who has resistance 3 or less, this minion is strength +3."
+      }
     ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
@@ -129882,6 +129986,25 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "13C119:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "UNDERGROUND"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "FORBID_WOUNDS",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is at an underground site, it cannot take wounds."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 2,
