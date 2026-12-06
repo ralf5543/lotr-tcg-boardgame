@@ -25,11 +25,12 @@ export class MatchCreateError extends Error {
 /**
  * Crée une partie en antichambre : deck + profil de l’hôte seulement.
  * L’invité enverra les siens via readyWithLoadout.
+ * Le deck doit être passé explicitement (pas de repli silencieux vers les seeds).
  */
 export async function createMatchWithSelectedDecks(
-    hostDeck?: DeckConfig
+    hostDeck: DeckConfig
 ): Promise<JoinedMatch> {
-    const deck = hostDeck ?? (await loadDeckForPlayer('0'));
+    const deck = hostDeck;
     const host = sessionProfileForSetup();
     const profiles = {
         '0': {
@@ -169,7 +170,6 @@ export async function createDevHotseatMatch(
 }
 
 /** Avant navigation invité : mémoriser le deck à poser en antichambre. */
-export async function prepareGuestLoadout(deck?: DeckConfig): Promise<void> {
-    const d = deck ?? (await loadDeckForPlayer('0'));
-    stashPendingLoadout(d);
+export async function prepareGuestLoadout(deck: DeckConfig): Promise<void> {
+    stashPendingLoadout(deck);
 }

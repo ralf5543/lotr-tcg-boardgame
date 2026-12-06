@@ -46,6 +46,7 @@ import {
 } from '../logic/playerName';
 import {
     appendActorJournal,
+    appendActorJournalNotice,
     appendCardPlayedJournal,
     appendWoundTakenJournal,
 } from '../logic/journal';
@@ -94,6 +95,10 @@ import {
     resolveForcedChoice,
 } from '../engine/abilities/startOfSkirmish';
 import { afterCardPlayed } from '../engine/abilities/eachTimeYouPlay';
+import {
+    applyDiscardToHealFromHand,
+    canDiscardToHeal,
+} from '../logic/discardToHeal';
 import {
     beginThreatWoundAssignment,
     livingCompanionsForThreatWounds,
@@ -429,6 +434,38 @@ export const playCard = (
     }
 
     const card = player.hand[cardIndex];
+
+    // Défausse→soin avant canPlayCard « pose » (crépuscule / unicité).
+    if (
+        canDiscardToHeal(G, actingPlayerId, card, ctx.phase)
+    ) {
+        dismissOwnOptionalPromptsAsPass(G, actingPlayerId);
+        const result = applyDiscardToHealFromHand(
+            G,
+            actingPlayerId,
+            cardIndex
+        );
+        if (!result) return 'INVALID_MOVE';
+        const { discarded, healed } = result;
+        appendActorJournalNotice(G, actingPlayerId, 'DISCARD_TO_HEAL', {
+            discarded: displayFullName(discarded),
+            healed: displayFullName(healed),
+        });
+        setStatus(G, 'DISCARD_TO_HEAL', {
+            player: playerDisplayName(G, actingPlayerId),
+            discarded: displayFullName(discarded),
+            healed: displayFullName(healed),
+        });
+        notifyBoardCardsChanged(G);
+        // File de réponses « each time … heals » déjà posée par applyHeal.
+        if (isResponseWindowOpen(G) && !wasResponseWindowOpen) {
+            pauseActionYieldForResponses(G, actingPlayerId);
+        } else {
+            yieldPriorityAfterAction(G, actingPlayerId);
+        }
+        G.pendingPlay = undefined;
+        return;
+    }
 
     const validation = canPlayCard(card, { G, ctx, playerID: actingPlayerId });
     if (!validation.valid) {

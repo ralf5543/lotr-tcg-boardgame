@@ -2,6 +2,8 @@
 export interface DeckConfig {
     id: string;
     name: string;
+    /** Starters en dur — hors comptes / Mes decks. */
+    kind?: 'starter';
     ringBearerId: string;
     oneRingId: string;
     startingCompanionIds: string[];

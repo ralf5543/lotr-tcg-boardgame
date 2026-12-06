@@ -145,7 +145,12 @@ export type UiMessages = {
         create: string;
         join: string;
         playWithDeck: string;
-        quickMatch: string;
+        playWithPrecon: string;
+        selectPreconDeck: string;
+        /** Rappel avec `{name}` du starter choisi. */
+        preconDeck: string;
+        noPreconDeck: string;
+        needPreconDeck: string;
         playVsBot: string;
         botOpponentLabel: string;
         chooseBotDeck: string;
@@ -155,7 +160,11 @@ export type UiMessages = {
         myDecks: string;
         noDecksHint: string;
         needActiveDeck: string;
+        /** Hors connexion : jouer avec un deck perso. */
+        needAccountForCustomDeck: string;
         needBotDeck: string;
+        /** BOT hors connexion : deck du joueur (starters). */
+        yourDeckLabel: string;
         devTools: string;
         devDeckBuilder: string;
         devBotMatch: string;
@@ -327,7 +336,7 @@ const fr: UiBase = {
     welcome: {
         menuAria: 'Menu principal',
         collection: 'Ma collection',
-        play: 'Jouer',
+        play: 'Lancer une partie',
         login: 'Me connecter',
         register: 'Créer un compte',
         welcomeBack: 'Bienvenue {name}.',
@@ -336,7 +345,12 @@ const fr: UiBase = {
         create: 'Créer une partie',
         join: 'Rejoindre une partie',
         playWithDeck: 'Jouer avec votre deck actif',
-        quickMatch: 'Jouer une partie rapide',
+        playWithPrecon: 'Jouer avec un deck préconstruit',
+        selectPreconDeck: 'Sélectionner un deck préconstruit',
+        preconDeck: 'Deck : {name}',
+        noPreconDeck: 'Aucun deck préconstruit sélectionné',
+        needPreconDeck:
+            'Sélectionnez un deck préconstruit avant de jouer.',
         playVsBot: 'Jouer contre un BOT',
         botOpponentLabel: 'Deck utilisé par le BOT :',
         chooseBotDeck: 'Choisir un deck',
@@ -348,7 +362,10 @@ const fr: UiBase = {
             'Aucun deck sur ce compte — ouvrez Mes decks pour en ajouter ou importer un code.',
         needActiveDeck:
             'Choisissez un deck actif dans Mes decks avant de jouer.',
+        needAccountForCustomDeck:
+            'Créez un compte ou connectez-vous pour jouer avec un deck personnalisé.',
         needBotDeck: 'Choisissez un deck pour le BOT.',
+        yourDeckLabel: 'Votre deck :',
         devTools: 'Outils DEV',
         devDeckBuilder: 'Ouvrir le builder',
         devBotMatch: 'Lancer une partie BOT locale',
@@ -518,7 +535,7 @@ const en: UiBase = {
     welcome: {
         menuAria: 'Main menu',
         collection: 'My collection',
-        play: 'Play',
+        play: 'Start a match',
         login: 'Sign in',
         register: 'Create account',
         welcomeBack: 'Welcome {name}.',
@@ -527,7 +544,11 @@ const en: UiBase = {
         create: 'Create a match',
         join: 'Join a match',
         playWithDeck: 'Play with your active deck',
-        quickMatch: 'Quick match',
+        playWithPrecon: 'Play with a preconstructed deck',
+        selectPreconDeck: 'Select a preconstructed deck',
+        preconDeck: 'Deck: {name}',
+        noPreconDeck: 'No preconstructed deck selected',
+        needPreconDeck: 'Select a preconstructed deck before playing.',
         playVsBot: 'Play against a BOT',
         botOpponentLabel: 'Deck used by the BOT:',
         chooseBotDeck: 'Choose a deck',
@@ -538,7 +559,10 @@ const en: UiBase = {
         noDecksHint:
             'No decks on this account — open My decks to add one or import a code.',
         needActiveDeck: 'Pick an active deck in My decks before playing.',
+        needAccountForCustomDeck:
+            'Create an account or sign in to play with a custom deck.',
         needBotDeck: 'Choose a deck for the BOT.',
+        yourDeckLabel: 'Your deck:',
         devTools: 'DEV tools',
         devDeckBuilder: 'Open deck builder',
         devBotMatch: 'Start a local BOT match',
@@ -712,7 +736,7 @@ const de: UiBase = {
     welcome: {
         menuAria: 'Hauptmenü',
         collection: 'Meine Sammlung',
-        play: 'Spielen',
+        play: 'Partie starten',
         login: 'Anmelden',
         register: 'Konto erstellen',
         welcomeBack: 'Willkommen, {name}.',
@@ -721,7 +745,11 @@ const de: UiBase = {
         create: 'Partie erstellen',
         join: 'Einer Partie beitreten',
         playWithDeck: 'Mit deinem aktiven Deck spielen',
-        quickMatch: 'Schnelle Partie',
+        playWithPrecon: 'Mit einem Fertigdeck spielen',
+        selectPreconDeck: 'Fertigdeck auswählen',
+        preconDeck: 'Deck: {name}',
+        noPreconDeck: 'Kein Fertigdeck ausgewählt',
+        needPreconDeck: 'Wähle ein Fertigdeck, bevor du spielst.',
         playVsBot: 'Gegen einen BOT spielen',
         botOpponentLabel: 'Deck des BOT:',
         chooseBotDeck: 'Deck wählen',
@@ -733,7 +761,10 @@ const de: UiBase = {
             'Keine Decks auf diesem Konto — öffne Meine Decks, um eines hinzuzufügen oder einen Code zu importieren.',
         needActiveDeck:
             'Wähle zuerst ein aktives Deck unter Meine Decks.',
+        needAccountForCustomDeck:
+            'Erstelle ein Konto oder melde dich an, um mit einem eigenen Deck zu spielen.',
         needBotDeck: 'Wähle ein Deck für den BOT.',
+        yourDeckLabel: 'Dein Deck:',
         devTools: 'DEV-Werkzeuge',
         devDeckBuilder: 'Deck-Builder öffnen',
         devBotMatch: 'Lokales BOT-Spiel starten',
@@ -906,7 +937,7 @@ const it: UiBase = {
     welcome: {
         menuAria: 'Menu principale',
         collection: 'La mia collezione',
-        play: 'Gioca',
+        play: 'Avvia una partita',
         login: 'Accedi',
         register: 'Crea un account',
         welcomeBack: 'Benvenuto, {name}.',
@@ -915,7 +946,12 @@ const it: UiBase = {
         create: 'Crea una partita',
         join: 'Unisciti a una partita',
         playWithDeck: 'Gioca con il tuo mazzo attivo',
-        quickMatch: 'Partita rapida',
+        playWithPrecon: 'Gioca con un mazzo preconfezionato',
+        selectPreconDeck: 'Seleziona un mazzo preconfezionato',
+        preconDeck: 'Mazzo: {name}',
+        noPreconDeck: 'Nessun mazzo preconfezionato selezionato',
+        needPreconDeck:
+            'Seleziona un mazzo preconfezionato prima di giocare.',
         playVsBot: 'Gioca contro un BOT',
         botOpponentLabel: 'Mazzo usato dal BOT:',
         chooseBotDeck: 'Scegli un mazzo',
@@ -927,7 +963,10 @@ const it: UiBase = {
             'Nessun mazzo su questo account — apri I miei mazzi per aggiungerne uno o importare un codice.',
         needActiveDeck:
             'Scegli un mazzo attivo in I miei mazzi prima di giocare.',
+        needAccountForCustomDeck:
+            'Crea un account o accedi per giocare con un mazzo personalizzato.',
         needBotDeck: 'Scegli un mazzo per il BOT.',
+        yourDeckLabel: 'Il tuo mazzo:',
         devTools: 'Strumenti DEV',
         devDeckBuilder: 'Apri il builder',
         devBotMatch: 'Avvia una partita BOT locale',
@@ -1100,7 +1139,7 @@ const es: UiBase = {
     welcome: {
         menuAria: 'Menú principal',
         collection: 'Mi colección',
-        play: 'Jugar',
+        play: 'Lanzar una partida',
         login: 'Iniciar sesión',
         register: 'Crear una cuenta',
         welcomeBack: 'Bienvenido, {name}.',
@@ -1109,7 +1148,12 @@ const es: UiBase = {
         create: 'Crear una partida',
         join: 'Unirse a una partida',
         playWithDeck: 'Jugar con tu mazo activo',
-        quickMatch: 'Partida rápida',
+        playWithPrecon: 'Jugar con un mazo preconstruido',
+        selectPreconDeck: 'Seleccionar un mazo preconstruido',
+        preconDeck: 'Mazo: {name}',
+        noPreconDeck: 'Ningún mazo preconstruido seleccionado',
+        needPreconDeck:
+            'Selecciona un mazo preconstruido antes de jugar.',
         playVsBot: 'Jugar contra un BOT',
         botOpponentLabel: 'Mazo usado por el BOT:',
         chooseBotDeck: 'Elegir un mazo',
@@ -1121,7 +1165,10 @@ const es: UiBase = {
             'Ningún mazo en esta cuenta — abre Mis mazos para añadir uno o importar un código.',
         needActiveDeck:
             'Elige un mazo activo en Mis mazos antes de jugar.',
+        needAccountForCustomDeck:
+            'Crea una cuenta o inicia sesión para jugar con un mazo personalizado.',
         needBotDeck: 'Elige un mazo para el BOT.',
+        yourDeckLabel: 'Tu mazo:',
         devTools: 'Herramientas DEV',
         devDeckBuilder: 'Abrir el creador de mazos',
         devBotMatch: 'Iniciar una partida BOT local',

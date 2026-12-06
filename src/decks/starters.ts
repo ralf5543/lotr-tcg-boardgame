@@ -1,0 +1,51 @@
+import starterShadowsAragorn from '../game/decks/starters/starter-shadows-aragorn.json';
+import starterShadowsEowyn from '../game/decks/starters/starter-shadows-eowyn.json';
+import type { DeckConfig } from './types';
+
+export const STARTER_SHADOWS_EOWYN_ID = 'starter-shadows-eowyn';
+export const STARTER_SHADOWS_ARAGORN_ID = 'starter-shadows-aragorn';
+
+const PRECON_DECK_KEY = 'lotr.preconDeckId';
+
+function cloneStarter(raw: DeckConfig): DeckConfig {
+    return {
+        ...raw,
+        kind: 'starter',
+        startingCompanionIds: [...(raw.startingCompanionIds || [])],
+        freePeople: [...(raw.freePeople || [])],
+        shadow: [...(raw.shadow || [])],
+        siteIds: [...(raw.siteIds || [])],
+    };
+}
+
+/** Catalogue en dur — hors comptes / seeds playtest / Mes decks. */
+export function getStarterDecks(): DeckConfig[] {
+    return [
+        cloneStarter(starterShadowsEowyn as DeckConfig),
+        cloneStarter(starterShadowsAragorn as DeckConfig),
+    ];
+}
+
+export function getStarterDeckById(id: string): DeckConfig | undefined {
+    return getStarterDecks().find((d) => d.id === id);
+}
+
+export function loadPreconDeckId(): string {
+    if (typeof sessionStorage === 'undefined') return '';
+    try {
+        const id = sessionStorage.getItem(PRECON_DECK_KEY) || '';
+        return getStarterDeckById(id) ? id : '';
+    } catch {
+        return '';
+    }
+}
+
+export function savePreconDeckId(id: string): void {
+    if (typeof sessionStorage === 'undefined') return;
+    try {
+        if (!id) sessionStorage.removeItem(PRECON_DECK_KEY);
+        else sessionStorage.setItem(PRECON_DECK_KEY, id);
+    } catch {
+        /* ignore */
+    }
+}

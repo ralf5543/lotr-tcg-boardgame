@@ -172,6 +172,29 @@ function catalogFor(lang: SupportedLanguage): Record<JournalKey, Template> {
                     named: `${p.player} jugó ${p.card}.`,
                 },
             })[lang],
+        DISCARD_TO_HEAL: (p) =>
+            ({
+                fr: {
+                    vous: `Vous défaussez ${p.discarded} pour soigner ${p.healed}.`,
+                    named: `${p.player} défausse ${p.discarded} pour soigner ${p.healed}.`,
+                },
+                en: {
+                    vous: `You discard ${p.discarded} to heal ${p.healed}.`,
+                    named: `${p.player} discards ${p.discarded} to heal ${p.healed}.`,
+                },
+                de: {
+                    vous: `Du legst ${p.discarded} ab, um ${p.healed} zu heilen.`,
+                    named: `${p.player} legt ${p.discarded} ab, um ${p.healed} zu heilen.`,
+                },
+                it: {
+                    vous: `Scarti ${p.discarded} per curare ${p.healed}.`,
+                    named: `${p.player} scarta ${p.discarded} per curare ${p.healed}.`,
+                },
+                es: {
+                    vous: `Descartas ${p.discarded} para curar a ${p.healed}.`,
+                    named: `${p.player} descarta ${p.discarded} para curar a ${p.healed}.`,
+                },
+            })[lang],
         DISCARDED_FROM_PLAY: (p) =>
             ({
                 fr: { named: `${p.card} est défaussé.` },

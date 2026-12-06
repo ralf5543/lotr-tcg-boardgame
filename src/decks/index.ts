@@ -49,3 +49,11 @@ export {
     decodeDeckCode,
     DECK_CODE_PREFIX,
 } from './deckCode';
+export {
+    getStarterDecks,
+    getStarterDeckById,
+    loadPreconDeckId,
+    savePreconDeckId,
+    STARTER_SHADOWS_EOWYN_ID,
+    STARTER_SHADOWS_ARAGORN_ID,
+} from './starters';

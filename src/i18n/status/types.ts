@@ -34,6 +34,7 @@ export type StatusKey =
     | 'OPTIONAL_EFFECT_AVAILABLE'
     | 'SITE_EFFECT_APPLIED'
     | 'PLAYED_CARD'
+    | 'DISCARD_TO_HEAL'
     | 'WAITING_RESPONSE'
     | 'WAITING_SHADOW_SITE'
     | 'TURN_TO_RESPOND'

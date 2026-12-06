@@ -57,6 +57,8 @@ const fr: Record<StatusKey, Template> = {
         'Vous pouvez activer l’effet optionnel de cette carte.',
     SITE_EFFECT_APPLIED: (p) => `${p.site || 'Le site'} : effet appliqué.`,
     PLAYED_CARD: (p) => `${p.player} a joué ${p.card}.`,
+    DISCARD_TO_HEAL: (p) =>
+        `${p.player} défausse ${p.discarded} pour soigner ${p.healed}.`,
     WAITING_RESPONSE: (p) => `En attente de la réponse de ${p.name}…`,
     WAITING_SHADOW_SITE:
         "En attente du joueur de l'Ombre pour poser le prochain site...",
@@ -341,6 +343,8 @@ const en: Record<StatusKey, Template> = {
     OPTIONAL_EFFECT_AVAILABLE: 'You may activate this card’s optional effect.',
     SITE_EFFECT_APPLIED: (p) => `${p.site || 'The site'}: effect applied.`,
     PLAYED_CARD: (p) => `${p.player} played ${p.card}.`,
+    DISCARD_TO_HEAL: (p) =>
+        `${p.player} discards ${p.discarded} to heal ${p.healed}.`,
     WAITING_RESPONSE: (p) => `Waiting for ${p.name} to respond…`,
     WAITING_SHADOW_SITE: 'Waiting for the Shadow player to place the next site…',
     TURN_TO_RESPOND: (p) => `${p.name}’s turn to respond or pass.`,
@@ -621,6 +625,8 @@ const de: Record<StatusKey, Template> = {
         'Du darfst den optionalen Effekt dieser Karte aktivieren.',
     SITE_EFFECT_APPLIED: (p) => `${p.site || 'Der Ort'}: Effekt angewandt.`,
     PLAYED_CARD: (p) => `${p.player} hat ${p.card} gespielt.`,
+    DISCARD_TO_HEAL: (p) =>
+        `${p.player} legt ${p.discarded} ab, um ${p.healed} zu heilen.`,
     WAITING_RESPONSE: (p) => `Warte auf Antwort von ${p.name}…`,
     WAITING_SHADOW_SITE:
         'Warte auf den Schattenspieler, der den nächsten Ort legt…',
@@ -903,6 +909,8 @@ const it: Record<StatusKey, Template> = {
         'Puoi attivare l’effetto opzionale di questa carta.',
     SITE_EFFECT_APPLIED: (p) => `${p.site || 'Il sito'}: effetto applicato.`,
     PLAYED_CARD: (p) => `${p.player} ha giocato ${p.card}.`,
+    DISCARD_TO_HEAL: (p) =>
+        `${p.player} scarta ${p.discarded} per curare ${p.healed}.`,
     WAITING_RESPONSE: (p) => `In attesa della risposta di ${p.name}…`,
     WAITING_SHADOW_SITE:
         'In attesa del giocatore Ombra per piazzare il prossimo sito…',
@@ -1185,6 +1193,8 @@ const es: Record<StatusKey, Template> = {
         'Puedes activar el efecto opcional de esta carta.',
     SITE_EFFECT_APPLIED: (p) => `${p.site || 'El sitio'}: efecto aplicado.`,
     PLAYED_CARD: (p) => `${p.player} jugó ${p.card}.`,
+    DISCARD_TO_HEAL: (p) =>
+        `${p.player} descarta ${p.discarded} para curar a ${p.healed}.`,
     WAITING_RESPONSE: (p) => `Esperando la respuesta de ${p.name}…`,
     WAITING_SHADOW_SITE:
         'Esperando al jugador Sombra para colocar el siguiente sitio…',

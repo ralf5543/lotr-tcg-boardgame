@@ -12,6 +12,7 @@ import {
 } from './responseWindow';
 import { getMinimumTwilightCostWithToil } from '../logic/toil';
 import { mandatoryPromptBlocksActor } from '../logic/interactionCleanup';
+import { canDiscardToHeal } from '../logic/discardToHeal';
 
 /* ==========================================================================
    TYPES & INTERFACES
@@ -379,6 +380,18 @@ export function canPlayCard(
             valid: false,
             reason: "Ce n'est pas à vous d'agir.",
         };
+    }
+
+    // Défausse→soin (compagnie) : pas de crépuscule / pas bloqué par l’unicité.
+    if (
+        canDiscardToHeal(
+            context.G,
+            context.playerID,
+            card,
+            context.ctx.phase
+        )
+    ) {
+        return { valid: true };
     }
 
     if (isResponseWindowOpen(context.G)) {

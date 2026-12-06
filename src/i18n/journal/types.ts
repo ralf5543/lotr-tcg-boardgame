@@ -2,6 +2,7 @@
 export type JournalKey =
     | 'PHASE'
     | 'PLAYED_CARD'
+    | 'DISCARD_TO_HEAL'
     | 'DISCARDED_FROM_PLAY'
     | 'WOUND_TAKEN'
     | 'WOUND_TAKEN_DIED'
