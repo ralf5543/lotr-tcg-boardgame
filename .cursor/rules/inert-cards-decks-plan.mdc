@@ -76,7 +76,7 @@ Code : `LOTR1.BjExUzE2NAQxMVMyAAIGMTFTMTQ2BjExVTE0NQAL…`
 
 Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S146` Éowyn + `11U145` Éomer.
 
-Inertes restantes (hors sites) : `11C148`, `11C157`, `11S150`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
+Inertes restantes (hors sites) : aucune (deck couvert hors restrictions porteurs / toPlay). (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
 
 ### Vague 1 ✅
 
@@ -109,3 +109,17 @@ Preset retiré après validation.
 (+ `11U156` Rohirrim Mount : Defender +1 en plaine — « he or she » bloquait le parseur.)
 
 Preset retiré après validation.
+
+### Vague 4 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11C148` | Hrothlac | ✅ Response : empêcher blessure Rohan rés. ≥4 (1× / blessure) |
+| `11S150` | Rally Cry | ✅ +2 par blessure sur séides au combat |
+| `11C157` | Rush of Steeds | ✅ Condition Ombre → affaiblir ; Response renvoyer séide |
+
+Preset retiré après validation.
+
+## Suite
+
+Deck Rohan/Uruks Shadows **couvert** (hors restrictions porteurs / toPlay). Prochain chantier : **deck suivant** fourni par Ralf, ou phase pool.

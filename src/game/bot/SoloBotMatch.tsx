@@ -118,7 +118,7 @@ export function SoloBotMatch({ matchID }: { matchID: string }) {
                     Date.now() - lastWarnAt.current > 4000
                 ) {
                     lastWarnAt.current = Date.now();
-                    console.warn('[SoloBot] Escarmouche sans coup', {
+                    console.warn('[SoloBot] Combat sans coup', {
                         fpPlayerId: G.fpPlayerId,
                         isBotToAct: true,
                         activeSkirmishId: G.activeSkirmishId,

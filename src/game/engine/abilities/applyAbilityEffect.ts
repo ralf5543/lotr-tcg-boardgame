@@ -1452,13 +1452,24 @@ export function applyAbilityEffect(
         }
 
         if (effect.type === 'RETURN_TO_HAND') {
-            const pick = chosenIds[0];
-            const target = resolveAbilityTarget(
-                G,
-                source,
-                effect.target,
-                pick
-            );
+            let target: CardState | null = null;
+            // Rush of Steeds… : renvoyer la source de la capacité en cours.
+            if (effect.target === 'PENDING_ABILITY_SOURCE') {
+                const pending = G.pendingEvent;
+                if (pending?.type !== 'ABOUT_TO_USE_ABILITY') return false;
+                target = findTargetCard(
+                    G,
+                    pending.sourceInstanceId
+                ) as CardState | null;
+            } else {
+                const pick = chosenIds[0];
+                target = resolveAbilityTarget(
+                    G,
+                    source,
+                    effect.target,
+                    pick
+                );
+            }
             if (!target) return false;
             if (!returnCardToOwnerHand(G, target)) return false;
             continue;
@@ -2034,6 +2045,19 @@ export function applyAbilityEffect(
             }
             continue;
         }
+        if (effect.target === 'PENDING_ABILITY_SOURCE') {
+            const pending = G.pendingEvent;
+            if (pending?.type !== 'ABOUT_TO_USE_ABILITY') return false;
+            const abilitySource = findTargetCard(
+                G,
+                pending.sourceInstanceId
+            ) as CardState | null;
+            if (!abilitySource) return false;
+            if (!applyOneEffect(G, source, ability, effect, abilitySource)) {
+                return false;
+            }
+            continue;
+        }
         // Dol Guldur : coût déjà payé → le FP désigne ensuite (`pendingFpDiscard`).
         if (
             effect.type === 'DISCARD' &&
@@ -2308,6 +2332,24 @@ function applyOneEffect(
             ).filter((c) => !c.isDead);
             if (spotted.length >= (effect.valueIfSpot.count || 1)) {
                 value = effect.valueIfSpot.value;
+            }
+        }
+        if (effect.perWoundOnSkirmishing) {
+            const wounds = resolveSkirmishingOpponents(G, target).reduce(
+                (sum, opp) => sum + Math.max(0, opp.wounds || 0),
+                0
+            );
+            value = effect.value * wounds;
+            if (value <= 0) return false;
+        }
+        if (typeof effect.targetMinResistance === 'number') {
+            const fpId = G.fpPlayerId || '0';
+            const burdens = G.players[fpId]?.burdens || 0;
+            if (
+                getEffectiveResistance(target, burdens, G) <
+                effect.targetMinResistance
+            ) {
+                return false;
             }
         }
         if (effect.bearingBonus) {

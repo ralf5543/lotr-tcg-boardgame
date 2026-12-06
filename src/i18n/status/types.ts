@@ -211,7 +211,7 @@ export type StatusNotice = {
     params?: StatusParams;
     /**
      * Miroir bandeau = plusieurs faits journal formatés localement
-     * (ex. résolution d’escarmouche).
+     * (ex. résolution de combat).
      */
     journalJoin?: Array<{
         key: string;

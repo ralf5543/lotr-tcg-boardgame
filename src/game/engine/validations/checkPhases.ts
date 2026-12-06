@@ -72,7 +72,7 @@ export function checkPhases(
         if (currentPhase === 'SKIRMISH' && !G.activeSkirmishId) {
             return {
                 valid: false,
-                reason: 'Choisissez d’abord un combat avant de jouer un événement d’escarmouche.',
+                reason: 'Choisissez d’abord un combat avant de jouer un événement de combat.',
             };
         }
         if (
@@ -81,7 +81,7 @@ export function checkPhases(
         ) {
             return {
                 valid: false,
-                reason: 'Les événements d’escarmouche sont interdits pour le moment.',
+                reason: 'Les événements de combat sont interdits pour le moment.',
             };
         }
         return { valid: true };

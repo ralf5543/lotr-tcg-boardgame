@@ -21,7 +21,7 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 **Libellé FR** : phase = **Compagnie** (« Phase de compagnie ») ; le groupe / l’aire / la compagnie de départ = aussi **Compagnie** — jamais « Communauté » (calque).
 
-**Langue des textes affichés** : français intégral ou anglais intégral, jamais de mélange ni de calque (terminologie du jeu en français : *exert* = **affaiblir**, *burden* = **point-fardeau** / **points-fardeau**, *wound* = **blessure**…).
+**Langue des textes affichés** : français intégral ou anglais intégral, jamais de mélange ni de calque (terminologie du jeu en français : *exert* = **affaiblir**, *burden* = **point-fardeau** / **points-fardeau**, *wound* = **blessure**, *skirmish* = **combat** — jamais « escarmouche »…).
 
 ## Plan actif
 
@@ -29,7 +29,7 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 | --- | --- |
 | **Chantier** | Cartes inertes / buggées — d’abord via decks (`LOTR1.…`), puis pool restant |
 | **Plan** | [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc) |
-| **Statut** | Actif — deck Rohan/Uruks Shadows, vague 3 validée ; vague 4 suivante |
+| **Statut** | Actif — deck Rohan/Uruks Shadows ✅ ; attendre deck suivant (ou pool) |
 
 ## Grands axes
 
@@ -48,11 +48,18 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Options** | **fait** | UI 5 langues en l’état (chrome, consignes, status/journal, mots-clés, deck builder). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Écran de bienvenue** | **en cours** | Design / tutoriel en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **en cours** | Deck Rohan/Uruks Shadows — vague 3 ✅ ; vague 4 suivante. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
-| **Jeu sans compte / starters** | **plus tard** | Jouer sans inscription avec une liste de decks préfabriqués (starters de différentes éditions). Bloqué sur le listing papier des starters à retrouver. Hors Phase 3. |
+| **Cartes inertes** | **en cours** | Deck Rohan/Uruks Shadows ✅. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). Attendre deck suivant, puis pool restant. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
+| **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
+| **Jeu sans compte / starters** | **plus tard** | Jouer **sans** inscription **ou avec** compte, via decks préfabriqués type starter (éditions diverses). Bloqué sur le listing papier des starters à retrouver. |
+| **Liste de contacts** | **plus tard** | Gérer une liste de contacts (amis) : retrouver / inviter facilement pour une partie en ligne. |
+| **Formats de jeu** | **plus tard** | Plusieurs formats au-delà du **Standard** actuel : étendu, open, uniquement les 3 premiers sets, etc. Choix à la création de partie / deck + validation associée. |
+| **Listes restrictives (X-list…)** | **plus tard** | Appliquer une ou plusieurs listes plus ou moins officielles qui restreignent / interdisent des cartes (X-list, etc.), branchées sur le format et la validation de deck. |
 
-| **Visuel de couverture de deck** | plus tard | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
+## Rappel — ce qu’il reste (hors polish ponctuel)
 
-Axes futurs possibles (non listés ici volontairement) : à ajouter quand ils deviennent concrets.
+1. **Plan actif** — finir les cartes inertes / buggées (decks de Ralf, puis pool).
+2. **En cours parallèle** — écran de bienvenue (design Ralf) ; jeu en ligne déjà en prod (confort / ops au fil de l’eau).
+3. **Ensuite / plus tard** — exceptions par id ; starters + jeu sans compte ; contacts ; formats ; X-list(s) ; couverture de deck.
+4. **Toujours** — debug / corrections au fil du playtest réel (pas un axe séparé).

@@ -712,15 +712,15 @@ function formatEffectBit(
     }
     if (effect.type === 'CANCEL_SKIRMISH') {
         if (effect.involving === 'BEARER') {
-            return 'annuler une escarmouche impliquant le détenteur';
+            return 'annuler un combat impliquant le détenteur';
         }
         if (effect.involving === 'SELF') {
-            return 'annuler une escarmouche impliquant ce personnage';
+            return 'annuler un combat impliquant ce personnage';
         }
         const who = formatTargetPhrase(effect.involving);
         return who
-            ? `annuler une escarmouche impliquant ${who}`
-            : 'annuler une escarmouche';
+            ? `annuler un combat impliquant ${who}`
+            : 'annuler un combat';
     }
     if (effect.type === 'REPLACE_IN_SKIRMISH') {
         const who = formatTargetPhrase(effect.target) || 'un personnage';
@@ -811,7 +811,7 @@ function formatEffectBit(
             const dead = effect.thenDeadPileMatching
                 ? ` et placer ce ${formatFilterList(effect.thenDeadPileMatching.flat())} dans votre pile de mort`
                 : '';
-            return `défausser ${who} escarmouchant un ${withWho}${dead}`;
+            return `défausser ${who} au combat contre un ${withWho}${dead}`;
         }
         if (effect.target === 'SKIRMISHING') {
             return 'défausser chaque séide au combat';

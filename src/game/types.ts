@@ -165,7 +165,12 @@ export type AbilityTargetToken =
     | 'SKIRMISHING'
     | 'WINNER'
     /** Cible déjà désignée au coût (Ettenmoors : exert → force +2). */
-    | 'COST_TARGET';
+    | 'COST_TARGET'
+    /**
+     * Source de la capacité dans `pendingEvent` ABOUT_TO_USE_ABILITY
+     * (Rush of Steeds : renvoyer le séide qui payait).
+     */
+    | 'PENDING_ABILITY_SOURCE';
 
 /** SELF / BEARER, ou DNF de titres / filtres (ex. `[['Sam']]`). */
 export type AbilityTargetRef = AbilityTargetToken | string[][];
@@ -346,6 +351,16 @@ export type AbilityEffect =
               target: string[][];
               value: number;
           };
+          /**
+           * Cible légale seulement si résistance ≥ `min`
+           * (Rally Cry / Hrothlac côté effet).
+           */
+          targetMinResistance?: number;
+          /**
+           * Bonus = value × somme des blessures sur chaque séide
+           * escarmouchant la cible (Rally Cry…).
+           */
+          perWoundOnSkirmishing?: boolean;
           /**
            * Si la cible a résistance effective ≥ `min`, utiliser `value`
            * (Pledge of Loyalty : +3 si résistance 4+).
@@ -1438,6 +1453,8 @@ export type AbilityTrigger =
           type: 'ABOUT_TO_WOUND';
           target: AbilityTargetRef;
           inSkirmish?: boolean;
+          /** « who has resistance N or more » (Hrothlac…). */
+          minResistance?: number;
       }
     | {
           /**
@@ -1489,6 +1506,11 @@ export type AbilityTrigger =
           sourceTarget?: AbilityTargetRef;
           /** Résistance effective max de la source (Brawling Uruk ≤5). */
           resistanceAtMost?: number;
+          /**
+           * La capacité payée doit inclure un coût d’exert
+           * (Rush of Steeds…).
+           */
+          requiresExertCost?: boolean;
       }
     | {
           /**
@@ -1565,6 +1587,11 @@ export type AbilityTrigger =
            * attachée à un compagnon au moment du déclenchement.
            */
           onCompanion?: boolean;
+          /**
+           * Réagit aussi aux cartes de l’autre camp
+           * (Rush of Steeds : condition Ombre jouée).
+           */
+          anyCamp?: boolean;
       }
     | {
           /**

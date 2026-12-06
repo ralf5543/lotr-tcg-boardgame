@@ -37,7 +37,7 @@ describe('Sneaking! 7R73', () => {
                                     ],
                                 }),
                                 expect.objectContaining({
-                                    label: 'Annuler l’escarmouche de Sméagol',
+                                    label: 'Annuler le combat de Sméagol',
                                     requiresMoreVitalityThanSkirmishingMinions:
                                         true,
                                     effects: [

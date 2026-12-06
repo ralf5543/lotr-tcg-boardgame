@@ -13,7 +13,7 @@ export const AssignedMinions: React.FC<AssignedMinionsProps> = ({
     companionId,
     G,
 }) => {
-    // 1. Récupérer l'escarmouche liée à ce compagnon
+    // 1. Récupérer le combat lié à ce compagnon
     const skirmish = G.skirmishes?.find((s) => s.companionId === companionId);
     if (!skirmish || skirmish.minionIds.length === 0) return null;
 

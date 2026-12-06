@@ -327,7 +327,7 @@ export const MinionWrapper = styled.div<{
 `;
 
 /* =========================================================
-   3. ENROBAGE DU COUPLE DE COMBAT (Escarmouche)
+   3. ENROBAGE DU COUPLE DE COMBAT
    ========================================================= */
 export const SkirmishGroup = styled.div<{
     $isSelected?: boolean;

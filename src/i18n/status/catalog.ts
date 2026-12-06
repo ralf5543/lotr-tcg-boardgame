@@ -91,12 +91,12 @@ const fr: Record<StatusKey, Template> = {
     ASSIGNED_STRENGTH_BONUS: (p) =>
         `${p.minion} est affecté à ${p.companion} (force +${p.bonus} jusqu’au ralliement).`,
     SKIRMISH_ENDED_DISCARD:
-        'Escarmouche terminée : un combattant a quitté le combat (défausse). Pas de vainqueur.',
+        'Combat terminé : un combattant a quitté le combat (défausse). Pas de vainqueur.',
     SKIRMISH_ENDED_FP_WIN:
-        'Escarmouche terminée : plus de séide en face — victoire des Peuples Libres.',
+        'Combat terminé : plus de séide en face — victoire des Peuples Libres.',
     SKIRMISH_ENDED_SHADOW_WIN:
-        'Escarmouche terminée : le compagnon est mort — victoire de l’Ombre.',
-    SKIRMISH_ENDED_EMPTY: 'Escarmouche terminée : plus de combattants.',
+        'Combat terminé : le compagnon est mort — victoire de l’Ombre.',
+    SKIRMISH_ENDED_EMPTY: 'Combat terminé : plus de combattants.',
     SKIRMISH_CANCELLED: (p) => `Combat annulé (${p.card}).`,
     ARCHERY_TO_SHADOW_ASSIGN:
         'Passage à l’assignation des blessures d’Ombre.',
@@ -196,7 +196,7 @@ const fr: Record<StatusKey, Template> = {
     RESPONSE_WINDOW_LOSES: 'Un personnage a perdu ce combat. Jouez une réponse ou passez.',
     RESPONSE_WINDOW_TOOK_WOUND: 'Un personnage a pris une blessure. Jouez une réponse ou passez.',
     RESPONSE_WINDOW_DIED: 'Un personnage est mort. Jouez une réponse ou passez.',
-    RESPONSE_WINDOW_CANCEL_SKIRMISH: (p) => `Une escarmouche va être annulée. Retirez ${p.count} crépuscule${Number(p.count) > 1 ? 's' : ''} pour empêcher, ou passez.`,
+    RESPONSE_WINDOW_CANCEL_SKIRMISH: (p) => `Un combat va être annulé. Retirez ${p.count} crépuscule${Number(p.count) > 1 ? 's' : ''} pour empêcher, ou passez.`,
     RESPONSE_WINDOW_EXHAUST: (p) => `Un personnage va être épuisé. Ajoutez ${p.count} fardeau${Number(p.count) > 1 ? 'x' : ''} pour empêcher, ou passez.`,
     RESPONSE_WINDOW_FORCE_ASSIGN_UNBOUND: 'Un séide va être affecté au Porteur. Défaussez un compagnon dissocié pour empêcher, ou passez.',
     RESPONSE_WINDOW_FORCE_ASSIGN_EXERT: 'Un séide va être affecté à un compagnon. Affaiblissez ce compagnon pour empêcher, ou passez.',
@@ -256,9 +256,9 @@ const fr: Record<StatusKey, Template> = {
     MAKE_RING_BEARER_WITH_RING: (p) => `${p.name} devient le Porteur de l’Anneau (résistance ${p.resistance}) et reçoit l’Anneau Unique.`,
     SITE_PLACED_NEXT: (p) => `${p.site} est posé comme prochain site du chemin.`,
     SITE_REPLACES_NEXT: (p) => `${p.site} remplace le prochain site du chemin.`,
-    TRANSFER_NO_SKIRMISHING_BEARER: 'Aucun compagnon n’escarmouche le porteur pour le transfert.',
+    TRANSFER_NO_SKIRMISHING_BEARER: 'Aucun compagnon n’est au combat contre le porteur pour le transfert.',
     TRANSFER_NO_LOSER: 'Aucun perdant pour le transfert.',
-    TRANSFER_NO_CLASS_SKIRMISH: 'Aucun personnage n’escarmouche la classe indiquée.',
+    TRANSFER_NO_CLASS_SKIRMISH: 'Aucun personnage n’est au combat contre la classe indiquée.',
     TRANSFER_NO_TARGET: 'Aucune cible pour le transfert.',
     FP_MUST_CHOOSE_OPTION: (p) =>
         p.title

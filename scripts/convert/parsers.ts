@@ -2619,15 +2619,32 @@ function parseWinsSkirmishResponse(
 
 function parseWoundTriggerTarget(
     raw: string
-): 'SELF' | 'BEARER' | string[][] | null {
-    const plain = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (/^bearer$/i.test(plain)) return 'BEARER';
-    if (/^this\b/i.test(plain)) return 'SELF';
+):
+    | { target: 'SELF' | 'BEARER' | string[][]; minResistance?: number }
+    | null {
+    const cleaned = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^bearer$/i.test(cleaned)) return { target: 'BEARER' };
+    if (/^this\b/i.test(cleaned)) return { target: 'SELF' };
 
-    const withoutArticle = raw.replace(/^(a|an|the)\s+/i, '');
+    let minResistance: number | undefined;
+    let classRaw = cleaned;
+    const resMatch = cleaned.match(
+        /^([\s\S]+?)\s+who has resistance\s+(\d+)\s+or more$/i
+    );
+    if (resMatch) {
+        classRaw = resMatch[1].trim();
+        const n = parseInt(resMatch[2], 10);
+        if (!Number.isFinite(n) || n < 0) return null;
+        minResistance = n;
+    }
+
+    const withoutArticle = classRaw.replace(/^(a|an|the)\s+/i, '');
     const filters = parseClassFilters(withoutArticle);
     if (filters.length === 0) return null;
-    return [filters];
+    return {
+        target: [filters],
+        ...(minResistance != null ? { minResistance } : {}),
+    };
 }
 
 /**
@@ -15256,6 +15273,138 @@ function parseResponsePlayDiscardHealEachAbilities(
 }
 
 /**
+ * « Make a Rohan Man who has resistance 4 or more strength +2 for each wound
+ * on each minion he or she is skirmishing. » (Rally Cry…)
+ */
+function parseStandaloneMakePerWoundSkirmishingAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = text
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Make\s+(?:a|an)\s+([\s\S]+?)\s+who has resistance\s+(\d+)\s+or more\s+strength\s*\+\s*(\d+)\s+for each wound on each minion (?:he or she|he|she|it|they) is skirmishing\.?$/i
+    );
+    if (!match) return [];
+    const filters = parseClassFilters(match[1]);
+    if (filters.length === 0) return [];
+    const minResistance = parseInt(match[2], 10);
+    const value = parseInt(match[3], 10);
+    if (
+        !Number.isFinite(minResistance) ||
+        minResistance < 0 ||
+        !Number.isFinite(value) ||
+        value === 0
+    ) {
+        return [];
+    }
+
+    return [
+        {
+            id: `${cardId || 'ability'}:0:make-per-wound-skirmish`,
+            phases: [],
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: [filters],
+                    expiresAtPhase: 'SKIRMISH',
+                    targetMinResistance: minResistance,
+                    perWoundOnSkirmishing: true,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(working),
+        },
+    ];
+}
+
+/**
+ * « Each time a Shadow condition is played, you may exert a minion. »
+ * (Rush of Steeds…)
+ */
+function parseEachTimeShadowConditionExertMinionAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time a Shadow condition is played,\s*you may exert (?:a|an) minion\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:shadow-cond-exert`,
+            phases: [],
+            optional: true,
+            trigger: {
+                type: 'YOU_PLAY',
+                played: [['SHADOW', 'CONDITION']],
+                anyCamp: true,
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'EXERT',
+                    count: 1,
+                    target: [['MINION']],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Response: If a minion exerts as a cost of its special ability,
+ * discard this condition to prevent that and return that minion to hand.
+ * (Rush of Steeds…)
+ */
+function parsePreventMinionExertCostReturnResponses(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)Response:?(?:\s*<\/(?:keyword)>)?(?:\*\*)?\s*If a minion exerts as a cost of its special ability,\s*discard this(?:\s+(?:condition|possession|card))?\s+to prevent that and return that minion to (?:its|his|her|their) owner[''\u2019]?s hand\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:prevent-minion-exert-return`,
+            phases: ['RESPONSE'],
+            trigger: {
+                type: 'ABOUT_TO_USE_ABILITY',
+                sourceTarget: [['MINION']],
+                requiresExertCost: true,
+            },
+            cost: [
+                {
+                    discardFromPlay: [{ count: 1, target: 'SELF' }],
+                },
+            ],
+            // RETURN avant CANCEL : CANCEL vide le pendingEvent.
+            effects: [
+                {
+                    type: 'RETURN_TO_HAND',
+                    target: 'PENDING_ABILITY_SOURCE',
+                },
+                { type: 'CANCEL_ABILITY_EFFECT' },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * « Make a Hobbit strength +1 for each companion who has resistance 7 or more. »
  * (Sworn Companion…) — event sans marqueur de phase.
  */
@@ -15856,7 +16005,7 @@ function parseStandaloneHealOrCancelSkirmishAbilities(
                     type: 'CHOOSE_ONE',
                     title: 'CHOISISSEZ',
                     message:
-                        'Soigner ou annuler l’escarmouche ?',
+                        'Soigner ou annuler le combat ?',
                     options: [
                         {
                             label: `Soigner ${titleFilter}`,
@@ -15869,7 +16018,7 @@ function parseStandaloneHealOrCancelSkirmishAbilities(
                             ],
                         },
                         {
-                            label: `Annuler l’escarmouche de ${titleFilter}`,
+                            label: `Annuler le combat de ${titleFilter}`,
                             effects: [
                                 {
                                     type: 'CANCEL_SKIRMISH',
@@ -16494,10 +16643,10 @@ export function parseAbilities(
             ).replace(/^[.\s]+/, '');
             if (remainder) return;
 
-            const triggerTarget = parseWoundTriggerTarget(
+            const triggerParsed = parseWoundTriggerTarget(
                 preventMatch[1].trim()
             );
-            if (!triggerTarget) return;
+            if (!triggerParsed) return;
 
             const inSkirmish = Boolean(preventMatch[2]);
             const optionTexts = preventMatch[3]
@@ -16525,8 +16674,11 @@ export function parseAbilities(
                     phases,
                     trigger: {
                         type: 'ABOUT_TO_WOUND',
-                        target: triggerTarget,
+                        target: triggerParsed.target,
                         ...(inSkirmish ? { inSkirmish: true } : {}),
+                        ...(triggerParsed.minResistance != null
+                            ? { minResistance: triggerParsed.minResistance }
+                            : {}),
                     },
                     cost: [cost],
                     effects: [{ type: 'PREVENT_WOUND' }],
@@ -21090,6 +21242,15 @@ export function parseAbilities(
         }
     );
 
+    parsePreventMinionExertCostReturnResponses(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
     parseCancelCompanionResistanceAbilityResponses(text, cardId).forEach(
         (ability) => {
             abilities.push({
@@ -22152,6 +22313,14 @@ export function parseAbilities(
             });
         }
     );
+    parseEachTimeShadowConditionExertMinionAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
     parseEachTimeFpSkirmishEventWoundSkirmishingAbilities(
         text,
         cardTitle,
@@ -22345,6 +22514,14 @@ export function parseAbilities(
             }
         );
         parseStandaloneMakePerMinResistanceAbilities(text, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
+        parseStandaloneMakePerWoundSkirmishingAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({
                     ...ability,

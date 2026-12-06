@@ -74798,7 +74798,7 @@
           {
             "type": "CHOOSE_ONE",
             "title": "CHOISISSEZ",
-            "message": "Soigner ou annuler l’escarmouche ?",
+            "message": "Soigner ou annuler le combat ?",
             "options": [
               {
                 "label": "Soigner Sméagol",
@@ -74815,7 +74815,7 @@
                 ]
               },
               {
-                "label": "Annuler l’escarmouche de Sméagol",
+                "label": "Annuler le combat de Sméagol",
                 "effects": [
                   {
                     "type": "CANCEL_SKIRMISH",
@@ -106457,7 +106457,7 @@
           "type": "ABOUT_TO_WOUND",
           "target": [
             [
-              "MEN",
+              "MAN",
               "MINION"
             ]
           ],
@@ -110362,6 +110362,42 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11C148:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "ABOUT_TO_WOUND",
+          "target": [
+            [
+              "ROHAN",
+              "COMPANION"
+            ]
+          ],
+          "minResistance": 4
+        },
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PREVENT_WOUND"
+          }
+        ],
+        "source": "SELF",
+        "text": "RESPONSE: If a rohan companion who has resistance 4 or more is about to take a wound, exert Hrothlac to prevent that wound",
+        "textFr": "**Réponse :** Si un compagnon <symbol>rohan</symbol> de résistance 4 ou plus est sur le point d'être blessé, affaiblissez Hrothlac pour empêcher cela."
+      }
+    ],
     "culture": "ROHAN",
     "race": "MAN",
     "twilightCost": 2,
@@ -110488,6 +110524,31 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S150:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "ROHAN",
+                "MAN"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "targetMinResistance": 4,
+            "perWoundOnSkirmishing": true
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a rohan Man who has resistance 4 or more strength +2 for each wound on each minion he or she is skirmishing."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -110925,6 +110986,74 @@
             ]
           }
         ]
+      }
+    ],
+    "abilities": [
+      {
+        "id": "11C157:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "ABOUT_TO_USE_ABILITY",
+          "sourceTarget": [
+            [
+              "MINION"
+            ]
+          ],
+          "requiresExertCost": true
+        },
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "RETURN_TO_HAND",
+            "target": "PENDING_ABILITY_SOURCE"
+          },
+          {
+            "type": "CANCEL_ABILITY_EFFECT"
+          }
+        ],
+        "source": "SELF",
+        "text": "Response: If a minion exerts as a cost of its special ability, discard this condition to prevent that and return that minion to its owner's hand.",
+        "textFr": "**Réponse :** Si un séide s'affaiblit en tant que coût pour une capacité spéciale, défaussez cette situation pour empêcher cela et renvoyez ce séide dans la main de son propriétaire."
+      },
+      {
+        "id": "11C157:1",
+        "phases": [],
+        "optional": true,
+        "trigger": {
+          "type": "YOU_PLAY",
+          "played": [
+            [
+              "SHADOW",
+              "CONDITION"
+            ]
+          ],
+          "anyCamp": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "EXERT",
+            "count": 1,
+            "target": [
+              [
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time a Shadow condition is played, you may exert a minion."
       }
     ],
     "culture": "ROHAN",
@@ -118388,7 +118517,7 @@
           "type": "ABOUT_TO_WOUND",
           "target": [
             [
-              "MEN",
+              "MAN",
               "MINION"
             ]
           ]

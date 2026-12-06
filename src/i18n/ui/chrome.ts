@@ -398,7 +398,7 @@ const fr: ChromeMessages = {
         preventThreatsWait:
             'Les Peuples Libres décident s’ils empêchent les menaces…',
         preventCancelSkirmishWait: (name) =>
-            `${name} peut empêcher l’annulation d’escarmouche…`,
+            `${name} peut empêcher l’annulation du combat…`,
         revealHandMayDiscard:
             'Cartes révélées. Cliquez-en une pour la défausser, ou validez sans défausser.',
         revealHandView: 'Main révélée. Consultez les cartes puis validez.',

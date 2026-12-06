@@ -237,6 +237,15 @@ export function abilityMatchesTrigger(
                 return false;
             }
         }
+        if (trigger.requiresExertCost) {
+            const usedAbility = usedSource?.abilities?.find(
+                (ab) => ab.id === event.abilityId
+            );
+            const hasExert = (usedAbility?.cost || []).some(
+                (opt) => (opt.exert?.length || 0) > 0
+            );
+            if (!hasExert) return false;
+        }
         return true;
     }
 
@@ -363,7 +372,20 @@ export function abilityMatchesTrigger(
             bearer && matchCard(bearer, event.targetId)
         );
     }
-    if (Array.isArray(target)) return cardMatchesTarget(wounded, target);
+    if (Array.isArray(target)) {
+        if (!cardMatchesTarget(wounded, target)) return false;
+        if (typeof ability.trigger.minResistance === 'number') {
+            const burdens =
+                G.players[G.fpPlayerId || '0']?.burdens || 0;
+            if (
+                getEffectiveResistance(wounded, burdens, G) <
+                ability.trigger.minResistance
+            ) {
+                return false;
+            }
+        }
+        return true;
+    }
     return false;
 }
 

@@ -220,7 +220,7 @@ export function canUseAbility(
     ) {
         return {
             valid: false,
-            reason: 'Choisissez d’abord un combat avant de jouer des actions d’escarmouche.',
+            reason: 'Choisissez d’abord un combat avant de jouer des actions de combat.',
         };
     }
 

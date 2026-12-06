@@ -13,7 +13,7 @@ Langage UX du plateau / de la main. **Ne pas** appliquer ces couleurs au chrome 
 
 | Couleur | Sens | Où |
 | --- | --- | --- |
-| **Or** `#e2c044` | « Cliquez pour choisir » / jouable | Plateau : désignation (soin, défausse, coût, porteur, site…), choix d’escarmouche. Main : event / carte **jouable** (halo plus discret que le plateau). |
+| **Or** `#e2c044` | « Cliquez pour choisir » / jouable | Plateau : désignation (soin, défausse, coût, porteur, site…), choix de combat. Main : event / carte **jouable** (halo plus discret que le plateau). |
 | **Rouge** `#e23b3b` | « Attaque / blessure » | Flèche de ciblage (**toujours** rouge, les deux camps), assignation archerie / menaces / blessures site, désignation d’effet d’attaque |
 | **Rien** | Indispo / spot KO | Carte du bon camp dont la condition n’est pas réunie — **pas** d’atténuation (déjà réservée au camp adverse) |
 

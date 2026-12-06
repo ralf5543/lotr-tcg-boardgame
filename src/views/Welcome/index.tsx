@@ -15,7 +15,6 @@ import { OptionsModal } from '../GameBoard/components/OptionsModal';
 import { usePreferencesOptional } from '../../contexts/PreferencesContext';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
-    createDevHotseatMatch,
     createMatchWithSelectedDecks,
     MatchCreateError,
     prepareGuestLoadout,
@@ -42,7 +41,6 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
-import { stashPendingDevPreset } from '../../game/dev/pendingPreset';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
@@ -394,45 +392,6 @@ export const Welcome: React.FC = () => {
             setError(
                 err instanceof Error ? err.message : db.errors.startBot
             );
-            setBusy(false);
-        }
-    };
-
-    /**
-     * DEV playtest : partie SocketIO 2 humains (pas de BOT).
-     * Onglet Ombre via le lien du panneau DEV.
-     */
-    const launchDevPresetMatch = async (preset: string) => {
-        if (busy) return;
-        if (activeDeck) {
-            const deckCheck = validateDeck(activeDeck);
-            if (!deckCheck.ok) {
-                setError(
-                    deckCheck.errors[0]?.message || db.errors.startMatch
-                );
-                return;
-            }
-            assignDeckToPlayer('0', activeDeck.id);
-        }
-        setBusy(true);
-        setError(null);
-        try {
-            stashPendingDevPreset(preset);
-            const { matchID } = await createDevHotseatMatch(
-                activeDeck || undefined
-            );
-            goTo(
-                `?view=play&player=0&match=${encodeURIComponent(matchID)}`
-            );
-        } catch (err) {
-            console.error(err);
-            const message =
-                err instanceof MatchCreateError && err.code === 'SERVER_FULL'
-                    ? db.errors.serverFull
-                    : err instanceof Error
-                      ? err.message
-                      : db.errors.startMatch;
-            setError(message);
             setBusy(false);
         }
     };

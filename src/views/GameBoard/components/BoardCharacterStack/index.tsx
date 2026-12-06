@@ -156,7 +156,7 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
 
     /**
      * Rouge = attaque / blessure (archerie, menaces, désignation avec flèche,
-     * drag d’event d’attaque). Or = choix neutre (soin, attache, escarmouche…).
+     * drag d’event d’attaque). Or = choix neutre (soin, attache, combat…).
      */
     const isHostileTargeting =
         targetingKind === 'ARCHERY' ||
@@ -258,7 +258,7 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
     const isChoiceHost =
         !isOverHandCancel && (canAttach || canReceiveAssignment);
 
-    // Règle de sélection d'escarmouche
+    // Règle de sélection de combat
     const canSelectThisSkirmish =
         isSkirmishPhase &&
         Boolean(skirmishId) &&
@@ -468,7 +468,7 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
                                     }}
                                     $haloTone={minionHaloTone}
                                     $isTargeted={isMinionAimed}
-                                    /* Zoom OK en désignation ; off seulement si le groupe escarmouche gère le survol. */
+                                    /* Zoom OK en désignation ; off seulement si le groupe de combat gère le survol. */
                                     $suppressHoverScale={
                                         canSelectThisSkirmish && !minionHaloTone
                                     }

@@ -63,22 +63,27 @@ export function resolveEachTimeYouPlay(
 
     forEachInPlayCard(G, (source) => {
         if ((source.instanceId || source.id) === playedId) return;
-        if (source.kind !== playedKind) return;
 
         for (const ability of source.abilities || []) {
             if (!isYouPlayAbility(ability) || ability.optional) continue;
             const trigger = ability.trigger;
             if (!trigger || trigger.type !== 'YOU_PLAY') continue;
+            if (!trigger.anyCamp && source.kind !== playedKind) continue;
             if (!cardMatchesTarget(playedCard, trigger.played)) continue;
             if (!canPayAbilityCost(G, source, ability.cost)) continue;
 
+            const actingId =
+                trigger.anyCamp
+                    ? abilityOwnerPlayerId(G, source) || ownerId
+                    : ownerId;
+
             // Throne… : désigner le séide à rendre fierce.
             if (abilityNeedsEffectDesignation(G, source, ability)) {
-                queueOrOfferYouPlayPending(
+                enqueueOrOfferYouPlayPending(
                     G,
                     source,
                     ability,
-                    ownerId,
+                    actingId,
                     options?.phase
                 );
                 continue;
@@ -112,12 +117,12 @@ export function maybeOfferInPlayYouPlayResponse(
     forEachInPlayCard(G, (source) => {
         if (G.pendingWhenPlayed) return;
         if ((source.instanceId || source.id) === playedId) return;
-        if (source.kind !== playedCard.kind) return;
 
         for (const ability of source.abilities || []) {
             if (!isYouPlayAbility(ability) || !ability.optional) continue;
             const trigger = ability.trigger;
             if (!trigger || trigger.type !== 'YOU_PLAY') continue;
+            if (!trigger.anyCamp && source.kind !== playedCard.kind) continue;
             if (!cardMatchesTarget(playedCard, trigger.played)) continue;
             if (trigger.onCompanion) {
                 const bearer = findBearer(G, playedCard);
@@ -127,14 +132,18 @@ export function maybeOfferInPlayYouPlayResponse(
 
             const sourceId = source.instanceId || source.id;
             if (!sourceId) continue;
+            const actingId =
+                trigger.anyCamp
+                    ? abilityOwnerPlayerId(G, source) || ownerId
+                    : ownerId;
             G.pendingWhenPlayed = {
-                playerId: ownerId,
+                playerId: actingId,
                 sourceInstanceId: sourceId,
                 abilityId: ability.id,
                 phase: options?.phase,
             };
             setStatus(G, 'OPTIONAL_EFFECT_AVAILABLE');
-            pauseActionYieldForResponses(G, ownerId);
+            pauseActionYieldForResponses(G, actingId);
             return;
         }
     });

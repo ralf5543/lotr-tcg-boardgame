@@ -14,7 +14,7 @@ import {
     getEffectiveResistance,
     getEffectiveVitality,
 } from '../../../utils/cardStats';
-import { isRingBearerCard } from '../../../utils/cardUtils';
+import { findTargetCard, isRingBearerCard } from '../../../utils/cardUtils';
 import {
     resolveAbilityTarget,
     resolveCostTarget,
@@ -233,6 +233,24 @@ function candidatesForEffect(
     let matches = uniqueCards(
         resolveCostTarget(G, source, effect.target as AbilityTargetRef)
     );
+    if (
+        effect.type === 'ADD_TEMP_STAT' &&
+        typeof effect.targetMinResistance === 'number'
+    ) {
+        const fpId = G.fpPlayerId || '0';
+        const burdens = G.players[fpId]?.burdens || 0;
+        const minRes = effect.targetMinResistance;
+        matches = matches.filter(
+            (card) => getEffectiveResistance(card, burdens, G) >= minRes
+        );
+    }
+    if (effect.type === 'ADD_TEMP_STAT' && effect.perWoundOnSkirmishing) {
+        matches = matches.filter((card) =>
+            resolveSkirmishingOpponents(G, card).some(
+                (opp) => (opp.wounds || 0) > 0
+            )
+        );
+    }
     if (effect.type === 'STACK_ON_CONTROLLED_SITE') {
         const sourceId = source.instanceId || source.id;
         // « Stack a besieger to make this strength +N » : pas soi-même.
@@ -783,6 +801,10 @@ export function getEffectDesignationCandidates(
         (item) => item.type === 'RETURN_TO_HAND'
     );
     if (returnHand && returnHand.type === 'RETURN_TO_HAND') {
+        // Rush of Steeds… : cible = source de la capacité en cours — pas de halo.
+        if (returnHand.target === 'PENDING_ABILITY_SOURCE') {
+            return [];
+        }
         return candidatesForEffect(G, source, ability, {
             type: 'WOUND',
             count: 1,
@@ -1393,6 +1415,16 @@ export function abilityHasLegalEffectTarget(
             continue;
         }
         if (effect.type === 'RETURN_TO_HAND') {
+            if (effect.target === 'PENDING_ABILITY_SOURCE') {
+                const pending = G.pendingEvent;
+                if (pending?.type !== 'ABOUT_TO_USE_ABILITY') return false;
+                if (
+                    !findTargetCard(G, pending.sourceInstanceId)
+                ) {
+                    return false;
+                }
+                continue;
+            }
             if (candidatesForEffect(G, source, ability, effect).length < 1) {
                 return false;
             }

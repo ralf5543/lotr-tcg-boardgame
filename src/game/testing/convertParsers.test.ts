@@ -2502,14 +2502,33 @@ describe('parseAbilities — While at a … site → strength', () => {
         );
     });
 
-    it('refuse strength +N and Damage / Fierce', () => {
+    it('parse strength +N and Damage (Feral Uruk…)', () => {
         expect(
             parseAbilities(
                 'While this minion is at a battleground site, it is strength +1 and <keyword>Damage +1.</keyword>',
                 'Feral Uruk',
                 '11S183'
             )
-        ).toBeUndefined();
+        ).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    trigger: {
+                        type: 'WHILE',
+                        atSiteKeyword: 'BATTLEGROUND',
+                    },
+                    effects: [
+                        expect.objectContaining({
+                            type: 'MODIFY_STAT',
+                            value: 1,
+                        }),
+                        expect.objectContaining({
+                            type: 'MODIFY_KEYWORD',
+                            keyword: 'DAMAGE +1',
+                        }),
+                    ],
+                }),
+            ])
+        );
     });
     it('parse fellowship at site : Haldir force + each Nain', () => {
         expect(
