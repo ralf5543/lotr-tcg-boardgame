@@ -364,8 +364,6 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                             autoComplete="new-password"
                             required
                             minLength={8}
-                            pattern="(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}"
-                            title={copy.errors.WEAK_PASSWORD}
                             disabled={busy}
                             style={{ paddingRight: 44 }}
                             onChange={(event) =>
@@ -539,16 +537,6 @@ export const AccountAuthForm: React.FC<AccountAuthFormProps> = ({
                         }
                         required
                         minLength={8}
-                        pattern={
-                            mode === 'register'
-                                ? '(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}'
-                                : undefined
-                        }
-                        title={
-                            mode === 'register'
-                                ? copy.errors.WEAK_PASSWORD
-                                : undefined
-                        }
                         disabled={busy}
                         style={{ paddingRight: 44 }}
                         onChange={(event) => {

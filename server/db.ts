@@ -117,6 +117,25 @@ function migrate(db: Db): void {
             last_sent_at TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS friendships (
+            id TEXT PRIMARY KEY,
+            requester_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            addressee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            status TEXT NOT NULL CHECK (status IN ('pending', 'accepted')),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (requester_id, addressee_id)
+        );
+
+        CREATE INDEX IF NOT EXISTS friendships_requester_id
+            ON friendships (requester_id);
+
+        CREATE INDEX IF NOT EXISTS friendships_addressee_id
+            ON friendships (addressee_id);
+
+        CREATE INDEX IF NOT EXISTS friendships_status
+            ON friendships (status);
     `);
 
     // Comptes déjà créés avant l’étape 9 : considérés vérifiés.

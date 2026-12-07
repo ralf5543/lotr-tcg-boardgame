@@ -3,7 +3,11 @@ import {
     AccountAuthForm,
     type AuthFormMode,
 } from '../../account/AccountAuthForm';
-import { googleAuthStartUrl } from '../../account/api';
+import {
+    googleAuthStartUrl,
+    listContacts,
+    type ContactPublic,
+} from '../../account/api';
 import { GoogleButtonLabel } from '../../account/GoogleMark';
 import { useAccountSession } from '../../account/useAccountSession';
 import {
@@ -102,6 +106,9 @@ export const Welcome: React.FC = () => {
     /** D’où on a ouvert Rejoindre — pour le Retour et le deck utilisé. */
     const [joinSource, setJoinSource] = useState<JoinSource>('active');
     const [copied, setCopied] = useState(false);
+    const [hostContacts, setHostContacts] = useState<ContactPublic[]>([]);
+    const [hostContactId, setHostContactId] = useState('');
+    const [copiedForName, setCopiedForName] = useState<string | null>(null);
     const [decks, setDecks] = useState<DeckConfig[]>([]);
     /** Deck actif (siège 0) — utilisé pour créer / rejoindre / BOT. */
     const [activeDeckId, setActiveDeckId] = useState('');
@@ -201,6 +208,28 @@ export const Welcome: React.FC = () => {
             cancelled = true;
         };
     }, [account.user]);
+
+    /** Hôte connecté : charger les amis acceptés pour « Copier pour un contact ». */
+    useEffect(() => {
+        if (panel !== 'host' || !account.user) {
+            setHostContacts([]);
+            setHostContactId('');
+            return;
+        }
+        let cancelled = false;
+        void listContacts().then((list) => {
+            if (cancelled) return;
+            setHostContacts(list.accepted);
+            setHostContactId((prev) =>
+                list.accepted.some((c) => c.id === prev)
+                    ? prev
+                    : (list.accepted[0]?.id ?? '')
+            );
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [panel, account.user]);
 
     /** Hôte : poll jusqu’à ce que le siège 1 ait un nom (lobby), puis entrée. */
     useEffect(() => {
@@ -345,6 +374,26 @@ export const Welcome: React.FC = () => {
         try {
             await navigator.clipboard.writeText(hostMatch.matchID);
             setCopied(true);
+            setCopiedForName(null);
+        } catch {
+            /* sélection manuelle possible via user-select */
+        }
+    };
+
+    const copyCodeForContact = async () => {
+        if (!hostMatch || !hostContactId) return;
+        const contact = hostContacts.find((c) => c.id === hostContactId);
+        if (!contact) return;
+        const name =
+            contact.displayName.trim() ||
+            opt.account.contactsPanel.unnamed;
+        const message = mt.copyMessageTemplate
+            .replace('{name}', name)
+            .replace('{code}', hostMatch.matchID);
+        try {
+            await navigator.clipboard.writeText(message);
+            setCopied(false);
+            setCopiedForName(name);
         } catch {
             /* sélection manuelle possible via user-select */
         }
@@ -1133,6 +1182,60 @@ export const Welcome: React.FC = () => {
                             ? mt.opponentJoined
                             : mt.waitingOpponent}
                     </S.PanelHint>
+                    {account.user && (
+                        <>
+                            <S.Field>
+                                {mt.copyForContact}
+                                {hostContacts.length === 0 ? (
+                                    <S.PanelHint>
+                                        {mt.noContactsYet}
+                                    </S.PanelHint>
+                                ) : (
+                                    <S.Select
+                                        value={hostContactId}
+                                        onChange={(event) => {
+                                            setHostContactId(
+                                                event.target.value
+                                            );
+                                            setCopiedForName(null);
+                                        }}
+                                    >
+                                        {hostContacts.map((contact) => (
+                                            <option
+                                                key={contact.id}
+                                                value={contact.id}
+                                            >
+                                                {contact.displayName.trim() ||
+                                                    opt.account.contactsPanel
+                                                        .unnamed}
+                                            </option>
+                                        ))}
+                                    </S.Select>
+                                )}
+                            </S.Field>
+                            {hostContacts.length > 0 && (
+                                <>
+                                    <S.PanelHint>
+                                        {mt.copyForContactHint}
+                                    </S.PanelHint>
+                                    <S.MenuButton
+                                        type="button"
+                                        disabled={!hostContactId}
+                                        onClick={() =>
+                                            void copyCodeForContact()
+                                        }
+                                    >
+                                        {copiedForName
+                                            ? mt.copiedFor.replace(
+                                                  '{name}',
+                                                  copiedForName
+                                              )
+                                            : mt.copyForContact}
+                                    </S.MenuButton>
+                                </>
+                            )}
+                        </>
+                    )}
                     <S.ButtonRow>
                         <S.MenuButton
                             type="button"

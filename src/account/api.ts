@@ -273,3 +273,74 @@ export async function deleteAccountDeck(
     if (!res.ok) return { ok: false, error: res.error };
     return { ok: true };
 }
+
+/** Profil visible dans une liste de contacts (pas l’e-mail). */
+export type ContactPublic = {
+    id: string;
+    displayName: string;
+    avatarId: string;
+};
+
+export type ContactsList = {
+    accepted: ContactPublic[];
+    pendingIncoming: ContactPublic[];
+    pendingOutgoing: ContactPublic[];
+};
+
+export async function listContacts(): Promise<ContactsList> {
+    const res = await apiJson<ContactsList>('/api/contacts');
+    if (!res.ok) {
+        return { accepted: [], pendingIncoming: [], pendingOutgoing: [] };
+    }
+    return res.data;
+}
+
+export async function requestContact(
+    email: string
+): Promise<
+    { ok: true; contact: ContactPublic } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ contact: ContactPublic }>('/api/contacts', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, contact: res.data.contact };
+}
+
+export async function acceptContact(
+    userId: string
+): Promise<
+    { ok: true; contact: ContactPublic } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ contact: ContactPublic }>(
+        `/api/contacts/${encodeURIComponent(userId)}/accept`,
+        { method: 'POST' }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, contact: res.data.contact };
+}
+
+export async function declineContact(
+    userId: string
+): Promise<
+    { ok: true; contact: ContactPublic } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ contact: ContactPublic }>(
+        `/api/contacts/${encodeURIComponent(userId)}/decline`,
+        { method: 'POST' }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, contact: res.data.contact };
+}
+
+export async function removeContact(
+    userId: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+    const res = await apiJson(
+        `/api/contacts/${encodeURIComponent(userId)}`,
+        { method: 'DELETE' }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true };
+}

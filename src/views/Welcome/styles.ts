@@ -605,7 +605,7 @@ export const Field = styled.label`
     color: rgba(232, 230, 225, 0.85);
 `;
 
-export const TextInput = styled.input<{ $mono?: boolean }>`
+const fieldControl = css`
     appearance: none;
     width: 100%;
     box-sizing: border-box;
@@ -615,9 +615,25 @@ export const TextInput = styled.input<{ $mono?: boolean }>`
     color: #e8e6e1;
     font-size: 1rem;
     font-family: Arial, Helvetica, sans-serif;
+    color-scheme: dark;
+
+    &:focus {
+        outline: none;
+        border-color: rgba(226, 192, 68, 0.65);
+        background: rgba(0, 0, 0, 0.45);
+        color: #e8e6e1;
+    }
+`;
+
+export const Select = styled.select`
+    ${fieldControl}
+    cursor: pointer;
+`;
+
+export const TextInput = styled.input<{ $mono?: boolean }>`
+    ${fieldControl}
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: ${(p) => (p.$mono ? '0.06em' : '0.02em')};
-    color-scheme: dark;
 
     &::placeholder {
         color: rgba(232, 230, 225, 0.35);

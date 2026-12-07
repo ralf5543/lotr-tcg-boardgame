@@ -99,6 +99,31 @@ export type UiMessages = {
             profileUnsavedHint: string;
             contacts: string;
             contactsHint: string;
+            contactsPanel: {
+                title: string;
+                back: string;
+                addLabel: string;
+                addPlaceholder: string;
+                addSubmit: string;
+                empty: string;
+                acceptedTitle: string;
+                incomingTitle: string;
+                outgoingTitle: string;
+                accept: string;
+                decline: string;
+                cancelRequest: string;
+                remove: string;
+                unnamed: string;
+                errors: {
+                    INVALID_EMAIL: string;
+                    NOT_FOUND: string;
+                    SELF: string;
+                    ALREADY_FRIENDS: string;
+                    ALREADY_PENDING: string;
+                    ALREADY_PENDING_THEM: string;
+                    UNKNOWN: string;
+                };
+            };
             decks: string;
             decksHint: string;
             soon: string;
@@ -184,6 +209,14 @@ export type UiMessages = {
         codeHint: string;
         copyCode: string;
         copied: string;
+        /** Libellé sélection : copier un message pour un contact. */
+        copyForContact: string;
+        copyForContactHint: string;
+        /** Message presse-papiers avec `{name}` et `{code}`. */
+        copyMessageTemplate: string;
+        /** Confirmation avec `{name}`. */
+        copiedFor: string;
+        noContactsYet: string;
         enterMatch: string;
         waitingOpponent: string;
         opponentJoined: string;
@@ -273,7 +306,7 @@ const fr: UiBase = {
                 'Entrez le code reçu, puis choisissez un nouveau mot de passe.',
             resetPassword: 'Nouveau mot de passe',
             resetPasswordConfirm: 'Confirmer le mot de passe',
-            resetSubmit: 'Réinitialiser',
+            resetSubmit: 'Valider le nouveau mot de passe',
             passwordMismatch: 'Les mots de passe ne correspondent pas.',
             changePasswordTitle: 'Changer le mot de passe',
             currentPassword: 'Mot de passe actuel',
@@ -291,7 +324,33 @@ const fr: UiBase = {
             profileSaveFailed: 'Impossible d’enregistrer le profil.',
             profileUnsavedHint: 'Modifications non enregistrées.',
             contacts: 'Contacts',
-            contactsHint: 'Liste d’amis — bientôt',
+            contactsHint: 'Gérer la liste d’amis',
+            contactsPanel: {
+                title: 'Contacts',
+                back: 'Retour',
+                addLabel: 'Ajouter par e-mail',
+                addPlaceholder: 'ami@exemple.com',
+                addSubmit: 'Envoyer la demande',
+                empty: 'Aucun contact pour l’instant.',
+                acceptedTitle: 'Amis',
+                incomingTitle: 'Demandes reçues',
+                outgoingTitle: 'Demandes envoyées',
+                accept: 'Accepter',
+                decline: 'Refuser',
+                cancelRequest: 'Annuler',
+                remove: 'Retirer',
+                unnamed: 'Joueur',
+                errors: {
+                    INVALID_EMAIL: 'Adresse e-mail invalide.',
+                    NOT_FOUND: 'Aucun compte avec cet e-mail.',
+                    SELF: 'Vous ne pouvez pas vous ajouter.',
+                    ALREADY_FRIENDS: 'Déjà dans vos contacts.',
+                    ALREADY_PENDING: 'Demande déjà envoyée.',
+                    ALREADY_PENDING_THEM:
+                        'Cette personne vous a déjà envoyé une demande.',
+                    UNKNOWN: 'Une erreur est survenue.',
+                },
+            },
             decks: 'Mes decks',
             decksHint: 'Gérer la liste de decks',
             soon: 'bientôt',
@@ -385,6 +444,12 @@ const fr: UiBase = {
         codeHint: 'Code à transmettre',
         copyCode: 'Copier le code',
         copied: 'Copié',
+        copyForContact: 'Copier pour un contact',
+        copyForContactHint: 'Prépare un message avec le code à coller ailleurs.',
+        copyMessageTemplate:
+            'Salut {name} ! Voici le code pour rejoindre ma partie LOTR TCG : {code}',
+        copiedFor: 'Message copié pour {name}',
+        noContactsYet: 'Aucun ami pour l’instant — ajoutez-en dans Options → Compte.',
         enterMatch: 'Entrer dans la partie',
         waitingOpponent: 'En attente de l’adversaire…',
         opponentJoined: 'Adversaire connecté — entrée…',
@@ -472,7 +537,7 @@ const en: UiBase = {
             resetHint: 'Enter the code you received, then choose a new password.',
             resetPassword: 'New password',
             resetPasswordConfirm: 'Confirm password',
-            resetSubmit: 'Reset password',
+            resetSubmit: 'Confirm new password',
             passwordMismatch: 'Passwords do not match.',
             changePasswordTitle: 'Change password',
             currentPassword: 'Current password',
@@ -490,7 +555,33 @@ const en: UiBase = {
             profileSaveFailed: 'Could not save profile.',
             profileUnsavedHint: 'Unsaved changes.',
             contacts: 'Contacts',
-            contactsHint: 'Friends list — coming soon',
+            contactsHint: 'Manage your friends list',
+            contactsPanel: {
+                title: 'Contacts',
+                back: 'Back',
+                addLabel: 'Add by email',
+                addPlaceholder: 'friend@example.com',
+                addSubmit: 'Send request',
+                empty: 'No contacts yet.',
+                acceptedTitle: 'Friends',
+                incomingTitle: 'Incoming requests',
+                outgoingTitle: 'Outgoing requests',
+                accept: 'Accept',
+                decline: 'Decline',
+                cancelRequest: 'Cancel',
+                remove: 'Remove',
+                unnamed: 'Player',
+                errors: {
+                    INVALID_EMAIL: 'Invalid email address.',
+                    NOT_FOUND: 'No account with this email.',
+                    SELF: 'You cannot add yourself.',
+                    ALREADY_FRIENDS: 'Already in your contacts.',
+                    ALREADY_PENDING: 'Request already sent.',
+                    ALREADY_PENDING_THEM:
+                        'This person already sent you a request.',
+                    UNKNOWN: 'Something went wrong.',
+                },
+            },
             decks: 'My decks',
             decksHint: 'Manage your deck list',
             soon: 'coming soon',
@@ -582,6 +673,13 @@ const en: UiBase = {
         codeHint: 'Code to share',
         copyCode: 'Copy code',
         copied: 'Copied',
+        copyForContact: 'Copy for a contact',
+        copyForContactHint: 'Prepares a message with the code to paste elsewhere.',
+        copyMessageTemplate:
+            'Hi {name}! Here is the code to join my LOTR TCG match: {code}',
+        copiedFor: 'Message copied for {name}',
+        noContactsYet:
+            'No friends yet — add some in Options → Account.',
         enterMatch: 'Enter the match',
         waitingOpponent: 'Waiting for opponent…',
         opponentJoined: 'Opponent joined — entering…',
@@ -671,7 +769,7 @@ const de: UiBase = {
                 'Gib den erhaltenen Code ein und wähle ein neues Passwort.',
             resetPassword: 'Neues Passwort',
             resetPasswordConfirm: 'Passwort bestätigen',
-            resetSubmit: 'Passwort zurücksetzen',
+            resetSubmit: 'Neues Passwort bestätigen',
             passwordMismatch: 'Die Passwörter stimmen nicht überein.',
             changePasswordTitle: 'Passwort ändern',
             currentPassword: 'Aktuelles Passwort',
@@ -689,7 +787,33 @@ const de: UiBase = {
             profileSaveFailed: 'Profil konnte nicht gespeichert werden.',
             profileUnsavedHint: 'Ungespeicherte Änderungen.',
             contacts: 'Kontakte',
-            contactsHint: 'Freundesliste — demnächst',
+            contactsHint: 'Freundesliste verwalten',
+            contactsPanel: {
+                title: 'Kontakte',
+                back: 'Zurück',
+                addLabel: 'Per E-Mail hinzufügen',
+                addPlaceholder: 'freund@beispiel.com',
+                addSubmit: 'Anfrage senden',
+                empty: 'Noch keine Kontakte.',
+                acceptedTitle: 'Freunde',
+                incomingTitle: 'Eingehende Anfragen',
+                outgoingTitle: 'Gesendete Anfragen',
+                accept: 'Annehmen',
+                decline: 'Ablehnen',
+                cancelRequest: 'Abbrechen',
+                remove: 'Entfernen',
+                unnamed: 'Spieler',
+                errors: {
+                    INVALID_EMAIL: 'Ungültige E-Mail-Adresse.',
+                    NOT_FOUND: 'Kein Konto mit dieser E-Mail.',
+                    SELF: 'Du kannst dich nicht selbst hinzufügen.',
+                    ALREADY_FRIENDS: 'Bereits in deinen Kontakten.',
+                    ALREADY_PENDING: 'Anfrage bereits gesendet.',
+                    ALREADY_PENDING_THEM:
+                        'Diese Person hat dir bereits eine Anfrage gesendet.',
+                    UNKNOWN: 'Etwas ist schiefgelaufen.',
+                },
+            },
             decks: 'Meine Decks',
             decksHint: 'Deckliste verwalten',
             soon: 'demnächst',
@@ -784,6 +908,14 @@ const de: UiBase = {
         codeHint: 'Code zum Weitergeben',
         copyCode: 'Code kopieren',
         copied: 'Kopiert',
+        copyForContact: 'Für einen Kontakt kopieren',
+        copyForContactHint:
+            'Bereitet eine Nachricht mit dem Code zum Einfügen vor.',
+        copyMessageTemplate:
+            'Hallo {name}! Hier ist der Code, um meiner LOTR-TCG-Partie beizutreten: {code}',
+        copiedFor: 'Nachricht für {name} kopiert',
+        noContactsYet:
+            'Noch keine Freunde — füge welche unter Optionen → Konto hinzu.',
         enterMatch: 'Zur Partie',
         waitingOpponent: 'Warte auf Gegner…',
         opponentJoined: 'Gegner da — Eintritt…',
@@ -872,7 +1004,7 @@ const it: UiBase = {
                 'Inserisci il codice ricevuto e scegli una nuova password.',
             resetPassword: 'Nuova password',
             resetPasswordConfirm: 'Conferma la password',
-            resetSubmit: 'Reimposta la password',
+            resetSubmit: 'Conferma la nuova password',
             passwordMismatch: 'Le password non coincidono.',
             changePasswordTitle: 'Cambia password',
             currentPassword: 'Password attuale',
@@ -890,7 +1022,33 @@ const it: UiBase = {
             profileSaveFailed: 'Impossibile salvare il profilo.',
             profileUnsavedHint: 'Modifiche non salvate.',
             contacts: 'Contatti',
-            contactsHint: 'Lista amici — presto',
+            contactsHint: 'Gestire la lista amici',
+            contactsPanel: {
+                title: 'Contatti',
+                back: 'Indietro',
+                addLabel: 'Aggiungi per e-mail',
+                addPlaceholder: 'amico@esempio.com',
+                addSubmit: 'Invia richiesta',
+                empty: 'Nessun contatto per ora.',
+                acceptedTitle: 'Amici',
+                incomingTitle: 'Richieste ricevute',
+                outgoingTitle: 'Richieste inviate',
+                accept: 'Accetta',
+                decline: 'Rifiuta',
+                cancelRequest: 'Annulla',
+                remove: 'Rimuovi',
+                unnamed: 'Giocatore',
+                errors: {
+                    INVALID_EMAIL: 'Indirizzo e-mail non valido.',
+                    NOT_FOUND: 'Nessun account con questa e-mail.',
+                    SELF: 'Non puoi aggiungere te stesso.',
+                    ALREADY_FRIENDS: 'Già tra i tuoi contatti.',
+                    ALREADY_PENDING: 'Richiesta già inviata.',
+                    ALREADY_PENDING_THEM:
+                        'Questa persona ti ha già inviato una richiesta.',
+                    UNKNOWN: 'Si è verificato un errore.',
+                },
+            },
             decks: 'I miei mazzi',
             decksHint: 'Gestire l’elenco dei mazzi',
             soon: 'presto',
@@ -986,6 +1144,14 @@ const it: UiBase = {
         codeHint: 'Codice da trasmettere',
         copyCode: 'Copia il codice',
         copied: 'Copiato',
+        copyForContact: 'Copia per un contatto',
+        copyForContactHint:
+            'Prepara un messaggio con il codice da incollare altrove.',
+        copyMessageTemplate:
+            'Ciao {name}! Ecco il codice per unirti alla mia partita LOTR TCG: {code}',
+        copiedFor: 'Messaggio copiato per {name}',
+        noContactsYet:
+            'Nessun amico per ora — aggiungine in Opzioni → Account.',
         enterMatch: 'Entra nella partita',
         waitingOpponent: 'In attesa dell’avversario…',
         opponentJoined: 'Avversario connesso — ingresso…',
@@ -1074,7 +1240,7 @@ const es: UiBase = {
                 'Introduce el código recibido y elige una nueva contraseña.',
             resetPassword: 'Nueva contraseña',
             resetPasswordConfirm: 'Confirmar la contraseña',
-            resetSubmit: 'Restablecer',
+            resetSubmit: 'Validar la nueva contraseña',
             passwordMismatch: 'Las contraseñas no coinciden.',
             changePasswordTitle: 'Cambiar la contraseña',
             currentPassword: 'Contraseña actual',
@@ -1092,7 +1258,33 @@ const es: UiBase = {
             profileSaveFailed: 'No se pudo guardar el perfil.',
             profileUnsavedHint: 'Cambios sin guardar.',
             contacts: 'Contactos',
-            contactsHint: 'Lista de amigos — pronto',
+            contactsHint: 'Gestionar la lista de amigos',
+            contactsPanel: {
+                title: 'Contactos',
+                back: 'Volver',
+                addLabel: 'Añadir por correo',
+                addPlaceholder: 'amigo@ejemplo.com',
+                addSubmit: 'Enviar solicitud',
+                empty: 'Ningún contacto por ahora.',
+                acceptedTitle: 'Amigos',
+                incomingTitle: 'Solicitudes recibidas',
+                outgoingTitle: 'Solicitudes enviadas',
+                accept: 'Aceptar',
+                decline: 'Rechazar',
+                cancelRequest: 'Cancelar',
+                remove: 'Quitar',
+                unnamed: 'Jugador',
+                errors: {
+                    INVALID_EMAIL: 'Correo electrónico no válido.',
+                    NOT_FOUND: 'Ninguna cuenta con este correo.',
+                    SELF: 'No puedes añadirte a ti mismo.',
+                    ALREADY_FRIENDS: 'Ya está en tus contactos.',
+                    ALREADY_PENDING: 'Solicitud ya enviada.',
+                    ALREADY_PENDING_THEM:
+                        'Esta persona ya te envió una solicitud.',
+                    UNKNOWN: 'Se ha producido un error.',
+                },
+            },
             decks: 'Mis mazos',
             decksHint: 'Gestionar la lista de mazos',
             soon: 'pronto',
@@ -1188,6 +1380,14 @@ const es: UiBase = {
         codeHint: 'Código a transmitir',
         copyCode: 'Copiar código',
         copied: 'Copiado',
+        copyForContact: 'Copiar para un contacto',
+        copyForContactHint:
+            'Prepara un mensaje con el código para pegarlo en otro sitio.',
+        copyMessageTemplate:
+            '¡Hola {name}! Aquí tienes el código para unirte a mi partida de LOTR TCG: {code}',
+        copiedFor: 'Mensaje copiado para {name}',
+        noContactsYet:
+            'Ningún amigo por ahora — añade algunos en Opciones → Cuenta.',
         enterMatch: 'Entrar en la partida',
         waitingOpponent: 'Esperando al adversario…',
         opponentJoined: 'Adversario conectado — entrando…',

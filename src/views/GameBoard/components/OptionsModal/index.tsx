@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { updateAccountProfile } from '../../../../account/api';
 import { AccountAuthForm } from '../../../../account/AccountAuthForm';
+import { ContactsPanel } from '../../../../account/ContactsPanel';
 import { formatAuthError } from '../../../../account/formatAuthError';
 import {
     PasswordEyeToggle,
@@ -95,6 +96,9 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
+    const [accountSubView, setAccountSubView] = useState<'main' | 'contacts'>(
+        'main'
+    );
 
     const syncDraftsFromSaved = (profile: SessionProfile) => {
         setSessionProfile(profile);
@@ -253,6 +257,9 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                 $active={tab === id}
                                 onClick={() => {
                                     setTab(id);
+                                    if (id !== 'account') {
+                                        setAccountSubView('main');
+                                    }
                                     setQuitConfirm(false);
                                 }}
                             >
@@ -477,6 +484,25 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
                         {tab === 'account' && (
                             <>
+                                {account.user &&
+                                accountSubView === 'contacts' ? (
+                                    <ContactsPanel
+                                        copy={t.options.account.contactsPanel}
+                                        onBack={() =>
+                                            setAccountSubView('main')
+                                        }
+                                        chrome={{
+                                            FieldGroup: S.FieldGroup,
+                                            Field: S.Field,
+                                            Label: S.Label,
+                                            TextInput: S.TextInput,
+                                            Hint: S.Hint,
+                                            GhostButton: S.GhostButton,
+                                            SectionTitle: S.SectionTitle,
+                                        }}
+                                    />
+                                ) : (
+                                    <>
                                 <S.SectionTitle>
                                     {t.options.account.title}
                                 </S.SectionTitle>
@@ -681,11 +707,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                                     value={newPassword}
                                                     autoComplete="new-password"
                                                     minLength={8}
-                                                    pattern="(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}"
-                                                    title={
-                                                        t.options.account.errors
-                                                            .WEAK_PASSWORD
-                                                    }
                                                     disabled={passwordBusy}
                                                     style={{
                                                         maxWidth: 'none',
@@ -772,14 +793,24 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                     </S.FieldGroup>
                                 ) : null}
                                 <S.AccountList>
-                                    <S.AccountItem type="button" disabled>
-                                        <S.AccountItemTitle>
-                                            {t.options.account.contacts}
-                                        </S.AccountItemTitle>
-                                        <S.AccountItemHint>
-                                            {t.options.account.contactsHint}
-                                        </S.AccountItemHint>
-                                    </S.AccountItem>
+                                    {account.user && (
+                                        <S.AccountItem
+                                            type="button"
+                                            onClick={() =>
+                                                setAccountSubView('contacts')
+                                            }
+                                        >
+                                            <S.AccountItemTitle>
+                                                {t.options.account.contacts}
+                                            </S.AccountItemTitle>
+                                            <S.AccountItemHint>
+                                                {
+                                                    t.options.account
+                                                        .contactsHint
+                                                }
+                                            </S.AccountItemHint>
+                                        </S.AccountItem>
+                                    )}
                                     <S.AccountItem
                                         type="button"
                                         onClick={() => {
@@ -818,6 +849,8 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         </S.AccountItem>
                                     )}
                                 </S.AccountList>
+                                    </>
+                                )}
                             </>
                         )}
                     </S.Content>

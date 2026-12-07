@@ -1,0 +1,55 @@
+---
+description: Liste de contacts (amis) — comptes uniquement, v1 confort léger
+alwaysApply: true
+---
+
+# Liste de contacts — v1 confort léger
+
+> **Plan actif.** Suite de [`accounts-plan.mdc`](accounts-plan.mdc). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+Credo : **mieux vaut inerte que faux** ; réservé aux **comptes connectés** ; pas de matchmaking public ; pas de notif temps réel en v1.
+
+## Objectif
+
+Gérer une **liste d’amis** liée au compte (SQLite), pour retrouver / partager un code de partie plus facilement. Vider les cookies = se reconnecter ; la liste reste sur le serveur (comme les decks).
+
+## Décisions retenues
+
+| | |
+| --- | --- |
+| **Accès** | Session compte obligatoire (`requireUser`). Invité / hors compte = pas de contacts. |
+| **Ajout** | E-mail **exact** (unique). Google = même e-mail de compte. Pas de recherche par pseudo. |
+| **Relation** | Demande → accepter / refuser ; retrait bilatéral une fois accepté. |
+| **DTO public** | `id` + `displayName` + `avatarId` (pas l’e-mail de l’autre dans la liste). |
+| **Créer / rejoindre** | Code `matchID` inchangé. Confort hôte : choisir un contact → copier un message avec le code. |
+| **Hors v1** | Push / invitation serveur de partie ; matchmaking ; fusion multi-comptes. |
+
+## Étapes
+
+| # | Étape | Statut |
+| --- | --- | --- |
+| **1** | Table `friendships` + store + `/api/contacts` + tests | **fait** |
+| **2** | Client `src/account/api.ts` | **fait** |
+| **3** | Options → Contacts (liste, demandes, ajout) + i18n 5× | **fait** |
+| **4** | Welcome hôte : copier le code « pour » un contact | **fait** |
+
+## Playtest
+
+Deux comptes DEV (e-mail ou Google) :
+
+1. Compte A : Options → Compte → Contacts → ajouter l’e-mail de B.
+2. Compte B : accepter la demande.
+3. A crée une partie → panneau hôte → choisir B → « Copier pour un contact » (message + code) ; coller ailleurs / rejoindre avec B.
+
+Pas de preset plateau (hors moteur).
+
+## Fichiers clés
+
+| Fichier | Rôle |
+| --- | --- |
+| [`server/db.ts`](../../server/db.ts) | Migration `friendships` |
+| [`server/contacts/`](../../server/contacts/) | Store + routes |
+| [`src/account/api.ts`](../../src/account/api.ts) | Client fetch |
+| Options + Welcome | UI gestion + confort hôte |
