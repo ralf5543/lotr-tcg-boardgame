@@ -1,0 +1,10 @@
+---
+description: Ne pas push ni déployer — Ralf s’en charge
+alwaysApply: true
+---
+
+# Push / deploy
+
+**Ne pas** `git push` ni `npm run deploy:prod` (ni autre deploy).
+
+Ralf pousse et déploie lui-même. Commit local OK quand il le demande. Proposer push/deploy seulement s’il le demande explicitement.
