@@ -8,6 +8,11 @@ import {
     type ContactPublic,
     type ContactsList,
 } from './api';
+import {
+    loadContactWatchState,
+    saveContactWatchState,
+} from './contactWatchStorage';
+import { useAccountSession } from './useAccountSession';
 import { avatarPathForId } from '../session/playerProfile';
 import type { UiMessages } from '../i18n/ui/messages';
 
@@ -56,6 +61,7 @@ export const ContactsPanel: React.FC<ContactsPanelProps> = ({
         GhostButton,
         SectionTitle,
     } = chrome;
+    const account = useAccountSession();
 
     const [list, setList] = useState<ContactsList>({
         accepted: [],
@@ -95,6 +101,20 @@ export const ContactsPanel: React.FC<ContactsPanelProps> = ({
             if (!result.ok) {
                 setError(formatContactError(result.error, copy.errors));
                 return;
+            }
+            // Pour le toaster d’acceptation : mémoriser la demande tout de suite
+            // (évite de rater l’acceptation avant le prochain poll).
+            const userId = account.user?.id;
+            if (userId) {
+                const watch = loadContactWatchState(userId);
+                if (!watch.knownOutgoing.includes(result.contact.id)) {
+                    watch.knownOutgoing = [
+                        ...watch.knownOutgoing,
+                        result.contact.id,
+                    ];
+                    watch.seeded = true;
+                    saveContactWatchState(userId, watch);
+                }
             }
             setEmail('');
         });

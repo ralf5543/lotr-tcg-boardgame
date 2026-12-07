@@ -114,6 +114,11 @@ export type UiMessages = {
                 cancelRequest: string;
                 remove: string;
                 unnamed: string;
+                /** Toast demande reçue — `{name}`. */
+                inviteReceived: string;
+                /** Toast acceptation — `{name}`. */
+                inviteAccepted: string;
+                dismissAria: string;
                 errors: {
                     INVALID_EMAIL: string;
                     NOT_FOUND: string;
@@ -340,6 +345,9 @@ const fr: UiBase = {
                 cancelRequest: 'Annuler',
                 remove: 'Retirer',
                 unnamed: 'Joueur',
+                inviteReceived: '{name} souhaite vous ajouter en contact.',
+                inviteAccepted: '{name} a accepté votre invitation.',
+                dismissAria: 'Fermer',
                 errors: {
                     INVALID_EMAIL: 'Adresse e-mail invalide.',
                     NOT_FOUND: 'Aucun compte avec cet e-mail.',
@@ -571,6 +579,9 @@ const en: UiBase = {
                 cancelRequest: 'Cancel',
                 remove: 'Remove',
                 unnamed: 'Player',
+                inviteReceived: '{name} wants to add you as a contact.',
+                inviteAccepted: '{name} accepted your invitation.',
+                dismissAria: 'Dismiss',
                 errors: {
                     INVALID_EMAIL: 'Invalid email address.',
                     NOT_FOUND: 'No account with this email.',
@@ -803,6 +814,9 @@ const de: UiBase = {
                 cancelRequest: 'Abbrechen',
                 remove: 'Entfernen',
                 unnamed: 'Spieler',
+                inviteReceived: '{name} möchte dich als Kontakt hinzufügen.',
+                inviteAccepted: '{name} hat deine Einladung angenommen.',
+                dismissAria: 'Schließen',
                 errors: {
                     INVALID_EMAIL: 'Ungültige E-Mail-Adresse.',
                     NOT_FOUND: 'Kein Konto mit dieser E-Mail.',
@@ -1038,6 +1052,9 @@ const it: UiBase = {
                 cancelRequest: 'Annulla',
                 remove: 'Rimuovi',
                 unnamed: 'Giocatore',
+                inviteReceived: '{name} vuole aggiungerti ai contatti.',
+                inviteAccepted: '{name} ha accettato il tuo invito.',
+                dismissAria: 'Chiudi',
                 errors: {
                     INVALID_EMAIL: 'Indirizzo e-mail non valido.',
                     NOT_FOUND: 'Nessun account con questa e-mail.',
@@ -1274,6 +1291,9 @@ const es: UiBase = {
                 cancelRequest: 'Cancelar',
                 remove: 'Quitar',
                 unnamed: 'Jugador',
+                inviteReceived: '{name} quiere añadirte como contacto.',
+                inviteAccepted: '{name} ha aceptado tu invitación.',
+                dismissAria: 'Cerrar',
                 errors: {
                     INVALID_EMAIL: 'Correo electrónico no válido.',
                     NOT_FOUND: 'Ninguna cuenta con este correo.',

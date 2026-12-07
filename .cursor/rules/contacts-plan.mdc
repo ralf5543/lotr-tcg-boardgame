@@ -34,6 +34,7 @@ Gérer une **liste d’amis** liée au compte (SQLite), pour retrouver / partage
 | **2** | Client `src/account/api.ts` | **fait** |
 | **3** | Options → Contacts (liste, demandes, ajout) + i18n 5× | **fait** |
 | **4** | Welcome hôte : copier le code « pour » un contact | **fait** |
+| **5** | Toasters persistants (demande reçue / acceptation) | **fait** |
 
 ## Playtest
 

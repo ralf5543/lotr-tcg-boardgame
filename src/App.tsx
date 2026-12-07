@@ -18,6 +18,7 @@ import { initFullscreenEscapeLock } from './utils/fullscreen';
 import { PreferencesProvider } from './contexts/PreferencesProvider';
 import { getGameServerUrl } from './config/gameServer';
 import { MatchSeatGate } from './match/MatchSeatGate';
+import { ContactInviteToasts } from './account/ContactInviteToasts';
 
 initFullscreenEscapeLock();
 
@@ -140,6 +141,7 @@ function App() {
             <PreferencesProvider>
                 <ScreenViewport>
                     <Welcome />
+                    <ContactInviteToasts />
                 </ScreenViewport>
             </PreferencesProvider>
         );
@@ -158,6 +160,7 @@ function App() {
                             </DragProvider>
                         </HoverCardProvider>
                     </FactionProvider>
+                    <ContactInviteToasts />
                 </ScreenViewport>
             </PreferencesProvider>
         );
@@ -201,6 +204,7 @@ function App() {
                         </DragProvider>
                     </HoverCardProvider>
                 </FactionProvider>
+                <ContactInviteToasts />
             </ScreenViewport>
         </PreferencesProvider>
     );
