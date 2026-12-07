@@ -118,6 +118,8 @@ export type UiMessages = {
                 inviteReceived: string;
                 /** Toast acceptation — `{name}`. */
                 inviteAccepted: string;
+                /** Lien sous le toast → Options / Contacts. */
+                manageListLink: string;
                 dismissAria: string;
                 errors: {
                     INVALID_EMAIL: string;
@@ -329,7 +331,7 @@ const fr: UiBase = {
             profileSaveFailed: 'Impossible d’enregistrer le profil.',
             profileUnsavedHint: 'Modifications non enregistrées.',
             contacts: 'Contacts',
-            contactsHint: 'Gérer la liste d’amis',
+            contactsHint: 'Gérer la liste de contacts',
             contactsPanel: {
                 title: 'Contacts',
                 back: 'Retour',
@@ -337,7 +339,7 @@ const fr: UiBase = {
                 addPlaceholder: 'ami@exemple.com',
                 addSubmit: 'Envoyer la demande',
                 empty: 'Aucun contact pour l’instant.',
-                acceptedTitle: 'Amis',
+                acceptedTitle: 'Contacts',
                 incomingTitle: 'Demandes reçues',
                 outgoingTitle: 'Demandes envoyées',
                 accept: 'Accepter',
@@ -347,6 +349,7 @@ const fr: UiBase = {
                 unnamed: 'Joueur',
                 inviteReceived: '{name} souhaite vous ajouter en contact.',
                 inviteAccepted: '{name} a accepté votre invitation.',
+                manageListLink: 'Gérer ma liste de contacts',
                 dismissAria: 'Fermer',
                 errors: {
                     INVALID_EMAIL: 'Adresse e-mail invalide.',
@@ -457,7 +460,8 @@ const fr: UiBase = {
         copyMessageTemplate:
             'Salut {name} ! Voici le code pour rejoindre ma partie LOTR TCG : {code}',
         copiedFor: 'Message copié pour {name}',
-        noContactsYet: 'Aucun ami pour l’instant — ajoutez-en dans Options → Compte.',
+        noContactsYet:
+            'Aucun contact pour l’instant — ajoutez-en dans Options → Compte.',
         enterMatch: 'Entrer dans la partie',
         waitingOpponent: 'En attente de l’adversaire…',
         opponentJoined: 'Adversaire connecté — entrée…',
@@ -563,7 +567,7 @@ const en: UiBase = {
             profileSaveFailed: 'Could not save profile.',
             profileUnsavedHint: 'Unsaved changes.',
             contacts: 'Contacts',
-            contactsHint: 'Manage your friends list',
+            contactsHint: 'Manage your contacts list',
             contactsPanel: {
                 title: 'Contacts',
                 back: 'Back',
@@ -571,7 +575,7 @@ const en: UiBase = {
                 addPlaceholder: 'friend@example.com',
                 addSubmit: 'Send request',
                 empty: 'No contacts yet.',
-                acceptedTitle: 'Friends',
+                acceptedTitle: 'Contacts',
                 incomingTitle: 'Incoming requests',
                 outgoingTitle: 'Outgoing requests',
                 accept: 'Accept',
@@ -581,6 +585,7 @@ const en: UiBase = {
                 unnamed: 'Player',
                 inviteReceived: '{name} wants to add you as a contact.',
                 inviteAccepted: '{name} accepted your invitation.',
+                manageListLink: 'Manage my contacts list',
                 dismissAria: 'Dismiss',
                 errors: {
                     INVALID_EMAIL: 'Invalid email address.',
@@ -690,7 +695,7 @@ const en: UiBase = {
             'Hi {name}! Here is the code to join my LOTR TCG match: {code}',
         copiedFor: 'Message copied for {name}',
         noContactsYet:
-            'No friends yet — add some in Options → Account.',
+            'No contacts yet — add some in Options → Account.',
         enterMatch: 'Enter the match',
         waitingOpponent: 'Waiting for opponent…',
         opponentJoined: 'Opponent joined — entering…',
@@ -798,7 +803,7 @@ const de: UiBase = {
             profileSaveFailed: 'Profil konnte nicht gespeichert werden.',
             profileUnsavedHint: 'Ungespeicherte Änderungen.',
             contacts: 'Kontakte',
-            contactsHint: 'Freundesliste verwalten',
+            contactsHint: 'Kontaktliste verwalten',
             contactsPanel: {
                 title: 'Kontakte',
                 back: 'Zurück',
@@ -806,7 +811,7 @@ const de: UiBase = {
                 addPlaceholder: 'freund@beispiel.com',
                 addSubmit: 'Anfrage senden',
                 empty: 'Noch keine Kontakte.',
-                acceptedTitle: 'Freunde',
+                acceptedTitle: 'Kontakte',
                 incomingTitle: 'Eingehende Anfragen',
                 outgoingTitle: 'Gesendete Anfragen',
                 accept: 'Annehmen',
@@ -816,6 +821,7 @@ const de: UiBase = {
                 unnamed: 'Spieler',
                 inviteReceived: '{name} möchte dich als Kontakt hinzufügen.',
                 inviteAccepted: '{name} hat deine Einladung angenommen.',
+                manageListLink: 'Meine Kontaktliste verwalten',
                 dismissAria: 'Schließen',
                 errors: {
                     INVALID_EMAIL: 'Ungültige E-Mail-Adresse.',
@@ -929,7 +935,7 @@ const de: UiBase = {
             'Hallo {name}! Hier ist der Code, um meiner LOTR-TCG-Partie beizutreten: {code}',
         copiedFor: 'Nachricht für {name} kopiert',
         noContactsYet:
-            'Noch keine Freunde — füge welche unter Optionen → Konto hinzu.',
+            'Noch keine Kontakte — füge welche unter Optionen → Konto hinzu.',
         enterMatch: 'Zur Partie',
         waitingOpponent: 'Warte auf Gegner…',
         opponentJoined: 'Gegner da — Eintritt…',
@@ -1036,7 +1042,7 @@ const it: UiBase = {
             profileSaveFailed: 'Impossibile salvare il profilo.',
             profileUnsavedHint: 'Modifiche non salvate.',
             contacts: 'Contatti',
-            contactsHint: 'Gestire la lista amici',
+            contactsHint: 'Gestire la lista contatti',
             contactsPanel: {
                 title: 'Contatti',
                 back: 'Indietro',
@@ -1044,7 +1050,7 @@ const it: UiBase = {
                 addPlaceholder: 'amico@esempio.com',
                 addSubmit: 'Invia richiesta',
                 empty: 'Nessun contatto per ora.',
-                acceptedTitle: 'Amici',
+                acceptedTitle: 'Contatti',
                 incomingTitle: 'Richieste ricevute',
                 outgoingTitle: 'Richieste inviate',
                 accept: 'Accetta',
@@ -1054,6 +1060,7 @@ const it: UiBase = {
                 unnamed: 'Giocatore',
                 inviteReceived: '{name} vuole aggiungerti ai contatti.',
                 inviteAccepted: '{name} ha accettato il tuo invito.',
+                manageListLink: 'Gestisci la mia lista contatti',
                 dismissAria: 'Chiudi',
                 errors: {
                     INVALID_EMAIL: 'Indirizzo e-mail non valido.',
@@ -1168,7 +1175,7 @@ const it: UiBase = {
             'Ciao {name}! Ecco il codice per unirti alla mia partita LOTR TCG: {code}',
         copiedFor: 'Messaggio copiato per {name}',
         noContactsYet:
-            'Nessun amico per ora — aggiungine in Opzioni → Account.',
+            'Nessun contatto per ora — aggiungine in Opzioni → Account.',
         enterMatch: 'Entra nella partita',
         waitingOpponent: 'In attesa dell’avversario…',
         opponentJoined: 'Avversario connesso — ingresso…',
@@ -1275,7 +1282,7 @@ const es: UiBase = {
             profileSaveFailed: 'No se pudo guardar el perfil.',
             profileUnsavedHint: 'Cambios sin guardar.',
             contacts: 'Contactos',
-            contactsHint: 'Gestionar la lista de amigos',
+            contactsHint: 'Gestionar la lista de contactos',
             contactsPanel: {
                 title: 'Contactos',
                 back: 'Volver',
@@ -1283,7 +1290,7 @@ const es: UiBase = {
                 addPlaceholder: 'amigo@ejemplo.com',
                 addSubmit: 'Enviar solicitud',
                 empty: 'Ningún contacto por ahora.',
-                acceptedTitle: 'Amigos',
+                acceptedTitle: 'Contactos',
                 incomingTitle: 'Solicitudes recibidas',
                 outgoingTitle: 'Solicitudes enviadas',
                 accept: 'Aceptar',
@@ -1293,6 +1300,7 @@ const es: UiBase = {
                 unnamed: 'Jugador',
                 inviteReceived: '{name} quiere añadirte como contacto.',
                 inviteAccepted: '{name} ha aceptado tu invitación.',
+                manageListLink: 'Gestionar mi lista de contactos',
                 dismissAria: 'Cerrar',
                 errors: {
                     INVALID_EMAIL: 'Correo electrónico no válido.',
@@ -1407,7 +1415,7 @@ const es: UiBase = {
             '¡Hola {name}! Aquí tienes el código para unirte a mi partida de LOTR TCG: {code}',
         copiedFor: 'Mensaje copiado para {name}',
         noContactsYet:
-            'Ningún amigo por ahora — añade algunos en Opciones → Cuenta.',
+            'Ningún contacto por ahora — añade algunos en Opciones → Cuenta.',
         enterMatch: 'Entrar en la partida',
         waitingOpponent: 'Esperando al adversario…',
         opponentJoined: 'Adversario conectado — entrando…',

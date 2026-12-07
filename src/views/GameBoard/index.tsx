@@ -18,7 +18,14 @@ import {
 } from './components/OutOfPlayRail';
 import { CardZoneOverlay } from './components/CardZoneOverlay';
 import { Dock } from './components/Dock';
-import { OptionsModal } from './components/OptionsModal';
+import {
+    OptionsModal,
+    type OptionsTabId,
+} from './components/OptionsModal';
+import {
+    OPEN_OPTIONS_EVENT,
+    type OpenOptionsDetail,
+} from '../../account/openOptions';
 import { SitesPicker } from './components/SitePicker';
 import { GameControls } from './components/GameControls';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
@@ -2415,6 +2422,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     const [openOutOfPlayZone, setOpenOutOfPlayZone] =
         useState<OutOfPlayZoneKey | null>(null);
     const [optionsOpen, setOptionsOpen] = useState(false);
+    const [optionsInitialTab, setOptionsInitialTab] =
+        useState<OptionsTabId>('display');
+    const [optionsAccountSubView, setOptionsAccountSubView] = useState<
+        'main' | 'contacts'
+    >('main');
+    const [optionsInstance, setOptionsInstance] = useState(0);
+
+    useEffect(() => {
+        const onOpenOptions = (event: Event) => {
+            const detail = (event as CustomEvent<OpenOptionsDetail>).detail;
+            setOptionsInitialTab(detail?.tab ?? 'display');
+            setOptionsAccountSubView(detail?.accountSubView ?? 'main');
+            setOptionsInstance((n) => n + 1);
+            setOptionsOpen(true);
+        };
+        window.addEventListener(OPEN_OPTIONS_EVENT, onOpenOptions);
+        return () =>
+            window.removeEventListener(OPEN_OPTIONS_EVENT, onOpenOptions);
+    }, []);
 
     /** Recherche pioche + défausse (Captured / Gandalf Returned…) — grille pleine, sélection restreinte. */
     const [deckDiscardPick, setDeckDiscardPick] = useState<{
@@ -4695,11 +4721,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         </S.HoveredCardsZone>
                     )}
                     {optionsOpen && (
-                        <OptionsModal onClose={() => setOptionsOpen(false)} />
+                        <OptionsModal
+                            key={optionsInstance}
+                            initialTab={optionsInitialTab}
+                            initialAccountSubView={optionsAccountSubView}
+                            onClose={() => setOptionsOpen(false)}
+                        />
                     )}
                     <Dock
                         handCount={me.hand?.length || 0}
-                        onOpenOptions={() => setOptionsOpen(true)}
+                        onOpenOptions={() => {
+                            setOptionsInitialTab('display');
+                            setOptionsAccountSubView('main');
+                            setOptionsInstance((n) => n + 1);
+                            setOptionsOpen(true);
+                        }}
                         sitesCount={(() => {
                             // Mere (Ombre) : cibles = deck d’aventure FP, pas le nôtre.
                             if (

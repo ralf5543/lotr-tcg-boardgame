@@ -9,13 +9,20 @@ import {
     type ContactPublic,
 } from '../../account/api';
 import { GoogleButtonLabel } from '../../account/GoogleMark';
+import {
+    OPEN_OPTIONS_EVENT,
+    type OpenOptionsDetail,
+} from '../../account/openOptions';
 import { useAccountSession } from '../../account/useAccountSession';
 import {
     avatarPathForId,
     loadSessionProfile,
     SESSION_PROFILE_UPDATED_EVENT,
 } from '../../session/playerProfile';
-import { OptionsModal } from '../GameBoard/components/OptionsModal';
+import {
+    OptionsModal,
+    type OptionsTabId,
+} from '../GameBoard/components/OptionsModal';
 import { usePreferencesOptional } from '../../contexts/PreferencesContext';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
@@ -90,6 +97,12 @@ export const Welcome: React.FC = () => {
             ? 'interface/home_composition/logo_lotr_FR.png'
             : 'interface/home_composition/logo_lotr.png';
     const [optionsOpen, setOptionsOpen] = useState(false);
+    const [optionsInitialTab, setOptionsInitialTab] =
+        useState<OptionsTabId>('display');
+    const [optionsAccountSubView, setOptionsAccountSubView] = useState<
+        'main' | 'contacts'
+    >('main');
+    const [optionsInstance, setOptionsInstance] = useState(0);
     const [panel, setPanel] = useState<Panel>('menu');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -151,6 +164,19 @@ export const Welcome: React.FC = () => {
         setPreconDeckPickerOpen(false);
         setError(null);
     };
+
+    useEffect(() => {
+        const onOpenOptions = (event: Event) => {
+            const detail = (event as CustomEvent<OpenOptionsDetail>).detail;
+            setOptionsInitialTab(detail?.tab ?? 'display');
+            setOptionsAccountSubView(detail?.accountSubView ?? 'main');
+            setOptionsInstance((n) => n + 1);
+            setOptionsOpen(true);
+        };
+        window.addEventListener(OPEN_OPTIONS_EVENT, onOpenOptions);
+        return () =>
+            window.removeEventListener(OPEN_OPTIONS_EVENT, onOpenOptions);
+    }, []);
 
     useEffect(() => {
         const syncWelcomeProfile = () => {
@@ -702,7 +728,12 @@ export const Welcome: React.FC = () => {
                         )}
                         <S.MenuButton
                             type="button"
-                            onClick={() => setOptionsOpen(true)}
+                            onClick={() => {
+                                setOptionsInitialTab('display');
+                                setOptionsAccountSubView('main');
+                                setOptionsInstance((n) => n + 1);
+                                setOptionsOpen(true);
+                            }}
                         >
                             {opt.title}
                         </S.MenuButton>
@@ -1314,7 +1345,10 @@ export const Welcome: React.FC = () => {
 
             {optionsOpen && (
                 <OptionsModal
+                    key={optionsInstance}
                     showQuitToHome={false}
+                    initialTab={optionsInitialTab}
+                    initialAccountSubView={optionsAccountSubView}
                     onClose={() => setOptionsOpen(false)}
                 />
             )}

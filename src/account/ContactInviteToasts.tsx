@@ -5,11 +5,15 @@ import {
     loadContactWatchState,
     saveContactWatchState,
 } from './contactWatchStorage';
+import { requestOpenContactsOptions } from './openOptions';
 import { useAccountSession } from './useAccountSession';
 import { avatarPathForId } from '../session/playerProfile';
 import { useUiMessages } from '../i18n/ui/useUiMessages';
 
 const POLL_MS = 10_000;
+
+/** Classe CSS pour styler le nom du contact dans le toaster. */
+export const CONTACT_TOAST_NAME_CLASS = 'contact-toast-name';
 
 type ToastItem = {
     id: string;
@@ -19,6 +23,24 @@ type ToastItem = {
 
 function contactName(contact: ContactPublic, unnamed: string): string {
     return contact.displayName.trim() || unnamed;
+}
+
+/** Remplace `{name}` par un `<span class="contact-toast-name">`. */
+function withContactName(template: string, name: string): React.ReactNode {
+    const parts = template.split('{name}');
+    if (parts.length < 2) return template;
+    return (
+        <>
+            {parts.map((part, index) => (
+                <React.Fragment key={index}>
+                    {part}
+                    {index < parts.length - 1 ? (
+                        <span className={CONTACT_TOAST_NAME_CLASS}>{name}</span>
+                    ) : null}
+                </React.Fragment>
+            ))}
+        </>
+    );
 }
 
 /**
@@ -111,7 +133,6 @@ export const ContactInviteToasts: React.FC = () => {
                         pendingAccepted.add(contact.id);
                     }
                 }
-                // Amis retirés : plus de notice.
                 for (const id of [...pendingAccepted]) {
                     if (!acceptedById.has(id)) pendingAccepted.delete(id);
                 }
@@ -171,17 +192,25 @@ export const ContactInviteToasts: React.FC = () => {
         <Stack role="region" aria-label={copy.title}>
             {toasts.map((toast) => {
                 const name = contactName(toast.contact, copy.unnamed);
-                const message =
+                const template =
                     toast.kind === 'incoming'
-                        ? copy.inviteReceived.replace('{name}', name)
-                        : copy.inviteAccepted.replace('{name}', name);
+                        ? copy.inviteReceived
+                        : copy.inviteAccepted;
                 return (
                     <Card key={toast.id}>
                         <Avatar
                             src={`/${avatarPathForId(toast.contact.avatarId)}`}
                             alt=""
                         />
-                        <Body>{message}</Body>
+                        <TextCol>
+                            <Body>{withContactName(template, name)}</Body>
+                            <ManageLink
+                                type="button"
+                                onClick={() => requestOpenContactsOptions()}
+                            >
+                                {copy.manageListLink}
+                            </ManageLink>
+                        </TextCol>
                         <Close
                             type="button"
                             aria-label={copy.dismissAria}
@@ -211,14 +240,14 @@ const Stack = styled.div`
 const Card = styled.div`
     pointer-events: auto;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
     padding: 12px 14px;
     border-radius: 10px;
     border: 1px solid rgba(226, 192, 68, 0.45);
-    background: rgba(18, 20, 26, 0.94);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    color: #e8e6e1;
+    background: rgba(18, 20, 26, 0.3);
+    box-shadow: rgba(0, 0, 0, 1) 0px 10px 28px;
+    color: rgb(232, 230, 225);
     backdrop-filter: blur(6px);
 `;
 
@@ -231,19 +260,46 @@ const Avatar = styled.img`
     border: 1px solid rgba(226, 192, 68, 0.4);
 `;
 
-const Body = styled.p`
-    margin: 0;
+const TextCol = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     flex: 1;
     min-width: 0;
+`;
+
+const Body = styled.p`
+    margin: 0;
     font-size: 14px;
     line-height: 1.4;
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+`;
+
+const ManageLink = styled.button`
+    appearance: none;
+    align-self: flex-start;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: rgba(226, 192, 68, 0.95);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+        color: #e2c044;
+    }
 `;
 
 const Close = styled.button`
+    align-self: flex-start;
     appearance: none;
     flex: 0 0 auto;
-    margin: -4px -4px 0 0;
+    margin: -10px -10px 0 0;
     width: 28px;
     height: 28px;
     border: none;

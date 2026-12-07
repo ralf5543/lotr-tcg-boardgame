@@ -6,6 +6,10 @@ import { LotrGame } from './game';
 import { isBotMatchFromUrl } from './game/bot';
 import { SoloBotMatch } from './game/bot/SoloBotMatch';
 import { GameBoard } from './views/GameBoard';
+import {
+    OptionsModal,
+    type OptionsTabId,
+} from './views/GameBoard/components/OptionsModal';
 import { DeckBuilder } from './views/DeckBuilder';
 import { Welcome } from './views/Welcome';
 import { HoverCardProvider } from './contexts/HoverCardProvider';
@@ -19,6 +23,10 @@ import { PreferencesProvider } from './contexts/PreferencesProvider';
 import { getGameServerUrl } from './config/gameServer';
 import { MatchSeatGate } from './match/MatchSeatGate';
 import { ContactInviteToasts } from './account/ContactInviteToasts';
+import {
+    OPEN_OPTIONS_EVENT,
+    type OpenOptionsDetail,
+} from './account/openOptions';
 
 initFullscreenEscapeLock();
 
@@ -160,6 +168,7 @@ function App() {
                             </DragProvider>
                         </HoverCardProvider>
                     </FactionProvider>
+                    <DeckBuilderOptionsHost />
                     <ContactInviteToasts />
                 </ScreenViewport>
             </PreferencesProvider>
@@ -211,6 +220,39 @@ function App() {
 }
 
 export default App;
+
+/** Options absentes du builder : écoute le deep-link contacts (toaster). */
+function DeckBuilderOptionsHost() {
+    const [open, setOpen] = useState(false);
+    const [initialTab, setInitialTab] = useState<OptionsTabId>('display');
+    const [accountSubView, setAccountSubView] = useState<'main' | 'contacts'>(
+        'main'
+    );
+    const [instance, setInstance] = useState(0);
+
+    useEffect(() => {
+        const onOpenOptions = (event: Event) => {
+            const detail = (event as CustomEvent<OpenOptionsDetail>).detail;
+            setInitialTab(detail?.tab ?? 'display');
+            setAccountSubView(detail?.accountSubView ?? 'main');
+            setInstance((n) => n + 1);
+            setOpen(true);
+        };
+        window.addEventListener(OPEN_OPTIONS_EVENT, onOpenOptions);
+        return () =>
+            window.removeEventListener(OPEN_OPTIONS_EVENT, onOpenOptions);
+    }, []);
+
+    if (!open) return null;
+    return (
+        <OptionsModal
+            key={instance}
+            initialTab={initialTab}
+            initialAccountSubView={accountSubView}
+            onClose={() => setOpen(false)}
+        />
+    );
+}
 
 const ScreenViewport = styled.div`
     width: 100vw;

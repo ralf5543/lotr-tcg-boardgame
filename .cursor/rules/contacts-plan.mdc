@@ -13,7 +13,7 @@ Credo : **mieux vaut inerte que faux** ; réservé aux **comptes connectés** ; 
 
 ## Objectif
 
-Gérer une **liste d’amis** liée au compte (SQLite), pour retrouver / partager un code de partie plus facilement. Vider les cookies = se reconnecter ; la liste reste sur le serveur (comme les decks).
+Gérer une **liste de contacts** liée au compte (SQLite), pour retrouver / partager un code de partie plus facilement. Vider les cookies = se reconnecter ; la liste reste sur le serveur (comme les decks).
 
 ## Décisions retenues
 

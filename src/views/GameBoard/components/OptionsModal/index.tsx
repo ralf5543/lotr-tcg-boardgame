@@ -43,6 +43,10 @@ export interface OptionsModalProps {
     onClose: () => void;
     /** Affiche « retour à l’accueil » (masqué sur l’écran d’accueil lui‑même). */
     showQuitToHome?: boolean;
+    /** Onglet initial (ex. deep-link depuis un toaster contacts). */
+    initialTab?: OptionsTabId;
+    /** Sous-vue compte initiale. */
+    initialAccountSubView?: 'main' | 'contacts';
 }
 
 const TAB_IDS: OptionsTabId[] = [
@@ -61,6 +65,8 @@ function goToWelcome() {
 export const OptionsModal: React.FC<OptionsModalProps> = ({
     onClose,
     showQuitToHome = true,
+    initialTab = 'display',
+    initialAccountSubView = 'main',
 }) => {
     const {
         uiLanguage,
@@ -71,7 +77,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const t = getUiMessages(uiLanguage);
     const account = useAccountSession();
 
-    const [tab, setTab] = useState<OptionsTabId>('display');
+    const [tab, setTab] = useState<OptionsTabId>(initialTab);
     const [fullscreen, setFullscreen] = useState(() => isFullscreen());
     const [musicEnabled, setMusicEnabled] = useState(true);
     const [masterVolume, setMasterVolume] = useState(70);
@@ -97,7 +103,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [accountSubView, setAccountSubView] = useState<'main' | 'contacts'>(
-        'main'
+        initialAccountSubView
     );
 
     const syncDraftsFromSaved = (profile: SessionProfile) => {
