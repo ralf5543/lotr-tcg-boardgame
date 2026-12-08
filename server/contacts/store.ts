@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from '../db';
 import { findUserById, type UserRow } from '../auth/users';
+import { isOnlineFromLastSeen } from '../presence/store';
 
 export type FriendshipStatus = 'pending' | 'accepted';
 
@@ -18,12 +19,17 @@ export type ContactPublic = {
     id: string;
     displayName: string;
     avatarId: string;
+    /** Uniquement renseigné pour les contacts acceptés. */
+    online?: boolean;
+    unreadCount?: number;
 };
 
 export type ContactsList = {
     accepted: ContactPublic[];
     pendingIncoming: ContactPublic[];
     pendingOutgoing: ContactPublic[];
+    /** Total non lus (tous contacts). */
+    totalUnread: number;
 };
 
 function toContactPublic(row: UserRow): ContactPublic {
@@ -34,7 +40,7 @@ function toContactPublic(row: UserRow): ContactPublic {
     };
 }
 
-function findFriendshipBetween(
+export function findFriendshipBetween(
     db: Db,
     userA: string,
     userB: string
@@ -57,6 +63,30 @@ function findFriendshipById(
         | undefined;
 }
 
+function countUnreadFromSender(
+    db: Db,
+    recipientId: string,
+    senderId: string
+): number {
+    const row = db
+        .prepare(
+            `SELECT COUNT(*) AS n FROM direct_messages
+             WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL`
+        )
+        .get(recipientId, senderId) as { n: number } | undefined;
+    return Number(row?.n || 0);
+}
+
+function countTotalUnread(db: Db, recipientId: string): number {
+    const row = db
+        .prepare(
+            `SELECT COUNT(*) AS n FROM direct_messages
+             WHERE recipient_id = ? AND read_at IS NULL`
+        )
+        .get(recipientId) as { n: number } | undefined;
+    return Number(row?.n || 0);
+}
+
 export function listContactsForUser(db: Db, userId: string): ContactsList {
     const rows = db
         .prepare(
@@ -76,6 +106,8 @@ export function listContactsForUser(db: Db, userId: string): ContactsList {
         if (!other) continue;
         const contact = toContactPublic(other);
         if (row.status === 'accepted') {
+            contact.online = isOnlineFromLastSeen(other.last_seen_at);
+            contact.unreadCount = countUnreadFromSender(db, userId, otherId);
             accepted.push(contact);
         } else if (row.requester_id === userId) {
             pendingOutgoing.push(contact);
@@ -92,7 +124,12 @@ export function listContactsForUser(db: Db, userId: string): ContactsList {
     pendingIncoming.sort(byName);
     pendingOutgoing.sort(byName);
 
-    return { accepted, pendingIncoming, pendingOutgoing };
+    return {
+        accepted,
+        pendingIncoming,
+        pendingOutgoing,
+        totalUnread: countTotalUnread(db, userId),
+    };
 }
 
 export type RequestContactResult =

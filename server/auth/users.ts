@@ -10,6 +10,8 @@ export type UserRow = {
     avatar_id: string;
     /** 1 = vérifié (Google / comptes legacy / après code). */
     email_verified: number;
+    /** ISO — dernière activité client (présence). */
+    last_seen_at: string | null;
     created_at: string;
     updated_at: string;
 };

@@ -62,10 +62,10 @@ Index : `(recipient_id, read_at)`, `(sender_id, recipient_id, created_at)`.
 | # | Étape | Statut |
 | --- | --- | --- |
 | **0** | Toaster contacts : dismiss au lien + anim droite/fade | **fait** |
-| **1** | `last_seen_at` + ping présence + `online` sur contacts | à faire |
-| **2** | Table `direct_messages` + API send/list/read + tests | à faire |
-| **3** | Compteurs non lus dans liste contacts | à faire |
-| **4** | FAB + panneau liste + fenêtre chat + i18n 5× | à faire |
+| **1** | `last_seen_at` + ping présence + `online` sur contacts | **fait** |
+| **2** | Table `direct_messages` + API send/list/read + tests | **fait** |
+| **3** | Compteurs non lus dans liste contacts | **fait** |
+| **4** | FAB + panneau liste + fenêtre chat + i18n 5× | **fait** |
 | **5** | Playtest 2 comptes prod | à faire |
 
 ## Hors v1

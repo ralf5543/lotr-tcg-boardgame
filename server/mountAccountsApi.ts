@@ -5,10 +5,12 @@ import { deleteExpiredSessions } from './auth/sessions';
 import { attachUserMiddleware, createAuthRouter } from './auth/routes';
 import { createContactsRouter } from './contacts/routes';
 import { createDecksRouter } from './decks/routes';
+import { createMessagesRouter } from './messages/routes';
+import { createPresenceRouter } from './presence/routes';
 
 /**
- * Monte l’API comptes (`/api/auth/…`, `/api/decks/…`, `/api/contacts/…`)
- * sur l’app Koa boardgame.io.
+ * Monte l’API comptes (`/api/auth/…`, `/api/decks/…`, `/api/contacts/…`,
+ * `/api/presence/…`, `/api/messages/…`) sur l’app Koa boardgame.io.
  */
 export function mountAccountsApi(app: Application): void {
     getDb();
@@ -46,4 +48,12 @@ export function mountAccountsApi(app: Application): void {
     const contactsRouter = createContactsRouter();
     app.use(contactsRouter.routes());
     app.use(contactsRouter.allowedMethods());
+
+    const presenceRouter = createPresenceRouter();
+    app.use(presenceRouter.routes());
+    app.use(presenceRouter.allowedMethods());
+
+    const messagesRouter = createMessagesRouter();
+    app.use(messagesRouter.routes());
+    app.use(messagesRouter.allowedMethods());
 }

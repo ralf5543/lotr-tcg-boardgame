@@ -1,0 +1,592 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import styled from 'styled-components';
+import {
+    listContacts,
+    listMessages,
+    markMessagesRead,
+    sendMessage,
+    type ContactPublic,
+    type DirectMessage,
+} from './api';
+import { useAccountSession } from './useAccountSession';
+import { avatarPathForId } from '../session/playerProfile';
+import { useUiMessages } from '../i18n/ui/useUiMessages';
+
+const POLL_MS = 8_000;
+
+function contactLabel(contact: ContactPublic, unnamed: string): string {
+    return contact.displayName.trim() || unnamed;
+}
+
+/** FAB contacts + liste + fenêtre de discussion (comptes connectés). */
+export const ContactsChatDock: React.FC = () => {
+    const account = useAccountSession();
+    const { contactsChat: copy, options } = useUiMessages();
+    const unnamed = options.account.contactsPanel.unnamed;
+
+    const [contacts, setContacts] = useState<ContactPublic[]>([]);
+    const [totalUnread, setTotalUnread] = useState(0);
+    const [listOpen, setListOpen] = useState(false);
+    const [chatContact, setChatContact] = useState<ContactPublic | null>(null);
+    const [messages, setMessages] = useState<DirectMessage[]>([]);
+    const [draft, setDraft] = useState('');
+    const [busy, setBusy] = useState(false);
+    const feedRef = useRef<HTMLDivElement>(null);
+
+    const refreshContacts = useCallback(async () => {
+        const list = await listContacts();
+        setContacts(list.accepted);
+        setTotalUnread(list.totalUnread);
+        setChatContact((prev) => {
+            if (!prev) return null;
+            return list.accepted.find((c) => c.id === prev.id) ?? prev;
+        });
+    }, []);
+
+    const refreshMessages = useCallback(async (otherId: string) => {
+        const msgs = await listMessages(otherId);
+        setMessages(msgs);
+        await markMessagesRead(otherId);
+        await refreshContacts();
+    }, [refreshContacts]);
+
+    useEffect(() => {
+        if (!account.user || account.loading) {
+            setContacts([]);
+            setTotalUnread(0);
+            setListOpen(false);
+            setChatContact(null);
+            return;
+        }
+        let cancelled = false;
+        const tick = async () => {
+            if (cancelled) return;
+            await refreshContacts();
+            if (cancelled) return;
+            if (chatContact) {
+                await refreshMessages(chatContact.id);
+            }
+        };
+        void tick();
+        const timer = window.setInterval(() => {
+            void tick();
+        }, POLL_MS);
+        return () => {
+            cancelled = true;
+            window.clearInterval(timer);
+        };
+    }, [
+        account.user,
+        account.loading,
+        chatContact?.id,
+        refreshContacts,
+        refreshMessages,
+    ]);
+
+    useEffect(() => {
+        const el = feedRef.current;
+        if (!el) return;
+        el.scrollTop = el.scrollHeight;
+    }, [messages, chatContact?.id]);
+
+    if (!account.user || account.loading) return null;
+
+    const onlineCount = contacts.filter((c) => c.online).length;
+
+    const openChat = async (contact: ContactPublic) => {
+        setChatContact(contact);
+        setListOpen(true);
+        setDraft('');
+        setBusy(true);
+        try {
+            await refreshMessages(contact.id);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const submit = async () => {
+        if (!chatContact || busy) return;
+        const text = draft.trim();
+        if (!text) return;
+        setBusy(true);
+        try {
+            const res = await sendMessage(chatContact.id, text);
+            if (res.ok) {
+                setDraft('');
+                await refreshMessages(chatContact.id);
+            }
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Root>
+            {listOpen && (
+                <ListPanel>
+                    <ListHeader>
+                        <ListTitle>{copy.listTitle}</ListTitle>
+                        <IconButton
+                            type="button"
+                            aria-label={copy.closeList}
+                            onClick={() => setListOpen(false)}
+                        >
+                            ×
+                        </IconButton>
+                    </ListHeader>
+                    {contacts.length === 0 ? (
+                        <Empty>{copy.listEmpty}</Empty>
+                    ) : (
+                        <List>
+                            {contacts.map((contact) => {
+                                const name = contactLabel(contact, unnamed);
+                                const unread = contact.unreadCount ?? 0;
+                                const offline = !contact.online;
+                                return (
+                                    <Row key={contact.id} $offline={offline}>
+                                        <RowAvatar
+                                            src={`/${avatarPathForId(contact.avatarId)}`}
+                                            alt=""
+                                            $offline={offline}
+                                        />
+                                        <RowMeta>
+                                            <RowName>{name}</RowName>
+                                            <RowStatus>
+                                                {contact.online
+                                                    ? copy.online
+                                                    : copy.offline}
+                                            </RowStatus>
+                                        </RowMeta>
+                                        <ChatIconButton
+                                            type="button"
+                                            aria-label={copy.openChatAria.replace(
+                                                '{name}',
+                                                name
+                                            )}
+                                            onClick={() => {
+                                                void openChat(contact);
+                                            }}
+                                        >
+                                            <ChatBubbleIcon />
+                                            {unread > 0 && (
+                                                <MiniBadge>{unread}</MiniBadge>
+                                            )}
+                                        </ChatIconButton>
+                                    </Row>
+                                );
+                            })}
+                        </List>
+                    )}
+                </ListPanel>
+            )}
+
+            {chatContact && (
+                <ChatPanel>
+                    <ChatHeader>
+                        <ChatTitle>
+                            {copy.chatWith.replace(
+                                '{name}',
+                                contactLabel(chatContact, unnamed)
+                            )}
+                        </ChatTitle>
+                        <IconButton
+                            type="button"
+                            aria-label={copy.closeChat}
+                            onClick={() => setChatContact(null)}
+                        >
+                            ×
+                        </IconButton>
+                    </ChatHeader>
+                    <Feed ref={feedRef}>
+                        {messages.map((m) => {
+                            const mine = m.senderId === account.user?.id;
+                            return (
+                                <Bubble key={m.id} $mine={mine}>
+                                    {m.body}
+                                </Bubble>
+                            );
+                        })}
+                    </Feed>
+                    <Composer
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void submit();
+                        }}
+                    >
+                        <ComposerInput
+                            value={draft}
+                            disabled={busy}
+                            placeholder={copy.placeholder}
+                            maxLength={1000}
+                            onChange={(event) => setDraft(event.target.value)}
+                        />
+                        <SendButton type="submit" disabled={busy || !draft.trim()}>
+                            {copy.send}
+                        </SendButton>
+                    </Composer>
+                </ChatPanel>
+            )}
+
+            <FabRow>
+                {totalUnread > 0 && (
+                    <SideBadge
+                        aria-label={copy.unreadBadgeAria.replace(
+                            '{n}',
+                            String(totalUnread)
+                        )}
+                    >
+                        <ChatBubbleIcon />
+                        <span>{totalUnread}</span>
+                    </SideBadge>
+                )}
+                <Fab
+                    type="button"
+                    aria-label={copy.fabAria}
+                    aria-expanded={listOpen}
+                    onClick={() => setListOpen((v) => !v)}
+                >
+                    <CommunityIcon />
+                    {onlineCount > 0 && (
+                        <OnlineDot
+                            title={copy.onlineCountAria.replace(
+                                '{n}',
+                                String(onlineCount)
+                            )}
+                        >
+                            {onlineCount}
+                        </OnlineDot>
+                    )}
+                </Fab>
+            </FabRow>
+        </Root>
+    );
+};
+
+function CommunityIcon() {
+    return (
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden>
+            <path
+                fill="currentColor"
+                d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
+            />
+        </svg>
+    );
+}
+
+function ChatBubbleIcon() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+            <path
+                fill="currentColor"
+                d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"
+            />
+        </svg>
+    );
+}
+
+const Root = styled.div`
+    position: fixed;
+    z-index: 11900;
+    left: 18px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+`;
+
+const FabRow = styled.div`
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+`;
+
+const Fab = styled.button`
+    appearance: none;
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(226, 192, 68, 0.55);
+    background: rgba(18, 20, 26, 0.92);
+    color: #e2c044;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+    &:hover {
+        border-color: rgba(226, 192, 68, 0.85);
+        background: rgba(30, 34, 42, 0.96);
+    }
+`;
+
+const OnlineDot = styled.span`
+    position: absolute;
+    right: -2px;
+    top: -2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #3d9a5f;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+`;
+
+const SideBadge = styled.span`
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 192, 68, 0.45);
+    background: rgba(18, 20, 26, 0.9);
+    color: #e8e6e1;
+    font-size: 12px;
+    font-weight: 700;
+`;
+
+const ListPanel = styled.div`
+    pointer-events: auto;
+    width: min(92vw, 300px);
+    max-height: 25vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid rgba(226, 192, 68, 0.4);
+    background: rgba(18, 20, 26, 0.94);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    color: #e8e6e1;
+`;
+
+const ListHeader = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+`;
+
+const ListTitle = styled.strong`
+    font-size: 13px;
+`;
+
+const IconButton = styled.button`
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(232, 230, 225, 0.7);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+    }
+`;
+
+const Empty = styled.p`
+    margin: 0;
+    padding: 14px 12px;
+    font-size: 13px;
+    opacity: 0.7;
+`;
+
+const List = styled.ul`
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+`;
+
+const Row = styled.li<{ $offline: boolean }>`
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    opacity: ${(p) => (p.$offline ? 0.55 : 1)};
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+`;
+
+const RowAvatar = styled.img<{ $offline: boolean }>`
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: 0 0 auto;
+    filter: ${(p) => (p.$offline ? 'grayscale(0.85)' : 'none')};
+    border: 1px solid rgba(226, 192, 68, 0.35);
+`;
+
+const RowMeta = styled.div`
+    flex: 1;
+    min-width: 0;
+`;
+
+const RowName = styled.div`
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+`;
+
+const RowStatus = styled.div`
+    font-size: 11px;
+    opacity: 0.65;
+`;
+
+const ChatIconButton = styled.button`
+    appearance: none;
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(226, 192, 68, 0.35);
+    background: rgba(0, 0, 0, 0.25);
+    color: #e2c044;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+
+    &:hover {
+        border-color: rgba(226, 192, 68, 0.7);
+    }
+`;
+
+const MiniBadge = styled.span`
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: #e23b3b;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+`;
+
+const ChatPanel = styled.div`
+    pointer-events: auto;
+    width: min(92vw, 360px);
+    height: min(50vh, 420px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid rgba(226, 192, 68, 0.4);
+    background: rgba(18, 20, 26, 0.96);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    color: #e8e6e1;
+`;
+
+const ChatHeader = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+`;
+
+const ChatTitle = styled.strong`
+    font-size: 13px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+`;
+
+const Feed = styled.div`
+    flex: 1;
+    min-height: 120px;
+    overflow: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+`;
+
+const Bubble = styled.div<{ $mine: boolean }>`
+    align-self: ${(p) => (p.$mine ? 'flex-end' : 'flex-start')};
+    max-width: 85%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.35;
+    background: ${(p) =>
+        p.$mine ? 'rgba(226, 192, 68, 0.22)' : 'rgba(255, 255, 255, 0.08)'};
+    border: 1px solid
+        ${(p) =>
+            p.$mine
+                ? 'rgba(226, 192, 68, 0.35)'
+                : 'rgba(255, 255, 255, 0.1)'};
+    word-break: break-word;
+`;
+
+const Composer = styled.form`
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+`;
+
+const ComposerInput = styled.input`
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.35);
+    color: #e8e6e1;
+    font: inherit;
+    font-size: 13px;
+
+    &:focus {
+        outline: none;
+        border-color: rgba(226, 192, 68, 0.55);
+    }
+`;
+
+const SendButton = styled.button`
+    appearance: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(226, 192, 68, 0.45);
+    background: rgba(226, 192, 68, 0.15);
+    color: #e2c044;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+`;

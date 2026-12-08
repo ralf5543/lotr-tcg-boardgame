@@ -279,20 +279,82 @@ export type ContactPublic = {
     id: string;
     displayName: string;
     avatarId: string;
+    online?: boolean;
+    unreadCount?: number;
 };
 
 export type ContactsList = {
     accepted: ContactPublic[];
     pendingIncoming: ContactPublic[];
     pendingOutgoing: ContactPublic[];
+    totalUnread: number;
 };
 
 export async function listContacts(): Promise<ContactsList> {
     const res = await apiJson<ContactsList>('/api/contacts');
     if (!res.ok) {
-        return { accepted: [], pendingIncoming: [], pendingOutgoing: [] };
+        return {
+            accepted: [],
+            pendingIncoming: [],
+            pendingOutgoing: [],
+            totalUnread: 0,
+        };
     }
-    return res.data;
+    return {
+        ...res.data,
+        totalUnread: Number(res.data.totalUnread || 0),
+    };
+}
+
+export async function pingPresence(): Promise<void> {
+    await apiJson('/api/presence/ping', { method: 'POST' });
+}
+
+export type DirectMessage = {
+    id: string;
+    senderId: string;
+    recipientId: string;
+    body: string;
+    createdAt: string;
+    readAt: string | null;
+};
+
+export async function listMessages(
+    userId: string
+): Promise<DirectMessage[]> {
+    const res = await apiJson<{ messages: DirectMessage[] }>(
+        `/api/messages/${encodeURIComponent(userId)}`
+    );
+    if (!res.ok) return [];
+    return res.data.messages;
+}
+
+export async function sendMessage(
+    userId: string,
+    body: string
+): Promise<
+    { ok: true; message: DirectMessage } | { ok: false; error: string }
+> {
+    const res = await apiJson<{ message: DirectMessage }>(
+        `/api/messages/${encodeURIComponent(userId)}`,
+        {
+            method: 'POST',
+            body: JSON.stringify({ body }),
+        }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, message: res.data.message };
+}
+
+export async function markMessagesRead(
+    userId: string
+): Promise<{ ok: true; marked: number } | { ok: false; error: string }> {
+    const res = await apiJson<{ marked: number }>(
+        `/api/messages/${encodeURIComponent(userId)}/read`,
+        { method: 'POST' }
+    );
+    if (!res.ok) return { ok: false, error: res.error };
+    return { ok: true, marked: Number(res.data.marked || 0) };
 }
 
 export async function requestContact(

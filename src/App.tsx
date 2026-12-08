@@ -23,6 +23,8 @@ import { PreferencesProvider } from './contexts/PreferencesProvider';
 import { getGameServerUrl } from './config/gameServer';
 import { MatchSeatGate } from './match/MatchSeatGate';
 import { ContactInviteToasts } from './account/ContactInviteToasts';
+import { ContactsChatDock } from './account/ContactsChatDock';
+import { PresenceHeartbeat } from './account/PresenceHeartbeat';
 import {
     OPEN_OPTIONS_EVENT,
     type OpenOptionsDetail,
@@ -149,6 +151,8 @@ function App() {
             <PreferencesProvider>
                 <ScreenViewport>
                     <Welcome />
+                    <PresenceHeartbeat />
+                    <ContactsChatDock />
                     <ContactInviteToasts />
                 </ScreenViewport>
             </PreferencesProvider>
@@ -169,6 +173,8 @@ function App() {
                         </HoverCardProvider>
                     </FactionProvider>
                     <DeckBuilderOptionsHost />
+                    <PresenceHeartbeat />
+                    <ContactsChatDock />
                     <ContactInviteToasts />
                 </ScreenViewport>
             </PreferencesProvider>
@@ -213,6 +219,8 @@ function App() {
                         </DragProvider>
                     </HoverCardProvider>
                 </FactionProvider>
+                <PresenceHeartbeat />
+                <ContactsChatDock />
                 <ContactInviteToasts />
             </ScreenViewport>
         </PreferencesProvider>

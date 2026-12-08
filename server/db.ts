@@ -136,6 +136,21 @@ function migrate(db: Db): void {
 
         CREATE INDEX IF NOT EXISTS friendships_status
             ON friendships (status);
+
+        CREATE TABLE IF NOT EXISTS direct_messages (
+            id TEXT PRIMARY KEY,
+            sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            body TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            read_at TEXT
+        );
+
+        CREATE INDEX IF NOT EXISTS direct_messages_recipient_read
+            ON direct_messages (recipient_id, read_at);
+
+        CREATE INDEX IF NOT EXISTS direct_messages_thread
+            ON direct_messages (sender_id, recipient_id, created_at);
     `);
 
     // Comptes déjà créés avant l’étape 9 : considérés vérifiés.
@@ -143,5 +158,9 @@ function migrate(db: Db): void {
         db.exec(
             `ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1`
         );
+    }
+
+    if (!columnExists(db, 'users', 'last_seen_at')) {
+        db.exec(`ALTER TABLE users ADD COLUMN last_seen_at TEXT`);
     }
 }

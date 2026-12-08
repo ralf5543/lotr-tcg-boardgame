@@ -236,6 +236,21 @@ export type UiMessages = {
         deckLabel: string;
         cancel: string;
     };
+    contactsChat: {
+        fabAria: string;
+        onlineCountAria: string;
+        unreadBadgeAria: string;
+        listTitle: string;
+        listEmpty: string;
+        online: string;
+        offline: string;
+        openChatAria: string;
+        chatWith: string;
+        placeholder: string;
+        send: string;
+        closeChat: string;
+        closeList: string;
+    };
 };
 
 type UiBase = Omit<UiMessages, 'chrome' | 'targeting' | 'deckBuilder'>;
@@ -475,6 +490,21 @@ const fr: UiBase = {
         deckLabel: 'Votre deck',
         cancel: 'Retour',
     },
+    contactsChat: {
+        fabAria: 'Liste de contacts',
+        onlineCountAria: '{n} contacts en ligne',
+        unreadBadgeAria: '{n} messages non lus',
+        listTitle: 'Contacts',
+        listEmpty: 'Aucun contact pour l’instant.',
+        online: 'En ligne',
+        offline: 'Hors ligne',
+        openChatAria: 'Discuter avec {name}',
+        chatWith: 'Discussion avec {name}',
+        placeholder: 'Votre message…',
+        send: 'Envoyer',
+        closeChat: 'Fermer la discussion',
+        closeList: 'Fermer la liste',
+    },
 };
 
 const en: UiBase = {
@@ -708,6 +738,21 @@ const en: UiBase = {
         invalidCode: 'Invalid code.',
         deckLabel: 'Your deck',
         cancel: 'Back',
+    },
+    contactsChat: {
+        fabAria: 'Contacts list',
+        onlineCountAria: '{n} contacts online',
+        unreadBadgeAria: '{n} unread messages',
+        listTitle: 'Contacts',
+        listEmpty: 'No contacts yet.',
+        online: 'Online',
+        offline: 'Offline',
+        openChatAria: 'Chat with {name}',
+        chatWith: 'Chat with {name}',
+        placeholder: 'Your message…',
+        send: 'Send',
+        closeChat: 'Close chat',
+        closeList: 'Close list',
     },
 };
 
@@ -949,6 +994,21 @@ const de: UiBase = {
         deckLabel: 'Dein Deck',
         cancel: 'Zurück',
     },
+    contactsChat: {
+        fabAria: 'Kontaktliste',
+        onlineCountAria: '{n} Kontakte online',
+        unreadBadgeAria: '{n} ungelesene Nachrichten',
+        listTitle: 'Kontakte',
+        listEmpty: 'Noch keine Kontakte.',
+        online: 'Online',
+        offline: 'Offline',
+        openChatAria: 'Mit {name} chatten',
+        chatWith: 'Chat mit {name}',
+        placeholder: 'Deine Nachricht…',
+        send: 'Senden',
+        closeChat: 'Chat schließen',
+        closeList: 'Liste schließen',
+    },
 };
 
 const it: UiBase = {
@@ -1189,6 +1249,21 @@ const it: UiBase = {
         deckLabel: 'Il tuo mazzo',
         cancel: 'Indietro',
     },
+    contactsChat: {
+        fabAria: 'Lista contatti',
+        onlineCountAria: '{n} contatti online',
+        unreadBadgeAria: '{n} messaggi non letti',
+        listTitle: 'Contatti',
+        listEmpty: 'Nessun contatto per ora.',
+        online: 'Online',
+        offline: 'Offline',
+        openChatAria: 'Chatta con {name}',
+        chatWith: 'Chat con {name}',
+        placeholder: 'Il tuo messaggio…',
+        send: 'Invia',
+        closeChat: 'Chiudi chat',
+        closeList: 'Chiudi lista',
+    },
 };
 
 const es: UiBase = {
@@ -1428,6 +1503,21 @@ const es: UiBase = {
         invalidCode: 'Código no válido.',
         deckLabel: 'Tu mazo',
         cancel: 'Volver',
+    },
+    contactsChat: {
+        fabAria: 'Lista de contactos',
+        onlineCountAria: '{n} contactos en línea',
+        unreadBadgeAria: '{n} mensajes no leídos',
+        listTitle: 'Contactos',
+        listEmpty: 'Ningún contacto por ahora.',
+        online: 'En línea',
+        offline: 'Desconectado',
+        openChatAria: 'Chatear con {name}',
+        chatWith: 'Chat con {name}',
+        placeholder: 'Tu mensaje…',
+        send: 'Enviar',
+        closeChat: 'Cerrar chat',
+        closeList: 'Cerrar lista',
     },
 };
 
