@@ -25,7 +25,8 @@ Credo : **mieux vaut inerte que faux** ; chat **compte↔compte** (pas le canal 
 | **Présence** | Heartbeat client (onglet ouvert + session) → `users.last_seen_at`. En ligne si vu &lt; ~90 s. |
 | **Non lus** | Compteur par conversation (messages reçus non marqués lus). Badge masqué si 0. |
 | **Périmètre** | Uniquement **contacts acceptés**. Pas de salon public. |
-| **UI** | FAB rond (icône communauté placeholder) ; liste ~¼ écran au-dessus ; ligne grisée si hors ligne ; bulle → fenêtre chat. |
+| **UI** | FAB rond (icône communauté placeholder) ; liste figée au-dessus du FAB ; chat à sa droite (large) ; ligne grisée si hors ligne ; bulle → fenêtre chat. |
+| **Mock DEV** | **Permanent** — `contactsChatMock.ts` + bouton Welcome « Mock contacts / chat » (`?contactsMock=1`). **Ne pas retirer** sauf demande explicite de Ralf. |
 
 ## Schéma (cible)
 

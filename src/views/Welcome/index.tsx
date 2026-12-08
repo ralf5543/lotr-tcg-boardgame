@@ -8,6 +8,11 @@ import {
     listContacts,
     type ContactPublic,
 } from '../../account/api';
+import {
+    CONTACTS_CHAT_MOCK_EVENT,
+    isContactsChatMockEnabled,
+    setContactsChatMockEnabled,
+} from '../../account/contactsChatMock';
 import { GoogleButtonLabel } from '../../account/GoogleMark';
 import {
     OPEN_OPTIONS_EVENT,
@@ -132,6 +137,9 @@ export const Welcome: React.FC = () => {
     const [botDeckId, setBotDeckId] = useState('');
     const [botDeckPickerOpen, setBotDeckPickerOpen] = useState(false);
     const [devOpen, setDevOpen] = useState(false);
+    const [contactsMockOn, setContactsMockOn] = useState(() =>
+        isContactsChatMockEnabled()
+    );
     const starterDecks = getStarterDecks();
     const [welcomeProfile, setWelcomeProfile] = useState(() =>
         loadSessionProfile()
@@ -191,6 +199,14 @@ export const Welcome: React.FC = () => {
                 SESSION_PROFILE_UPDATED_EVENT,
                 syncWelcomeProfile
             );
+    }, []);
+
+    useEffect(() => {
+        if (!import.meta.env.DEV) return;
+        const sync = () => setContactsMockOn(isContactsChatMockEnabled());
+        window.addEventListener(CONTACTS_CHAT_MOCK_EVENT, sync);
+        return () =>
+            window.removeEventListener(CONTACTS_CHAT_MOCK_EVENT, sync);
     }, []);
 
     useEffect(() => {
@@ -773,6 +789,18 @@ export const Welcome: React.FC = () => {
                                         }}
                                     >
                                         {welcome.devBotMatch}
+                                    </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        onClick={() => {
+                                            setContactsChatMockEnabled(
+                                                !contactsMockOn
+                                            );
+                                        }}
+                                    >
+                                        {contactsMockOn
+                                            ? 'Quitter mock contacts'
+                                            : 'Mock contacts / chat'}
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>

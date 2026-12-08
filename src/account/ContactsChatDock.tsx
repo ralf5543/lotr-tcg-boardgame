@@ -8,6 +8,17 @@ import {
     type ContactPublic,
     type DirectMessage,
 } from './api';
+import {
+    appendMockMessage,
+    CONTACTS_CHAT_MOCK_EVENT,
+    getMockContacts,
+    getMockMessages,
+    getMockTotalUnread,
+    isContactsChatMockEnabled,
+    markMockThreadRead,
+    MOCK_SELF_ID,
+    resetMockContactsState,
+} from './contactsChatMock';
 import { useAccountSession } from './useAccountSession';
 import { avatarPathForId } from '../session/playerProfile';
 import { useUiMessages } from '../i18n/ui/useUiMessages';
@@ -18,12 +29,13 @@ function contactLabel(contact: ContactPublic, unnamed: string): string {
     return contact.displayName.trim() || unnamed;
 }
 
-/** FAB contacts + liste + fenêtre de discussion (comptes connectés). */
+/** FAB contacts + liste + fenêtre de discussion (comptes connectés, ou mock DEV). */
 export const ContactsChatDock: React.FC = () => {
     const account = useAccountSession();
     const { contactsChat: copy, options } = useUiMessages();
     const unnamed = options.account.contactsPanel.unnamed;
 
+    const [mockOn, setMockOn] = useState(() => isContactsChatMockEnabled());
     const [contacts, setContacts] = useState<ContactPublic[]>([]);
     const [totalUnread, setTotalUnread] = useState(0);
     const [listOpen, setListOpen] = useState(false);
@@ -32,6 +44,25 @@ export const ContactsChatDock: React.FC = () => {
     const [draft, setDraft] = useState('');
     const [busy, setBusy] = useState(false);
     const feedRef = useRef<HTMLDivElement>(null);
+    const selfId = mockOn ? MOCK_SELF_ID : account.user?.id;
+
+    useEffect(() => {
+        if (!import.meta.env.DEV) return;
+        const sync = () => setMockOn(isContactsChatMockEnabled());
+        window.addEventListener(CONTACTS_CHAT_MOCK_EVENT, sync);
+        return () => window.removeEventListener(CONTACTS_CHAT_MOCK_EVENT, sync);
+    }, []);
+
+    const refreshMockContacts = useCallback(() => {
+        const list = getMockContacts();
+        setContacts(list);
+        setTotalUnread(getMockTotalUnread(list));
+        setChatContact((prev) => {
+            if (!prev) return null;
+            return list.find((c) => c.id === prev.id) ?? prev;
+        });
+        return list;
+    }, []);
 
     const refreshContacts = useCallback(async () => {
         const list = await listContacts();
@@ -43,19 +74,49 @@ export const ContactsChatDock: React.FC = () => {
         });
     }, []);
 
-    const refreshMessages = useCallback(async (otherId: string) => {
-        const msgs = await listMessages(otherId);
-        setMessages(msgs);
-        await markMessagesRead(otherId);
-        await refreshContacts();
-    }, [refreshContacts]);
+    const refreshMessages = useCallback(
+        async (otherId: string) => {
+            if (mockOn) {
+                setMessages(getMockMessages(otherId));
+                const list = markMockThreadRead(otherId);
+                setContacts(list);
+                setTotalUnread(getMockTotalUnread(list));
+                return;
+            }
+            const msgs = await listMessages(otherId);
+            setMessages(msgs);
+            await markMessagesRead(otherId);
+            await refreshContacts();
+        },
+        [mockOn, refreshContacts]
+    );
 
     useEffect(() => {
+        if (!mockOn) return;
+        resetMockContactsState();
+        const list = refreshMockContacts();
+        setListOpen(true);
+        setDraft('');
+        // Garde les badges non lus pour le style ; on ne marque lu qu’au clic chat.
+        const firstWithMail =
+            list.find((c) => (c.unreadCount ?? 0) > 0) ?? list[0] ?? null;
+        if (firstWithMail) {
+            setChatContact(firstWithMail);
+            setMessages(getMockMessages(firstWithMail.id));
+        } else {
+            setChatContact(null);
+            setMessages([]);
+        }
+    }, [mockOn, refreshMockContacts]);
+
+    useEffect(() => {
+        if (mockOn) return;
         if (!account.user || account.loading) {
             setContacts([]);
             setTotalUnread(0);
             setListOpen(false);
             setChatContact(null);
+            setMessages([]);
             return;
         }
         let cancelled = false;
@@ -76,6 +137,7 @@ export const ContactsChatDock: React.FC = () => {
             window.clearInterval(timer);
         };
     }, [
+        mockOn,
         account.user,
         account.loading,
         chatContact?.id,
@@ -89,7 +151,7 @@ export const ContactsChatDock: React.FC = () => {
         el.scrollTop = el.scrollHeight;
     }, [messages, chatContact?.id]);
 
-    if (!account.user || account.loading) return null;
+    if (!mockOn && (!account.user || account.loading)) return null;
 
     const onlineCount = contacts.filter((c) => c.online).length;
 
@@ -118,6 +180,12 @@ export const ContactsChatDock: React.FC = () => {
         if (!text) return;
         setBusy(true);
         try {
+            if (mockOn) {
+                appendMockMessage(chatContact.id, text);
+                setDraft('');
+                setMessages(getMockMessages(chatContact.id));
+                return;
+            }
             const res = await sendMessage(chatContact.id, text);
             if (res.ok) {
                 setDraft('');
@@ -131,141 +199,123 @@ export const ContactsChatDock: React.FC = () => {
     return (
         <Root>
             {listOpen && (
-                <PanelsRow>
-                    {chatContact && (
-                        <ChatPanel>
-                            <ChatHeader>
-                                <ChatTitle>
-                                    {copy.chatWith.replace(
-                                        '{name}',
-                                        contactLabel(chatContact, unnamed)
-                                    )}
-                                </ChatTitle>
-                                <IconButton
-                                    type="button"
-                                    aria-label={copy.closeChat}
-                                    onClick={() => {
-                                        setChatContact(null);
-                                        setMessages([]);
-                                        setDraft('');
-                                    }}
-                                >
-                                    ×
-                                </IconButton>
-                            </ChatHeader>
-                            <Feed ref={feedRef}>
-                                {messages.map((m) => {
-                                    const mine =
-                                        m.senderId === account.user?.id;
-                                    return (
-                                        <Bubble key={m.id} $mine={mine}>
-                                            {m.body}
-                                        </Bubble>
-                                    );
-                                })}
-                            </Feed>
-                            <Composer
-                                onSubmit={(event) => {
-                                    event.preventDefault();
-                                    void submit();
-                                }}
-                            >
-                                <ComposerInput
-                                    value={draft}
-                                    disabled={busy}
-                                    placeholder={copy.placeholder}
-                                    maxLength={1000}
-                                    onChange={(event) =>
-                                        setDraft(event.target.value)
-                                    }
-                                />
-                                <SendButton
-                                    type="submit"
-                                    disabled={busy || !draft.trim()}
-                                >
-                                    {copy.send}
-                                </SendButton>
-                            </Composer>
-                        </ChatPanel>
-                    )}
-                    <ListPanel $tall={Boolean(chatContact)}>
-                        <ListHeader>
-                            <ListTitle>{copy.listTitle}</ListTitle>
-                            <IconButton
-                                type="button"
-                                aria-label={copy.closeList}
-                                onClick={closeList}
-                            >
-                                ×
-                            </IconButton>
-                        </ListHeader>
-                        {contacts.length === 0 ? (
-                            <Empty>{copy.listEmpty}</Empty>
-                        ) : (
-                            <List>
-                                {contacts.map((contact) => {
-                                    const name = contactLabel(
-                                        contact,
-                                        unnamed
-                                    );
-                                    const unread = contact.unreadCount ?? 0;
-                                    const offline = !contact.online;
-                                    return (
-                                        <Row
-                                            key={contact.id}
+                <ListPanel>
+                    <ListHeader>
+                        <ListTitle>{copy.listTitle}</ListTitle>
+                        <IconButton
+                            type="button"
+                            aria-label={copy.closeList}
+                            onClick={closeList}
+                        >
+                            ×
+                        </IconButton>
+                    </ListHeader>
+                    {contacts.length === 0 ? (
+                        <Empty>{copy.listEmpty}</Empty>
+                    ) : (
+                        <List>
+                            {contacts.map((contact) => {
+                                const name = contactLabel(contact, unnamed);
+                                const unread = contact.unreadCount ?? 0;
+                                const offline = !contact.online;
+                                return (
+                                    <Row
+                                        key={contact.id}
+                                        $offline={offline}
+                                    >
+                                        <RowAvatar
+                                            src={`/${avatarPathForId(contact.avatarId)}`}
+                                            alt=""
                                             $offline={offline}
+                                        />
+                                        <RowMeta>
+                                            <RowName>{name}</RowName>
+                                            <RowStatus>
+                                                {contact.online
+                                                    ? copy.online
+                                                    : copy.offline}
+                                            </RowStatus>
+                                        </RowMeta>
+                                        <ChatIconButton
+                                            type="button"
+                                            aria-label={copy.openChatAria.replace(
+                                                '{name}',
+                                                name
+                                            )}
+                                            onClick={() => {
+                                                void openChat(contact);
+                                            }}
                                         >
-                                            <RowAvatar
-                                                src={`/${avatarPathForId(contact.avatarId)}`}
-                                                alt=""
-                                                $offline={offline}
-                                            />
-                                            <RowMeta>
-                                                <RowName>{name}</RowName>
-                                                <RowStatus>
-                                                    {contact.online
-                                                        ? copy.online
-                                                        : copy.offline}
-                                                </RowStatus>
-                                            </RowMeta>
-                                            <ChatIconButton
-                                                type="button"
-                                                aria-label={copy.openChatAria.replace(
-                                                    '{name}',
-                                                    name
-                                                )}
-                                                onClick={() => {
-                                                    void openChat(contact);
-                                                }}
-                                            >
-                                                <ChatBubbleIcon />
-                                                {unread > 0 && (
-                                                    <MiniBadge>
-                                                        {unread}
-                                                    </MiniBadge>
-                                                )}
-                                            </ChatIconButton>
-                                        </Row>
-                                    );
-                                })}
-                            </List>
-                        )}
-                    </ListPanel>
-                </PanelsRow>
+                                            <ChatBubbleIcon />
+                                            {unread > 0 && (
+                                                <MiniBadge>{unread}</MiniBadge>
+                                            )}
+                                        </ChatIconButton>
+                                    </Row>
+                                );
+                            })}
+                        </List>
+                    )}
+                </ListPanel>
+            )}
+
+            {listOpen && chatContact && (
+                <ChatPanel>
+                    <ChatHeader>
+                        <ChatTitle>
+                            {copy.chatWith.replace(
+                                '{name}',
+                                contactLabel(chatContact, unnamed)
+                            )}
+                        </ChatTitle>
+                        <IconButton
+                            type="button"
+                            aria-label={copy.closeChat}
+                            onClick={() => {
+                                setChatContact(null);
+                                setMessages([]);
+                                setDraft('');
+                            }}
+                        >
+                            ×
+                        </IconButton>
+                    </ChatHeader>
+                    <Feed ref={feedRef}>
+                        {messages.map((m) => {
+                            const mine = m.senderId === selfId;
+                            return (
+                                <Bubble key={m.id} $mine={mine}>
+                                    {m.body}
+                                </Bubble>
+                            );
+                        })}
+                    </Feed>
+                    <Composer
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void submit();
+                        }}
+                    >
+                        <ComposerInput
+                            value={draft}
+                            disabled={busy}
+                            placeholder={copy.placeholder}
+                            maxLength={1000}
+                            onChange={(event) =>
+                                setDraft(event.target.value)
+                            }
+                        />
+                        <SendButton
+                            type="submit"
+                            disabled={busy || !draft.trim()}
+                        >
+                            {copy.send}
+                        </SendButton>
+                    </Composer>
+                </ChatPanel>
             )}
 
             <FabRow>
-                {totalUnread > 0 && (
-                    <SideBadge
-                        aria-label={copy.unreadBadgeAria.replace(
-                            '{n}',
-                            String(totalUnread)
-                        )}
-                    >
-                        <ChatBubbleIcon />
-                        <span>{totalUnread}</span>
-                    </SideBadge>
-                )}
                 <Fab
                     type="button"
                     aria-label={copy.fabAria}
@@ -285,6 +335,17 @@ export const ContactsChatDock: React.FC = () => {
                         >
                             {onlineCount}
                         </OnlineDot>
+                    )}
+                    {totalUnread > 0 && (
+                        <SideBadge
+                            aria-label={copy.unreadBadgeAria.replace(
+                                '{n}',
+                                String(totalUnread)
+                            )}
+                        >
+                            <ChatBubbleIcon />
+                            <span>{totalUnread}</span>
+                        </SideBadge>
                     )}
                 </Fab>
             </FabRow>
@@ -314,28 +375,21 @@ function ChatBubbleIcon() {
     );
 }
 
+const DOCK_PAD = 18;
+const FAB_SIZE = 52;
+const LIST_WIDTH = 300;
+const PANEL_GAP = 10;
+
 const Root = styled.div`
     position: fixed;
     z-index: 11900;
-    left: 18px;
-    bottom: 18px;
+    left: ${DOCK_PAD}px;
+    bottom: ${DOCK_PAD}px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: ${PANEL_GAP}px;
     pointer-events: none;
-    max-width: calc(100vw - 36px);
-    max-height: calc(100vh - 36px);
-`;
-
-const PanelsRow = styled.div`
-    pointer-events: none;
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 10px;
-    width: min(92vw, 1100px);
-    max-height: min(72vh, 720px);
 `;
 
 const FabRow = styled.div`
@@ -363,44 +417,60 @@ const Fab = styled.button`
         border-color: rgba(226, 192, 68, 0.85);
         background: rgba(30, 34, 42, 0.96);
     }
+
+        & > svg {
+        margin-block-start: -19px;
+        }
 `;
 
 const OnlineDot = styled.span`
     position: absolute;
-    right: -2px;
-    top: -2px;
+    inset-block-end: 5px;
     min-width: 18px;
     height: 18px;
-    padding: 0 4px;
+    padding: 0px 4px;
     border-radius: 999px;
-    background: #3d9a5f;
-    color: #fff;
-    font-size: 11px;
+    background: transparent;
+    color: rgb(226, 192, 68);
+    font-size: 18px;
     font-weight: 700;
     line-height: 18px;
     text-align: center;
 `;
 
 const SideBadge = styled.span`
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block-end: 100%;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(226, 192, 68, 0.45);
-    background: rgba(18, 20, 26, 0.9);
     color: #e8e6e1;
     font-size: 12px;
     font-weight: 700;
+    width: 30px;
+    height: 30px;
+    margin-inline-start: 2px;
+    margin-block-end: -11px;
+
+    span {
+        position: absolute;
+        inset-block-start: 6px;
+        inset-inline-start: 50%;
+        transform: translate(-50%, 0);
+        margin-block-end: -10px;
+    }
+
+    svg {
+        width: 100%;
+        height: 100%;
+    }
 `;
 
-const ListPanel = styled.div<{ $tall: boolean }>`
+const ListPanel = styled.div`
     pointer-events: auto;
-    flex: 0 0 min(28vw, 300px);
-    width: min(28vw, 300px);
-    align-self: ${(p) => (p.$tall ? 'stretch' : 'flex-end')};
-    max-height: ${(p) => (p.$tall ? 'inherit' : '25vh')};
-    min-height: ${(p) => (p.$tall ? 'min(72vh, 720px)' : '0')};
+    width: min(28vw, ${LIST_WIDTH}px);
+    height: min(72vh, 720px);
     display: flex;
     flex-direction: column;
     border-radius: 12px;
@@ -538,10 +608,13 @@ const chatFont = `'Helvetica Neue', Helvetica, Arial, sans-serif`;
 
 const ChatPanel = styled.div`
     pointer-events: auto;
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: min(72vh, 720px);
-    max-height: inherit;
+    /* Liste figée au-dessus du FAB ; le chat s’ouvre à sa droite sans la déplacer. */
+    position: fixed;
+    z-index: 11900;
+    left: calc(${DOCK_PAD}px + min(28vw, ${LIST_WIDTH}px) + ${PANEL_GAP}px);
+    right: ${DOCK_PAD}px;
+    bottom: ${DOCK_PAD + FAB_SIZE + PANEL_GAP}px;
+    height: min(72vh, 720px);
     display: flex;
     flex-direction: column;
     border-radius: 12px;
