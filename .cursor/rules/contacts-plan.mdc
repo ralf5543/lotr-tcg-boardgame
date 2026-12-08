@@ -5,7 +5,7 @@ alwaysApply: false
 
 # Liste de contacts — v1 confort léger
 
-> **Plan actif.** Suite de [`accounts-plan.mdc`](accounts-plan.mdc). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
+> **Plan figé (livré).** Suite : [`contacts-chat-plan.mdc`](contacts-chat-plan.mdc) (aussi livré). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 

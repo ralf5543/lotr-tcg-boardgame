@@ -27,9 +27,9 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 | | |
 | --- | --- |
-| **Chantier** | Chat contacts + présence (suite liste de contacts) |
-| **Plan** | [`contacts-chat-plan.mdc`](contacts-chat-plan.mdc) |
-| **Statut** | En cours — après toasters contacts : DM + online + FAB |
+| **Chantier** | Jeu sans compte / starters (parallèle welcome) |
+| **Plan** | Pas de plan dédié figé — catalogue starters + flux Welcome |
+| **Statut** | En cours — contacts/chat **livrés** ; suite possible : starters, welcome, ou reprise inertes |
 
 ## Grands axes
 
@@ -53,13 +53,12 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
 | **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
 | **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit » (Créer / Rejoindre, hors deck actif, OK sans compte). 2 Shadows pour l’instant. |
-| **Liste de contacts** | **en cours** | Socle livré ([`contacts-plan.mdc`](contacts-plan.mdc)). Suite chat/présence : [`contacts-chat-plan.mdc`](contacts-chat-plan.mdc). |
+| **Liste de contacts** | **fait** | Socle + toasters ([`contacts-plan.mdc`](contacts-plan.mdc)). Chat / présence / FAB ([`contacts-chat-plan.mdc`](contacts-chat-plan.mdc)) — mock DEV permanent. |
 | **Formats de jeu** | **plus tard** | Plusieurs formats au-delà du **Standard** actuel : étendu, open, uniquement les 3 premiers sets, etc. Choix à la création de partie / deck + validation associée. |
 | **Listes restrictives (X-list…)** | **plus tard** | Appliquer une ou plusieurs listes plus ou moins officielles qui restreignent / interdisent des cartes (X-list, etc.), branchées sur le format et la validation de deck. |
 
 ## Rappel — ce qu’il reste (hors polish ponctuel)
 
-1. **Plan actif** — chat contacts + présence ([`contacts-chat-plan.mdc`](contacts-chat-plan.mdc)).
-2. **En cours parallèle** — starters / jeu sans compte ; écran de bienvenue (design Ralf) ; jeu en ligne déjà en prod.
-3. **Ensuite** — cartes inertes (decks / pool) ; exceptions par id ; formats ; X-list(s) ; couverture de deck.
-4. **Toujours** — debug / corrections au fil du playtest réel (pas un axe séparé).
+1. **En cours** — starters / jeu sans compte ; écran de bienvenue (design Ralf) ; jeu en ligne déjà en prod.
+2. **Ensuite** — cartes inertes (decks / pool) ; exceptions par id ; formats ; X-list(s) ; couverture de deck.
+3. **Toujours** — debug / corrections au fil du playtest réel (pas un axe séparé).

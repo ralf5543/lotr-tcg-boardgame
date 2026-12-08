@@ -1,11 +1,11 @@
 ---
-description: Chat entre contacts + présence — suite contacts-plan
-alwaysApply: true
+description: ARCHIVÉ — Chat contacts + présence (figé ; v1 livrée)
+alwaysApply: false
 ---
 
 # Chat contacts + présence (v1)
 
-> **Plan actif (suite).** Socle contacts : [`contacts-plan.mdc`](contacts-plan.mdc). Vision : [`roadmap.mdc`](roadmap.mdc).
+> **Plan figé (livré).** Socle contacts : [`contacts-plan.mdc`](contacts-plan.mdc). Vision : [`roadmap.mdc`](roadmap.mdc). Ajustements UX ponctuels OK ; mock DEV **permanent**.
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -67,7 +67,7 @@ Index : `(recipient_id, read_at)`, `(sender_id, recipient_id, created_at)`.
 | **2** | Table `direct_messages` + API send/list/read + tests | **fait** |
 | **3** | Compteurs non lus dans liste contacts | **fait** |
 | **4** | FAB + panneau liste + fenêtre chat + i18n 5× | **fait** |
-| **5** | Playtest 2 comptes prod | à faire |
+| **5** | Playtest 2 comptes prod | **fait** |
 
 ## Hors v1
 
