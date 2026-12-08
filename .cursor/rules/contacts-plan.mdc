@@ -1,6 +1,6 @@
 ---
 description: Liste de contacts (amis) — comptes uniquement, v1 confort léger
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Liste de contacts — v1 confort léger
@@ -35,6 +35,9 @@ Gérer une **liste de contacts** liée au compte (SQLite), pour retrouver / part
 | **3** | Options → Contacts (liste, demandes, ajout) + i18n 5× | **fait** |
 | **4** | Welcome hôte : copier le code « pour » un contact | **fait** |
 | **5** | Toasters persistants (demande reçue / acceptation) | **fait** |
+| **6** | Toaster : dismiss au lien + anim droite / fade | **fait** |
+
+**Suite** : chat entre contacts + présence — [`contacts-chat-plan.mdc`](contacts-chat-plan.mdc).
 
 ## Playtest
 

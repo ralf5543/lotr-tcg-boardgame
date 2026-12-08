@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import styled from 'styled-components';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import styled, { css } from 'styled-components';
 import { listContacts, type ContactPublic } from './api';
 import {
     loadContactWatchState,
@@ -11,6 +11,7 @@ import { avatarPathForId } from '../session/playerProfile';
 import { useUiMessages } from '../i18n/ui/useUiMessages';
 
 const POLL_MS = 10_000;
+const EXIT_MS = 280;
 
 /** Classe CSS pour styler le nom du contact dans le toaster. */
 export const CONTACT_TOAST_NAME_CLASS = 'contact-toast-name';
@@ -19,6 +20,10 @@ type ToastItem = {
     id: string;
     kind: 'incoming' | 'accepted';
     contact: ContactPublic;
+};
+
+type VisibleToast = ToastItem & {
+    phase: 'enter' | 'shown' | 'exit';
 };
 
 function contactName(contact: ContactPublic, unnamed: string): string {
@@ -51,38 +56,65 @@ export const ContactInviteToasts: React.FC = () => {
     const account = useAccountSession();
     const { options } = useUiMessages();
     const copy = options.account.contactsPanel;
-    const [toasts, setToasts] = useState<ToastItem[]>([]);
+    const [toasts, setToasts] = useState<VisibleToast[]>([]);
+    const exitTimers = useRef<Map<string, number>>(new Map());
 
-    const dismiss = useCallback(
+    const persistDismiss = useCallback(
         (toast: ToastItem) => {
             const userId = account.user?.id;
-            if (userId) {
-                const state = loadContactWatchState(userId);
-                if (toast.kind === 'incoming') {
-                    if (!state.dismissedIncoming.includes(toast.contact.id)) {
-                        state.dismissedIncoming = [
-                            ...state.dismissedIncoming,
-                            toast.contact.id,
-                        ];
-                    }
-                } else {
-                    state.pendingAcceptedNotices =
-                        state.pendingAcceptedNotices.filter(
-                            (id) => id !== toast.contact.id
-                        );
-                    if (!state.notifiedAccepted.includes(toast.contact.id)) {
-                        state.notifiedAccepted = [
-                            ...state.notifiedAccepted,
-                            toast.contact.id,
-                        ];
-                    }
+            if (!userId) return;
+            const state = loadContactWatchState(userId);
+            if (toast.kind === 'incoming') {
+                if (!state.dismissedIncoming.includes(toast.contact.id)) {
+                    state.dismissedIncoming = [
+                        ...state.dismissedIncoming,
+                        toast.contact.id,
+                    ];
                 }
-                saveContactWatchState(userId, state);
+            } else {
+                state.pendingAcceptedNotices =
+                    state.pendingAcceptedNotices.filter(
+                        (id) => id !== toast.contact.id
+                    );
+                if (!state.notifiedAccepted.includes(toast.contact.id)) {
+                    state.notifiedAccepted = [
+                        ...state.notifiedAccepted,
+                        toast.contact.id,
+                    ];
+                }
             }
-            setToasts((prev) => prev.filter((t) => t.id !== toast.id));
+            saveContactWatchState(userId, state);
         },
         [account.user?.id]
     );
+
+    const dismiss = useCallback(
+        (toast: ToastItem) => {
+            persistDismiss(toast);
+            setToasts((prev) =>
+                prev.map((t) =>
+                    t.id === toast.id ? { ...t, phase: 'exit' } : t
+                )
+            );
+            const existing = exitTimers.current.get(toast.id);
+            if (existing) window.clearTimeout(existing);
+            const timer = window.setTimeout(() => {
+                exitTimers.current.delete(toast.id);
+                setToasts((prev) => prev.filter((t) => t.id !== toast.id));
+            }, EXIT_MS);
+            exitTimers.current.set(toast.id, timer);
+        },
+        [persistDismiss]
+    );
+
+    useEffect(() => {
+        return () => {
+            for (const timer of exitTimers.current.values()) {
+                window.clearTimeout(timer);
+            }
+            exitTimers.current.clear();
+        };
+    }, []);
 
     useEffect(() => {
         if (!account.user || account.loading) {
@@ -145,11 +177,11 @@ export const ContactInviteToasts: React.FC = () => {
 
             saveContactWatchState(userId, state);
 
-            const next: ToastItem[] = [];
+            const desired: ToastItem[] = [];
 
             for (const contact of list.pendingIncoming) {
                 if (state.dismissedIncoming.includes(contact.id)) continue;
-                next.push({
+                desired.push({
                     id: `incoming:${contact.id}`,
                     kind: 'incoming',
                     contact,
@@ -160,14 +192,49 @@ export const ContactInviteToasts: React.FC = () => {
                 if (state.notifiedAccepted.includes(id)) continue;
                 const contact = acceptedById.get(id);
                 if (!contact) continue;
-                next.push({
+                desired.push({
                     id: `accepted:${contact.id}`,
                     kind: 'accepted',
                     contact,
                 });
             }
 
-            setToasts(next);
+            const desiredIds = new Set(desired.map((t) => t.id));
+
+            setToasts((prev) => {
+                const next: VisibleToast[] = [];
+                const prevById = new Map(prev.map((t) => [t.id, t]));
+
+                for (const item of desired) {
+                    const existing = prevById.get(item.id);
+                    if (existing) {
+                        // Ne pas réanimer un toast en cours de sortie.
+                        if (existing.phase === 'exit') {
+                            next.push(existing);
+                        } else {
+                            next.push({
+                                ...existing,
+                                contact: item.contact,
+                                phase:
+                                    existing.phase === 'enter'
+                                        ? 'enter'
+                                        : 'shown',
+                            });
+                        }
+                    } else {
+                        next.push({ ...item, phase: 'enter' });
+                    }
+                }
+
+                // Garder les sorties en cours même si le poll ne les veut plus.
+                for (const t of prev) {
+                    if (t.phase === 'exit' && !desiredIds.has(t.id)) {
+                        next.push(t);
+                    }
+                }
+
+                return next;
+            });
         };
 
         void pollOnce();
@@ -186,6 +253,20 @@ export const ContactInviteToasts: React.FC = () => {
         };
     }, [account.user, account.loading]);
 
+    // enter → shown après le premier frame (pour déclencher la transition CSS).
+    useEffect(() => {
+        const entering = toasts.filter((t) => t.phase === 'enter');
+        if (entering.length === 0) return;
+        const raf = window.requestAnimationFrame(() => {
+            setToasts((prev) =>
+                prev.map((t) =>
+                    t.phase === 'enter' ? { ...t, phase: 'shown' } : t
+                )
+            );
+        });
+        return () => window.cancelAnimationFrame(raf);
+    }, [toasts]);
+
     if (toasts.length === 0) return null;
 
     return (
@@ -197,7 +278,7 @@ export const ContactInviteToasts: React.FC = () => {
                         ? copy.inviteReceived
                         : copy.inviteAccepted;
                 return (
-                    <Card key={toast.id}>
+                    <Card key={toast.id} $phase={toast.phase}>
                         <Avatar
                             src={`/${avatarPathForId(toast.contact.avatarId)}`}
                             alt=""
@@ -206,7 +287,10 @@ export const ContactInviteToasts: React.FC = () => {
                             <Body>{withContactName(template, name)}</Body>
                             <ManageLink
                                 type="button"
-                                onClick={() => requestOpenContactsOptions()}
+                                onClick={() => {
+                                    dismiss(toast);
+                                    requestOpenContactsOptions();
+                                }}
                             >
                                 {copy.manageListLink}
                             </ManageLink>
@@ -235,10 +319,11 @@ const Stack = styled.div`
     gap: 10px;
     max-width: min(92vw, 380px);
     pointer-events: none;
+    overflow: visible;
 `;
 
-const Card = styled.div`
-    pointer-events: auto;
+const Card = styled.div<{ $phase: VisibleToast['phase'] }>`
+    pointer-events: ${(p) => (p.$phase === 'exit' ? 'none' : 'auto')};
     display: flex;
     align-items: center;
     gap: 12px;
@@ -249,6 +334,19 @@ const Card = styled.div`
     box-shadow: rgba(0, 0, 0, 1) 0px 10px 28px;
     color: rgb(232, 230, 225);
     backdrop-filter: blur(6px);
+    transition:
+        transform ${EXIT_MS}ms ease,
+        opacity ${EXIT_MS}ms ease;
+    ${(p) =>
+        p.$phase === 'enter' || p.$phase === 'exit'
+            ? css`
+                  transform: translateX(120%);
+                  opacity: 0;
+              `
+            : css`
+                  transform: translateX(0);
+                  opacity: 1;
+              `}
 `;
 
 const Avatar = styled.img`
@@ -272,6 +370,10 @@ const Body = styled.p`
     margin: 0;
     font-size: 14px;
     line-height: 1.4;
+
+    span {
+        font-family: 'DecipherTitle';
+    }
 `;
 
 const ManageLink = styled.button`

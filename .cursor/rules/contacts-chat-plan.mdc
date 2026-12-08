@@ -1,0 +1,85 @@
+---
+description: Chat entre contacts + présence — suite contacts-plan
+alwaysApply: true
+---
+
+# Chat contacts + présence (v1)
+
+> **Plan actif (suite).** Socle contacts : [`contacts-plan.mdc`](contacts-plan.mdc). Vision : [`roadmap.mdc`](roadmap.mdc).
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+Credo : **mieux vaut inerte que faux** ; chat **compte↔compte** (pas le canal match) ; présence approximative OK.
+
+## Contexte
+
+- Le chat / journal en partie (`OutOfPlayRail`, SocketIO boardgame.io) est **match-scoped** — on **ne le réutilise pas** comme transport DM.
+- Les contacts existent déjà (`friendships` acceptés). Il manque : présence, messages privés, UI FAB.
+
+## Décisions retenues
+
+| | |
+| --- | --- |
+| **Transport** | API HTTP + **polling** léger (comme les toasters contacts). Pas de nouveau socket dédié en v1. |
+| **Persistance** | SQLite : messages + `last_seen` utilisateur. |
+| **Présence** | Heartbeat client (onglet ouvert + session) → `users.last_seen_at`. En ligne si vu &lt; ~90 s. |
+| **Non lus** | Compteur par conversation (messages reçus non marqués lus). Badge masqué si 0. |
+| **Périmètre** | Uniquement **contacts acceptés**. Pas de salon public. |
+| **UI** | FAB rond (icône communauté placeholder) ; liste ~¼ écran au-dessus ; ligne grisée si hors ligne ; bulle → fenêtre chat. |
+
+## Schéma (cible)
+
+```
+users.last_seen_at TEXT
+
+direct_messages (
+  id, sender_id, recipient_id, body, created_at, read_at NULL
+)
+```
+
+Index : `(recipient_id, read_at)`, `(sender_id, recipient_id, created_at)`.
+
+## API (esquisse)
+
+| Route | Rôle |
+| --- | --- |
+| `POST /api/presence/ping` | Met à jour `last_seen_at` (session requise) |
+| `GET /api/contacts` (étendu) | + `online` + `unreadCount` par contact accepté |
+| `GET /api/messages/:userId` | Historique fil avec un contact |
+| `POST /api/messages/:userId` | Envoyer (corps texte borné) |
+| `POST /api/messages/:userId/read` | Marquer lus |
+
+## UI
+
+1. FAB bas-gauche (ou coin libre vs toasters bas-droite) — visible si compte connecté.
+2. Badge non lus **à côté** du FAB (pas « 0 »).
+3. Panneau liste contacts (~25 vh / ¼ écran) au-dessus du FAB.
+4. Ligne : avatar + nom (+ grisé offline) + bouton chat (badge non lus dans l’icône).
+5. Fenêtre chat (modal / panneau) : fil + saisie ; ouvrir marque lus.
+
+## Étapes
+
+| # | Étape | Statut |
+| --- | --- | --- |
+| **0** | Toaster contacts : dismiss au lien + anim droite/fade | **fait** |
+| **1** | `last_seen_at` + ping présence + `online` sur contacts | à faire |
+| **2** | Table `direct_messages` + API send/list/read + tests | à faire |
+| **3** | Compteurs non lus dans liste contacts | à faire |
+| **4** | FAB + panneau liste + fenêtre chat + i18n 5× | à faire |
+| **5** | Playtest 2 comptes prod | à faire |
+
+## Hors v1
+
+- Push / notif navigateur ; sons.
+- Modération / blocage avancé.
+- Réutiliser le SocketIO match pour les DM.
+- Indicateur « en train d’écrire ».
+
+## Fichiers clés (prévus)
+
+| | |
+| --- | --- |
+| `server/db.ts` | Migration `last_seen_at` + `direct_messages` |
+| `server/presence/` / `server/messages/` | Ping + CRUD messages |
+| `src/account/` | Client API + FAB / liste / chat UI |
+| Accueil + plateau + builder | Monter le FAB si session |
