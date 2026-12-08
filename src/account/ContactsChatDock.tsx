@@ -93,6 +93,13 @@ export const ContactsChatDock: React.FC = () => {
 
     const onlineCount = contacts.filter((c) => c.online).length;
 
+    const closeList = () => {
+        setListOpen(false);
+        setChatContact(null);
+        setMessages([]);
+        setDraft('');
+    };
+
     const openChat = async (contact: ContactPublic) => {
         setChatContact(contact);
         setListOpen(true);
@@ -124,108 +131,127 @@ export const ContactsChatDock: React.FC = () => {
     return (
         <Root>
             {listOpen && (
-                <ListPanel>
-                    <ListHeader>
-                        <ListTitle>{copy.listTitle}</ListTitle>
-                        <IconButton
-                            type="button"
-                            aria-label={copy.closeList}
-                            onClick={() => setListOpen(false)}
-                        >
-                            ×
-                        </IconButton>
-                    </ListHeader>
-                    {contacts.length === 0 ? (
-                        <Empty>{copy.listEmpty}</Empty>
-                    ) : (
-                        <List>
-                            {contacts.map((contact) => {
-                                const name = contactLabel(contact, unnamed);
-                                const unread = contact.unreadCount ?? 0;
-                                const offline = !contact.online;
-                                return (
-                                    <Row key={contact.id} $offline={offline}>
-                                        <RowAvatar
-                                            src={`/${avatarPathForId(contact.avatarId)}`}
-                                            alt=""
-                                            $offline={offline}
-                                        />
-                                        <RowMeta>
-                                            <RowName>{name}</RowName>
-                                            <RowStatus>
-                                                {contact.online
-                                                    ? copy.online
-                                                    : copy.offline}
-                                            </RowStatus>
-                                        </RowMeta>
-                                        <ChatIconButton
-                                            type="button"
-                                            aria-label={copy.openChatAria.replace(
-                                                '{name}',
-                                                name
-                                            )}
-                                            onClick={() => {
-                                                void openChat(contact);
-                                            }}
-                                        >
-                                            <ChatBubbleIcon />
-                                            {unread > 0 && (
-                                                <MiniBadge>{unread}</MiniBadge>
-                                            )}
-                                        </ChatIconButton>
-                                    </Row>
-                                );
-                            })}
-                        </List>
+                <PanelsRow>
+                    {chatContact && (
+                        <ChatPanel>
+                            <ChatHeader>
+                                <ChatTitle>
+                                    {copy.chatWith.replace(
+                                        '{name}',
+                                        contactLabel(chatContact, unnamed)
+                                    )}
+                                </ChatTitle>
+                                <IconButton
+                                    type="button"
+                                    aria-label={copy.closeChat}
+                                    onClick={() => {
+                                        setChatContact(null);
+                                        setMessages([]);
+                                        setDraft('');
+                                    }}
+                                >
+                                    ×
+                                </IconButton>
+                            </ChatHeader>
+                            <Feed ref={feedRef}>
+                                {messages.map((m) => {
+                                    const mine =
+                                        m.senderId === account.user?.id;
+                                    return (
+                                        <Bubble key={m.id} $mine={mine}>
+                                            {m.body}
+                                        </Bubble>
+                                    );
+                                })}
+                            </Feed>
+                            <Composer
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    void submit();
+                                }}
+                            >
+                                <ComposerInput
+                                    value={draft}
+                                    disabled={busy}
+                                    placeholder={copy.placeholder}
+                                    maxLength={1000}
+                                    onChange={(event) =>
+                                        setDraft(event.target.value)
+                                    }
+                                />
+                                <SendButton
+                                    type="submit"
+                                    disabled={busy || !draft.trim()}
+                                >
+                                    {copy.send}
+                                </SendButton>
+                            </Composer>
+                        </ChatPanel>
                     )}
-                </ListPanel>
-            )}
-
-            {chatContact && (
-                <ChatPanel>
-                    <ChatHeader>
-                        <ChatTitle>
-                            {copy.chatWith.replace(
-                                '{name}',
-                                contactLabel(chatContact, unnamed)
-                            )}
-                        </ChatTitle>
-                        <IconButton
-                            type="button"
-                            aria-label={copy.closeChat}
-                            onClick={() => setChatContact(null)}
-                        >
-                            ×
-                        </IconButton>
-                    </ChatHeader>
-                    <Feed ref={feedRef}>
-                        {messages.map((m) => {
-                            const mine = m.senderId === account.user?.id;
-                            return (
-                                <Bubble key={m.id} $mine={mine}>
-                                    {m.body}
-                                </Bubble>
-                            );
-                        })}
-                    </Feed>
-                    <Composer
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            void submit();
-                        }}
-                    >
-                        <ComposerInput
-                            value={draft}
-                            disabled={busy}
-                            placeholder={copy.placeholder}
-                            maxLength={1000}
-                            onChange={(event) => setDraft(event.target.value)}
-                        />
-                        <SendButton type="submit" disabled={busy || !draft.trim()}>
-                            {copy.send}
-                        </SendButton>
-                    </Composer>
-                </ChatPanel>
+                    <ListPanel $tall={Boolean(chatContact)}>
+                        <ListHeader>
+                            <ListTitle>{copy.listTitle}</ListTitle>
+                            <IconButton
+                                type="button"
+                                aria-label={copy.closeList}
+                                onClick={closeList}
+                            >
+                                ×
+                            </IconButton>
+                        </ListHeader>
+                        {contacts.length === 0 ? (
+                            <Empty>{copy.listEmpty}</Empty>
+                        ) : (
+                            <List>
+                                {contacts.map((contact) => {
+                                    const name = contactLabel(
+                                        contact,
+                                        unnamed
+                                    );
+                                    const unread = contact.unreadCount ?? 0;
+                                    const offline = !contact.online;
+                                    return (
+                                        <Row
+                                            key={contact.id}
+                                            $offline={offline}
+                                        >
+                                            <RowAvatar
+                                                src={`/${avatarPathForId(contact.avatarId)}`}
+                                                alt=""
+                                                $offline={offline}
+                                            />
+                                            <RowMeta>
+                                                <RowName>{name}</RowName>
+                                                <RowStatus>
+                                                    {contact.online
+                                                        ? copy.online
+                                                        : copy.offline}
+                                                </RowStatus>
+                                            </RowMeta>
+                                            <ChatIconButton
+                                                type="button"
+                                                aria-label={copy.openChatAria.replace(
+                                                    '{name}',
+                                                    name
+                                                )}
+                                                onClick={() => {
+                                                    void openChat(contact);
+                                                }}
+                                            >
+                                                <ChatBubbleIcon />
+                                                {unread > 0 && (
+                                                    <MiniBadge>
+                                                        {unread}
+                                                    </MiniBadge>
+                                                )}
+                                            </ChatIconButton>
+                                        </Row>
+                                    );
+                                })}
+                            </List>
+                        )}
+                    </ListPanel>
+                </PanelsRow>
             )}
 
             <FabRow>
@@ -244,7 +270,10 @@ export const ContactsChatDock: React.FC = () => {
                     type="button"
                     aria-label={copy.fabAria}
                     aria-expanded={listOpen}
-                    onClick={() => setListOpen((v) => !v)}
+                    onClick={() => {
+                        if (listOpen) closeList();
+                        else setListOpen(true);
+                    }}
                 >
                     <CommunityIcon />
                     {onlineCount > 0 && (
@@ -295,6 +324,18 @@ const Root = styled.div`
     align-items: flex-start;
     gap: 10px;
     pointer-events: none;
+    max-width: calc(100vw - 36px);
+    max-height: calc(100vh - 36px);
+`;
+
+const PanelsRow = styled.div`
+    pointer-events: none;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+    width: min(92vw, 1100px);
+    max-height: min(72vh, 720px);
 `;
 
 const FabRow = styled.div`
@@ -353,10 +394,13 @@ const SideBadge = styled.span`
     font-weight: 700;
 `;
 
-const ListPanel = styled.div`
+const ListPanel = styled.div<{ $tall: boolean }>`
     pointer-events: auto;
-    width: min(92vw, 300px);
-    max-height: 25vh;
+    flex: 0 0 min(28vw, 300px);
+    width: min(28vw, 300px);
+    align-self: ${(p) => (p.$tall ? 'stretch' : 'flex-end')};
+    max-height: ${(p) => (p.$tall ? 'inherit' : '25vh')};
+    min-height: ${(p) => (p.$tall ? 'min(72vh, 720px)' : '0')};
     display: flex;
     flex-direction: column;
     border-radius: 12px;
@@ -490,10 +534,14 @@ const MiniBadge = styled.span`
     text-align: center;
 `;
 
+const chatFont = `'Helvetica Neue', Helvetica, Arial, sans-serif`;
+
 const ChatPanel = styled.div`
     pointer-events: auto;
-    width: min(92vw, 360px);
-    height: min(50vh, 420px);
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: min(72vh, 720px);
+    max-height: inherit;
     display: flex;
     flex-direction: column;
     border-radius: 12px;
@@ -502,6 +550,7 @@ const ChatPanel = styled.div`
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     overflow: hidden;
     color: #e8e6e1;
+    font-family: ${chatFont};
 `;
 
 const ChatHeader = styled.div`
@@ -511,10 +560,13 @@ const ChatHeader = styled.div`
     gap: 8px;
     padding: 10px 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: ${chatFont};
 `;
 
 const ChatTitle = styled.strong`
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: ${chatFont};
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -523,21 +575,23 @@ const ChatTitle = styled.strong`
 
 const Feed = styled.div`
     flex: 1;
-    min-height: 120px;
+    min-height: 0;
     overflow: auto;
-    padding: 10px 12px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    font-family: ${chatFont};
 `;
 
 const Bubble = styled.div<{ $mine: boolean }>`
     align-self: ${(p) => (p.$mine ? 'flex-end' : 'flex-start')};
-    max-width: 85%;
-    padding: 8px 10px;
+    max-width: 75%;
+    padding: 8px 12px;
     border-radius: 10px;
-    font-size: 13px;
-    line-height: 1.35;
+    font-size: 14px;
+    line-height: 1.4;
+    font-family: ${chatFont};
     background: ${(p) =>
         p.$mine ? 'rgba(226, 192, 68, 0.22)' : 'rgba(255, 255, 255, 0.08)'};
     border: 1px solid
@@ -553,19 +607,20 @@ const Composer = styled.form`
     gap: 8px;
     padding: 10px 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: ${chatFont};
 `;
 
 const ComposerInput = styled.input`
     appearance: none;
     flex: 1;
     min-width: 0;
-    padding: 8px 10px;
+    padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(0, 0, 0, 0.35);
     color: #e8e6e1;
-    font: inherit;
-    font-size: 13px;
+    font-family: ${chatFont};
+    font-size: 14px;
 
     &:focus {
         outline: none;
@@ -575,13 +630,13 @@ const ComposerInput = styled.input`
 
 const SendButton = styled.button`
     appearance: none;
-    padding: 8px 12px;
+    padding: 10px 14px;
     border-radius: 8px;
     border: 1px solid rgba(226, 192, 68, 0.45);
     background: rgba(226, 192, 68, 0.15);
     color: #e2c044;
-    font: inherit;
-    font-size: 13px;
+    font-family: ${chatFont};
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
 
