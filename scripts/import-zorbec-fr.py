@@ -16,7 +16,8 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DAT = ROOT / "public" / "CardList.dat"
+# Decklist Builder Zorbec (copie locale ; public/ n’est plus garanti).
+DAT = ROOT / "sources" / "CardList.dat"
 CSV_PATH = ROOT / "src" / "lotro_card_data.csv"
 
 CULTURE = {
@@ -67,6 +68,7 @@ def norm_title(s: str) -> str:
         ("\u2019", "'"),
         ("\u2018", "'"),
         ("\u0092", "'"),  # cp1252 curly via latin-1 mojibake
+        ("\ufffd", "'"),  # apostrophe pourrie → replacement char
         ("´", "'"),
         ("`", "'"),
         ("â\x80\x99", "'"),
@@ -398,7 +400,12 @@ def is_english_copy(fr: str, en: str) -> bool:
         return False
     if fr == en:
         return True
+    # Apostrophes / tirets cassés dans le CSV (Sauron�s Gaze vs Sauron's Gaze).
+    if norm_title(fr) == norm_title(en):
+        return True
     if strip_markup(fr) == strip_markup(en):
+        return True
+    if norm_title(strip_markup(fr)) == norm_title(strip_markup(en)):
         return True
     fr_l = strip_markup(fr)
     en_hits = sum(1 for m in _EN_MARKERS if m in fr_l)

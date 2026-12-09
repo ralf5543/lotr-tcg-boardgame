@@ -94349,7 +94349,7 @@
         "loreText": "They have already seen service in war."
       },
       "fr": {
-        "title": "Merry's Dagger",
+        "title": "Dague de Merry",
         "gameText": "Le détenteur doit être Merry.\n**Combat :** Affaiblissez Merry deux fois ou défaussez cette possession pour blesser un séide qu'il combat. N'importe quel joueur de l'Ombre peut retirer <symbol>twilight1</symbol> pour empêcher ceci.",
         "loreText": "They have already seen service in war."
       },
@@ -94494,7 +94494,7 @@
         "loreText": "These are the daggers of the Noldorin."
       },
       "fr": {
-        "title": "Pippin's Dagger",
+        "title": "Dague de Pippin",
         "gameText": "Le détenteur doit être Pippin.\n**Combat :** Affaiblissez Pippin deux fois ou défaussez cette possession pour blesser un séide qu'un Elfe combat. N'importe quel joueur de l'Ombre peut retirer <symbol>twilight1</symbol> pour empêcher ceci.",
         "loreText": "These are the daggers of the Noldorin."
       },
@@ -115652,7 +115652,7 @@
         "loreText": "A sharpened axe does well to protect Dwarven honor."
       },
       "fr": {
-        "title": "His Father's Charge",
+        "title": "L'Ordre de son Père",
         "gameText": "**Combat :** Défaussez cette situation pour donner +1 en force à un Nain pour chacune des affirmations suivantes qui s'avère vraie : il se trouve à un site de montagne ou un site souterrain ; sa résistance est de 3 ou plus ; il détient une possession ; il combat un séide acharné.",
         "loreText": "A sharpened axe does well to protect Dwarven honor."
       },
@@ -116474,7 +116474,7 @@
         "loreText": "He wore a tall pointed blue hat...."
       },
       "fr": {
-        "title": "Gandalf's Hat",
+        "title": "Le Chapeau de Gandalf",
         "gameText": "Le détenteur doit être Gandalf. Chaque fois que la compagnie quitte un champ de bataille, ajoutez un point-fardeau.\n**Ralliement :** Ajoutez 2 points-fardeau pour retirer tous les jetons-crépuscule de la réserve crépusculaire.",
         "loreText": "He wore a tall pointed blue hat...."
       },
@@ -117070,7 +117070,7 @@
         "loreText": "Frodo felt a strange certainty that in this matter Gollum was for once not so far from the truth...."
       },
       "fr": {
-        "title": "There's Another Way",
+        "title": "Il y a une Autre Voie",
         "gameText": "Pour jouer, désignez Sméagol. Sméagol a +1 en force.\n**Ralliement :** Défaussez cette situation pour remplacer le site actuel de la compagnie par un site de votre paquet d'aventure.",
         "loreText": "Frodo felt a strange certainty that in this matter Gollum was for once not so far from the truth...."
       },
@@ -117347,7 +117347,7 @@
         "loreText": "In panoply of ancient kings, / in chainéd rings he armoured him; / his shining shield was scored with runes / to ward all wounds and harm from him...."
       },
       "fr": {
-        "title": "Elendil's Valor",
+        "title": "La Vaillance d'Elendil",
         "gameText": "Rendez un compagnon <symbol>gondor</symbol> **défenseur +1** jusqu'à la phase de ralliement.",
         "loreText": "In panoply of ancient kings, / in chainéd rings he armoured him; / his shining shield was scored with runes / to ward all wounds and harm from him...."
       },
@@ -118548,7 +118548,7 @@
         "loreText": "...it was huge and hideous, and its face was a frightful mask...."
       },
       "fr": {
-        "title": "Messenger's Mount",
+        "title": "La Monture du Messager",
         "gameText": "Le détenteur doit être la Bouche de Sauron.\nIl est **acharné.**\n**Réponse :** Si un séide <symbol>men</symbol> est sur le point d'être blessé, retirez <symbol>twilight3</symbol> pour empêcher cela.",
         "loreText": "...it was huge and hideous, and its face was a frightful mask...."
       },
@@ -119092,7 +119092,7 @@
         "loreText": "Its weight is greater than any foe it has felled."
       },
       "fr": {
-        "title": "Cave Troll's Hammer",
+        "title": "Marteau du Troll des Cavernes",
         "subtitle": "Gourdin Peu Maniable",
         "gameText": "Le détenteur doit être un Troll <symbol>orc</symbol>.\nQuand vous jouez cette possession, le joueur des Peuples Libres doit affaiblir un compagnon pour chaque embusqué que vous désignez.",
         "loreText": "Its weight is greater than any foe it has felled."
@@ -119900,7 +119900,7 @@
         "loreText": "Tending the Cave Troll is a task neither envied or respected within the tribes of Moria."
       },
       "fr": {
-        "title": "Troll's Keyward",
+        "title": "Gardien du Troll",
         "subtitle": "Gardien de la Bête",
         "gameText": "**Embusqué.** <i>(Les combats qui impliquent des séides embusqués doivent être résolus après tous les autres.)</i>\n**Ombre :** Affaiblissez le Gardien du Troll et révélez votre main ; ajoutez <symbol>twilight1</symbol> pour chaque Troll <symbol>orc</symbol> ainsi révélé.",
         "loreText": "Tending the Cave Troll is a task neither envied or respected within the tribes of Moria."
@@ -123165,7 +123165,7 @@
         "loreText": "He is fading.... We must get him to my father."
       },
       "fr": {
-        "title": "In the Ringwraith's Wake",
+        "title": "Dans le Sillage des Spectres de l'Anneau",
         "gameText": "Si un Nazgûl gagne un combat, le joueur des Peuples Libres choisit soit d'affaiblir le Porteur de l'Anneau, soit d'ajouter un point-fardeau.",
         "loreText": "He is fading.... We must get him to my father."
       },
@@ -123409,7 +123409,7 @@
         "loreText": "Then suddenly he seemed to see me, and he laughed at me. It was cruel. It was like being stabbed with knives."
       },
       "fr": {
-        "title": "Sauron's Gaze",
+        "title": "Le Regard de Sauron",
         "gameText": "**Combat :** Transférez cette situation de votre aire de soutien à un personnage qui combat un Nazgûl.\nLe joueur des Peuples Libres ne peut pas utiliser les capacités spéciales du détenteur.",
         "loreText": "Then suddenly he seemed to see me, and he laughed at me. It was cruel. It was like being stabbed with knives."
       },
@@ -124134,7 +124134,7 @@
         "loreText": "The great shadow descended like a falling cloud."
       },
       "fr": {
-        "title": "The Witch-king's Beast",
+        "title": "La Bête du Roi-Sorcier",
         "subtitle": "Créature Hideuse",
         "gameText": "Le détenteur doit être un Nazgûl.\nSi le détenteur est le Roi-Sorcier, une fois que tous les combats et les combats acharnés ont été résolus, vous pouvez l'affaiblir deux fois pour le faire participer à une phase d'affectation et une phase de combat supplémentaires.",
         "loreText": "The great shadow descended like a falling cloud."
@@ -126544,7 +126544,7 @@
         "loreText": "Of the Wizards, it was Gandalf that chose no home."
       },
       "fr": {
-        "title": "Traveler's Homestead",
+        "title": "L'Habitation du Voyageur",
         "gameText": "Pour jouer, désignez un Magicien.\nQuand vous jouez cette carte, déposez X jetons <symbol>gandalf</symbol> ici; X est le numéro de la région actuelle.\n**Manœuvre :** Défaussez cette carte du jeu ou retirez 2 jetons de cette carte pour défausser une situation de l'Ombre du jeu.",
         "loreText": "Of the Wizards, it was Gandalf that chose no home."
       },
@@ -126654,7 +126654,7 @@
         "loreText": "...Gollum, dancing like a mad thing, held aloft the ring... It shown now as if verily it was wrought of living fire."
       },
       "fr": {
-        "title": "Chasm's Edge",
+        "title": "Au Bord de l'Abîme",
         "gameText": "Gollum a +1 en force pour chaque compagnon associé à l'Anneau que vous pouvez désigner.",
         "loreText": "...Gollum, dancing like a mad thing, held aloft the ring... It shown now as if verily it was wrought of living fire."
       },
@@ -126956,7 +126956,7 @@
         "loreText": "Give us that, Déagol, my love...."
       },
       "fr": {
-        "title": "It's My Birthday",
+        "title": "C'Est Mon Anniversaire",
         "gameText": "Donnez +2 en force à Gollum (ou +4 si vous pouvez désigner Sméagol ou Déagol).",
         "loreText": "Give us that, Déagol, my love...."
       },
@@ -127335,7 +127335,7 @@
       },
       "fr": {
         "title": "Aragorn",
-        "subtitle": "Isildur's Heir",
+        "subtitle": "Héritier d'Isildur",
         "gameText": "Aragorn a +1 en force pour chaque carte <symbol>gondor</symbol> sur laquelle se trouve un jeton de culture.\nAu début de chaque phase d'affectation, vous pouvez affaiblir Aragorn pour rendre un compagnon dissocié de résistance 7 ou plus **défenseur +1** jusqu'à la phase de ralliement.",
         "loreText": "Thus came Aragorn, son of Arathorn, Elessar...."
       },
@@ -128051,7 +128051,7 @@
         "gameText": "Each time Elendil wins a skirmish, make a <symbol>gondor</symbol> or <symbol>elven</symbol> companion strength +2 until the start of the regroup phase.\nEach time Isildur wins a skirmish, heal a Man.\nEach time Aragorn wins a skirmish, make a <symbol>gondor</symbol> Man **Damage +1.** until the start of the regroup phase."
       },
       "fr": {
-        "title": "Kings' Legacy",
+        "title": "Le Legs du Roi",
         "gameText": "Chaque fois qu'Elendil gagne un combat, donnez +2 en force à un compagnon <symbol>gondor</symbol> ou <symbol>elven</symbol> jusqu'au début de la phase de ralliement.\nChaque fois qu'Isildur gagne un combat, guérissez un Homme.\nChaque fois qu'Aragorn gagne un combat, donnez des **dégâts +1** à un Homme <symbol>gondor</symbol> jusqu'au début de la phase de ralliement."
       },
       "de": {
@@ -128170,7 +128170,7 @@
         "gameText": "Each time Denethor exerts, he gains **muster** until the end of the regroup phase.\nEach time Boromir exerts, you may exert a minion.\nEach time Faramir exerts, you may spot a minion to prevent it from using special abilites until the regroup phase."
       },
       "fr": {
-        "title": "Stewards' Legacy",
+        "title": "Le Legs de l'Intendant",
         "gameText": "Chaque fois que Denethor s'affaiblit, il devient **rassembleur** jusqu'à la fin de la phase de ralliement.\nChaque fois que Boromir s'affaiblit, vous pouvez affaiblir un séide.\nChaque fois que Faramir s'affaiblit, vous pouvez désigner un séide pour l'empêcher d'utiliser des capacités spéciales jusqu'à la phase de ralliement."
       },
       "de": {
@@ -128453,7 +128453,7 @@
       },
       "fr": {
         "title": "Bourdon de Saroumane",
-        "subtitle": "Fallen Istar's Stave",
+        "subtitle": "Appui de l'Istar Déchu",
         "gameText": "Le détenteur doit être un Magicien.\n**Ralliement :** Si Saroumane est le seul séide que vous pouvez désigner, défaussez cet artefact du jeu pour reprendre Saroumane en main.",
         "loreText": "He raised his staff and it engulfed Gandalf in flames."
       },
@@ -130986,7 +130986,7 @@
         "loreText": "Also wakened in Edoras was hospitality."
       },
       "fr": {
-        "title": "King's Board",
+        "title": "Le Conseil du Roi",
         "gameText": "**Combat :** Affaiblissez Éomer pour donner +2 en force à Éowyn ou Théoden.\n**Combat :** Affaiblissez Éowyn pour donner +2 en force à Éomer ou Théoden.\n**Combat :** Affaiblissez Théoden pour donner +2 en force à Éomer ou Éowyn.",
         "loreText": "Also wakened in Edoras was hospitality."
       },
@@ -131201,7 +131201,7 @@
         "loreText": "Riders of the Mark carried short bows easily fired from horseback."
       },
       "fr": {
-        "title": "Rider's Bow",
+        "title": "Arc de Cavalier",
         "gameText": "Le détenteur doit être un Homme <symbol>rohan</symbol>.\nSi le détenteur détient une monture, il a +1 en force.\nChaque fois que le détenteur gagne un combat, vous pouvez choisir un joueur de l'Ombre qui doit blesser l'un de ses séides.",
         "loreText": "Riders of the Mark carried short bows easily fired from horseback."
       },
@@ -131649,7 +131649,7 @@
         "loreText": "Don't you give up on me Mr. Frodo!"
       },
       "fr": {
-        "title": "Don't Let Go",
+        "title": "Ne Lâchez Pas Prise",
         "gameText": "**Combat :** Défaussez cette situation pour donner +1 en force à un Hobbit pour chacune des affirmations suivantes qui s'avère vraie : il participe à un combat acharné ; il est de résistance 7 ou plus ; il se trouve à un site de résidence ; vous pouvez désigner un Hobbit qui n'est pas blessé.",
         "loreText": "Don't you give up on me Mr. Frodo!"
       },
@@ -133897,7 +133897,7 @@
       },
       "fr": {
         "title": "Aragorn",
-        "subtitle": "Isildur's Heir",
+        "subtitle": "Héritier d'Isildur",
         "gameText": "Aragorn a +1 en force pour chaque carte <symbol>gondor</symbol> sur laquelle se trouve un jeton de culture.\nAu début de chaque phase d'affectation, vous pouvez affaiblir Aragorn pour rendre un compagnon dissocié de résistance 7 ou plus **défenseur +1** jusqu'à la phase de ralliement.",
         "loreText": "Thus came Aragorn, son of Arathorn, Elessar...."
       },
