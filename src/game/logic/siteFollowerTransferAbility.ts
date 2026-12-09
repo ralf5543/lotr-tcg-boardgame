@@ -47,7 +47,7 @@ function canExertCompanionTimes(
         shadowPlayerId(G)
     );
     return candidates.some(
-        (card) => !card.isDead && getEffectiveVitality(card) > times
+        (card) => !card.isDead && getEffectiveVitality(card, G) > times
     );
 }
 

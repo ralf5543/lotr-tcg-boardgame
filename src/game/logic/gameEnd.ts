@@ -30,7 +30,7 @@ export function findLivingRingBearer(G: GameState): CardState | null {
     for (const card of player?.fellowshipArea || []) {
         if (!isRingBearerCard(card)) continue;
         if (card.isDead) continue;
-        if (getEffectiveVitality(card) <= 0) continue;
+        if (getEffectiveVitality(card, G) <= 0) continue;
         return card;
     }
     return null;

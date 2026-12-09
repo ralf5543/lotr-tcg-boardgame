@@ -498,7 +498,7 @@ export const playCard = (
             return 'INVALID_MOVE';
         }
         const need = toPlayExert.exert[0].count || 1;
-        if (getEffectiveVitality(costAsCard) <= need) {
+        if (getEffectiveVitality(costAsCard, G) <= need) {
             return 'INVALID_MOVE';
         }
         for (let i = 0; i < need; i += 1) {
@@ -1250,7 +1250,7 @@ export const cleanupPendingDeaths = ({ G }: LotrMoveContext) => {
         card: CardState,
         owner: { deadPile?: CardState[] } | undefined
     ): boolean => {
-        const dead = card.isDead || getEffectiveVitality(card) <= 0;
+        const dead = card.isDead || getEffectiveVitality(card, G) <= 0;
         if (!dead) return true;
         if (owner) {
             if (!owner.deadPile) owner.deadPile = [];
@@ -1282,7 +1282,7 @@ export const cleanupPendingDeaths = ({ G }: LotrMoveContext) => {
     const buriedIds: string[] = [];
 
     G.battlefield = (G.battlefield || []).filter((c) => {
-        const remainingVitality = getEffectiveVitality(c);
+        const remainingVitality = getEffectiveVitality(c, G);
         const dead = c.isDead || remainingVitality <= 0;
         if (dead) {
             const id = c.instanceId || c.id;

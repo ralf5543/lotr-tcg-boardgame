@@ -34,6 +34,7 @@ import { beginOptionalSiteMoveAbility } from './logic/siteMoveAbility';
 import { beginSiteMoveCharacterWoundsIfNeeded } from './logic/siteMoveCharacterWounds';
 import { beginDeadPileRemovalIfNeeded } from './logic/siteDeadPileRemoval';
 import { placeCardIntoDiscardPile } from './logic/sites';
+import { getEffectiveVitality } from '../utils/cardStats';
 import { getMoveLimit } from './logic/moveLimit';
 import { beginOptionalSitePhaseAbility } from './logic/sitePhaseAbility';
 import { beginOptionalSiteStartAbility } from './logic/siteStartAbility';
@@ -90,8 +91,7 @@ const guardedDevMoves = wrapMovesAgainstGameEnd(
 function hasLivingMinionsOnBattlefield(G: GameState): boolean {
     return (G.battlefield || []).some((c) => {
         if (c.kind !== 'SHADOW' || c.type !== 'MINION') return false;
-        const maxVit = Number(c.vitality) || 1;
-        return !c.isDead && (c.wounds || 0) < maxVit;
+        return !c.isDead && getEffectiveVitality(c, G) > 0;
     });
 }
 
@@ -854,6 +854,10 @@ export const LotrGame = {
         maneuver: {
             endIf: ({ G }) => Boolean(G.pendingPhaseEnd),
             next: ({ G }) => {
+                // Plus de séides (défaussés / tués en manœuvre) → regroupement.
+                if (!hasLivingMinionsOnBattlefield(G)) {
+                    return enterPhase('regroup');
+                }
                 if (shouldSkipPhase(G, 'ARCHERY')) {
                     return phaseAfterSkippedArchery(G);
                 }
@@ -998,12 +1002,12 @@ export const LotrGame = {
                     c.omitFromArcheryTotal = undefined;
                 });
 
-                // Nettoyage des Compagnons morts
+                // Nettoyage des Compagnons morts (vitalité = base + attachements + While)
                 if (fpPlayer && fpPlayer.fellowshipArea) {
                     fpPlayer.fellowshipArea = fpPlayer.fellowshipArea.filter(
-                        (c: any) => {
-                            const maxVit = Number(c.vitality) || 1;
-                            const dead = c.isDead || (c.wounds || 0) >= maxVit;
+                        (c: CardState) => {
+                            const dead =
+                                c.isDead || getEffectiveVitality(c, G) <= 0;
 
                             if (dead) {
                                 if (!fpPlayer.deadPile) fpPlayer.deadPile = [];
@@ -1014,10 +1018,10 @@ export const LotrGame = {
                     );
                 }
 
-                // Nettoyage des Séides morts
-                G.battlefield = (G.battlefield || []).filter((c: any) => {
-                    const maxVit = Number(c.vitality) || 1;
-                    const dead = c.isDead || (c.wounds || 0) >= maxVit;
+                // Nettoyage des Séides morts (idem — ex. Meneur chevronné +1 vit)
+                G.battlefield = (G.battlefield || []).filter((c: CardState) => {
+                    const dead =
+                        c.isDead || getEffectiveVitality(c, G) <= 0;
 
                     if (dead) {
                         const shadowPlayer = G.players[shadowId];

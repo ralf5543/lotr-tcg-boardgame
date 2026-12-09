@@ -93,7 +93,7 @@ const getDamageBonus = (
  * Inflige suffisamment de blessures pour réduire la vitalité restante à 0.
  */
 export const applyOverwhelmToCard = (G: GameState, card: CardState) => {
-    const remainingVitality = getEffectiveVitality(card);
+    const remainingVitality = getEffectiveVitality(card, G);
     const woundsNeeded = Math.max(1, remainingVitality);
 
     // Inflige les blessures requises et marque la mort + déclenche le cri

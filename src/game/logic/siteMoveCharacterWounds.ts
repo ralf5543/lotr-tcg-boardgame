@@ -28,7 +28,7 @@ function livingCharactersOwnedBy(
                     : c.type === 'COMPANION' ||
                       c.type === 'ALLY' ||
                       c.type === 'MINION') &&
-                getEffectiveVitality(c) > 0
+                getEffectiveVitality(c, G) > 0
         );
     }
     return (G.battlefield || []).filter(
@@ -37,7 +37,7 @@ function livingCharactersOwnedBy(
             c.kind === 'SHADOW' &&
             c.type === 'MINION' &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0
+            getEffectiveVitality(c, G) > 0
     );
 }
 

@@ -161,7 +161,7 @@ export function resolveForcedChoice(
             (card) =>
                 Boolean(card) &&
                 !card.isDead &&
-                getEffectiveVitality(card) > (needsExert.count || 1)
+                getEffectiveVitality(card, G) > (needsExert.count || 1)
         );
         if (pool.length < need) {
             // Option illégale : pas assez de compagnons exerçables.
@@ -303,7 +303,7 @@ function activeSkirmishStillContested(G: GameState): boolean {
         (c) =>
             (c.instanceId || c.id) === skirmish.companionId &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0
+            getEffectiveVitality(c, G) > 0
     );
     if (!companion) return false;
 
@@ -313,7 +313,7 @@ function activeSkirmishStillContested(G: GameState): boolean {
     return (G.battlefield || []).some(
         (c) =>
             !c.isDead &&
-            getEffectiveVitality(c) > 0 &&
+            getEffectiveVitality(c, G) > 0 &&
             (minionIds.includes(c.instanceId || '') ||
                 minionIds.includes(c.id))
     );

@@ -179,9 +179,9 @@ export function hasMoreVitalityThanSkirmishingMinions(
     for (const minionId of minionIds) {
         const minion = findInPlayById(G, minionId);
         if (!minion || minion.isDead) continue;
-        minionVitality += getEffectiveVitality(minion);
+        minionVitality += getEffectiveVitality(minion, G);
     }
-    return getEffectiveVitality(character) > minionVitality;
+    return getEffectiveVitality(character, G) > minionVitality;
 }
 
 /** Condition Sneaking! sur une option CHOOSE_ONE (via son CANCEL_SKIRMISH). */

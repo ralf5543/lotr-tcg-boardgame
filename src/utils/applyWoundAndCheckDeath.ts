@@ -142,8 +142,8 @@ export const applyWoundAndCheckDeath = (
         }
     }
 
-    // 3. Calculer la vitalité
-    const effectiveVitality = getEffectiveVitality(card);
+    // 3. Vitalité calculée (base + attachements + While)
+    const effectiveVitality = getEffectiveVitality(card, G);
 
     const isDead = effectiveVitality <= 0;
 

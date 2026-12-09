@@ -56,7 +56,7 @@ export const livingCompanionsForThreatWounds = (G: GameState): CardState[] => {
         (card) =>
             card.type === 'COMPANION' &&
             !card.isDead &&
-            getEffectiveVitality(card) > 0
+            getEffectiveVitality(card, G) > 0
     );
 };
 

@@ -45,7 +45,7 @@ export function getToilCandidates(
                 companion.type === 'COMPANION' &&
                 companion.culture === culture &&
                 !companion.isDead &&
-                getEffectiveVitality(companion) > 1
+                getEffectiveVitality(companion, G) > 1
             ) {
                 out.push(companion);
             }
@@ -60,7 +60,7 @@ export function getToilCandidates(
             minion.type === 'MINION' &&
             minion.culture === culture &&
             !minion.isDead &&
-            getEffectiveVitality(minion) > 1
+            getEffectiveVitality(minion, G) > 1
         ) {
             out.push(minion);
         }
@@ -123,7 +123,7 @@ export function applyToilExerts(
         ) {
             return false;
         }
-        if (getEffectiveVitality(target) <= 1) return false;
+        if (getEffectiveVitality(target, G) <= 1) return false;
         if (!applyExert(G, target)) return false;
     }
     return true;

@@ -39,9 +39,9 @@ export const getEffectiveVitality = (
  * Personnage « exhaust » (CR) : 1 vitalité restante (pas mort).
  * Un personnage à 0 est mort, pas exhaust.
  */
-export const isExhausted = (card: CardState): boolean => {
+export const isExhausted = (card: CardState, G?: GameState): boolean => {
     if (!card || card.isDead) return false;
-    return getEffectiveVitality(card) === 1;
+    return getEffectiveVitality(card, G) === 1;
 };
 
 /**

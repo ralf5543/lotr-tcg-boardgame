@@ -1957,7 +1957,7 @@ export function applyAbilityEffect(
                 (card) =>
                     Boolean(card) &&
                     !card.isDead &&
-                    getEffectiveVitality(card) > (effect.count || 1)
+                    getEffectiveVitality(card, G) > (effect.count || 1)
             );
             const need = effect.multiCount;
             if (pool.length < need) return false;
@@ -3040,7 +3040,7 @@ function revertAnimatedMinions(G: GameState, phase: AbilityEffectExpiry): void {
                 ? Object.keys(G.players).find((id) => id !== (G.fpPlayerId || '0'))
                 : G.fpPlayerId || '0');
 
-        if (card.isDead || getEffectiveVitality(card) <= 0) {
+        if (card.isDead || getEffectiveVitality(card, G) <= 0) {
             if (ownerId) placeCardIntoDiscardPile(G, ownerId, card);
             delete card.animatedMinion;
             continue;

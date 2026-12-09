@@ -242,12 +242,12 @@ function canPayOption(
             if (cards.length === 0) return false;
             if (req.distinctTargets && count > 1) {
                 const payable = cards.filter(
-                    (c) => getEffectiveVitality(c) > 1
+                    (c) => getEffectiveVitality(c, G) > 1
                 );
                 if (payable.length < count) return false;
             } else {
                 const payable = cards.filter(
-                    (c) => getEffectiveVitality(c) > count
+                    (c) => getEffectiveVitality(c, G) > count
                 );
                 if (payable.length < 1) return false;
             }
@@ -343,7 +343,7 @@ function canPayOption(
     if (option.addThreatsEqualTo === 'SKIRMISHING_MINIONS_VITALITY') {
         const vitality = resolveSkirmishingOpponents(G, source)
             .filter((c) => c.type === 'MINION' && !c.isDead)
-            .reduce((sum, c) => sum + getEffectiveVitality(c), 0);
+            .reduce((sum, c) => sum + getEffectiveVitality(c, G), 0);
         if (vitality <= 0) return false;
     }
 
@@ -461,12 +461,13 @@ export function canPayAbilityCost(
 }
 
 function pickExertTarget(
+    G: GameState,
     cards: CardState[],
     count: number,
     chosenTargetId?: string,
     requireChoice = false
 ): CardState | undefined {
-    const payable = cards.filter((c) => getEffectiveVitality(c) > count);
+    const payable = cards.filter((c) => getEffectiveVitality(c, G) > count);
     if (chosenTargetId) {
         return findUniqueCardByTargetId(payable, chosenTargetId);
     }
@@ -558,7 +559,7 @@ function payOption(
                 if (new Set(ids).size !== count) return false;
                 for (const id of ids) {
                     const card = cards.find((c) => matchCard(c, id));
-                    if (!card || getEffectiveVitality(card) <= 1) return false;
+                    if (!card || getEffectiveVitality(card, G) <= 1) return false;
                     if (!applyExert(G, card)) return false;
                 }
                 continue;
@@ -567,15 +568,16 @@ function payOption(
             const isNamed = Array.isArray(req.target);
             const target = isNamed
                 ? pickExertTarget(
+                      G,
                       cards,
                       count,
                       singleId,
                       req.mode === 'DESIGNATION'
                   )
-                : pickExertTarget(cards, count);
+                : pickExertTarget(G, cards, count);
             if (!target) return false;
             // Affaiblir N fois : vitalité > N (chaque affaiblissement refuse si ≤ 1).
-            if (getEffectiveVitality(target) <= count) return false;
+            if (getEffectiveVitality(target, G) <= count) return false;
             for (let i = 0; i < count; i += 1) {
                 if (!applyExert(G, target)) return false;
             }
@@ -665,7 +667,7 @@ function payOption(
     if (option.addThreatsEqualTo === 'SKIRMISHING_MINIONS_VITALITY') {
         const vitality = resolveSkirmishingOpponents(G, source)
             .filter((c) => c.type === 'MINION' && !c.isDead)
-            .reduce((sum, c) => sum + getEffectiveVitality(c), 0);
+            .reduce((sum, c) => sum + getEffectiveVitality(c, G), 0);
         if (vitality <= 0) return false;
         // Plafond menaces : on ajoute ce qu’on peut (surplus ignoré).
         addThreats(G, vitality);

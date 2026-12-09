@@ -31,13 +31,18 @@ function aliveMinions(G: GameState, skirmish: SkirmishState): CardState[] {
             (skirmish.minionIds.includes(c.id) ||
                 skirmish.minionIds.includes(c.instanceId || '')) &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0
+            getEffectiveVitality(c, G) > 0
     );
 }
 
-function companionAlive(companion: CardState | null): boolean {
+function companionAlive(
+    companion: CardState | null,
+    G: GameState
+): boolean {
     return Boolean(
-        companion && !companion.isDead && getEffectiveVitality(companion) > 0
+        companion &&
+            !companion.isDead &&
+            getEffectiveVitality(companion, G) > 0
     );
 }
 
@@ -74,7 +79,7 @@ export function reconcileActiveSkirmishAfterLeave(
 
     const companion = findCompanion(G, skirmish.companionId);
     const minions = aliveMinions(G, skirmish);
-    const fpAlive = companionAlive(companion);
+    const fpAlive = companionAlive(companion, G);
 
     if (fpAlive && minions.length > 0) return;
 

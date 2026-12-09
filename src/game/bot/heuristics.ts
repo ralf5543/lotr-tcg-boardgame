@@ -198,7 +198,7 @@ export function pickAssignmentByStrength(
 function livingCompanionCount(G: GameState): number {
     const fp = fpPlayerId(G);
     return (G.players[fp]?.fellowshipArea || []).filter(
-        (c) => !c.isDead && getEffectiveVitality(c) > 0
+        (c) => !c.isDead && getEffectiveVitality(c, G) > 0
     ).length;
 }
 
@@ -208,7 +208,7 @@ function livingMinionCount(G: GameState): number {
             c.kind === 'SHADOW' &&
             c.type === 'MINION' &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0
+            getEffectiveVitality(c, G) > 0
     ).length;
 }
 
@@ -272,7 +272,7 @@ export function shouldBotWearTheOneRing(G: GameState): boolean {
     if (!target || !isRingBearerCard(target)) return false;
 
     const remaining = event.remaining || 1;
-    return getEffectiveVitality(target) <= remaining;
+    return getEffectiveVitality(target, G) <= remaining;
 }
 
 export type WearRingPick = {
@@ -316,7 +316,7 @@ export function mayPlayAnotherCompanion(G: GameState): boolean {
         (c) =>
             c.type === 'COMPANION' &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0
+            getEffectiveVitality(c, G) > 0
     );
     if (comps.length < COMPANION_SOFT_CAP) return true;
 
@@ -751,12 +751,12 @@ function pickLethalSkirmishWoundTarget(
     const pool =
         candidates.length > 0
             ? candidates
-            : enemies.filter((e) => getEffectiveVitality(e) <= wounds);
+            : enemies.filter((e) => getEffectiveVitality(e, G) <= wounds);
 
     let bestId: string | null = null;
     let bestStr = -Infinity;
     for (const target of pool) {
-        if (getEffectiveVitality(target) > wounds) continue;
+        if (getEffectiveVitality(target, G) > wounds) continue;
         const removed = getCalculatedStrength(G, target);
         const afterC = forFp
             ? sides.companionStr
@@ -843,7 +843,7 @@ export function pickGreedyPhaseWoundAction(
             ability
         ).filter((c) => isEnemyOf(c, forFp) && !isRingBearerCard(c));
         for (const target of candidates) {
-            if (getEffectiveVitality(target) > wounds) continue;
+            if (getEffectiveVitality(target, G) > wounds) continue;
             // Ne pas tuer notre propre camp (filtre kind déjà fait).
             const score =
                 getCalculatedStrength(G, target) * 10 +

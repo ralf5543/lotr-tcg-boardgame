@@ -340,12 +340,12 @@ function candidatesForEffect(
     if (effect.type === 'EXERT') {
         const need = effect.count || 1;
         return matches.filter(
-            (card) => !card.isDead && getEffectiveVitality(card) > need
+            (card) => !card.isDead && getEffectiveVitality(card, G) > need
         );
     }
     if (effect.type === 'EXHAUST') {
         return matches.filter(
-            (card) => !card.isDead && getEffectiveVitality(card) > 1
+            (card) => !card.isDead && getEffectiveVitality(card, G) > 1
         );
     }
     if (effect.type === 'HEAL') {
@@ -441,7 +441,7 @@ export function getCostDesignationCandidates(
             );
         }
         const payable = pool.filter((card) => {
-            if (getEffectiveVitality(card) <= needVitality) return false;
+            if (getEffectiveVitality(card, G) <= needVitality) return false;
             if (inCancelableSkirmish && !inCancelableSkirmish(card)) {
                 return false;
             }
@@ -469,7 +469,7 @@ export function getCostDesignationCandidates(
                         return false;
                     }
                 }
-                if (getEffectiveVitality(card) <= needVitality) return false;
+                if (getEffectiveVitality(card, G) <= needVitality) return false;
                 if (req.excludeKeywords?.length) {
                     if (
                         req.excludeKeywords.some(
@@ -2127,7 +2127,7 @@ export function getToPlayExertTargetIds(
     const count = req.count;
     return uniqueCards(
         resolveCostTarget(G, card, req.target).filter(
-            (c) => getEffectiveVitality(c) > count
+            (c) => getEffectiveVitality(c, G) > count
         )
     ).flatMap(cardTargetIds);
 }

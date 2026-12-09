@@ -567,7 +567,7 @@ function fpCanPreventForceAssign(G: GameState): boolean {
         return listUnboundCompanions(G).length > 0;
     }
     const companion = findTargetCard(G, event.companionId) as CardState | null;
-    return Boolean(companion && getEffectiveVitality(companion) > 1);
+    return Boolean(companion && getEffectiveVitality(companion, G) > 1);
 }
 
 function findLivingRingBearer(G: GameState): CardState | null {
@@ -1720,7 +1720,7 @@ export function requestExhaust(
     fpMayPrevent?: { addBurdens: number }
 ): boolean {
     if (!target || target.isDead) return false;
-    if (getEffectiveVitality(target) <= 1) return false;
+    if (getEffectiveVitality(target, G) <= 1) return false;
 
     const burdens = fpMayPrevent?.addBurdens;
     if (typeof burdens === 'number' && burdens > 0) {
@@ -1773,7 +1773,7 @@ export function requestForceAssign(
         fpMayPrevent &&
         'exert' in fpMayPrevent &&
         fpMayPrevent.exert &&
-        getEffectiveVitality(companion) > 1
+        getEffectiveVitality(companion, G) > 1
     ) {
         G.pendingEvent = {
             type: 'ABOUT_TO_FORCE_ASSIGN',
@@ -2169,7 +2169,7 @@ function livingBattlefieldMinions(G: GameState): CardState[] {
             card.kind === 'SHADOW' &&
             card.type === 'MINION' &&
             !card.isDead &&
-            getEffectiveVitality(card) > 0
+            getEffectiveVitality(card, G) > 0
     );
 }
 

@@ -9,7 +9,7 @@ import { appendWoundTakenJournal } from '../logic/journal';
 function livingCompanions(G: GameState, fpId: string): CardState[] {
     const fpPlayer = G.players[fpId];
     return (fpPlayer?.fellowshipArea || []).filter(
-        (c: CardState) => !c.isDead && getEffectiveVitality(c) > 0
+        (c: CardState) => !c.isDead && getEffectiveVitality(c, G) > 0
     );
 }
 
@@ -19,7 +19,7 @@ function livingMinions(G: GameState): CardState[] {
             c.kind === 'SHADOW' &&
             c.type === 'MINION' &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0
+            getEffectiveVitality(c, G) > 0
     );
 }
 
@@ -84,7 +84,7 @@ export const assignArcheryWound = (
         if (
             !companion ||
             companion.isDead ||
-            getEffectiveVitality(companion) <= 0
+            getEffectiveVitality(companion, G) <= 0
         ) {
             return 'INVALID_MOVE';
         }
@@ -131,7 +131,7 @@ export const assignArcheryWound = (
                 c.id === targetCardId || c.instanceId === targetCardId
         );
 
-        if (!minion || minion.isDead || getEffectiveVitality(minion) <= 0) {
+        if (!minion || minion.isDead || getEffectiveVitality(minion, G) <= 0) {
             return 'INVALID_MOVE';
         }
         if (!canCardTakeWound(G, minion)) {

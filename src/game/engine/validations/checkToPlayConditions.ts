@@ -91,7 +91,7 @@ export function validateToPlayOption(
                 if (!cardMatchesTarget(c, targetGroups)) return false;
                 if (
                     typeof minVit === 'number' &&
-                    getEffectiveVitality(c) < minVit
+                    getEffectiveVitality(c, G) < minVit
                 ) {
                     return false;
                 }
@@ -115,9 +115,8 @@ export function validateToPlayOption(
 
             const eligibleCards = cardsInPlay.filter((c) => {
                 if (!cardMatchesTarget(c, targetGroups)) return false;
-                const wounds = (c as any).wounds || (typeof c.tokens === "object" && c.tokens ? (c.tokens as { wound?: number }).wound : 0) || 0;
-                const currentVitality = (c.vitality || 0) - wounds;
-                return currentVitality > 1; // Doit survivre à l'effort
+                // Vitalité calculée (attachements + While), jamais l’imprimée seule.
+                return getEffectiveVitality(c, G) > 1;
             });
 
             if (eligibleCards.length < countRequired) {
@@ -289,7 +288,7 @@ export function isSpotConditionMet(card: CardState, context: ValidationContext):
                 if (!cardMatchesTarget(c, targetGroups)) return false;
                 if (
                     typeof minVit === 'number' &&
-                    getEffectiveVitality(c) < minVit
+                    getEffectiveVitality(c, G) < minVit
                 ) {
                     return false;
                 }

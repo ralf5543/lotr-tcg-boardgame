@@ -623,7 +623,7 @@ export function whileConditionHolds(
                 if (
                     isRingBearerCard(card) &&
                     !card.isDead &&
-                    getEffectiveVitality(card) === 1
+                    getEffectiveVitality(card, G) === 1
                 ) {
                     rbExhausted = true;
                 }

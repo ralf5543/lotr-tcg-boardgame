@@ -9,10 +9,10 @@ import { applyWoundAndCheckDeath } from './applyWoundAndCheckDeath';
 export const applyExhaust = (G: GameState, card: CardState): boolean => {
     if (!card || card.isDead) return false;
 
-    const currentVitality = getEffectiveVitality(card);
+    const currentVitality = getEffectiveVitality(card, G);
     if (currentVitality <= 1) return false;
 
     const woundsNeeded = currentVitality - 1;
     applyWoundAndCheckDeath(G, card, woundsNeeded);
-    return getEffectiveVitality(card) === 1;
+    return getEffectiveVitality(card, G) === 1;
 };

@@ -430,7 +430,7 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
                                 minion.wounds && minion.wounds > 0
                             );
                             const isMinionDead =
-                                getEffectiveVitality(minion) <= 0;
+                                getEffectiveVitality(minion, G) <= 0;
                             const isMinionAimed = matchesAimedCard(
                                 minionKey,
                                 minion.id

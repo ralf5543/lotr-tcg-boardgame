@@ -103,7 +103,7 @@ export const Battlefield: React.FC<BattlefieldProps> = ({
                     // 2. Détection de la mort (en attente de mort ou vitalité épuisée)
                     const isDead = Boolean(
                         pendingDeadCardIds.includes(minionId) ||
-                        getEffectiveVitality(minion) <= 0
+                        getEffectiveVitality(minion, G) <= 0
                     );
 
                     const isDisabled = isMinionDisabledForFierceAssignment(

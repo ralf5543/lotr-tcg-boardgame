@@ -38,7 +38,7 @@ function livingMinions(G: GameState): CardState[] {
             c.kind === 'SHADOW' &&
             c.type === 'MINION' &&
             !c.isDead &&
-            getEffectiveVitality(c) > 0 &&
+            getEffectiveVitality(c, G) > 0 &&
             canCardTakeWound(G, c)
     );
 }
@@ -46,7 +46,7 @@ function livingMinions(G: GameState): CardState[] {
 function livingCompanions(G: GameState): CardState[] {
     const fp = fpPlayerId(G);
     return (G.players[fp]?.fellowshipArea || []).filter(
-        (c) => !c.isDead && getEffectiveVitality(c) > 0
+        (c) => !c.isDead && getEffectiveVitality(c, G) > 0
     );
 }
 
