@@ -86660,6 +86660,45 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "7C300:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": [
+              [
+                "SAURON",
+                "ORC"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "excludeSource": true
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make another sauron Orc strength +3.",
+        "textFr": "**Combat :** Défaussez ce séide pour donner + 3 en force à un autre Orque <symbol>sauron</symbol>."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "SAURON",
     "race": "ORC",
     "twilightCost": 2,
@@ -86848,6 +86887,45 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "7C304:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 4,
+            "target": [
+              [
+                "SAURON",
+                "ORC"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "excludeSource": true
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make another sauron Orc strength +4.",
+        "textFr": "**Combat :** Défaussez ce séide pour donner + 4 en force à un autre Orque <symbol>sauron</symbol>."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "SAURON",
     "race": "ORC",
     "twilightCost": 3,
@@ -106993,6 +107071,44 @@
     "keywords": [
       "LURKER"
     ],
+    "abilities": [
+      {
+        "id": "11C72:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 4,
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make a men minion strength +4.",
+        "textFr": "**Combat :** Défaussez ce séide pour donner +4 en force à un séide <symbol>men</symbol>."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -107404,6 +107520,34 @@
     "type": "MINION",
     "keywords": [
       "AMBUSH 1"
+    ],
+    "abilities": [
+      {
+        "id": "11C79:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED",
+          "atSiteKeyword": "PLAINS"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "RESISTANCE",
+            "value": -1,
+            "target": [
+              [
+                "UNBOUND",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "TURN_END"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this minion at a plains site, you may spot an unbound companion to make that companion resistance –1 until the end of the turn."
+      }
     ],
     "culture": "MEN",
     "race": "MAN",
@@ -108154,6 +108298,36 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S92:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfAtSiteKeyword": {
+              "keywords": [
+                "BATTLEGROUND",
+                "PLAINS"
+              ],
+              "value": 4
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a men minion strength +2 (or +4 if that minion is at a battleground or plains site)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -141085,6 +141259,43 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "15S95:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make a minion strength +2.",
+        "textFr": "**Combat :** Défaussez ce séide pour donner +2 en force à un séide."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 3,
@@ -141127,6 +141338,43 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "15S96:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make a minion strength +1.",
+        "textFr": "**Combat :** Défaussez ce séide pour donner +1 en force à un séide."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 4,
