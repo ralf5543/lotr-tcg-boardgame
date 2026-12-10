@@ -381,13 +381,98 @@ function candidatesForEffect(
  * Unique nommé : le joueur désigne toujours (même une seule cible), pour pouvoir annuler.
  * 0 → impossible ; ≥1 → halo + flèche (main) ou clic (carte en jeu).
  */
-/** Nombre de cibles de coût à désigner (N distincts, sinon 1). */
+type CostExertReq = NonNullable<
+    NonNullable<Ability['cost']>[number]['exert']
+>[number];
+
+/**
+ * Toutes les exigences d’exert à désigner (mode DESIGNATION).
+ * Ex. Fallen Lord : Porteur + Nain → 2 clics (pas un spot auto).
+ */
+function getAllCostDesignationExertReqs(ability: Ability): CostExertReq[] {
+    const reqs: CostExertReq[] = [];
+    for (const opt of ability.cost || []) {
+        for (const req of opt.exert || []) {
+            if (req.target === 'SELF' || req.target === 'BEARER') continue;
+            if (!Array.isArray(req.target)) continue;
+            if (req.mode === 'DESIGNATION') reqs.push(req);
+        }
+    }
+    return reqs;
+}
+
+/**
+ * Première exigence d’exert qui demande une désignation joueur
+ * (mode DESIGNATION, ou première nommé si aucune).
+ */
+function getPrimaryCostExertReq(ability: Ability): CostExertReq | undefined {
+    const designated = getAllCostDesignationExertReqs(ability);
+    if (designated.length > 0) return designated[0];
+    for (const opt of ability.cost || []) {
+        const req = opt.exert?.[0];
+        if (!req || req.target === 'SELF' || req.target === 'BEARER') continue;
+        if (!Array.isArray(req.target)) continue;
+        return req;
+    }
+    return undefined;
+}
+
+/** Nombre de cibles de coût à désigner (N distincts, ou N exerts DESIGNATION). */
 export function getCostDesignationCount(ability: Ability): number {
-    const req = (ability.cost || []).find((opt) => opt.exert?.[0])?.exert?.[0];
+    const reqs = getAllCostDesignationExertReqs(ability);
+    if (reqs.length > 0) {
+        let total = 0;
+        for (const req of reqs) {
+            if (req.distinctTargets && (req.count || 1) > 1) {
+                total += req.count || 1;
+            } else {
+                total += 1;
+            }
+        }
+        return total;
+    }
+    const req = getPrimaryCostExertReq(ability);
     if (req?.distinctTargets && (req.count || 1) > 1) {
         return req.count || 1;
     }
     return 1;
+}
+
+function filterExertDesignationCandidates(
+    G: GameState,
+    source: CardState,
+    req: CostExertReq,
+    actingPlayerId: string | undefined,
+    inCancelableSkirmish: ((card: CardState) => boolean) | null
+): CardState[] {
+    if (!Array.isArray(req.target)) return [];
+    const count = req.count || 1;
+    const needVitality = req.distinctTargets && count > 1 ? 1 : count;
+    const sourceId = source.instanceId || source.id;
+    return filterCostTargetsForActor(
+        G,
+        source,
+        resolveCostTarget(G, source, req.target),
+        actingPlayerId
+    ).filter((card) => {
+        if (req.excludeSource) {
+            if ((card.instanceId || card.id) === sourceId) return false;
+        }
+        if (getEffectiveVitality(card, G) <= needVitality) return false;
+        if (req.excludeKeywords?.length) {
+            if (
+                req.excludeKeywords.some(
+                    (kw) => getKeywordValue(card, kw, G) >= 0
+                )
+            ) {
+                return false;
+            }
+        }
+        if (inCancelableSkirmish && !inCancelableSkirmish(card)) {
+            return false;
+        }
+        return true;
+    });
 }
 
 /**
@@ -411,6 +496,94 @@ function mustBeInCancelableSkirmish(
         );
 }
 
+/**
+ * Cibles encore légales après des clics déjà faits (Fallen Lord : après le
+ * Porteur → seulement les Nains ; après un Nain → seulement le Porteur).
+ * « Exert 2 chasseurs » : même filtre, les autres chasseurs restent.
+ */
+export function getRemainingCostDesignationCandidates(
+    G: GameState,
+    source: CardState,
+    ability: Ability,
+    pickedIds: string[],
+    actingPlayerId?: string
+): CardState[] {
+    const inCancelableSkirmish = mustBeInCancelableSkirmish(G, ability);
+    const designationReqs = getAllCostDesignationExertReqs(ability);
+    if (designationReqs.length === 0) {
+        return getCostDesignationCandidates(
+            G,
+            source,
+            ability,
+            actingPlayerId
+        ).filter((card) => {
+            const id = card.instanceId || card.id;
+            return Boolean(id && !pickedIds.includes(id));
+        });
+    }
+
+    const unused = [...pickedIds];
+    const unmet: CostExertReq[] = [];
+    for (const req of designationReqs) {
+        if (req.distinctTargets && (req.count || 1) > 1) {
+            const need = req.count || 1;
+            const candidates = filterExertDesignationCandidates(
+                G,
+                source,
+                req,
+                actingPlayerId,
+                inCancelableSkirmish
+            );
+            let matched = 0;
+            for (let i = unused.length - 1; i >= 0 && matched < need; i -= 1) {
+                const id = unused[i]!;
+                if (candidates.some((c) => (c.instanceId || c.id) === id || c.id === id)) {
+                    unused.splice(i, 1);
+                    matched += 1;
+                }
+            }
+            // Une seule exigence multi-distincte : il reste need - matched.
+            for (let i = matched; i < need; i += 1) {
+                unmet.push(req);
+            }
+            continue;
+        }
+        const candidates = filterExertDesignationCandidates(
+            G,
+            source,
+            req,
+            actingPlayerId,
+            inCancelableSkirmish
+        );
+        const matchIdx = unused.findIndex((id) =>
+            candidates.some(
+                (c) => (c.instanceId || c.id) === id || c.id === id
+            )
+        );
+        if (matchIdx >= 0) {
+            unused.splice(matchIdx, 1);
+        } else {
+            unmet.push(req);
+        }
+    }
+
+    const picked = new Set(pickedIds);
+    return uniqueCards(
+        unmet.flatMap((req) =>
+            filterExertDesignationCandidates(
+                G,
+                source,
+                req,
+                actingPlayerId,
+                inCancelableSkirmish
+            )
+        )
+    ).filter((card) => {
+        const id = card.instanceId || card.id;
+        return Boolean(id && !picked.has(id));
+    });
+}
+
 export function getCostDesignationCandidates(
     G: GameState,
     source: CardState,
@@ -419,71 +592,32 @@ export function getCostDesignationCandidates(
 ): CardState[] {
     const inCancelableSkirmish = mustBeInCancelableSkirmish(G, ability);
 
-    const option = (ability.cost || []).find((opt) => {
-        const req = opt.exert?.[0];
-        if (!req || req.target === 'SELF' || req.target === 'BEARER') {
-            return false;
-        }
-        const count = req.count || 1;
-        const needVitality = req.distinctTargets && count > 1 ? 1 : count;
-        const needCards = req.distinctTargets && count > 1 ? count : 1;
-        const sourceId = source.instanceId || source.id;
-        let pool = filterCostTargetsForActor(
-            G,
-            source,
-            resolveCostTarget(G, source, req.target),
-            actingPlayerId
-        );
-        if (req.excludeSource) {
-            pool = pool.filter(
-                (card) =>
-                    card.instanceId !== sourceId && card.id !== sourceId
-            );
-        }
-        const payable = pool.filter((card) => {
-            if (getEffectiveVitality(card, G) <= needVitality) return false;
-            if (inCancelableSkirmish && !inCancelableSkirmish(card)) {
-                return false;
-            }
-            return true;
-        });
-        return payable.length >= needCards;
-    });
-
-    const req = option?.exert?.[0];
-    if (req && req.target !== 'SELF' && req.target !== 'BEARER') {
-        const count = req.count || 1;
-        const needVitality = req.distinctTargets && count > 1 ? 1 : count;
-        const sourceId = source.instanceId || source.id;
+    // Plusieurs exerts DESIGNATION (Fallen Lord : Porteur + Nain) → union.
+    const designationReqs = getAllCostDesignationExertReqs(ability);
+    if (designationReqs.length > 0) {
         return uniqueCards(
-            filterCostTargetsForActor(
+            designationReqs.flatMap((req) =>
+                filterExertDesignationCandidates(
+                    G,
+                    source,
+                    req,
+                    actingPlayerId,
+                    inCancelableSkirmish
+                )
+            )
+        );
+    }
+
+    const req = getPrimaryCostExertReq(ability);
+    if (req && req.target !== 'SELF' && req.target !== 'BEARER') {
+        return uniqueCards(
+            filterExertDesignationCandidates(
                 G,
                 source,
-                resolveCostTarget(G, source, req.target),
-                actingPlayerId
-            ).filter((card) => {
-                if (req.excludeSource) {
-                    if (
-                        (card.instanceId || card.id) === sourceId
-                    ) {
-                        return false;
-                    }
-                }
-                if (getEffectiveVitality(card, G) <= needVitality) return false;
-                if (req.excludeKeywords?.length) {
-                    if (
-                        req.excludeKeywords.some(
-                            (kw) => getKeywordValue(card, kw, G) >= 0
-                        )
-                    ) {
-                        return false;
-                    }
-                }
-                if (inCancelableSkirmish && !inCancelableSkirmish(card)) {
-                    return false;
-                }
-                return true;
-            })
+                req,
+                actingPlayerId,
+                inCancelableSkirmish
+            )
         );
     }
 
@@ -955,10 +1089,7 @@ function dnfIsProperNameOnly(target: string[][]): boolean {
  * Une seule cible possible → pas d’étape de ciblage.
  */
 function costExertIsProperNameOnly(ability: Ability): boolean {
-    const req = (ability.cost || []).find((opt) => {
-        const e = opt.exert?.[0];
-        return Boolean(e && Array.isArray(e.target));
-    })?.exert?.[0];
+    const req = getPrimaryCostExertReq(ability);
     if (!req || !Array.isArray(req.target)) return false;
     if (req.distinctTargets && (req.count || 1) > 1) return false;
     return dnfIsProperNameOnly(req.target);
@@ -1861,7 +1992,7 @@ export function formatDesignationPrompt(
     const who = (tokens: string[]) =>
         localizeWhoLabel(formatAbilityWhoLabel(tokens, true), lang);
 
-    const costTarget = ability.cost[0]?.exert?.[0]?.target;
+    const costTarget = getPrimaryCostExertReq(ability)?.target;
     const discardTarget = ability.cost[0]?.discardFromPlay?.[0]?.target;
     const spotDesignateTarget = ability.cost[0]?.spot?.find(
         (s) => Array.isArray(s.target) && s.mode === 'DESIGNATION'
@@ -2077,22 +2208,52 @@ export function getRegionReplacePathSiteTargetIds(
  * Sinon (ranger → séide) → chaîne TargetingContext après le drop.
  */
 export function costAndEffectShareHandDesignation(ability: Ability): boolean {
-    const costTarget = ability.cost?.[0]?.exert?.[0]?.target;
-    const discardTarget = ability.cost?.[0]?.discardFromPlay?.[0]?.target;
-    const costRef = Array.isArray(costTarget)
-        ? costTarget
-        : Array.isArray(discardTarget)
-          ? discardTarget
-          : null;
+    // Fallen Lord : le Nain (parmi Porteur + Nain) = aussi la cible d’effet.
     const effect = (ability.effects || []).find(
         (item) =>
             'target' in item &&
             (Array.isArray(item.target) || item.target === 'SKIRMISHING')
     );
-    if (!costRef || !effect || !('target' in effect)) return false;
+    if (!effect || !('target' in effect)) return false;
     if (effect.target === 'SKIRMISHING') return false;
     if (!Array.isArray(effect.target)) return false;
-    return JSON.stringify(costRef) === JSON.stringify(effect.target);
+    const effectKey = JSON.stringify(effect.target);
+    for (const req of getAllCostDesignationExertReqs(ability)) {
+        if (Array.isArray(req.target) && JSON.stringify(req.target) === effectKey) {
+            return true;
+        }
+    }
+    const discardTarget = ability.cost?.[0]?.discardFromPlay?.[0]?.target;
+    if (Array.isArray(discardTarget)) {
+        return JSON.stringify(discardTarget) === effectKey;
+    }
+    return false;
+}
+
+/**
+ * Parmi les ids de coût déjà désignés, celui qui matche la cible d’effet
+ * (Fallen Lord : Porteur + Nain → l’id Nain).
+ */
+export function pickSharedEffectTargetId(
+    G: GameState,
+    source: CardState,
+    ability: Ability,
+    costIds: string[]
+): string | undefined {
+    const effect = (ability.effects || []).find(
+        (item) => 'target' in item && Array.isArray(item.target)
+    );
+    if (!effect || !('target' in effect) || !Array.isArray(effect.target)) {
+        return costIds[0];
+    }
+    for (const id of costIds) {
+        const card = findTargetCard(G, id) as CardState | null;
+        if (!card) continue;
+        if (cardMatchesTarget(card, effect.target)) {
+            return card.instanceId || card.id;
+        }
+    }
+    return costIds[0];
 }
 
 /**

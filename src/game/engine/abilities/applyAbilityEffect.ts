@@ -2245,6 +2245,12 @@ function applyOneEffect(
         if (effect.valueFromSourceStat === 'STRENGTH') {
             value = getCalculatedStrength(G, source);
         }
+        if (effect.valueFromTargetStat === 'RESISTANCE') {
+            const fpId = G.fpPlayerId || '0';
+            const burdens = G.players[fpId]?.burdens || 0;
+            value = getEffectiveResistance(target, burdens, G);
+            if (value <= 0) return false;
+        }
         if (effect.perCultureTokensOnSelf) {
             const n = tokenCountOnCard(
                 source,

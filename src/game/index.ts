@@ -46,6 +46,7 @@ import { getMusterCount } from './logic/musterHelpers';
 import { hasActionableStartOfPhaseCards } from './logic/hasActionableStartOfPhaseCards';
 import { clearActionableFlags } from '../utils/clearActionableFlags';
 import { clearExpiredTempKeywords } from './engine/abilities/applyAbilityEffect';
+import { applyEndOfTurnTriggers } from './engine/abilities/endOfTurn';
 import { applyStartOfManeuverSiteTriggers } from './engine/abilities/startOfManeuver';
 import { onStartOfFellowshipBegin } from './logic/startOfFellowship';
 import { revealAndPlayStartingFellowships } from './logic/startingFellowship';
@@ -524,6 +525,8 @@ export const LotrGame = {
             turn: { activePlayers: { value: { '0': 'play', '1': 'play' } } },
             onBegin: ({ G, events }: LotrPhaseContext) => {
                 clearExpiredTempKeywords(G, 'TURN_END');
+                // Dwarven Embassy / Spies… : défausse « fin de tour ».
+                applyEndOfTurnTriggers(G);
                 appendPhaseJournal(G, 'fellowship');
                 onStartOfFellowshipBegin(G, events);
             },

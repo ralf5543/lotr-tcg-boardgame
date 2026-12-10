@@ -541,6 +541,8 @@ function payOption(
     actingPlayerId?: string
 ): boolean {
     if (option.exert && Array.isArray(option.exert)) {
+        // Pool d’ids cliqués pour les exerts DESIGNATION (Fallen Lord…).
+        let remainingDesignationIds: string[] | undefined;
         for (const req of option.exert) {
             const count = effectiveExertCount(G, source, req);
             let cards = filterCostTargetsForActor(
@@ -576,16 +578,28 @@ function payOption(
                 }
                 continue;
             }
-            const singleId = normalizeChosenIds(chosenTargetId)[0];
+            // Plusieurs DESIGNATION (Fallen Lord : Porteur + Nain) : chaque
+            // exigence consomme un id distinct qui matche son filtre
+            // (ordre des clics libre).
             const isNamed = Array.isArray(req.target);
+            const needsChoice = req.mode === 'DESIGNATION';
+            let singleId: string | undefined;
+            if (needsChoice) {
+                if (!remainingDesignationIds) {
+                    remainingDesignationIds = normalizeChosenIds(chosenTargetId);
+                }
+                const matchIdx = remainingDesignationIds.findIndex((id) =>
+                    cards.some(
+                        (c) =>
+                            matchCard(c, id) &&
+                            getEffectiveVitality(c, G) > count
+                    )
+                );
+                if (matchIdx < 0) return false;
+                singleId = remainingDesignationIds.splice(matchIdx, 1)[0];
+            }
             const target = isNamed
-                ? pickExertTarget(
-                      G,
-                      cards,
-                      count,
-                      singleId,
-                      req.mode === 'DESIGNATION'
-                  )
+                ? pickExertTarget(G, cards, count, singleId, needsChoice)
                 : pickExertTarget(G, cards, count);
             if (!target) return false;
             // Affaiblir N fois : vitalité > N (chaque affaiblissement refuse si ≤ 1).

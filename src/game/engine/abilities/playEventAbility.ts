@@ -8,6 +8,7 @@ import {
     abilityNeedsEffectDesignation,
     costAndEffectShareHandDesignation,
     getCostDesignationCount,
+    pickSharedEffectTargetId,
 } from './designation';
 import { abilityMeetsPlayRestrictions } from './abilityRestrictions';
 import { isResponseWindowOpen } from '../responseWindow';
@@ -139,8 +140,23 @@ export function applyEventAbility(
 
     // Coût désigné + effet désigné
     if (needsCost && needsEffect) {
-        // Même filtre (Hobbit → Hobbit) : une seule id pour les deux
+        // Même filtre (Hobbit → Hobbit) ou sous-ensemble (Fallen Lord :
+        // Porteur + Nain → effet sur le Nain) : pas de 3ᵉ clic.
         if (costAndEffectShareHandDesignation(ability)) {
+            if (costNeed > 1) {
+                if (ids.length < costNeed) return false;
+                const costIds = ids.slice(0, costNeed);
+                if (!payAbilityCost(G, card, ability.cost, costIds)) {
+                    return false;
+                }
+                const effectId = pickSharedEffectTargetId(
+                    G,
+                    card,
+                    ability,
+                    costIds
+                );
+                return applyAbilityEffect(G, card, ability, effectId);
+            }
             const sharedId = ids[0];
             if (!sharedId) return false;
             if (!payAbilityCost(G, card, ability.cost, sharedId)) return false;

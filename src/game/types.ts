@@ -328,6 +328,11 @@ export type AbilityEffect =
           /** Copie la force actuelle de la source au moment de l’activation (Merry…). */
           valueFromSourceStat?: 'STRENGTH';
           /**
+           * Copie une carac de la **cible** au moment de l’activation
+           * (Fallen Lord : force +X = résistance du Nain).
+           */
+          valueFromTargetStat?: 'RESISTANCE';
+          /**
            * Bonus = value × jetons de culture sur cette carte (SELF).
            * « +1 for each [culture] token here (limit +3) ».
            */
@@ -1623,6 +1628,13 @@ export type AbilityTrigger =
            * Auto-appliqué, pas une fenêtre d’actions.
            */
           type: 'START_OF_FELLOWSHIP';
+      }
+    | {
+          /**
+           * Fin de tour (Dwarven Embassy / Spies… : défausse this).
+           * Appliqué à l’entrée de `startOfFellowship` (tourour suivant).
+           */
+          type: 'END_OF_TURN';
       }
     | {
           /** Each time you play a [classe]… (la carte jouée matche `played`). */

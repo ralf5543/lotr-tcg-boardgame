@@ -1712,6 +1712,34 @@ function parseOrFewerCardsInHandBonus(effectText: string): {
     return { base: match[1].trim(), fewerThan, value };
 }
 
+/** « … strength +N (or +M at a river site) » (The Lady's Blessing…) */
+function parseOrAtSiteBonus(effectText: string): {
+    base: string;
+    value: number;
+    keyword: string;
+} | null {
+    const match = effectText
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(
+            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+at an?\s+([\w-]+)\s+site\s*\)\s*\.?$/i
+        );
+    if (!match) return null;
+    if (
+        /\b(and|damage|discard|wound|fierce|initiative|hand|resistance|skirmishing|spot)\b/i.test(
+            match[0]
+        )
+    ) {
+        return null;
+    }
+    const value = parseInt(match[2], 10);
+    const keyword = parseSiteLocationKeyword(match[3]);
+    if (!Number.isFinite(value) || value === 0 || !keyword) return null;
+    return { base: match[1].trim(), value, keyword };
+}
+
 /** « … strength +N (or +M if you can spot an exhausted companion) » (Furor…) */
 function parseOrSpotBonus(effectText: string): {
     base: string;
@@ -1817,6 +1845,16 @@ function parseMakeTargetAndEffects(
         fewerHand
             ? null
             : parseOrSpotBonus(effectText);
+    const atSiteBonus =
+        andDamageRes ||
+        bearing ||
+        initiative ||
+        resistance ||
+        skirmishing ||
+        fewerHand ||
+        spotBonus
+            ? null
+            : parseOrAtSiteBonus(effectText);
     const textToParse =
         andDamageRes?.base ??
         bearing?.base ??
@@ -1825,6 +1863,7 @@ function parseMakeTargetAndEffects(
         skirmishing?.base ??
         fewerHand?.base ??
         spotBonus?.base ??
+        atSiteBonus?.base ??
         effectText;
     if (bearing && bearing.value <= 0) return undefined;
     if (initiative && initiative.value <= 0) return undefined;
@@ -1832,6 +1871,7 @@ function parseMakeTargetAndEffects(
     if (skirmishing && skirmishing.value <= 0) return undefined;
     if (fewerHand && fewerHand.value <= 0) return undefined;
     if (spotBonus && spotBonus.value <= 0) return undefined;
+    if (atSiteBonus && atSiteBonus.value <= 0) return undefined;
 
     const effectPlain = textToParse
         .replace(/him or her/gi, 'him')
@@ -2037,6 +2077,29 @@ function parseMakeTargetAndEffects(
             count: spotBonus.count,
             target: spotBonus.target,
             value: spotBonus.value,
+        };
+    }
+
+    if (atSiteBonus) {
+        const statEffects = parsed.effects.filter(
+            (effect) => effect.type === 'ADD_TEMP_STAT'
+        );
+        if (statEffects.length !== 1 || parsed.effects.length !== 1) {
+            return undefined;
+        }
+        const statEffect = statEffects[0];
+        if (
+            !statEffect ||
+            statEffect.type !== 'ADD_TEMP_STAT' ||
+            atSiteBonus.value <= statEffect.value
+        ) {
+            return undefined;
+        }
+        (statEffect as AddTempStatEffect).valueIfAtSiteKeyword = {
+            keyword: atSiteBonus.keyword as NonNullable<
+                AddTempStatEffect['valueIfAtSiteKeyword']
+            >['keyword'],
+            value: atSiteBonus.value,
         };
     }
 
@@ -5547,12 +5610,70 @@ function parseWhileAtSiteKeywordAbilities(
         }
     }
 
+    // « While Farin is at a battleground or underground site, he gains muster. »
+    const multiTerrain =
+        '[\\w-]+(?:\\s*,\\s*[\\w-]+)*(?:\\s+or\\s+[\\w-]+)+';
+    const namedMultiKwRe = new RegExp(
+        `While ([A-ZÀ-ŸÉ][^,]+?) is at an? (${multiTerrain}) site, ([^,]+?) ${verb} (?:an?\\s+)?${kwTail}`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = namedMultiKwRe.exec(text)) !== null) {
+        const sentence = match[0];
+        const sentenceForGate = sentence
+            .replace(new RegExp(`\\bat an? (?:${multiTerrain}) site\\b`, 'i'), '')
+            .replace(/\bhe or she\b/gi, 'he');
+        if (
+            /\b(and|or|each|may|strength|archery|discard|wound|heal|draw|cannot|this minion|this companion|the fellowship|bearer)\b/i.test(
+                sentenceForGate
+            )
+        ) {
+            continue;
+        }
+        const atName = stripAbilityMarkup(match[1]).replace(/\s+/g, ' ').trim();
+        const terrains = match[2]
+            .split(/,|\bor\b/i)
+            .map((t) => parseSiteLocationKeyword(t.trim()))
+            .filter((t): t is string => Boolean(t));
+        if (!atName || terrains.length < 2) continue;
+        const grant = parseWhileKeywordGrant(match[4]);
+        if (!grant) continue;
+        const after = stripAbilityMarkup(
+            text.slice(match.index + match[0].length)
+        ).trim();
+        if (/^and\b/i.test(after)) continue;
+
+        const title = (cardTitle || '').trim();
+        const isSelf =
+            title && atName.toLowerCase() === title.toLowerCase();
+        const who = isSelf
+            ? parseWhileStrengthWho(match[3], cardTitle)
+            : null;
+        const target = isSelf ? who : [[atName]];
+        if (!target || (isSelf && !who)) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-site-multi-kw`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeywords: terrains },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(sentence),
+        });
+    }
+
     // « While Gandalf is at an underground site, he gains muster. »
     const namedRe = new RegExp(
         `While ([A-ZÀ-ŸÉ][^,]+?) is at an? ([^,]+?) site, ([^,]+?) ${verb} (?:an?\\s+)?${kwTail}`,
         'gi'
     );
-    let match: RegExpExecArray | null;
     while ((match = namedRe.exec(text)) !== null) {
         const sentence = match[0];
         if (
@@ -5837,6 +5958,8 @@ function parseDiscardWhenCannotSpotAnotherAbilities(
  * Frenzied Orc :
  * - While this minion is at an underground site, each character skirmishing it is strength –2.
  * - While you can spot 6 companions, each character skirmishing an orc minion is strength –2.
+ * Blade of Lindon :
+ * - While bearer is at a forest or river site, each minion he or she is skirmishing is strength –1.
  */
 function parseWhileSkirmishingCharactersStrengthAbilities(
     text: string,
@@ -5866,6 +5989,66 @@ function parseWhileSkirmishingCharactersStrengthAbilities(
                 },
             ],
             source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    // Multi-terrains (Blade of Lindon…) : adversaires du porteur.
+    const multiTerrain =
+        '[\\w-]+(?:\\s*,\\s*[\\w-]+)*(?:\\s+or\\s+[\\w-]+)+';
+    const bearerMultiRe = new RegExp(
+        `While bearer is at an? (${multiTerrain}) site,\\s*each minion (?:he or she|he|she|they|bearer) (?:is|are) skirmishing is strength\\s*([+\\-–−]\\d+)\\.?`,
+        'gi'
+    );
+    while ((match = bearerMultiRe.exec(text)) !== null) {
+        const terrains = match[1]
+            .split(/,|\bor\b/i)
+            .map((t) => parseSiteLocationKeyword(t.trim()))
+            .filter((t): t is string => Boolean(t));
+        if (terrains.length < 2) continue;
+        const value = parseInt(match[2].replace(/[–−]/g, '-'), 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-bearer-at-skirmish-minions`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeywords: terrains },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: 'SKIRMISHING',
+                },
+            ],
+            source: 'ATTACHMENT',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    const bearerSingleRe =
+        /While bearer is at an? ([^,]+?) site,\s*each minion (?:he or she|he|she|they|bearer) (?:is|are) skirmishing is strength\s*([+\-–−]\d+)\.?/gi;
+    while ((match = bearerSingleRe.exec(text)) !== null) {
+        // Déjà couvert par multi si « forest or river ».
+        if (/\bor\b|,/i.test(match[1])) continue;
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        const value = parseInt(match[2].replace(/[–−]/g, '-'), 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-bearer-at-skirmish-minions`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeyword: siteKw },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: 'SKIRMISHING',
+                },
+            ],
+            source: 'ATTACHMENT',
             text: stripAbilityMarkup(match[0]),
         });
     }
@@ -7001,6 +7184,82 @@ function parseWhileHaveInitiativeStrengthAbilities(
                 },
             ],
             source: who === 'BEARER' ? 'ATTACHMENT' : 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * « Each companion is Damage +1. » — passif tant qu’en jeu (Dwarven Embassy…).
+ * Pas de While imprimé : trigger WHILE vide.
+ */
+function parseEachIsKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const kwTail =
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|damage\\s*\\+\\s*\\d+|defender\\s*\\+\\s*\\d+|fierce)\\.?)';
+    const re = new RegExp(
+        `(?:^|[.!?\\n]|<br\\s*\\/?>)\\s*Each ([^,]+?) is ${kwTail}`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const sentence = match[0]
+            .replace(/^(?:[.!?\n]|<br\s*\/?>)\s*/i, '')
+            .trim();
+        if (
+            /\b(while|if|and|or|of your|who|that|skirmishing)\b/i.test(
+                sentence
+            )
+        ) {
+            continue;
+        }
+        const eachTarget = parseWhileEachClass(match[1]);
+        if (!eachTarget) continue;
+        const grant = parseWhileKeywordGrant(match[2]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:each-is-kw`,
+            phases: [],
+            trigger: { type: 'WHILE' },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target: eachTarget,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(sentence),
+        });
+    }
+    return found;
+}
+
+/**
+ * « Discard this condition at the end of your/the turn. »
+ * (Dwarven Embassy, Spies of Saruman…)
+ */
+function parseDiscardSelfAtEndOfTurnAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Discard this(?:\s+(?:condition|possession|card))? at the end of (?:your|the) turn\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:discard-end-of-turn`,
+            phases: [],
+            trigger: { type: 'END_OF_TURN' },
+            cost: [],
+            effects: [{ type: 'DISCARD', count: 1, target: 'SELF' }],
+            source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         });
     }
@@ -8312,6 +8571,188 @@ function parseWhileSkirmishingStrengthAbilities(
                 },
             ],
             source: who === 'BEARER' ? 'ATTACHMENT' : 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * « While Legolas is at a battleground or forest site, he is strength +2
+ * and resistance +2. »
+ */
+function parseWhileAtSiteStrengthAndResistanceAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const multiTerrain =
+        '[\\w-]+(?:\\s*,\\s*[\\w-]+)*(?:\\s+or\\s+[\\w-]+)+';
+    const whoTok = '(this minion|this companion|he|she|it)';
+    const patterns: RegExp[] = [
+        new RegExp(
+            `While this (?:minion|companion) is at an? (${multiTerrain}) site,\\s*${whoTok}\\s+is strength ([+-]\\d+)\\s+and resistance ([+-]\\d+)\\.`,
+            'gi'
+        ),
+        new RegExp(
+            `While ([A-ZÀ-ŸÉ][^,]+?) is at an? (${multiTerrain}) site,\\s*${whoTok}\\s+is strength ([+-]\\d+)\\s+and resistance ([+-]\\d+)\\.`,
+            'gi'
+        ),
+        new RegExp(
+            `While this (?:minion|companion) is at an? ([^,]+?) site,\\s*${whoTok}\\s+is strength ([+-]\\d+)\\s+and resistance ([+-]\\d+)\\.`,
+            'gi'
+        ),
+        new RegExp(
+            `While ([A-ZÀ-ŸÉ][^,]+?) is at an? ([^,]+?) site,\\s*${whoTok}\\s+is strength ([+-]\\d+)\\s+and resistance ([+-]\\d+)\\.`,
+            'gi'
+        ),
+    ];
+
+    for (let pi = 0; pi < patterns.length; pi += 1) {
+        const re = patterns[pi]!;
+        let match: RegExpExecArray | null;
+        while ((match = re.exec(text)) !== null) {
+            let terrains: string[] = [];
+            let strength: number;
+            let resistance: number;
+
+            if (pi === 0) {
+                terrains = match[1]
+                    .split(/,|\bor\b/i)
+                    .map((t) => parseSiteLocationKeyword(t.trim()))
+                    .filter((t): t is string => Boolean(t));
+                if (terrains.length < 2) continue;
+                strength = parseInt(match[3], 10);
+                resistance = parseInt(match[4], 10);
+            } else if (pi === 1) {
+                const atName = stripAbilityMarkup(match[1])
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const title = (cardTitle || '').trim();
+                if (
+                    !title ||
+                    atName.toLowerCase() !== title.toLowerCase()
+                ) {
+                    continue;
+                }
+                terrains = match[2]
+                    .split(/,|\bor\b/i)
+                    .map((t) => parseSiteLocationKeyword(t.trim()))
+                    .filter((t): t is string => Boolean(t));
+                if (terrains.length < 2) continue;
+                strength = parseInt(match[4], 10);
+                resistance = parseInt(match[5], 10);
+            } else if (pi === 2) {
+                if (/\bor\b|,/i.test(match[1])) continue;
+                const siteKw = parseSiteLocationKeyword(match[1]);
+                if (!siteKw) continue;
+                terrains = [siteKw];
+                strength = parseInt(match[3], 10);
+                resistance = parseInt(match[4], 10);
+            } else {
+                const atName = stripAbilityMarkup(match[1])
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const title = (cardTitle || '').trim();
+                if (
+                    !title ||
+                    atName.toLowerCase() !== title.toLowerCase()
+                ) {
+                    continue;
+                }
+                if (/\bor\b|,/i.test(match[2])) continue;
+                const siteKw = parseSiteLocationKeyword(match[2]);
+                if (!siteKw) continue;
+                terrains = [siteKw];
+                strength = parseInt(match[4], 10);
+                resistance = parseInt(match[5], 10);
+            }
+
+            if (
+                !Number.isFinite(strength) ||
+                strength === 0 ||
+                !Number.isFinite(resistance) ||
+                resistance === 0
+            ) {
+                continue;
+            }
+
+            const trigger =
+                terrains.length === 1
+                    ? { type: 'WHILE' as const, atSiteKeyword: terrains[0] }
+                    : { type: 'WHILE' as const, atSiteKeywords: terrains };
+
+            found.push({
+                id: `${cardId || 'ability'}:${found.length}:while-at-str-res`,
+                phases: [],
+                trigger,
+                cost: [],
+                effects: [
+                    {
+                        type: 'MODIFY_STAT',
+                        stat: 'STRENGTH',
+                        value: strength,
+                        target: 'SELF',
+                    },
+                    {
+                        type: 'MODIFY_STAT',
+                        stat: 'RESISTANCE',
+                        value: resistance,
+                        target: 'SELF',
+                    },
+                ],
+                source: 'SELF',
+                text: stripAbilityMarkup(match[0]),
+            });
+        }
+    }
+    return found;
+}
+
+/**
+ * « While you can spot another Elf, this companion has muster. »
+ * (Elven Scout…)
+ */
+function parseWhileSpotAnotherHasKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const kwTail =
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|defender\\s*\\+\\s*\\d+|damage\\s*\\+\\s*\\d+|fierce|archer|muster)\\.?)';
+    const re = new RegExp(
+        `While you can spot another\\s+([^,.]+?),\\s*(?:this companion|this minion|he|she|it)\\s+(?:has|gains)\\s+(?:an?\\s+)?${kwTail}`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const filters = parseClassFilters(match[1].trim());
+        if (filters.length === 0) continue;
+        const grant = parseWhileKeywordGrant(match[2]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-spot-another-kw`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                spot: [
+                    {
+                        count: 1,
+                        target: [filters],
+                        excludeSource: true,
+                    },
+                ],
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target: 'SELF',
+                },
+            ],
+            source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         });
     }
@@ -16544,7 +16985,7 @@ function parseStandaloneMakeInitiativeAbilities(
         .replace(/\s+/g, ' ')
         .trim();
     const match = working.match(
-        /^Make\s+((?:a|an)\s+.+?\s+strength\s*\+\s*\d+\s*\(\s*or\s*\+\s*\d+\s+if[\s\S]+?\))\s*\.?$/i
+        /^Make\s+((?:a|an)\s+.+?\s+strength\s*\+\s*\d+\s*\(\s*or\s*\+\s*\d+\s+(?:if|at|when)[\s\S]+?\))\s*\.?$/i
     );
     if (!match) return [];
 
@@ -16568,7 +17009,8 @@ function parseStandaloneMakeInitiativeAbilities(
                 e.valueIfResistance != null ||
                 e.valueIfSkirmishing != null ||
                 e.valueIfFewerCardsInHand != null ||
-                e.valueIfSpot != null
+                e.valueIfSpot != null ||
+                e.valueIfAtSiteKeyword != null
             );
         })
     ) {
@@ -16585,6 +17027,125 @@ function parseStandaloneMakeInitiativeAbilities(
                     ? { ...effect, target: parsedMake.target }
                     : effect
             ),
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        },
+    ];
+}
+
+/**
+ * « Exert the Ring-bearer and a Dwarf to make that Dwarf strength +X,
+ * where X equals that Dwarf's resistance. » (Fallen Lord…)
+ */
+function parseStandaloneExertRingBearerAndClassResistanceStrengthAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = String(text || '')
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Exert the Ring-bearer and (?:a|an)\s+([\w’-]+)\s+to make that \1 strength \+X,\s*where X equals that \1(?:'s|’s) resistance\.?$/i
+    );
+    if (!match) return [];
+    const filters = parseClassFilters(match[1]);
+    if (filters.length === 0) return [];
+
+    return [
+        {
+            id: `${cardId || 'ability'}:0:exert-rb-class-res-str`,
+            phases: [],
+            cost: [
+                {
+                    exert: [
+                        {
+                            count: 1,
+                            target: [['RING-BEARER']],
+                            mode: 'DESIGNATION',
+                        },
+                        {
+                            count: 1,
+                            target: [filters],
+                            mode: 'DESIGNATION',
+                        },
+                    ],
+                },
+            ],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value: 0,
+                    valueFromTargetStat: 'RESISTANCE',
+                    target: [filters],
+                    expiresAtPhase: 'SKIRMISH',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        },
+    ];
+}
+
+/**
+ * « Spot an Elf to heal each companion who has resistance 5 or more. »
+ * (Farewell to Lórien…)
+ */
+function parseStandaloneSpotHealEachMinResistanceAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = text
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Spot\s+([\s\S]+?)\s+to heal each\s+([\s\S]+?)\s+who has resistance\s+(\d+)\s+or more\.?$/i
+    );
+    if (!match) return [];
+    if (/\b(and|or)\b/i.test(match[1])) return [];
+    const spotSubject = parseExertSubject(match[1].trim(), cardTitle, text);
+    if (
+        !spotSubject ||
+        spotSubject.target === 'SELF' ||
+        spotSubject.target === 'BEARER'
+    ) {
+        return [];
+    }
+    const filters = parseClassFilters(match[2]);
+    if (filters.length === 0) return [];
+    const minResistance = parseInt(match[3], 10);
+    if (!Number.isFinite(minResistance) || minResistance < 0) return [];
+
+    return [
+        {
+            id: `${cardId || 'ability'}:0:spot-heal-each-min-res`,
+            phases: [],
+            cost: [
+                {
+                    spot: [
+                        {
+                            count: spotSubject.count,
+                            target: spotSubject.target,
+                        },
+                    ],
+                },
+            ],
+            effects: [
+                {
+                    type: 'HEAL',
+                    count: 1,
+                    all: true,
+                    minResistance,
+                    target: [filters],
+                },
+            ],
             source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         },
@@ -18628,8 +19189,15 @@ export function parseAbilities(
             if (!parsedMake || parsedMake.effects.length === 0) return;
             if (parsedMake.effects.length !== 1) return;
             const only = parsedMake.effects[0];
-            if (!only || only.type !== 'ADD_TEMP_STAT') return;
-            if (limit !== undefined) {
+            // Force (Uruk Slayer) ou mot-clé (Harad Standard-bearer : Damage +1).
+            if (
+                !only ||
+                (only.type !== 'ADD_TEMP_STAT' &&
+                    only.type !== 'ADD_TEMP_KEYWORD')
+            ) {
+                return;
+            }
+            if (limit !== undefined && only.type === 'ADD_TEMP_STAT') {
                 (only as AddTempStatEffect).limit = limit;
             }
 
@@ -22557,6 +23125,18 @@ export function parseAbilities(
             });
         }
     );
+    parseEachIsKeywordAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+    parseDiscardSelfAtEndOfTurnAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
     parseWhileHaveInitiativeEachKeywordAbilities(text, cardId).forEach(
         (ability) => {
             abilities.push({
@@ -22920,6 +23500,24 @@ export function parseAbilities(
             id: `${cardId || 'ability'}:${abilities.length}`,
         });
     });
+    parseWhileAtSiteStrengthAndResistanceAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+    parseWhileSpotAnotherHasKeywordAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
     parseWhileAtSiteForbidWoundsAbilities(text, cardId).forEach((ability) => {
         abilities.push({
             ...ability,
@@ -23151,6 +23749,15 @@ export function parseAbilities(
                 });
             }
         );
+        parseStandaloneExertRingBearerAndClassResistanceStrengthAbilities(
+            text,
+            cardId
+        ).forEach((ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        });
         parseStandaloneExertRemoveTwilightPerSpotAbilities(
             text,
             cardTitle,
@@ -23255,6 +23862,16 @@ export function parseAbilities(
                 });
             }
         );
+        parseStandaloneSpotHealEachMinResistanceAbilities(
+            text,
+            cardTitle,
+            cardId
+        ).forEach((ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        });
         parseStandaloneHealEachMinResistanceAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({

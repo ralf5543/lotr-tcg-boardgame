@@ -61,6 +61,7 @@ import {
     abilityHasLegalEffectTarget,
     getCostDesignationCandidates,
     getCostDesignationCount,
+    getRemainingCostDesignationCandidates,
     getDesignationCandidates,
     getEffectDesignationCandidates,
     getEffectDesignationCount,
@@ -1063,12 +1064,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             }
 
             const collect = (picked: string[]) => {
-                const targetableCardIds = allCandidates
-                    .filter((card) => {
-                        const id = card.instanceId || card.id;
-                        return Boolean(id && !picked.includes(id));
-                    })
-                    .flatMap((card) => cardTargetIds(card));
+                // Fallen Lord : après le Porteur → seulement les Nains, etc.
+                const remainingCandidates =
+                    getRemainingCostDesignationCandidates(
+                        G,
+                        source,
+                        ability,
+                        picked,
+                        myId
+                    );
+                const targetableCardIds =
+                    remainingCandidates.flatMap(cardTargetIds);
                 const remaining = need - picked.length;
                 startTargeting({
                     kind: 'DESIGNATION',
@@ -1083,10 +1089,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     onSelectTarget: (cardId) => {
                         // Toujours l’instanceId : deux cartes même id imprimé
                         // (deux Frodon) ne doivent pas se confondre.
-                        const card = findUniqueCardByTargetId(
-                            allCandidates,
-                            cardId
-                        );
+                        const card =
+                            findUniqueCardByTargetId(
+                                remainingCandidates,
+                                cardId
+                            ) ||
+                            findUniqueCardByTargetId(allCandidates, cardId);
                         const canonical =
                             card?.instanceId ||
                             (card ? card.id : undefined);
@@ -3249,6 +3257,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                 : undefined
                         );
                     };
+                    // Coût multi partagé avec l’effet (Fallen Lord : Porteur +
+                    // Nain) → 2 clics coût, pas de 3ᵉ pour l’effet.
+                    if (
+                        needsCost &&
+                        costNeed > 1 &&
+                        costAndEffectShareHandDesignation(eventAbility)
+                    ) {
+                        if (
+                            requestMultiCostDesignation(
+                                card,
+                                eventAbility,
+                                costNeed,
+                                (costIds) =>
+                                    finishEventPlay(costIds, toilIds),
+                                index
+                            )
+                        ) {
+                            return;
+                        }
+                    }
                     // Coût à désigner + effet (Vengeance de Gondor…) : halo coût
                     // puis effet — avant le raccourci « 1 cible d’effet seule ».
                     if (

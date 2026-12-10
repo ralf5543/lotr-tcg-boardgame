@@ -347,6 +347,25 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
+                    {/* Presets playtest (vague en cours) */}
+                    <S.Section>
+                        <S.Label>Preset playtest :</S.Label>
+                        <S.ButtonGroup>
+                            <S.ActionButton
+                                onClick={() =>
+                                    moves.devLoadPreset?.('LEGOLAS_WAVE3')
+                                }
+                                title="Embassy / Fallen Lord / Standard-bearer"
+                            >
+                                Vague 3 Legolas
+                            </S.ActionButton>
+                        </S.ButtonGroup>
+                        <S.Hint>
+                            Scénario dans le bandeau de statut. Ombre =
+                            ouvrir l’onglet ?player=1.
+                        </S.Hint>
+                    </S.Section>
+
                     {/* Session / debug UI */}
                     <S.Section>
                         <S.Label>Session :</S.Label>

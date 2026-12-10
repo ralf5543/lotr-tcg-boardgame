@@ -3666,6 +3666,56 @@
         ],
         "source": "SELF",
         "text": "SKIRMISH: Remove twilight2 to make a lurker strength +1."
+      },
+      {
+        "id": "0P73:1",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeTwilight": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "FIERCE",
+            "target": [
+              [
+                "LURKER"
+              ]
+            ],
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove twilight2 to make a lurker fierce until the regroup phase."
+      },
+      {
+        "id": "0P73:2",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeTwilight": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "LURKER"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove twilight2 to make a lurker Damage +1."
       }
     ],
     "actionPhases": [
@@ -13600,6 +13650,29 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "1C21:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "DWARF"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each Dwarf is damage +1."
+      }
+    ],
     "culture": "DWARVEN",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_01_021.jpg",
@@ -19537,6 +19610,25 @@
         ]
       }
     ],
+    "abilities": [
+      {
+        "id": "1C134:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
+      }
+    ],
     "culture": "ISENGARD",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_01_134.jpg",
@@ -19597,6 +19689,25 @@
             ]
           }
         ]
+      }
+    ],
+    "abilities": [
+      {
+        "id": "1U135:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
       }
     ],
     "culture": "ISENGARD",
@@ -19789,6 +19900,25 @@
         ]
       }
     ],
+    "abilities": [
+      {
+        "id": "1C138:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
+      }
+    ],
     "culture": "ISENGARD",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_01_138.jpg",
@@ -19891,6 +20021,23 @@
     "abilities": [
       {
         "id": "1R140:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
+      },
+      {
+        "id": "1R140:1",
         "phases": [],
         "trigger": {
           "type": "WHILE",
@@ -32366,6 +32513,23 @@
     "abilities": [
       {
         "id": "2U48:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
+      },
+      {
+        "id": "2U48:1",
         "phases": [],
         "trigger": {
           "type": "MOVES_FROM"
@@ -66102,6 +66266,25 @@
         "ENT"
       ]
     ],
+    "abilities": [
+      {
+        "id": "6R26:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
+      }
+    ],
     "culture": "GANDALF",
     "twilightCost": 2,
     "strength": 4,
@@ -71170,6 +71353,25 @@
         "ENT"
       ]
     ],
+    "abilities": [
+      {
+        "id": "6R123:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
+      }
+    ],
     "culture": "GANDALF",
     "twilightCost": 2,
     "strength": 4,
@@ -74712,6 +74914,25 @@
           }
         ],
         "addThreats": 2
+      }
+    ],
+    "abilities": [
+      {
+        "id": "7R69:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of the turn."
       }
     ],
     "culture": "GOLLUM",
@@ -102847,6 +103068,46 @@
         ]
       }
     ],
+    "abilities": [
+      {
+        "id": "11C5:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "COMPANION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each companion is Damage +1."
+      },
+      {
+        "id": "11C5:1",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "Discard this condition at the end of your turn."
+      }
+    ],
     "culture": "DWARVEN",
     "twilightCost": 0,
     "imageUrl": "/cards_visuals/o_11_005.jpg",
@@ -102885,6 +103146,52 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11U6:0",
+        "phases": [],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "RING-BEARER"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              },
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "DWARF"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 0,
+            "valueFromTargetStat": "RESISTANCE",
+            "target": [
+              [
+                "DWARF"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "Exert the Ring-bearer and a Dwarf to make that Dwarf strength +X, where X equals that Dwarf's resistance."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -102926,6 +103233,29 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11C7:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "BATTLEGROUND",
+            "UNDERGROUND"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "MUSTER",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While Farin is at a battleground or underground site, he gains muster."
+      }
+    ],
     "culture": "DWARVEN",
     "race": "DWARF",
     "twilightCost": 2,
@@ -103372,6 +103702,30 @@
         "ELF"
       ]
     ],
+    "abilities": [
+      {
+        "id": "11U16:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "FOREST",
+            "RIVER"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": -1,
+            "target": "SKIRMISHING"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "While bearer is at a forest or river site, each minion he or she is skirmishing is strength –1."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "strength": 1,
@@ -103467,6 +103821,36 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11S18:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "ELF"
+                ]
+              ],
+              "excludeSource": true
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "MUSTER",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While you can spot another Elf, this companion has muster."
+      }
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,
@@ -103509,6 +103893,41 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11C19:0",
+        "phases": [],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ELF"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "HEAL",
+            "count": 1,
+            "all": true,
+            "minResistance": 5,
+            "target": [
+              [
+                "COMPANION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Spot an Elf to heal each companion who has resistance 5 or more."
+      }
+    ],
     "phases": [
       "FELLOWSHIP"
     ],
@@ -103550,6 +103969,32 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S20:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "ELF"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfAtSiteKeyword": {
+              "keyword": "RIVER",
+              "value": 3
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an Elf strength +2 (or +3 at a river site)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -103591,6 +104036,36 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11S21:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "BATTLEGROUND",
+            "FOREST"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": "SELF"
+          },
+          {
+            "type": "MODIFY_STAT",
+            "stat": "RESISTANCE",
+            "value": 2,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While Legolas is at a battleground or forest site, he is strength +2 and resistance +2."
+      }
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,
@@ -106256,6 +106731,58 @@
         "source": "SELF",
         "text": "SKIRMISH: Remove twilight2 to make a lurker strength +1.",
         "textFr": "**Combat :** Retirez <symbol>twilight2</symbol> pour donner +1 en force à un embusqué."
+      },
+      {
+        "id": "11R68:1",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeTwilight": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "FIERCE",
+            "target": [
+              [
+                "LURKER"
+              ]
+            ],
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove twilight2 to make a lurker fierce until the regroup phase.",
+        "textFr": "**Combat :** Retirez <symbol>twilight2</symbol> pour rendre un embusqué **acharné** jusqu'à la phase de ralliement."
+      },
+      {
+        "id": "11R68:2",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeTwilight": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "LURKER"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove twilight2 to make a lurker Damage +1.",
+        "textFr": "**Combat :** Retirez <symbol>twilight2</symbol> pour donner des **dégâts +1** à un embusqué."
       }
     ],
     "actionPhases": [
@@ -107161,6 +107688,33 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S84:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeTwilight": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": "SELF",
+            "expiresAtPhase": "SKIRMISH"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove twilight3 to make this minion Damage +1.",
+        "textFr": "**Combat :** Retirez <symbol>twilight3</symbol> pour donner des **dégâts +1** à ce séide."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 4,
@@ -107735,6 +108289,38 @@
         "MEN",
         "MINION"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "11S95:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeTwilight": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "FIERCE",
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove twilight2 to make a men minion fierce until the regroup phase.",
+        "textFr": "**Combat :** Retirez <symbol>twilight2</symbol> pour rendre un séide <symbol>men</symbol> **acharné** jusqu'à la phase de ralliement."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
     ],
     "culture": "MEN",
     "twilightCost": 1,
@@ -116361,6 +116947,29 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "12U12:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "DWARF"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each Dwarf is Damage +1."
+      }
+    ],
     "culture": "DWARVEN",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_12_012.jpg",

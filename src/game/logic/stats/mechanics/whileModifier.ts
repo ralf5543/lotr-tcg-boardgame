@@ -911,8 +911,10 @@ export function getWhileStrengthBonus(
                 if (effect.type !== 'MODIFY_STAT') continue;
                 if (effect.stat !== 'STRENGTH') continue;
                 if (effect.target === 'SKIRMISHING') {
-                    // Frenzied : « each character skirmishing it »
-                    const opponents = getSkirmishOpponents(G, source);
+                    // Frenzied / Blade of Lindon : adversaires du combattant
+                    // (porteur si la source est une possession).
+                    const fighter = findBearer(G, source) || source;
+                    const opponents = getSkirmishOpponents(G, fighter);
                     if (
                         !opponents.some(
                             (opp) =>
@@ -1359,7 +1361,21 @@ export function getWhileResistanceBonus(
     G: GameState,
     card: CardState
 ): number {
+    const cardId = card.instanceId || card.id;
     let bonus = 0;
+
+    // SELF / BEARER (Legolas forêt, possessions « bearer is resistance +N »…).
+    forEachWhileOnCard(G, card, (source, ability) => {
+        for (const effect of ability.effects || []) {
+            if (effect.type !== 'MODIFY_STAT') continue;
+            if (effect.stat !== 'RESISTANCE') continue;
+            if (effect.target !== 'SELF' && effect.target !== 'BEARER') continue;
+            if (!localBeneficiaryMatches(G, source, effect.target, cardId)) {
+                continue;
+            }
+            bonus += modifyStatMagnitude(G, source, effect, card);
+        }
+    });
 
     forEachInPlayCard(G, (source) => {
         for (const ability of source.abilities || []) {

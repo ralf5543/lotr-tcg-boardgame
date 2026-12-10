@@ -268,7 +268,9 @@ export function collectVisibleAbilities(
             ability.trigger?.type === 'WHEN_PLAYED' ||
             ability.trigger?.type === 'YOU_PLAY' ||
             ability.trigger?.type === 'WHILE' ||
-            ability.trigger?.type === 'WHEN_ASSIGNED'
+            ability.trigger?.type === 'WHEN_ASSIGNED' ||
+            ability.trigger?.type === 'END_OF_TURN' ||
+            ability.trigger?.type === 'START_OF_FELLOWSHIP'
         ) {
             return false;
         }
