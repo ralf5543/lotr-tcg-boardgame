@@ -138,64 +138,6 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
-        case 'LEGOLAS_WAVE3': {
-            // Vague 3 : Embassy / Fallen Lord / Harad Standard-bearer.
-            // Combat : Fallen Lord (événement combat) + capacité Standard-bearer.
-            resetBoardForPreset(G);
-            setupDevPath(G, 0, [
-                '11S245',
-                '11S251',
-                '11S228',
-                '11S233',
-                '11S239',
-                '11S237',
-                '11S253',
-                '11S247',
-                '11S229',
-            ]);
-            G.twilightPool = 5;
-
-            const frodo = {
-                ...clonePresetCard('11S164', 'dev-leg3-frodo'),
-                keywords: [
-                    ...(getCardById('11S164')?.keywords || []),
-                    'RING-BEARER',
-                    'RING-BOUND',
-                ],
-                attachments: [clonePresetCard('11S2', 'dev-leg3-ring')],
-            };
-            const farin = clonePresetCard('11C7', 'dev-leg3-farin');
-            const legolas = clonePresetCard('11S21', 'dev-leg3-legolas');
-            const standard = clonePresetCard('11S84', 'dev-leg3-standard');
-            fpPlayer.fellowshipArea = [frodo, farin, legolas];
-            fpPlayer.supportArea = [
-                clonePresetCard('11C5', 'dev-leg3-embassy'),
-            ];
-            fpPlayer.hand = [clonePresetCard('11U6', 'dev-leg3-fallen')];
-            fpPlayer.sitesDeck = [
-                clonePresetSite('11S232', fpId),
-                clonePresetSite('11S250', fpId),
-            ];
-            G.battlefield = [standard];
-            G.skirmishes = [
-                {
-                    id: 'dev-leg3-sk',
-                    companionId: 'dev-leg3-farin',
-                    minionIds: ['dev-leg3-standard'],
-                },
-            ];
-            G.activeSkirmishId = 'dev-leg3-sk';
-            shadowPlayer.sitesDeck = [
-                clonePresetSite('11S262', shadowId),
-                clonePresetSite('11S234', shadowId),
-            ];
-
-            setRawStatus(
-                G,
-                '[DEV] Vague 3 Legolas — combat Farin vs Standard-bearer. 1) Embassy déjà en soutien (dégâts +1). 2) Fallen Lord : cliquer Porteur puis Farin (ou l’inverse) → Farin force = résist. 3) Ombre : Standard-bearer retire 3 crépuscule → dégâts +1. 4) Fin de tour → Embassy se défausse.'
-            );
-            return { startPhase: 'skirmish' };
-        }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);
             return { startPhase: 'startOfFellowship' };

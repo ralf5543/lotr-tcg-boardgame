@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> **Plan en pause** (starters / jeu sans compte en cours). Suite après Phase 3 comptes ([`accounts-plan.mdc`](accounts-plan.mdc), livré). Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc).
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — 4 starters Shadows couverts (Éowyn / Aragorn / Gandalf / Legolas).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -78,48 +78,29 @@ Preset retiré après validation.
 
 Preset retiré après validation.
 
-## Deck courant (Starter Deck - Shadow Legolas)
+## Deck précédent (Starter Deck - Shadow Legolas) ✅
 
 Starter en dur : `starter-shadows-legolas` (`src/game/decks/starters/starter-shadows-legolas.json`).
 
-Code : `LOTR1.BjExUzE2NAQxMVMyAAIFMTFTMjEEMTFDNwAMBTExUzIxAQQxMUM3AgUxMVMxOAQFMTFDMjcCBDExVTMCBTExVTE2BAYxMVMxNjYCBTExQzE5AgUxMVMyMAQGMTFTMTc0AgQxMUM1AgQxMVU2AQAJBTExUzgyBAUxMVM3NwQFMTFTODQEBTExUzkwBAUxMVM5NwIFMTFTOTUEBTExUzkyAwUxMUM3MgMFMTFDNzkCAAkGMTFTMjUxBjExUzIyOAYxMVMyMzkGMTFTMjM3BjExUzIzMwYxMVMyNTMGMTFTMjQ3BjExUzI0NQYxMVMyMjk`
-
 Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S21` Legolas + `11C7` Farin.
 
-OK déjà : `11S164`, `11S2`, `11S82`, `11S77`, `11S90`, `11S97`, `11C27`, `11U3`, `11S174`. (`11S166` Hobbit Sword = porteur seule — OK inerte.)
+Inertes traitées (hors sites) : `11S21`, `11C7`, `11S18`, `11U16`, `11C19`, `11S20`, `11C5`, `11U6`, `11S84`, `11S95`, `11S92`, `11C72`, `11C79`. OK déjà / inertes OK : `11S164`, `11S2`, `11S82`, `11S77`, `11S90`, `11S97`, `11C27`, `11U3`, `11S174`, `11S166` (porteur seule).
 
-Inertes restantes (hors sites) : `11S95`, `11S92`, `11C72`, `11C79`.
-
-### Vague 1 ✅
+### Vague 4 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
-| `11S21` | Legolas | ✅ Champ de bataille / forêt → +2 force et +2 résist. |
-| `11C7` | Farin | ✅ Champ de bataille / souterrain → rassembleur |
-| `11S18` | Elven Scout | ✅ Spot un autre Elfe → rassembleur |
+| `11S95` | Poleaxe | ✅ Retire 2 crépuscule → séide Men acharné |
+| `11S92` | Overrun | ✅ Men +2 (ou +4 plains / battleground) |
+| `11C72` | Column of Easterlings | ✅ Défausse this → Men +4 |
+| `11C79` | Fearsome Dunlending | ✅ Ambush 1 ; play plains → unbound résist. −1 |
 
 Preset retiré après validation.
 
-### Vague 2 ✅
+## Deck courant
 
-| Id | Titre | Manque |
-| --- | --- | --- |
-| `11U16` | Blade of Lindon | ✅ Forêt / rivière → séides au combat −1 |
-| `11C19` | Farewell to Lórien | ✅ Spot Elfe → soigne compagnons résist. ≥5 |
-| `11S20` | The Lady's Blessing | ✅ Elfe +2 (ou +3 en rivière) |
-
-Preset retiré après validation.
-
-### Vague 3 ⏳ playtest
-
-| Id | Titre | Manque |
-| --- | --- | --- |
-| `11C5` | Dwarven Embassy | ✅ Chaque compagnon dégâts +1 ; défausse fin de tour |
-| `11U6` | Fallen Lord | ✅ Affaiblir Porteur + Nain → force = résist. du Nain |
-| `11S84` | Harad Standard-bearer | ✅ Retire 3 crépuscule → dégâts +1 |
-
-Preset : `LEGOLAS_WAVE3` (Compagnie).
+_Aucun — en attente du prochain deck (code LOTR1.… ou listing)._
 
 ## Suite
 
-Après validation vague 3 → retirer le preset, enchaîner Poleaxe / Overrun / Column of Easterlings / Fearsome Dunlending.
+Ralf fournit le prochain deck → balayage inertes → vague + preset.

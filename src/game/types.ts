@@ -398,9 +398,11 @@ export type AbilityEffect =
           /**
            * Remplace `value` (avant × main / spot) si la compagnie est
            * au site avec ce mot-clé (Inspiration : –4 au champ de bataille).
+           * `keywords` = au moins un (Overrun : battleground or plains).
            */
           valueIfAtSiteKeyword?: {
-              keyword: CardKeyword;
+              keyword?: CardKeyword;
+              keywords?: CardKeyword[];
               value: number;
           };
           /** Bonus = value × cartes spotées (Pippin's Sword…). */
@@ -1593,6 +1595,11 @@ export type AbilityTrigger =
           type: 'WHEN_PLAYED';
           /** Si présent : n’applique que si N sites path ont ce mot-clé. */
           spotSiteKeyword?: { keyword: CardKeyword; count: number };
+          /**
+           * « When you play this minion at a plains site… » —
+           * le site courant de la compagnie doit avoir ce terrain.
+           */
+          atSiteKeyword?: CardKeyword;
           /** Ignore si la carte est membre de la fellowship de départ. */
           exceptStartingFellowship?: boolean;
       }

@@ -48,7 +48,7 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Options** | **fait** | UI 5 langues en l’état (chrome, consignes, status/journal, mots-clés, deck builder). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Écran de bienvenue** | **en cours** | Design / tutoriel en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **en cours** | Starter Shadow Legolas (vague 3 playtest). Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
+| **Cartes inertes** | **en cours** | Starter Legolas ✅ ; en attente prochain deck. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
 | **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |

@@ -23,6 +23,7 @@ import {
     canExchangeOwnedPathSite,
     canPlayNextSiteFromDeck,
     countSitesWithKeyword,
+    isAtSiteWithKeyword,
 } from '../../logic/sites';
 import { abilityNeedsEffectDesignation } from './designation';
 import {
@@ -42,6 +43,14 @@ function whenPlayedSpotSiteMet(G: GameState, ability: Ability): boolean {
     return (
         countSitesWithKeyword(G, trigger.spotSiteKeyword.keyword) >= needed
     );
+}
+
+/** « When you play this at a plains site… » */
+function whenPlayedAtSiteMet(G: GameState, ability: Ability): boolean {
+    const trigger = ability.trigger;
+    if (!trigger || trigger.type !== 'WHEN_PLAYED') return true;
+    if (!trigger.atSiteKeyword) return true;
+    return isAtSiteWithKeyword(G, trigger.atSiteKeyword);
 }
 
 function whenPlayedExceptStartingMet(
@@ -67,6 +76,7 @@ function canFulfillWhenPlayedEffects(
     ability: Ability
 ): boolean {
     if (!whenPlayedSpotSiteMet(G, ability)) return false;
+    if (!whenPlayedAtSiteMet(G, ability)) return false;
     if (!whenPlayedExceptStartingMet(card, ability)) return false;
 
     const playFromDeck = (ability.effects || []).find(
@@ -226,6 +236,7 @@ export function resolveWhenPlayed(
     for (const ability of card.abilities || []) {
         if (!isWhenPlayedAbility(ability)) continue;
         if (!whenPlayedSpotSiteMet(G, ability)) continue;
+        if (!whenPlayedAtSiteMet(G, ability)) continue;
         if (!whenPlayedExceptStartingMet(card, ability)) continue;
 
         if (ability.optional) {

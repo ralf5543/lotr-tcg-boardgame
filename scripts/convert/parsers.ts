@@ -1712,32 +1712,42 @@ function parseOrFewerCardsInHandBonus(effectText: string): {
     return { base: match[1].trim(), fewerThan, value };
 }
 
-/** « … strength +N (or +M at a river site) » (The Lady's Blessing…) */
+/** « … strength +N (or +M at a river site) » (The Lady's Blessing…)
+ *  « … +N (or +M if that minion is at a battleground or plains site) » (Overrun…) */
 function parseOrAtSiteBonus(effectText: string): {
     base: string;
     value: number;
-    keyword: string;
+    keywords: string[];
 } | null {
-    const match = effectText
+    const plain = effectText
         .replace(/<\/?keyword>/gi, '')
         .replace(/\*\*/g, ' ')
         .replace(/\s+/g, ' ')
-        .trim()
-        .match(
-            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+at an?\s+([\w-]+)\s+site\s*\)\s*\.?$/i
-        );
-    if (!match) return null;
+        .trim();
+    const multi = plain.match(
+        /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+(?:if that [\w’-]+\s+is\s+)?at an?\s+([\w\s\/-]+?)\s+site\s*\)\s*\.?$/i
+    );
+    if (!multi) return null;
     if (
         /\b(and|damage|discard|wound|fierce|initiative|hand|resistance|skirmishing|spot)\b/i.test(
-            match[0]
+            multi[0]
         )
     ) {
         return null;
     }
-    const value = parseInt(match[2], 10);
-    const keyword = parseSiteLocationKeyword(match[3]);
-    if (!Number.isFinite(value) || value === 0 || !keyword) return null;
-    return { base: match[1].trim(), value, keyword };
+    const value = parseInt(multi[2], 10);
+    if (!Number.isFinite(value) || value === 0) return null;
+    const terrains = multi[3]
+        .split(/\s*(?:,\s*|\s+or\s+|\/)\s*/i)
+        .map((t) => t.trim())
+        .filter(Boolean);
+    const keywords = terrains
+        .map((t) => parseSiteLocationKeyword(t))
+        .filter((k): k is string => Boolean(k));
+    if (keywords.length === 0 || keywords.length !== terrains.length) {
+        return null;
+    }
+    return { base: multi[1].trim(), value, keywords };
 }
 
 /** « … strength +N (or +M if you can spot an exhausted companion) » (Furor…) */
@@ -2095,12 +2105,20 @@ function parseMakeTargetAndEffects(
         ) {
             return undefined;
         }
-        (statEffect as AddTempStatEffect).valueIfAtSiteKeyword = {
-            keyword: atSiteBonus.keyword as NonNullable<
-                AddTempStatEffect['valueIfAtSiteKeyword']
-            >['keyword'],
-            value: atSiteBonus.value,
-        };
+        (statEffect as AddTempStatEffect).valueIfAtSiteKeyword =
+            atSiteBonus.keywords.length === 1
+                ? {
+                      keyword: atSiteBonus.keywords[0] as NonNullable<
+                          AddTempStatEffect['valueIfAtSiteKeyword']
+                      >['keyword'],
+                      value: atSiteBonus.value,
+                  }
+                : {
+                      keywords: atSiteBonus.keywords as NonNullable<
+                          AddTempStatEffect['valueIfAtSiteKeyword']
+                      >['keywords'],
+                      value: atSiteBonus.value,
+                  };
     }
 
     if (andDamageRes) {
@@ -15309,6 +15327,59 @@ function parseCultureTokenAbilities(
         });
     }
 
+    // « When you play this minion at a plains site, you may spot an unbound
+    // companion to make that companion resistance –1 until the end of the turn. »
+    // (Fearsome Dunlending…)
+    const atSiteSpotResistRe =
+        /When you play this(?:\s+(?:minion|possession|condition|companion|artifact|ally|follower))?\s+at an?\s+([\w-]+)\s+site,\s*you may spot ((?:a|an)\s+[\s\S]+?)\s+to make that\s+([\w-]+)\s+resistance\s*[–\-−](\d+)\s+until the end of the turn\.?/gi;
+    while ((match = atSiteSpotResistRe.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        const spotSubject = parseExertSubject(match[2].trim());
+        const thatWord = match[3].trim().toLowerCase();
+        const amount = parseInt(match[4], 10);
+        if (
+            !siteKw ||
+            !spotSubject ||
+            !Array.isArray(spotSubject.target) ||
+            !Number.isFinite(amount) ||
+            amount <= 0
+        ) {
+            continue;
+        }
+        // « that companion » doit coller à la classe spotée.
+        const spotFlat = spotSubject.target.flat().map((t) => t.toUpperCase());
+        if (
+            thatWord === 'companion' &&
+            !spotFlat.includes('COMPANION')
+        ) {
+            continue;
+        }
+        if (thatWord === 'minion' && !spotFlat.includes('MINION')) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-at-site-resist`,
+            phases: [],
+            trigger: {
+                type: 'WHEN_PLAYED',
+                atSiteKeyword: siteKw,
+            },
+            optional: true,
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'RESISTANCE',
+                    value: -amount,
+                    target: spotSubject.target,
+                    expiresAtPhase: 'TURN_END',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
     // When you play this, (you may) spot [classe] to place/add N [culture] tokens here.
     // (Chamber of Records, Fortitude…) — refuse mounted / and / or / each.
     const spotPlaceWhenPlayedRe =
@@ -18711,9 +18782,10 @@ export function parseAbilities(
             return;
         }
 
-        // « Discard this condition to make an Uruk-hai strength +2. » (Saruman's Ambition…)
+        // « Discard this condition/minion to make an Uruk-hai / men minion strength +N. »
+        // (Saruman's Ambition / Column of Easterlings…)
         const discardSelfMake = body.match(
-            /^Discard this(?:\s+(?:condition|possession|card))?(?:\s+from play)?\s+to make\s+([\s\S]+)/i
+            /^Discard this(?:\s+(?:condition|possession|card|minion|companion|ally|follower|artifact))?(?:\s+from play)?\s+to make\s+([\s\S]+)/i
         );
         if (discardSelfMake) {
             let effectText = discardSelfMake[1].trim();

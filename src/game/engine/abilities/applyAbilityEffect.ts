@@ -2323,10 +2323,15 @@ function applyOneEffect(
             if (value <= 0) return false;
         }
         // Inspiration : –3 (ou –4 au champ de bataille) × compagnons en main.
+        // Overrun : +4 si battleground ou plains.
         if (effect.valueIfAtSiteKeyword) {
-            if (
-                isAtSiteWithKeyword(G, effect.valueIfAtSiteKeyword.keyword)
-            ) {
+            const siteKws =
+                effect.valueIfAtSiteKeyword.keywords?.length
+                    ? effect.valueIfAtSiteKeyword.keywords
+                    : effect.valueIfAtSiteKeyword.keyword
+                      ? [effect.valueIfAtSiteKeyword.keyword]
+                      : [];
+            if (siteKws.some((kw) => isAtSiteWithKeyword(G, kw))) {
                 value = effect.valueIfAtSiteKeyword.value;
             }
         }
