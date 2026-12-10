@@ -165,7 +165,11 @@ function countPerCardsInHand(
             ? G.fpPlayerId || '0'
             : findInPlayCardOwnerId(G, source);
     if (!playerId) return 0;
-    let n = G.players[playerId]?.hand?.length || 0;
+    const hand = G.players[playerId]?.hand || [];
+    let n = per.match?.length
+        ? hand.filter((card) => card && cardMatchesTarget(card, per.match!))
+              .length
+        : hand.length;
     if (per.limit !== undefined) n = Math.min(n, per.limit);
     return Math.max(0, n);
 }
@@ -853,6 +857,25 @@ function cardBearsMatching(
     );
 }
 
+/** Filtre min/max résistance sur le bénéficiaire d’un MODIFY_STAT. */
+function beneficiaryResistanceAllows(
+    G: GameState,
+    card: CardState,
+    effect: Extract<AbilityEffect, { type: 'MODIFY_STAT' }>
+): boolean {
+    const minRes = effect.minResistance;
+    const maxRes = effect.maxResistance;
+    if (typeof minRes !== 'number' && typeof maxRes !== 'number') {
+        return true;
+    }
+    const fpId = G.fpPlayerId || '0';
+    const burdens = G.players[fpId]?.burdens || 0;
+    const res = getEffectiveResistance(card, burdens, G);
+    if (typeof minRes === 'number' && res < minRes) return false;
+    if (typeof maxRes === 'number' && res > maxRes) return false;
+    return true;
+}
+
 /**
  * Bonus de force issus des passifs While sur la carte (ou ses attachements),
  * plus les « each [classe] » portés par n’importe quelle carte en jeu.
@@ -898,6 +921,9 @@ export function getWhileStrengthBonus(
                     ) {
                         continue;
                     }
+                    if (!beneficiaryResistanceAllows(G, card, effect)) {
+                        continue;
+                    }
                     bonus += modifyStatMagnitude(G, source, effect, card);
                     continue;
                 }
@@ -921,6 +947,9 @@ export function getWhileStrengthBonus(
                         continue;
                     }
                 }
+                if (!beneficiaryResistanceAllows(G, card, effect)) {
+                    continue;
+                }
                 bonus += modifyStatMagnitude(G, source, effect, card);
             }
         }
@@ -939,6 +968,9 @@ export function getWhileStrengthBonus(
                 if (effect.excludeSource) {
                     const sourceId = source.instanceId || source.id;
                     if ((card.instanceId || card.id) === sourceId) continue;
+                }
+                if (!beneficiaryResistanceAllows(G, card, effect)) {
+                    continue;
                 }
                 bonus += modifyStatMagnitude(G, source, effect, card);
             }
@@ -976,6 +1008,9 @@ export function getWhileStrengthBonus(
                             att && cardMatchesTarget(att, effect.bearing!)
                     );
                     if (!hasBearing) continue;
+                }
+                if (!beneficiaryResistanceAllows(G, card, effect)) {
+                    continue;
                 }
                 if (typeof effect.skirmishingMinionsAtLeast === 'number') {
                     const skirmish = findSkirmishForCard(G, cardId);

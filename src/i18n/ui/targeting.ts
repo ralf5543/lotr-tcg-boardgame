@@ -13,6 +13,7 @@ export type TargetingMessages = {
     choosePlayablePossessionDeck: string;
     chooseTakeToHand: string;
     choosePutOnDeck: string;
+    chooseShuffleIntoDeck: string;
     chooseDeadPileCharacter: string;
     exchangePathSite: string;
     replaceRegionSite: string;
@@ -85,6 +86,8 @@ const fr: TargetingMessages = {
     chooseTakeToHand: 'Choisissez une carte à prendre dans votre main.',
     choosePutOnDeck:
         'Choisissez une carte à placer sur le dessus de votre pioche.',
+    chooseShuffleIntoDeck:
+        'Choisissez une carte à remélanger dans votre pioche.',
     chooseDeadPileCharacter:
         'Choisissez un personnage à jouer depuis votre pile de mort.',
     exchangePathSite: 'Choisissez un de vos sites du chemin à échanger.',
@@ -188,6 +191,8 @@ const en: TargetingMessages = {
         'Choose a playable possession from your draw deck.',
     chooseTakeToHand: 'Choose a card to take into your hand.',
     choosePutOnDeck: 'Choose a card to place on top of your draw deck.',
+    chooseShuffleIntoDeck:
+        'Choose a card to shuffle into your draw deck.',
     chooseDeadPileCharacter:
         'Choose a character to play from your dead pile.',
     exchangePathSite: 'Choose one of your path sites to exchange.',
@@ -286,6 +291,8 @@ const de: TargetingMessages = {
         'Wähle einen spielbaren Besitz aus deinem Nachziehstapel.',
     chooseTakeToHand: 'Wähle eine Karte auf die Hand.',
     choosePutOnDeck: 'Wähle eine Karte oben auf deinen Nachziehstapel.',
+    chooseShuffleIntoDeck:
+        'Wähle eine Karte zum Mischen in deinen Nachziehstapel.',
     chooseDeadPileCharacter:
         'Wähle einen Charakter aus deinem Friedhof zum Spielen.',
     exchangePathSite: 'Wähle einen deiner Orte auf dem Pfad zum Tausch.',
@@ -389,6 +396,8 @@ const it: TargetingMessages = {
         'Scegli un possesso giocabile dal tuo mazzo.',
     chooseTakeToHand: 'Scegli una carta da prendere in mano.',
     choosePutOnDeck: 'Scegli una carta da mettere in cima al mazzo.',
+    chooseShuffleIntoDeck:
+        'Scegli una carta da rimescolare nel tuo mazzo.',
     chooseDeadPileCharacter:
         'Scegli un personaggio da giocare dalla pila dei morti.',
     exchangePathSite: 'Scegli uno dei tuoi siti del percorso da scambiare.',
@@ -490,6 +499,8 @@ const es: TargetingMessages = {
         'Elige una posesión jugable de tu mazo.',
     chooseTakeToHand: 'Elige una carta para tomar en tu mano.',
     choosePutOnDeck: 'Elige una carta para poner encima de tu mazo.',
+    chooseShuffleIntoDeck:
+        'Elige una carta para barajar de nuevo en tu mazo.',
     chooseDeadPileCharacter:
         'Elige un personaje que jugar desde tu cementerio.',
     exchangePathSite: 'Elige uno de tus sitios del camino para intercambiar.',

@@ -119,6 +119,7 @@ import { abilityMatchesPhase } from '../../game/engine/abilities/collectAbilitie
 import {
     findOptionalToasterResponseAbility,
     getForceAssignPreventDiscardCandidates,
+    hasPendingSkirmishResponses,
 } from '../../game/engine/responseWindow';
 import { cardMatchesTarget } from '../../game/engine/validations/matchers';
 import {
@@ -1464,7 +1465,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         title: tg.discardPileTitle,
                         subtitle: take
                             ? tg.chooseTakeToHand
-                            : tg.choosePutOnDeck,
+                            : placeOnDeck?.position === 'SHUFFLE'
+                              ? tg.chooseShuffleIntoDeck
+                              : tg.choosePutOnDeck,
                     });
                 };
                 if (needsCost && !chosenTargetId) {
@@ -2584,6 +2587,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     : tg.revealHandOpponentWaiting,
                 cards,
                 mayDiscardOne,
+                canDismiss: iAmViewer,
                 selectableCardIds: mayDiscardOne
                     ? cards
                           .map((c) => c.instanceId || c.id)
@@ -2596,6 +2600,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             subtitle: tg.revealTopDeck,
             cards,
             mayDiscardOne: false,
+            canDismiss: iAmViewer,
             selectableCardIds: undefined,
         };
     }, [G.pendingReveal, G.players, myId, tg]);
@@ -4019,6 +4024,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             return;
         }
 
+        // Réponses WINS/LOSES/mort… : attendre la fin avant le prochain combat.
+        if (hasPendingSkirmishResponses(G)) {
+            if (targetingKind === 'SKIRMISH_SELECT') stopTargeting();
+            return;
+        }
+
         if (
             ctx.phase !== 'skirmish' ||
             !G.skirmishes ||
@@ -4073,6 +4084,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         G.skirmishes,
         G.activeSkirmishId,
         G.threatWoundsToAssign,
+        G.responseWindow?.isOpen,
+        G.pendingEvent,
+        G.pendingWinsSkirmish,
+        G.pendingLosesSkirmish,
+        G.pendingForcedChoice,
+        G.pendingWhenPlayed,
         moves,
         startTargeting,
         stopTargeting,
@@ -4436,6 +4453,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             subtitle={revealOverlay.subtitle}
                             cards={revealOverlay.cards}
                             currentSiteIndex={currentSiteIndex}
+                            dismissible={revealOverlay.canDismiss}
                             selectableCardIds={
                                 revealOverlay.selectableCardIds
                             }
@@ -4449,7 +4467,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                     : undefined
                             }
                             onClose={() => {
-                                /* Validation uniquement via toaster */
+                                // Seul le spectateur (canDismiss) ferme / valide.
+                                if (!revealOverlay.canDismiss) return;
+                                moves.confirmPendingRevealMove?.();
                             }}
                         />
                     )}

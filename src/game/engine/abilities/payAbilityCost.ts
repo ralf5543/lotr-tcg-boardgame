@@ -8,7 +8,10 @@ import type {
 } from '../../types';
 import { applyExert } from '../../../utils/applyExert';
 import { discardCardFromPlay } from '../../../utils/discardCardFromPlay';
-import { getEffectiveVitality } from '../../../utils/cardStats';
+import {
+    getEffectiveResistance,
+    getEffectiveVitality,
+} from '../../../utils/cardStats';
 import { findTargetCard } from '../../../utils/cardUtils';
 import { getKeywordValue } from '../keywords/keywordUtils';
 import {
@@ -284,6 +287,15 @@ function canPayOption(
                     (card.attachments || []).some(
                         (att) => att && cardMatchesTarget(att, req.bearing!)
                     )
+                );
+            }
+            if (typeof req.minResistance === 'number' && req.minResistance > 0) {
+                const fpId = G.fpPlayerId || '0';
+                const burdens = G.players[fpId]?.burdens || 0;
+                const minRes = req.minResistance;
+                cards = cards.filter(
+                    (card) =>
+                        getEffectiveResistance(card, burdens, G) >= minRes
                 );
             }
             if (cards.length < count) return false;

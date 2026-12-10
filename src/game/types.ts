@@ -212,6 +212,11 @@ export interface CostSelector {
      * force calculée < force du porteur de la source.
      */
     lessStrengthThanBearer?: boolean;
+    /**
+     * « companions who each have resistance 7 or more »
+     * (Prolonged Struggle…) — résistance effective minimale.
+     */
+    minResistance?: number;
 }
 
 export interface CostOption {
@@ -385,6 +390,14 @@ export type AbilityEffect =
               fewerThan: number;
               value: number;
           };
+          /**
+           * Remplace `value` (avant × main / spot) si la compagnie est
+           * au site avec ce mot-clé (Inspiration : –4 au champ de bataille).
+           */
+          valueIfAtSiteKeyword?: {
+              keyword: CardKeyword;
+              value: number;
+          };
           /** Bonus = value × cartes spotées (Pippin's Sword…). */
           perSpot?: {
               target: string[][];
@@ -401,6 +414,14 @@ export type AbilityEffect =
               keyword: CardKeyword;
               limit?: number;
           };
+          /**
+           * Bonus = value × sites du chemin matchant **au moins un**
+           * des terrains (Concerning Hobbits : dwelling and forest).
+           */
+          perSpotSiteKeywords?: {
+              keywords: CardKeyword[];
+              limit?: number;
+          };
           /** Bonus = value × menaces FP (At His Command…). */
           perThreats?: boolean;
           /** Bonus = value × cultures distinctes spotées (Unabated…). */
@@ -410,6 +431,15 @@ export type AbilityEffect =
            * (A Task Now to Be Done : résistance +X).
            */
           countFromSpot?: boolean;
+          /**
+           * Bonus = value × cartes en main (Riders in Black…).
+           * `match` filtre culture / type (ex. séides Nazgûl).
+           */
+          perCardsInHand?: {
+              whose: 'OWNER' | 'FREE_PEOPLES';
+              match?: string[][];
+              limit?: number;
+          };
       }
     | {
           /** Modificateur passif (While…) — pas d’expiration de phase. */
@@ -483,9 +513,11 @@ export type AbilityEffect =
           /**
            * Bonus = value × cartes en main.
            * « +1 for each card in your hand » / « in the Free Peoples player's hand »
+           * `match` = filtre optionnel (séides Nazgûl…).
            */
           perCardsInHand?: {
               whose: 'OWNER' | 'FREE_PEOPLES';
+              match?: string[][];
               limit?: number;
           };
           /** « each other companion » : exclure la source des bénéficiaires. */
@@ -537,6 +569,10 @@ export type AbilityEffect =
            * un adversaire matchant (Frenzied Orc : skirmishing an orc).
            */
           onlyIfSkirmishing?: string[][];
+          /** Résistance effective minimale du bénéficiaire (inclus). */
+          minResistance?: number;
+          /** Résistance effective maximale du bénéficiaire (inclus). */
+          maxResistance?: number;
       }
     | {
           /** Mot-clé passif (While…) — pas d’expiration de phase. */
@@ -861,11 +897,19 @@ export type AbilityEffect =
       }
     | {
           /**
-           * Place une carte de votre défausse sur le dessus de votre pioche
-           * (Gondor Still Stands…).
+           * Place une carte de votre défausse sur / dans votre pioche
+           * (Gondor Still Stands… ; Hatred Stirred = SHUFFLE).
            */
           type: 'PLACE_FROM_DISCARD_ON_DECK';
-          position: 'TOP';
+          position: 'TOP' | 'SHUFFLE';
+          target: string[][];
+      }
+    | {
+          /**
+           * Révèle (désignation) une carte de votre main matchant `target`,
+           * la place sous votre pioche (Moving This Way…).
+           */
+          type: 'PUT_FROM_HAND_UNDER_DECK';
           target: string[][];
       }
     | {
@@ -1537,6 +1581,8 @@ export type AbilityTrigger =
           yours?: boolean;
           /** « … loses a skirmish involving a dunland Man » */
           involving?: AbilityTargetRef;
+          /** « loses a fierce skirmish » — salve acharnée seulement. */
+          fierce?: boolean;
       }
     | {
           type: 'WHEN_PLAYED';
@@ -1717,6 +1763,8 @@ export type AbilityTrigger =
     | {
           type: 'CHARACTER_DIES';
           target: AbilityTargetRef;
+          /** « … killed in a skirmish involving a Nazgûl » */
+          involving?: AbilityTargetRef;
       }
     | {
           /** Site : Each time a follower is transferred to a character… */
@@ -2127,6 +2175,8 @@ export interface PendingLosesSkirmishEvent extends PendingLosesSkirmish {
 export interface PendingCharacterDiesEvent {
     type: 'CHARACTER_DIES';
     deadCardId: string;
+    /** Combat où le personnage est mort (Drawn to its Power…). */
+    skirmishId?: string;
 }
 
 /** Effet d’annulation d’escarmouche engagé ; l’Ombre peut encore l’empêcher. */

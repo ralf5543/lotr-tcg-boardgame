@@ -5091,6 +5091,35 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "0P111:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "FOREST",
+            "DWELLING"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": "SELF"
+          },
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "FIERCE",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While Úlairë Cantëa is at a forest or dwelling site, he is strength +2 and Fierce."
+      }
+    ],
     "culture": "WRAITH",
     "race": "NAZGÛL",
     "twilightCost": 5,
@@ -5138,6 +5167,27 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "0P112:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": -3,
+            "target": "SKIRMISHING",
+            "maxResistance": 5
+          }
+        ],
+        "source": "SELF",
+        "text": "Each character skirmishing Úlairë Lemenya who has resistance 5 or less is strength –3."
+      }
+    ],
     "culture": "WRAITH",
     "race": "NAZGÛL",
     "twilightCost": 4,
@@ -5284,6 +5334,28 @@
     "type": "MINION",
     "keywords": [
       "FIERCE"
+    ],
+    "abilities": [
+      {
+        "id": "0P115:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "trigger": {
+          "type": "WINS_SKIRMISH",
+          "winner": "SELF"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLAY_NEXT_SITE",
+            "from": "SITES_DECK"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time Úlairë Toldëa wins a skirmish, you may play the fellowship's next site."
+      }
     ],
     "culture": "WRAITH",
     "race": "NAZGÛL",
@@ -23629,6 +23701,37 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "1U211:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": false,
+        "trigger": {
+          "type": "CHARACTER_DIES",
+          "target": [
+            [
+              "COMPANION"
+            ]
+          ],
+          "involving": [
+            [
+              "NAZGÛL"
+            ]
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_BURDENS",
+            "count": 1
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time a companion is killed in a skirmish involving a Nazgûl, add a burden."
+      }
+    ],
     "culture": "WRAITH",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_01_211.jpg",
@@ -104084,6 +104187,42 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "11S32:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "GANDALF",
+                  "WIZARD"
+                ]
+              ]
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "COMPANION"
+              ]
+            ],
+            "minResistance": 6
+          }
+        ],
+        "source": "SELF",
+        "text": "While you can spot a gandalf Wizard, each companion who has resistance 6 or more is strength +1."
+      }
+    ],
     "culture": "GANDALF",
     "twilightCost": 3,
     "imageUrl": "/cards_visuals/o_11_032.jpg",
@@ -104239,6 +104378,58 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11C36:0",
+        "phases": [],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "GANDALF",
+                    "WIZARD"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "REVEAL_HAND",
+            "whose": "SELF"
+          },
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": -3,
+            "valueIfAtSiteKeyword": {
+              "keyword": "BATTLEGROUND",
+              "value": -4
+            },
+            "target": [
+              [
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perCardsInHand": {
+              "whose": "OWNER",
+              "match": [
+                [
+                  "COMPANION"
+                ]
+              ]
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Spot a gandalf Wizard to reveal your hand and make a minion strength –3 for each companion in your hand (or –4 for each if the fellowship is at a battleground site)"
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -104412,6 +104603,58 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11C39:0",
+        "phases": [],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "GANDALF",
+                    "WIZARD"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              }
+            ],
+            "spot": [
+              {
+                "count": 2,
+                "target": [
+                  [
+                    "COMPANION"
+                  ]
+                ],
+                "minResistance": 7
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "WOUND",
+            "count": 2,
+            "target": [
+              [
+                "CHARACTER"
+              ]
+            ],
+            "involving": "COST_TARGET",
+            "match": [
+              [
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Exert a gandalf Wizard and spot 2 companions who each have resistance 7 or more to wound a minion that Wizard is skirmishing twice"
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -111272,6 +111515,34 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S161:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "HOBBIT"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perSpotSiteKeywords": {
+              "keywords": [
+                "DWELLING",
+                "FOREST"
+              ]
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "For each dwelling and forest site on the adventure path, make a Hobbit strength +1."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -112846,6 +113117,30 @@
         ],
         "source": "SELF",
         "text": "While this minion is at a battleground site, it is strength +1 and Damage +1."
+      },
+      {
+        "id": "11S183:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "BATTLEGROUND"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": "SELF"
+          },
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is at a battleground site, it is strength +1 and Damage +1."
       }
     ],
     "culture": "URUK-HAI",
@@ -114347,6 +114642,49 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "11U208:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "trigger": {
+          "type": "WINS_SKIRMISH",
+          "winner": [
+            [
+              "WRAITH",
+              "MINION"
+            ]
+          ],
+          "yours": true
+        },
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": [
+              [
+                "FREE_PEOPLES",
+                "CONDITION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time your wraith minion wins a skirmish, you may discard this condition to discard a Free Peoples condition from play."
+      }
+    ],
     "culture": "WRAITH",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_11_208.jpg",
@@ -114386,6 +114724,37 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "11S209:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": false,
+        "trigger": {
+          "type": "CHARACTER_DIES",
+          "target": [
+            [
+              "COMPANION"
+            ]
+          ],
+          "involving": [
+            [
+              "NAZGÛL"
+            ]
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_BURDENS",
+            "count": 1
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time a companion is killed in a skirmish involving a Nazgûl, add a burden."
+      }
+    ],
     "culture": "WRAITH",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_11_209.jpg",
@@ -114425,6 +114794,44 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "11U210:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "trigger": {
+          "type": "LOSES_SKIRMISH",
+          "loser": [
+            [
+              "COMPANION"
+            ]
+          ],
+          "involving": [
+            [
+              "WRAITH",
+              "MINION"
+            ]
+          ],
+          "fierce": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_FROM_DISCARD_ON_DECK",
+            "position": "SHUFFLE",
+            "target": [
+              [
+                "WRAITH"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time a companion loses a fierce skirmish involving a wraith minion, you may shuffle a wraith card from your discard pile into your draw deck."
+      }
+    ],
     "culture": "WRAITH",
     "twilightCost": 3,
     "imageUrl": "/cards_visuals/o_11_210.jpg",
@@ -114542,6 +114949,48 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "11S213:0",
+        "phases": [
+          "SHADOW"
+        ],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "NAZGÛL"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PUT_FROM_HAND_UNDER_DECK",
+            "target": [
+              [
+                "NAZGÛL"
+              ]
+            ]
+          },
+          {
+            "type": "DRAW",
+            "count": 1
+          }
+        ],
+        "source": "SELF",
+        "text": "SHADOW: Spot a Nazgûl and reveal Nazgûl from hand to place the revealed card beneath your draw deck and draw a card.",
+        "textFr": "**Ombre :** Désignez un Nazgûl et révélez un Nazgûl de votre main pour placer la carte ainsi révélée sous votre pioche et piocher une carte."
+      }
+    ],
+    "actionPhases": [
+      "SHADOW"
+    ],
     "culture": "WRAITH",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_11_213.jpg",
@@ -114630,6 +115079,42 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11S215:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "REVEAL_HAND",
+            "whose": "SELF"
+          },
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "WRAITH",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perCardsInHand": {
+              "whose": "OWNER",
+              "match": [
+                [
+                  "WRAITH",
+                  "MINION"
+                ]
+              ]
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Reveal your hand to make a wraith minion strength +1 for each wraith minion in your hand"
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -114876,6 +115361,35 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S220:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "FOREST",
+            "DWELLING"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": "SELF"
+          },
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "FIERCE",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While Úlairë Cantëa is at a forest or dwelling site, he is strength +2 and Fierce."
+      }
+    ],
     "culture": "WRAITH",
     "race": "NAZGÛL",
     "twilightCost": 5,
@@ -114923,6 +115437,27 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11S221:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": -3,
+            "target": "SKIRMISHING",
+            "maxResistance": 5
+          }
+        ],
+        "source": "SELF",
+        "text": "Each character skirmishing Úlairë Lemenya who has resistance 5 or less is strength –3."
+      }
+    ],
     "culture": "WRAITH",
     "race": "NAZGÛL",
     "twilightCost": 4,
@@ -115203,6 +115738,28 @@
     "type": "MINION",
     "keywords": [
       "FIERCE"
+    ],
+    "abilities": [
+      {
+        "id": "11S225:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "trigger": {
+          "type": "WINS_SKIRMISH",
+          "winner": "SELF"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLAY_NEXT_SITE",
+            "from": "SITES_DECK"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time Úlairë Toldëa wins a skirmish, you may play the fellowship's next site."
+      }
     ],
     "culture": "WRAITH",
     "race": "NAZGÛL",

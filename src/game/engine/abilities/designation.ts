@@ -715,6 +715,22 @@ export function getEffectDesignationCandidates(
         return uniqueCards(matches);
     }
 
+    const putFromHandUnder = (ability.effects || []).find(
+        (item) => item.type === 'PUT_FROM_HAND_UNDER_DECK'
+    );
+    if (putFromHandUnder && putFromHandUnder.type === 'PUT_FROM_HAND_UNDER_DECK') {
+        const ownerId =
+            actingPlayerId || abilityOwnerPlayerId(G, source);
+        if (!ownerId) return [];
+        const hand = G.players[ownerId]?.hand || [];
+        const matches = hand.filter(
+            (card) =>
+                card && cardMatchesTarget(card, putFromHandUnder.target)
+        );
+        if (matches.length < 1) return [];
+        return uniqueCards(matches);
+    }
+
     // Pioche / défausse : pas de halo plateau (overlay dédié).
     if (
         (ability.effects || []).some(
@@ -1501,6 +1517,21 @@ export function abilityHasLegalEffectTarget(
             }
             continue;
         }
+        if (effect.type === 'PUT_FROM_HAND_UNDER_DECK') {
+            const ownerId =
+                actingPlayerId || abilityOwnerPlayerId(G, source);
+            if (!ownerId) return false;
+            const hand = G.players[ownerId]?.hand || [];
+            if (
+                !hand.some(
+                    (card) =>
+                        card && cardMatchesTarget(card, effect.target)
+                )
+            ) {
+                return false;
+            }
+            continue;
+        }
         if (effect.type === 'PLAY_FROM_DECK_OR_DISCARD') {
             const ownerId = abilityOwnerPlayerId(G, source);
             if (!ownerId) return false;
@@ -1786,6 +1817,22 @@ export function abilityHasLegalEffectTarget(
             ) < 1
         ) {
             return false;
+        }
+        if (effect.type === 'ADD_TEMP_STAT' && effect.perCardsInHand) {
+            const ownerId = abilityOwnerPlayerId(G, source);
+            const playerId =
+                effect.perCardsInHand.whose === 'FREE_PEOPLES'
+                    ? G.fpPlayerId || '0'
+                    : ownerId;
+            if (!playerId) return false;
+            const hand = G.players[playerId]?.hand || [];
+            const match = effect.perCardsInHand.match;
+            const n = match?.length
+                ? hand.filter(
+                      (card) => card && cardMatchesTarget(card, match)
+                  ).length
+                : hand.length;
+            if (n < 1) return false;
         }
         if (candidatesForEffect(G, source, ability, effect).length === 0) {
             return false;

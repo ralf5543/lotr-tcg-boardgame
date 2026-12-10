@@ -138,49 +138,6 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
-        case 'DISCARD_TO_HEAL': {
-            // Aragorn Guide blessé en jeu ; Aragorn Rôdeur du Nord en main → défausse pour soigner.
-            resetBoardForPreset(G);
-            setupDevPath(G, 0, [
-                '11S251',
-                '11S256',
-                '11S250',
-                '11S232',
-                '11S265',
-                '11S263',
-                '11S248',
-                '11S234',
-                '11S238',
-            ]);
-            const frodo = {
-                ...clonePresetCard('11S164', 'dev-d2h-frodo'),
-                isRingBearer: true,
-                wounds: 0,
-                attachments: [clonePresetCard('11S2', 'dev-d2h-ring')],
-            };
-            const aragornGuide = {
-                ...clonePresetCard('11S53', 'dev-d2h-aragorn-guide'),
-                wounds: 2,
-            };
-            fpPlayer.fellowshipArea = [frodo, aragornGuide];
-            fpPlayer.hand = [
-                clonePresetCard('1R89', 'dev-d2h-aragorn-ranger'),
-            ];
-            fpPlayer.sitesDeck = [
-                clonePresetSite('11S262', fpId),
-                clonePresetSite('11S234', fpId),
-                clonePresetSite('11S238', fpId),
-            ];
-            shadowPlayer.sitesDeck = [
-                clonePresetSite('11S241', shadowId),
-                clonePresetSite('11S257', shadowId),
-            ];
-            setRawStatus(
-                G,
-                '[DEV] Défausse→soin : joue Aragorn (Rôdeur du Nord) depuis la main → soigne Aragorn (Guide et Protecteur). Pas de crépuscule.'
-            );
-            return { startPhase: 'fellowship' };
-        }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);
             return { startPhase: 'startOfFellowship' };

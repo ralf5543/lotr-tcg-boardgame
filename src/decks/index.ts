@@ -56,4 +56,5 @@ export {
     savePreconDeckId,
     STARTER_SHADOWS_EOWYN_ID,
     STARTER_SHADOWS_ARAGORN_ID,
+    STARTER_SHADOWS_GANDALF_ID,
 } from './starters';

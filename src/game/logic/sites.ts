@@ -146,6 +146,19 @@ export function countSitesWithKeyword(
     ).length;
 }
 
+/** Sites du chemin matchant **au moins un** des terrains (1 fois / site). */
+export function countSitesWithAnyKeyword(
+    G: GameState,
+    keywords: readonly CardKeyword[]
+): number {
+    if (!keywords.length) return 0;
+    return (G.path || []).filter(
+        (site) =>
+            site !== null &&
+            keywords.some((kw) => siteHasKeyword(site, kw, G))
+    ).length;
+}
+
 export function isCurrentSiteSanctuary(G: GameState): boolean {
     const index = getCurrentSiteIndex(G);
     // Standard / post-Shadows : sites 3 et 6 du chemin sont des sanctuaires

@@ -44,6 +44,8 @@ export function confirmPendingReveal(
     const pending = G.pendingReveal;
     if (!pending) return false;
     const viewerId = pending.viewerId || pending.playerId;
+    // Seul le joueur qui découvre peut valider / fermer — pas celui qui révèle
+    // (sinon il coupe la consultation adverse).
     if (viewerId !== playerID) return false;
 
     const zone = pending.zone || 'DECK_TOP';

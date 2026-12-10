@@ -28,6 +28,11 @@ export interface CardZoneOverlayProps {
     onSelectCard?: (cardId: string) => void;
     /** Portal hors du plateau (pile empilée) : couvre tout le viewport. */
     viewportFixed?: boolean;
+    /**
+     * false = consultation forcée (révélation : le sujet attend que
+     * l’adversaire valide). Pas de croix / Échap / clic fond.
+     */
+    dismissible?: boolean;
 }
 
 function isSelectable(
@@ -51,6 +56,7 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
     selectableCardIds,
     onSelectCard,
     viewportFixed = false,
+    dismissible = true,
 }) => {
     const ui = useUiMessages();
     const resolvedEmpty = emptyMessage ?? ui.chrome.overlay.emptyPile;
@@ -72,12 +78,13 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
     );
 
     useEffect(() => {
+        if (!dismissible) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') onClose();
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [onClose]);
+    }, [dismissible, onClose]);
 
     const resolvedSubtitle =
         subtitle ??
@@ -152,20 +159,22 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            onClick={onClose}
+            onClick={dismissible ? onClose : undefined}
         >
             <S.Header onClick={(event) => event.stopPropagation()}>
                 <S.TitleBlock>
                     <S.Title>{title}</S.Title>
                     <S.Subtitle>{resolvedSubtitle}</S.Subtitle>
                 </S.TitleBlock>
-                <S.CloseButton
-                    type="button"
-                    aria-label={ui.chrome.common.close}
-                    onClick={onClose}
-                >
-                    ×
-                </S.CloseButton>
+                {dismissible ? (
+                    <S.CloseButton
+                        type="button"
+                        aria-label={ui.chrome.common.close}
+                        onClick={onClose}
+                    >
+                        ×
+                    </S.CloseButton>
+                ) : null}
             </S.Header>
 
             <S.GridScroll onClick={(event) => event.stopPropagation()}>

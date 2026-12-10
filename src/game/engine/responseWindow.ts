@@ -112,6 +112,22 @@ export function isResponseWindowOpen(G: GameState): boolean {
     return Boolean(G.responseWindow?.isOpen);
 }
 
+/**
+ * Réponses / choix encore ouverts après un combat — le joueur ne doit pas
+ * encore choisir le prochain combat (halo + bandeau + SKIRMISH_SELECT).
+ * Aligné sur le garde de `selectSkirmish`.
+ */
+export function hasPendingSkirmishResponses(G: GameState): boolean {
+    return Boolean(
+        G.responseWindow?.isOpen ||
+            G.pendingEvent ||
+            G.pendingWinsSkirmish ||
+            G.pendingLosesSkirmish ||
+            G.pendingForcedChoice ||
+            G.pendingWhenPlayed
+    );
+}
+
 export function canActInResponseWindow(
     G: GameState,
     playerID: string
@@ -153,6 +169,9 @@ export function abilityMatchesTrigger(
 
     if (event.type === 'LOSES_SKIRMISH') {
         if (ability.trigger.type !== 'LOSES_SKIRMISH') return false;
+        if (ability.trigger.fierce && !G.isFierceAssignment) {
+            return false;
+        }
         if (resolveLoserTargets(G, source, ability).length === 0) {
             return false;
         }
@@ -254,11 +273,28 @@ export function abilityMatchesTrigger(
         const dead = findTargetCard(G, event.deadCardId) as CardState | null;
         if (!dead || !dead.isDead) return false;
         const target = ability.trigger.target;
+        let targetOk = false;
         if (target === 'SELF') {
-            return matchCard(dead, source.instanceId || source.id);
+            targetOk = matchCard(dead, source.instanceId || source.id);
+        } else if (Array.isArray(target)) {
+            targetOk = cardMatchesTarget(dead, target);
         }
-        if (Array.isArray(target)) return cardMatchesTarget(dead, target);
-        return false;
+        if (!targetOk) return false;
+
+        const involving = ability.trigger.involving;
+        if (involving) {
+            const skirmishId = event.skirmishId || G.activeSkirmishId;
+            const skirmish = (G.skirmishes || []).find(
+                (s) => s.id === skirmishId
+            );
+            if (!skirmish) return false;
+            if (
+                !skirmishMatchesInvolving(G, skirmish, source, involving)
+            ) {
+                return false;
+            }
+        }
+        return true;
     }
 
     if (event.type === 'TAKES_WOUND') {
@@ -1135,9 +1171,8 @@ export function tryOpenWinsSkirmish(G: GameState): 'APPLIED' | 'WAITING' {
 
     if (!hasAnyEligibleResponse(G)) {
         G.pendingEvent = undefined;
-        if (G.responseWindow && !G.responseWindow.isOpen) {
-            G.responseWindow = undefined;
-        }
+        // Stub markResponseUsed, ou fenêtre orpheline (Drawn + fardeau…).
+        G.responseWindow = undefined;
         // KILL pendant la victoire (Mûmak…) → réponses « meurt » puis anim.
         if (tryOpenCharacterDies(G) === 'WAITING') return 'WAITING';
         return 'APPLIED';
@@ -1224,9 +1259,7 @@ export function tryOpenFellowshipMoves(G: GameState): 'APPLIED' | 'WAITING' {
 
     if (!hasAnyEligibleResponse(G)) {
         G.pendingEvent = undefined;
-        if (G.responseWindow && !G.responseWindow.isOpen) {
-            G.responseWindow = undefined;
-        }
+        G.responseWindow = undefined;
         return 'APPLIED';
     }
 
@@ -1277,19 +1310,24 @@ export function tryOpenCharacterDies(G: GameState): 'APPLIED' | 'WAITING' {
         const dead = findTargetCard(G, deadCardId) as CardState | null;
         if (!dead || !dead.isDead) continue;
 
+        const skirmish = (G.skirmishes || []).find(
+            (s) =>
+                s.companionId === deadCardId ||
+                (s.minionIds || []).includes(deadCardId) ||
+                s.minionId === deadCardId
+        );
         G.pendingEvent = {
             type: 'CHARACTER_DIES',
             deadCardId,
+            ...(skirmish?.id ? { skirmishId: skirmish.id } : {}),
         };
 
         autoResolveMandatoryResponses(G);
 
         if (!hasAnyEligibleResponse(G)) {
             G.pendingEvent = undefined;
-            // Stub créé par markResponseUsed pendant l’auto-résolution.
-            if (G.responseWindow && !G.responseWindow.isOpen) {
-                G.responseWindow = undefined;
-            }
+            // Stub markResponseUsed, ou fenêtre orpheline (Drawn + fardeau…).
+            G.responseWindow = undefined;
             continue;
         }
 
@@ -1982,6 +2020,11 @@ export function requestAddThreats(
 /**
  * Ajout de fardeaux : ouvre ABOUT_TO_ADD_BURDEN s’il existe une réponse
  * (Tolman…), sinon ajoute tout de suite.
+ *
+ * Pendant une autre réponse (CHARACTER_DIES / HEAL…), on ne suspend
+ * l’événement externe **que** s’il y a vraiment une réponse empêcher-
+ * fardeau. Sinon Drawn (auto) suspendait CHARACTER_DIES, rouvrait une
+ * fenêtre orpheline avant `markResponseUsed`, et bloquait WINS_SKIRMISH.
  */
 export function requestAddBurdens(
     G: GameState,
@@ -1990,14 +2033,35 @@ export function requestAddBurdens(
 ): boolean {
     if (count <= 0) return false;
     const byShadow = Boolean(options?.byShadowCard);
-    // Pendant une autre réponse (ex. HEAL → Enquëa) : suspendre pour Tolman.
+    const outer = G.pendingEvent;
     if (
         byShadow &&
-        G.pendingEvent &&
-        G.pendingEvent.type !== 'ABOUT_TO_ADD_BURDEN'
+        outer &&
+        outer.type !== 'ABOUT_TO_ADD_BURDEN'
     ) {
+        G.pendingEvent = {
+            type: 'ABOUT_TO_ADD_BURDEN',
+            count,
+            byShadowCard: true,
+        };
+        const canPrevent = hasAnyEligibleResponse(G);
+        if (!canPrevent) {
+            G.pendingEvent = outer;
+            addFpBurdens(G, count);
+            return true;
+        }
+        G.pendingEvent = outer;
         suspendResponseForNestedWounds(G);
-    } else if (G.responseWindow?.isOpen || G.pendingEvent) {
+        G.pendingEvent = {
+            type: 'ABOUT_TO_ADD_BURDEN',
+            count,
+            byShadowCard: true,
+        };
+        openResponseWindow(G);
+        setStatus(G, 'RESPONSE_PREVENT_BURDEN');
+        return true;
+    }
+    if (G.responseWindow?.isOpen || G.pendingEvent) {
         addFpBurdens(G, count);
         return true;
     }

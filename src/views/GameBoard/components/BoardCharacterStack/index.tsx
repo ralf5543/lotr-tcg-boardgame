@@ -258,12 +258,13 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
     const isChoiceHost =
         !isOverHandCancel && (canAttach || canReceiveAssignment);
 
-    // Règle de sélection de combat
+    // Règle de sélection de combat (pas le combat déjà actif / en réponses).
     const canSelectThisSkirmish =
         isSkirmishPhase &&
         Boolean(skirmishId) &&
         assignedMinions.length > 0 &&
-        isSelectionAllowed;
+        isSelectionAllowed &&
+        !isSelectedSkirmish;
 
     const characterHaloTone = canSelectThisSkirmish
         ? null

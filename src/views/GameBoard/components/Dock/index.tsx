@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePreferencesOptional } from '../../../../contexts/PreferencesContext';
 import { getUiMessages } from '../../../../i18n/ui';
 import * as S from './styles';
@@ -36,13 +36,26 @@ export const Dock: React.FC<DockProps> = React.memo(
         onOpenOptions,
     }) => {
         const [activeTab, setActiveTab] = useState<ActiveTab>('hand');
+        const prevRequestedTabRef = useRef<ActiveTab | null | undefined>(
+            requestedTab
+        );
         const uiLanguage =
             usePreferencesOptional()?.uiLanguage ?? 'fr';
         const t = getUiMessages(uiLanguage);
 
+        // SITE_REPLACE / STACK_PLAY force l’onglet sites ; à la fin du
+        // ciblage requestedTab repasse à null mais le tiroir restait ouvert
+        // et bloquait les clics sur l’aire de soutien (Sombres ailés après
+        // Toldëa, etc.).
         useEffect(() => {
+            const prev = prevRequestedTabRef.current;
+            prevRequestedTabRef.current = requestedTab;
             if (requestedTab) {
                 setActiveTab(requestedTab);
+                return;
+            }
+            if (prev === 'sites') {
+                setActiveTab('none');
             }
         }, [requestedTab]);
 
@@ -50,13 +63,17 @@ export const Dock: React.FC<DockProps> = React.memo(
             setActiveTab((prev) => (prev === tab ? 'none' : tab));
         };
 
+        const drawerOpen = activeTab === 'hand' || activeTab === 'sites';
+
         return (
             <S.DockWrapper>
-                <S.DrawerContainer>
-                    <S.TabContentWrapper key={activeTab}>
-                        {activeTab === 'hand' && handView}
-                        {activeTab === 'sites' && sitesView}
-                    </S.TabContentWrapper>
+                <S.DrawerContainer $open={drawerOpen}>
+                    {drawerOpen ? (
+                        <S.TabContentWrapper key={activeTab}>
+                            {activeTab === 'hand' && handView}
+                            {activeTab === 'sites' && sitesView}
+                        </S.TabContentWrapper>
+                    ) : null}
                 </S.DrawerContainer>
 
                 <S.DockBar>

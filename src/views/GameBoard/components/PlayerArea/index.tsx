@@ -13,6 +13,7 @@ import { useFaction } from '../../../../contexts/FactionContext';
 import { audioService } from '../../../../services/audioService';
 import { AssignedMinionsTrackContext } from './AssignedMinionsTrackContext';
 import { useUiMessages } from '../../../../i18n/ui/useUiMessages';
+import { hasPendingSkirmishResponses } from '../../../../game/engine/responseWindow';
 
 interface SkirmishEntry {
     id?: string;
@@ -210,7 +211,9 @@ export const PlayerArea: React.FC<PlayerAreaProps> = ({
         const isCombatLocked = Boolean(
             (G?.actionWindow?.isOpen && G?.activeSkirmishId) ||
                 (G?.threatWoundsToAssign ?? 0) > 0 ||
-                Boolean(G?.pendingSiteCharacterWounds)
+                Boolean(G?.pendingSiteCharacterWounds) ||
+                // Victoire / mort / etc. : pas de halo « prochain combat ».
+                (G && hasPendingSkirmishResponses(G))
         );
 
         return (

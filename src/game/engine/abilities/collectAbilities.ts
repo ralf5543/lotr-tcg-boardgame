@@ -500,7 +500,7 @@ function formatFilterList(tokens: string[]): string {
 
 function formatTargetPhrase(
     target: AbilityTargetRef | undefined,
-    opts?: { stackFromHand?: boolean }
+    opts?: { stackFromHand?: boolean; asCultureCard?: boolean }
 ): string | null {
     if (
         !target ||
@@ -518,12 +518,10 @@ function formatTargetPhrase(
             target.every((branch) => Array.isArray(branch))
         ) {
             return target
-                .map((branch) =>
-                    formatArticleForFilters(branch, opts?.stackFromHand)
-                )
+                .map((branch) => formatArticleForFilters(branch, opts))
                 .join(' ou ');
         }
-        return formatArticleForFilters(target.flat(), opts?.stackFromHand);
+        return formatArticleForFilters(target.flat(), opts);
     }
     return null;
 }
@@ -531,7 +529,7 @@ function formatTargetPhrase(
 /** « une carte <symbol>gondor</symbol> » si culture seule ; sinon « un séide … ». */
 function formatArticleForFilters(
     tokens: string[],
-    stackFromHand?: boolean
+    opts?: { stackFromHand?: boolean; asCultureCard?: boolean }
 ): string {
     // Nom propre (Gandalf, Gollum…) : titre seul — pas « un Gandalf »
     // (unicité : une seule copie en jeu).
@@ -542,14 +540,25 @@ function formatArticleForFilters(
         return formatFilterList(tokens);
     }
     const { cultures, races, types, other } = partitionFilterTokens(tokens);
+    // Défausse / empile depuis la main : « a [wraith] card » = culture,
+    // même si WRAITH est aussi une race (sinon « un spectre »).
     if (
-        stackFromHand &&
+        (opts?.stackFromHand || opts?.asCultureCard) &&
+        races.length === 1 &&
+        cultures.length === 0 &&
+        types.length === 0 &&
+        other.length === 0 &&
+        AMBIGUOUS_CULTURE_RACE.has(races[0]!)
+    ) {
+        return `une carte ${cultureSymbol(races[0]!)}`;
+    }
+    if (
         cultures.length === 1 &&
         races.length === 0 &&
         types.length === 0 &&
         other.length === 0
     ) {
-        return `une carte ${cultureSymbol(cultures[0])}`;
+        return `une carte ${cultureSymbol(cultures[0]!)}`;
     }
     return `un ${formatFilterList(tokens)}`;
 }
@@ -1052,13 +1061,31 @@ function formatEffectBit(
         return `jouer ${who} empilé ici (comme depuis la main)`;
     }
     if (effect.type === 'TAKE_FROM_DISCARD') {
-        return 'prendre une carte de la défausse en main';
+        const who = formatTargetPhrase(effect.target, {
+            asCultureCard: true,
+        });
+        return who
+            ? `prendre ${who} de la défausse en main`
+            : 'prendre une carte de la défausse en main';
     }
     if (effect.type === 'PLACE_FROM_DISCARD_ON_DECK') {
-        const who = formatTargetPhrase(effect.target);
+        const who = formatTargetPhrase(effect.target, {
+            asCultureCard: true,
+        });
+        if (effect.position === 'SHUFFLE') {
+            return who
+                ? `remélanger ${who} de la défausse dans la pioche`
+                : 'remélanger une carte de la défausse dans la pioche';
+        }
         return who
             ? `placer ${who} de la défausse sur le dessus de la pioche`
             : 'placer une carte de la défausse sur le dessus de la pioche';
+    }
+    if (effect.type === 'PUT_FROM_HAND_UNDER_DECK') {
+        const who = formatTargetPhrase(effect.target);
+        return who
+            ? `révéler ${who} de la main et le placer sous la pioche`
+            : 'révéler une carte de la main et la placer sous la pioche';
     }
     if (effect.type === 'KILL') {
         const who =

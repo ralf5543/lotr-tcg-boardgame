@@ -74,6 +74,8 @@ import {
     playNextSiteFromDeck,
     canPlayNextSiteFromDeck,
     countSitesWithKeyword,
+    countSitesWithAnyKeyword,
+    isAtSiteWithKeyword,
     getCurrentSiteIndex,
     takeControlOfSite,
     liberateSite,
@@ -100,6 +102,7 @@ import {
     playCardFromDeckOrDiscard,
     playCardFromHand,
     searchDeckCardToDiscard,
+    shufflePlayerDeck,
 } from '../../logic/playFromOutOfPlay';
 import { getWhileTwilightCostModifier } from '../../logic/stats/mechanics/whileModifier';
 import { isSiteReplaceForbidden } from '../../logic/siteReplaceRestrictions';
@@ -932,7 +935,36 @@ export function applyAbilityEffect(
                 player.deck.unshift(taken);
             } else {
                 player.deck.push(taken);
+                if (effect.position === 'SHUFFLE') {
+                    shufflePlayerDeck(G, ownerId);
+                }
             }
+            continue;
+        }
+
+        if (effect.type === 'PUT_FROM_HAND_UNDER_DECK') {
+            const ownerId = abilityOwnerPlayerId(G, source);
+            if (!ownerId) return false;
+            const player = G.players[ownerId];
+            if (!player?.hand) return false;
+            const cardId = chosenIds[0];
+            if (!cardId) return false;
+            const idx = player.hand.findIndex(
+                (c) =>
+                    c &&
+                    (c.instanceId === cardId || c.id === cardId) &&
+                    cardMatchesTarget(c, effect.target)
+            );
+            if (idx < 0) return false;
+            const [taken] = player.hand.splice(idx, 1);
+            if (!taken) return false;
+            if (!player.deck) player.deck = [];
+            player.deck.push(taken);
+            setStatus(G, 'REVEALED_UNDER_DECK', {
+                names:
+                    taken.i18n?.fr?.title || taken.title || taken.id,
+                count: 1,
+            });
             continue;
         }
 
@@ -2264,11 +2296,57 @@ function applyOneEffect(
             }
             if (value <= 0) return false;
         }
+        if (effect.perSpotSiteKeywords) {
+            const n = countSitesWithAnyKeyword(
+                G,
+                effect.perSpotSiteKeywords.keywords
+            );
+            value = effect.value * n;
+            if (
+                typeof effect.perSpotSiteKeywords.limit === 'number' &&
+                effect.perSpotSiteKeywords.limit > 0
+            ) {
+                value = Math.min(value, effect.perSpotSiteKeywords.limit);
+            }
+            if (value <= 0) return false;
+        }
         if (effect.perThreats) {
             const fpId = G.fpPlayerId || '0';
             value =
                 effect.value * Math.max(0, G.players[fpId]?.threats || 0);
             if (value <= 0) return false;
+        }
+        // Inspiration : –3 (ou –4 au champ de bataille) × compagnons en main.
+        if (effect.valueIfAtSiteKeyword) {
+            if (
+                isAtSiteWithKeyword(G, effect.valueIfAtSiteKeyword.keyword)
+            ) {
+                value = effect.valueIfAtSiteKeyword.value;
+            }
+        }
+        if (effect.perCardsInHand) {
+            const ownerId = abilityOwnerPlayerId(G, source);
+            const playerId =
+                effect.perCardsInHand.whose === 'FREE_PEOPLES'
+                    ? G.fpPlayerId || '0'
+                    : ownerId;
+            if (!playerId) return false;
+            const hand = G.players[playerId]?.hand || [];
+            const match = effect.perCardsInHand.match;
+            let n = match?.length
+                ? hand.filter(
+                      (card) => card && cardMatchesTarget(card, match)
+                  ).length
+                : hand.length;
+            if (
+                typeof effect.perCardsInHand.limit === 'number' &&
+                effect.perCardsInHand.limit > 0
+            ) {
+                n = Math.min(n, effect.perCardsInHand.limit);
+            }
+            // Inspiration : value négative × N — ne pas traiter comme « inerte ».
+            if (n <= 0) return false;
+            value = value * n;
         }
         if (effect.countFromSpot) {
             value = effect.value * countFromSpotCost(G, source, ability);

@@ -18,7 +18,10 @@ import { localizeGameTerms } from '../../../../i18n/terms';
 import { findTargetCard } from '../../../../utils/cardUtils';
 import { getAbilityToastClause, getCardText } from '../../../../utils/i18n';
 import { FormattedText } from '../../../../utils/FormattedText';
-import { findOptionalToasterResponseAbility } from '../../../../game/engine/responseWindow';
+import {
+    findOptionalToasterResponseAbility,
+    hasPendingSkirmishResponses,
+} from '../../../../game/engine/responseWindow';
 import { formatAbilityLabelParts } from '../../../../game/engine/abilities/collectAbilities';
 import { getEligibleSitePhaseAbilities } from '../../../../game/logic/sitePhaseAbility';
 import { movesRemainThisTurn } from '../../../../game/logic/moveLimit';
@@ -1393,10 +1396,11 @@ export const GameControls: React.FC<GameControlsProps> = ({
                 (s) => s.id === G.activeSkirmishId
             );
             // Combat courant déjà résolu (anim / cleanup) : on attend le choix
-            // du suivant — ne pas laisser le bandeau vide ou un vieux récit.
+            // du suivant — seulement après les réponses WINS/LOSES/mort…
             const needsSelect =
                 pendingSkirmishes.length > 0 &&
-                (!G.activeSkirmishId || Boolean(active?.resolved));
+                (!G.activeSkirmishId || Boolean(active?.resolved)) &&
+                !hasPendingSkirmishResponses(G);
             if (needsSelect) {
                 const fpName = playerDisplayName(G, fpPlayerId);
                 return currentPlayerId === fpPlayerId

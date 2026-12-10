@@ -12,8 +12,8 @@ export const DockWrapper = styled.div`
     pointer-events: none; /* Laisse passer les clics au plateau autour */
 `;
 
-export const DrawerContainer = styled.div`
-    pointer-events: auto;
+export const DrawerContainer = styled.div<{ $open?: boolean }>`
+    pointer-events: ${(props) => (props.$open ? 'auto' : 'none')};
     width: 100%;
     position: absolute;
     inset-block-end: 100px;

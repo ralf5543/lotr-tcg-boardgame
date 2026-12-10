@@ -48,11 +48,11 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Options** | **fait** | UI 5 langues en l’état (chrome, consignes, status/journal, mots-clés, deck builder). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Écran de bienvenue** | **en cours** | Design / tutoriel en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **pause** | Deck Rohan/Uruks Shadows ✅. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). Reprise decks suivants / pool après starters. |
+| **Cartes inertes** | **en cours** | Deck Hobbits/Gandalf vs Nazgûl Shadows ✅. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). En attente du prochain deck. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
 | **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
-| **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit » (Créer / Rejoindre, hors deck actif, OK sans compte). 2 Shadows pour l’instant. |
+| **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit » (Créer / Rejoindre, hors deck actif, OK sans compte). 3 Shadows (Éowyn, Aragorn, Gandalf). |
 | **Liste de contacts** | **fait** | Socle + toasters ([`contacts-plan.mdc`](contacts-plan.mdc)). Chat / présence / FAB ([`contacts-chat-plan.mdc`](contacts-chat-plan.mdc)) — mock DEV permanent. |
 | **Formats de jeu** | **plus tard** | Plusieurs formats au-delà du **Standard** actuel : étendu, open, uniquement les 3 premiers sets, etc. Choix à la création de partie / deck + validation associée. |
 | **Listes restrictives (X-list…)** | **plus tard** | Appliquer une ou plusieurs listes plus ou moins officielles qui restreignent / interdisent des cartes (X-list, etc.), branchées sur le format et la validation de deck. |
