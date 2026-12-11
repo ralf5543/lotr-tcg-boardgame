@@ -65,6 +65,7 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
+import { audioService } from '../../services/audioService';
 import { CustomSelect } from '../../ui/CustomSelect';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
@@ -803,7 +804,31 @@ export const Welcome: React.FC = () => {
                                             ? 'Quitter mock contacts'
                                             : 'Mock contacts / chat'}
                                     </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        onClick={() => {
+                                            audioService.init();
+                                            void audioService.play('HEAL');
+                                        }}
+                                    >
+                                        Test son soin
+                                    </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        onClick={() => {
+                                            setOptionsInitialTab('audio');
+                                            setOptionsAccountSubView('main');
+                                            setOptionsInstance((n) => n + 1);
+                                            setOptionsOpen(true);
+                                        }}
+                                    >
+                                        Options → Son
+                                    </DevS.ActionButton>
                                 </DevS.ButtonGroup>
+                                <DevS.Hint>
+                                    Test son : ajuste Options → Son, puis
+                                    reclique « Test son soin ».
+                                </DevS.Hint>
                             </DevS.Section>
                             {error && panel === 'menu' ? (
                                 <S.ErrorText>{error}</S.ErrorText>

@@ -35,6 +35,7 @@ export type UiMessages = {
             master: string;
             musicVolume: string;
             sfx: string;
+            resetDefaults: string;
         };
         language: {
             title: string;
@@ -272,6 +273,7 @@ const fr: UiBase = {
             master: 'Volume global',
             musicVolume: 'Musique',
             sfx: 'Effets sonores',
+            resetDefaults: 'Défaut',
         },
         language: {
             title: 'Langue',
@@ -523,6 +525,7 @@ const en: UiBase = {
             master: 'Master volume',
             musicVolume: 'Music',
             sfx: 'Sound effects',
+            resetDefaults: 'Default',
         },
         language: {
             title: 'Language',
@@ -771,6 +774,7 @@ const de: UiBase = {
             master: 'Gesamtlautstärke',
             musicVolume: 'Musik',
             sfx: 'Soundeffekte',
+            resetDefaults: 'Standard',
         },
         language: {
             title: 'Sprache',
@@ -1025,6 +1029,7 @@ const it: UiBase = {
             master: 'Volume generale',
             musicVolume: 'Musica',
             sfx: 'Effetti sonori',
+            resetDefaults: 'Predefinito',
         },
         language: {
             title: 'Lingua',
@@ -1279,6 +1284,7 @@ const es: UiBase = {
             master: 'Volumen general',
             musicVolume: 'Música',
             sfx: 'Efectos de sonido',
+            resetDefaults: 'Predeterminado',
         },
         language: {
             title: 'Idioma',

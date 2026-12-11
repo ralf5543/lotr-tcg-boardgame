@@ -272,7 +272,7 @@ export const AvatarImage = styled.img`
     object-fit: cover;
 `;
 
-export const ToggleRow = styled.label`
+export const ToggleRow = styled.label<{ $disabled?: boolean }>`
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -281,10 +281,12 @@ export const ToggleRow = styled.label`
     border-radius: 8px;
     border: 1px solid #444;
     background: #21262d;
-    cursor: pointer;
+    cursor: ${(p) => (p.$disabled ? 'not-allowed' : 'pointer')};
+    opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
 
     &:hover {
-        border-color: rgba(226, 192, 68, 0.4);
+        border-color: ${(p) =>
+            p.$disabled ? '#444' : 'rgba(226, 192, 68, 0.4)'};
     }
 `;
 
@@ -295,11 +297,12 @@ export const Checkbox = styled.input.attrs({ type: 'checkbox' })`
     cursor: pointer;
 `;
 
-export const SliderRow = styled.div`
+export const SliderRow = styled.div<{ $disabled?: boolean }>`
     display: grid;
     grid-template-columns: minmax(120px, 1fr) minmax(140px, 220px) 40px;
     align-items: center;
     gap: 12px;
+    opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
 `;
 
 export const Slider = styled.input.attrs({ type: 'range', min: 0, max: 100 })`

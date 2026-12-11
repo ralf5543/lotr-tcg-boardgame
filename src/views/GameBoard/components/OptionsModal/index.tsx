@@ -72,16 +72,17 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
         cardLanguage,
         setUiLanguage,
         setCardLanguage,
+        masterVolume,
+        sfxVolume,
+        setMasterVolume,
+        setSfxVolume,
+        resetAudioDefaults,
     } = usePreferences();
     const t = getUiMessages(uiLanguage);
     const account = useAccountSession();
 
     const [tab, setTab] = useState<OptionsTabId>(initialTab);
     const [fullscreen, setFullscreen] = useState(() => isFullscreen());
-    const [musicEnabled, setMusicEnabled] = useState(true);
-    const [masterVolume, setMasterVolume] = useState(70);
-    const [musicVolume, setMusicVolume] = useState(50);
-    const [sfxVolume, setSfxVolume] = useState(80);
     const [quitConfirm, setQuitConfirm] = useState(false);
     const [sessionProfile, setSessionProfile] = useState<SessionProfile>(() =>
         loadSessionProfile()
@@ -304,18 +305,14 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                     {t.options.audio.title}
                                 </S.SectionTitle>
                                 <S.FieldGroup>
-                                    <S.ToggleRow>
+                                    <S.ToggleRow $disabled>
                                         <S.Label htmlFor="options-music">
                                             {t.options.audio.music}
                                         </S.Label>
                                         <S.Checkbox
                                             id="options-music"
-                                            checked={musicEnabled}
-                                            onChange={(event) =>
-                                                setMusicEnabled(
-                                                    event.target.checked
-                                                )
-                                            }
+                                            checked={false}
+                                            disabled
                                         />
                                     </S.ToggleRow>
 
@@ -342,24 +339,17 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                     </S.Field>
 
                                     <S.Field>
-                                        <S.SliderRow>
+                                        <S.SliderRow $disabled>
                                             <S.Label htmlFor="options-music-vol">
                                                 {t.options.audio.musicVolume}
                                             </S.Label>
                                             <S.Slider
                                                 id="options-music-vol"
-                                                value={musicVolume}
-                                                disabled={!musicEnabled}
-                                                onChange={(event) =>
-                                                    setMusicVolume(
-                                                        Number(
-                                                            event.target.value
-                                                        )
-                                                    )
-                                                }
+                                                value={50}
+                                                disabled
                                             />
                                             <S.SliderValue>
-                                                {musicVolume}%
+                                                50%
                                             </S.SliderValue>
                                         </S.SliderRow>
                                     </S.Field>
@@ -385,6 +375,14 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                             </S.SliderValue>
                                         </S.SliderRow>
                                     </S.Field>
+
+                                    <S.GhostButton
+                                        type="button"
+                                        onClick={resetAudioDefaults}
+                                        style={{ alignSelf: 'flex-start' }}
+                                    >
+                                        {t.options.audio.resetDefaults}
+                                    </S.GhostButton>
                                 </S.FieldGroup>
                             </>
                         )}

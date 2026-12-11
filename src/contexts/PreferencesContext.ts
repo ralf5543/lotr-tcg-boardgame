@@ -6,6 +6,14 @@ export interface PreferencesContextValue {
     cardLanguage: SupportedLanguage;
     setUiLanguage: (lang: SupportedLanguage) => void;
     setCardLanguage: (lang: SupportedLanguage) => void;
+    /** Volume global 0–100. */
+    masterVolume: number;
+    /** Volume effets sonores 0–100. */
+    sfxVolume: number;
+    setMasterVolume: (value: number) => void;
+    setSfxVolume: (value: number) => void;
+    /** Remet volume global + effets aux valeurs par défaut. */
+    resetAudioDefaults: () => void;
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | null>(

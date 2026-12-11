@@ -7,6 +7,7 @@ import {
     consumePendingDevPreset,
     peekPendingDevPreset,
 } from '../../game/dev/pendingPreset';
+import { audioService } from '../../services/audioService';
 
 export interface DevMoves {
     devSetPhase: (phase: string) => void;
@@ -347,7 +348,24 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
-                    {/* Presets playtest (vague en cours) — aucun preset actif */}
+                    {/* Presets playtest */}
+                    <S.Section>
+                        <S.Label>Presets :</S.Label>
+                        <S.ButtonGroup>
+                            <S.ActionButton
+                                onClick={() => {
+                                    audioService.init();
+                                    void audioService.play('HEAL');
+                                }}
+                            >
+                                Test son soin
+                            </S.ActionButton>
+                        </S.ButtonGroup>
+                        <S.Hint>
+                            Options → Son : volume global / effets, puis
+                            recliquer ici.
+                        </S.Hint>
+                    </S.Section>
 
                     {/* Session / debug UI */}
                     <S.Section>

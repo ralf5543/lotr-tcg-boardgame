@@ -13,8 +13,11 @@ class AudioService {
     private ctx: AudioContext | null = null;
     private buffers: Map<SoundEffect, AudioBuffer[]> = new Map();
     private isMuted: boolean = false;
-    private volume: number = 0.5;
-    
+    /** Volume global 0–1 (curseur « Volume global »). */
+    private masterVolume: number = 0.7;
+    /** Volume effets 0–1 (curseur « Effets sonores »). */
+    private sfxVolume: number = 0.8;
+
     // Registre anti-doublon global (horodatage du dernier déclenchement par effet)
     private lastPlayedMap = new Map<string, number>();
 
@@ -127,8 +130,9 @@ class AudioService {
         source.buffer = buffer;
         source.loop = loop;
 
-        // 🔊 Gestion du volume spécifique à ce déclenchement
-        gainNode.gain.value = this.volume * volume;
+        // 🔊 Volume = global × effets × multiplicateur d’appel
+        gainNode.gain.value =
+            this.masterVolume * this.sfxVolume * volume;
 
         // 🎵 Gestion de la vitesse / hauteur (pitch)
         if (pitch !== undefined) {
@@ -153,8 +157,20 @@ class AudioService {
         return this.isMuted;
     }
 
-    public setVolume(val: number) {
-        this.volume = Math.max(0, Math.min(1, val));
+    public setMasterVolume(val: number) {
+        this.masterVolume = Math.max(0, Math.min(1, val));
+    }
+
+    public setSfxVolume(val: number) {
+        this.sfxVolume = Math.max(0, Math.min(1, val));
+    }
+
+    public getMasterVolume(): number {
+        return this.masterVolume;
+    }
+
+    public getSfxVolume(): number {
+        return this.sfxVolume;
     }
 }
 
