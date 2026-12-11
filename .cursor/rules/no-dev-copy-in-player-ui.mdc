@@ -1,0 +1,23 @@
+---
+description: Pas de textes « notes DEV » dans l’UI joueur
+alwaysApply: true
+---
+
+# Pas de notes développeur dans l’UI joueur
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+## Règle
+
+Dans toute interface **visible joueur** (options, welcome, toasters, bandeaux, formulaires, overlays…) :
+
+- **Interdit** : phrases qui parlent au développeur — roadmap (« plus tard… »), état technique (« pas encore relié au moteur »), limitations internes (« pas de piste pour l’instant », « pas de choix de résolution »), mode d’emploi Échap / debug, etc.
+- **Autorisé** : libellés d’action, consignes utiles au joueur (ex. règle de mot de passe), messages d’erreur / succès.
+
+Les notes DEV vont dans le chat, les plans Cursor, ou des commentaires code — **pas** dans `messages.ts` / chrome i18n.
+
+## Exemple (Options)
+
+À retirer / ne pas remettre : « Le plateau est déjà proportionnel… », « Échap n’en sort plus… », « Plus tard : cadre décoratif… », « pas encore reliés au moteur audio », « Pas de piste… », « Visible en partie (journal…) » en tant que note technique.
+
+Garder : « Plein écran », « Musique », « Nom affiché », etc.

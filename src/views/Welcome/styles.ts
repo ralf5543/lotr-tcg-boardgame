@@ -625,11 +625,6 @@ const fieldControl = css`
     }
 `;
 
-export const Select = styled.select`
-    ${fieldControl}
-    cursor: pointer;
-`;
-
 export const TextInput = styled.input<{ $mono?: boolean }>`
     ${fieldControl}
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

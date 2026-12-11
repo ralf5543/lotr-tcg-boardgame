@@ -272,33 +272,6 @@ export const AvatarImage = styled.img`
     object-fit: cover;
 `;
 
-export const Select = styled.select`
-    appearance: none;
-    width: 100%;
-    max-width: 280px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    border: 1px solid #444;
-    background: #21262d
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M1 1l5 5 5-5'/%3E%3C/svg%3E")
-        no-repeat right 12px center;
-    color: #fff;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-
-    &:hover,
-    &:focus {
-        border-color: rgba(226, 192, 68, 0.65);
-        outline: none;
-    }
-
-    option {
-        background: #21262d;
-        color: #fff;
-    }
-`;
-
 export const ToggleRow = styled.label`
     display: flex;
     align-items: center;

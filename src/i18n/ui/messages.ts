@@ -27,26 +27,22 @@ export type UiMessages = {
         };
         display: {
             title: string;
-            hint: string;
             fullscreen: string;
-            fullscreenHint: string;
-            laterNote: string;
         };
         audio: {
             title: string;
-            hint: string;
             music: string;
-            musicHint: string;
             master: string;
             musicVolume: string;
             sfx: string;
         };
         language: {
             title: string;
-            hint: string;
             ui: string;
             cards: string;
             cardsHint: string;
+            /** Noms des langues pour le sélecteur « cartes » (dans la langue UI). */
+            names: Record<SupportedLanguage, string>;
         };
         account: {
             title: string;
@@ -89,7 +85,6 @@ export type UiMessages = {
             changePasswordSubmit: string;
             changePasswordSaved: string;
             displayName: string;
-            displayNameHint: string;
             displayNamePlaceholder: string;
             avatar: string;
             avatarOption: string;
@@ -269,27 +264,27 @@ const fr: UiBase = {
         },
         display: {
             title: 'Affichage',
-            hint: 'Le plateau est déjà proportionnel : pas de choix de résolution pour l’instant.',
             fullscreen: 'Plein écran',
-            fullscreenHint: 'Échap n’en sort plus — décochez ici',
-            laterNote:
-                'Plus tard : cadre décoratif autour du plateau (effet type Hearthstone sur grands écrans), sans toucher à l’échelle du jeu.',
         },
         audio: {
             title: 'Son',
-            hint: 'Réglages locaux — pas encore reliés au moteur audio.',
             music: 'Musique',
-            musicHint: 'Pas de piste pour l’instant',
             master: 'Volume global',
             musicVolume: 'Musique',
             sfx: 'Effets sonores',
         },
         language: {
             title: 'Langue',
-            hint: 'Interface et textes de cartes sont indépendants.',
             ui: 'Langue de l’interface',
             cards: 'Langue des cartes',
             cardsHint: 'Titres, lore et gametext affichés',
+            names: {
+                en: 'Anglais',
+                fr: 'Français',
+                de: 'Allemand',
+                it: 'Italien',
+                es: 'Espagnol',
+            },
         },
         account: {
             title: 'Compte',
@@ -337,7 +332,6 @@ const fr: UiBase = {
             changePasswordSubmit: 'Mettre à jour le mot de passe',
             changePasswordSaved: 'Mot de passe mis à jour.',
             displayName: 'Nom affiché',
-            displayNameHint: 'Visible en partie (journal, bandeau…)',
             displayNamePlaceholder: 'Votre nom',
             avatar: 'Avatar',
             avatarOption: 'Avatar {n}',
@@ -521,27 +515,27 @@ const en: UiBase = {
         },
         display: {
             title: 'Display',
-            hint: 'The board already scales proportionally: no resolution choice for now.',
             fullscreen: 'Fullscreen',
-            fullscreenHint: 'Escape no longer exits — uncheck here',
-            laterNote:
-                'Later: decorative frame around the board (Hearthstone-style on large screens), without changing the game scale.',
         },
         audio: {
             title: 'Sound',
-            hint: 'Local settings — not wired to the audio engine yet.',
             music: 'Music',
-            musicHint: 'No track yet',
             master: 'Master volume',
             musicVolume: 'Music',
             sfx: 'Sound effects',
         },
         language: {
             title: 'Language',
-            hint: 'Interface and card text are independent.',
             ui: 'Interface language',
             cards: 'Card language',
             cardsHint: 'Displayed titles, lore and gametext',
+            names: {
+                en: 'English',
+                fr: 'French',
+                de: 'German',
+                it: 'Italian',
+                es: 'Spanish',
+            },
         },
         account: {
             title: 'Account',
@@ -588,7 +582,6 @@ const en: UiBase = {
             changePasswordSubmit: 'Update password',
             changePasswordSaved: 'Password updated.',
             displayName: 'Display name',
-            displayNameHint: 'Shown in-game (log, banner…)',
             displayNamePlaceholder: 'Your name',
             avatar: 'Avatar',
             avatarOption: 'Avatar {n}',
@@ -770,27 +763,27 @@ const de: UiBase = {
         },
         display: {
             title: 'Anzeige',
-            hint: 'Das Spielfeld skaliert bereits proportional: vorerst keine Auflösungswahl.',
             fullscreen: 'Vollbild',
-            fullscreenHint: 'Escape beendet es nicht mehr — hier abwählen',
-            laterNote:
-                'Später: dekorativer Rahmen um das Spielfeld (Hearthstone-Stil auf großen Bildschirmen), ohne die Spielskala zu ändern.',
         },
         audio: {
             title: 'Ton',
-            hint: 'Lokale Einstellungen — noch nicht mit der Audio-Engine verbunden.',
             music: 'Musik',
-            musicHint: 'Noch kein Titel',
             master: 'Gesamtlautstärke',
             musicVolume: 'Musik',
             sfx: 'Soundeffekte',
         },
         language: {
             title: 'Sprache',
-            hint: 'Oberfläche und Kartentexte sind unabhängig.',
             ui: 'Sprache der Oberfläche',
             cards: 'Sprache der Karten',
             cardsHint: 'Angezeigte Titel, Lore und Spieltext',
+            names: {
+                en: 'Englisch',
+                fr: 'Französisch',
+                de: 'Deutsch',
+                it: 'Italienisch',
+                es: 'Spanisch',
+            },
         },
         account: {
             title: 'Konto',
@@ -839,7 +832,6 @@ const de: UiBase = {
             changePasswordSubmit: 'Passwort aktualisieren',
             changePasswordSaved: 'Passwort aktualisiert.',
             displayName: 'Anzeigename',
-            displayNameHint: 'Im Spiel sichtbar (Log, Banner…)',
             displayNamePlaceholder: 'Dein Name',
             avatar: 'Avatar',
             avatarOption: 'Avatar {n}',
@@ -1025,27 +1017,27 @@ const it: UiBase = {
         },
         display: {
             title: 'Schermo',
-            hint: 'Il tavolo è già proporzionale: per ora nessuna scelta di risoluzione.',
             fullscreen: 'Schermo intero',
-            fullscreenHint: 'Esc non lo chiude più — deseleziona qui',
-            laterNote:
-                'Più avanti: cornice decorativa intorno al tavolo (stile Hearthstone su schermi grandi), senza cambiare la scala di gioco.',
         },
         audio: {
             title: 'Suono',
-            hint: 'Impostazioni locali — non ancora collegate al motore audio.',
             music: 'Musica',
-            musicHint: 'Nessuna traccia per ora',
             master: 'Volume generale',
             musicVolume: 'Musica',
             sfx: 'Effetti sonori',
         },
         language: {
             title: 'Lingua',
-            hint: 'Interfaccia e testi delle carte sono indipendenti.',
             ui: 'Lingua dell’interfaccia',
             cards: 'Lingua delle carte',
             cardsHint: 'Titoli, lore e testo di gioco mostrati',
+            names: {
+                en: 'Inglese',
+                fr: 'Francese',
+                de: 'Tedesco',
+                it: 'Italiano',
+                es: 'Spagnolo',
+            },
         },
         account: {
             title: 'Account',
@@ -1093,7 +1085,6 @@ const it: UiBase = {
             changePasswordSubmit: 'Aggiorna la password',
             changePasswordSaved: 'Password aggiornata.',
             displayName: 'Nome visualizzato',
-            displayNameHint: 'Visibile in partita (diario, banner…)',
             displayNamePlaceholder: 'Il tuo nome',
             avatar: 'Avatar',
             avatarOption: 'Avatar {n}',
@@ -1280,27 +1271,27 @@ const es: UiBase = {
         },
         display: {
             title: 'Pantalla',
-            hint: 'El tablero ya escala de forma proporcional: de momento no hay elección de resolución.',
             fullscreen: 'Pantalla completa',
-            fullscreenHint: 'Esc ya no sale — desmárcalo aquí',
-            laterNote:
-                'Más adelante: marco decorativo alrededor del tablero (estilo Hearthstone en pantallas grandes), sin cambiar la escala del juego.',
         },
         audio: {
             title: 'Sonido',
-            hint: 'Ajustes locales — aún no conectados al motor de audio.',
             music: 'Música',
-            musicHint: 'Sin pista por ahora',
             master: 'Volumen general',
             musicVolume: 'Música',
             sfx: 'Efectos de sonido',
         },
         language: {
             title: 'Idioma',
-            hint: 'La interfaz y los textos de las cartas son independientes.',
             ui: 'Idioma de la interfaz',
             cards: 'Idioma de las cartas',
             cardsHint: 'Títulos, lore y texto de juego mostrados',
+            names: {
+                en: 'Inglés',
+                fr: 'Francés',
+                de: 'Alemán',
+                it: 'Italiano',
+                es: 'Español',
+            },
         },
         account: {
             title: 'Cuenta',
@@ -1348,7 +1339,6 @@ const es: UiBase = {
             changePasswordSubmit: 'Actualizar la contraseña',
             changePasswordSaved: 'Contraseña actualizada.',
             displayName: 'Nombre mostrado',
-            displayNameHint: 'Visible en partida (diario, banner…)',
             displayNamePlaceholder: 'Tu nombre',
             avatar: 'Avatar',
             avatarOption: 'Avatar {n}',

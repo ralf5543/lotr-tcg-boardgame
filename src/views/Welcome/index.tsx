@@ -65,6 +65,7 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
+import { CustomSelect } from '../../ui/CustomSelect';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
@@ -1234,26 +1235,23 @@ export const Welcome: React.FC = () => {
                                         {mt.noContactsYet}
                                     </S.PanelHint>
                                 ) : (
-                                    <S.Select
+                                    <CustomSelect
+                                        variant="welcome"
                                         value={hostContactId}
-                                        onChange={(event) => {
-                                            setHostContactId(
-                                                event.target.value
-                                            );
+                                        options={hostContacts.map(
+                                            (contact) => ({
+                                                value: contact.id,
+                                                label:
+                                                    contact.displayName.trim() ||
+                                                    opt.account.contactsPanel
+                                                        .unnamed,
+                                            })
+                                        )}
+                                        onChange={(id) => {
+                                            setHostContactId(id);
                                             setCopiedForName(null);
                                         }}
-                                    >
-                                        {hostContacts.map((contact) => (
-                                            <option
-                                                key={contact.id}
-                                                value={contact.id}
-                                            >
-                                                {contact.displayName.trim() ||
-                                                    opt.account.contactsPanel
-                                                        .unnamed}
-                                            </option>
-                                        ))}
-                                    </S.Select>
+                                    />
                                 )}
                             </S.Field>
                             {hostContacts.length > 0 && (

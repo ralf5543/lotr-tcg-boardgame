@@ -46,6 +46,7 @@ import { SiteCard } from '../GameBoard/components/SiteCard';
 import * as S from './styles';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import { formatDeckIssue } from '../../i18n/ui/deckValidation';
+import { CustomSelect } from '../../ui/CustomSelect';
 
 function goToBoard(matchId?: string, playerId: string = '0') {
     const url = new URL(window.location.href);
@@ -1275,42 +1276,39 @@ export const DeckBuilder: React.FC = () => {
                         onChange={(e) => setQuery(e.target.value)}
                     />
                     <S.FilterRow>
-                        <S.Select
+                        <CustomSelect
+                            variant="deck"
                             value={filterDim}
-                            onChange={(e) => {
-                                setFilterDim(
-                                    e.target.value as CatalogFilterKey
-                                );
+                            aria-label={db.filterTypeAria}
+                            options={FILTER_KEYS.map((key) => ({
+                                value: key,
+                                label: db.filterDim[key],
+                            }))}
+                            onChange={(key) => {
+                                setFilterDim(key);
                                 setFilterValue('');
                             }}
-                            aria-label={db.filterTypeAria}
-                        >
-                            {FILTER_KEYS.map((key) => (
-                                <option key={key} value={key}>
-                                    {db.filterDim[key]}
-                                </option>
-                            ))}
-                        </S.Select>
-                        <S.Select
+                        />
+                        <CustomSelect
+                            variant="deck"
                             value={filterValue}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                setFilterValue(value);
-                                if (value) addFilter(filterDim, value);
-                            }}
                             aria-label={db.filterValueAria}
-                        >
-                            <option value="">{db.addFilter}</option>
-                            {valueOptions.map((value) => (
-                                <option key={value} value={value}>
-                                    {labelForFilterValue(
+                            options={[
+                                { value: '', label: db.addFilter },
+                                ...valueOptions.map((value) => ({
+                                    value,
+                                    label: labelForFilterValue(
                                         filterDim,
                                         value,
                                         uiLanguage
-                                    )}
-                                </option>
-                            ))}
-                        </S.Select>
+                                    ),
+                                })),
+                            ]}
+                            onChange={(value) => {
+                                setFilterValue(value);
+                                if (value) addFilter(filterDim, value);
+                            }}
+                        />
                     </S.FilterRow>
                     <S.ChipRow>
                         {filters.map((f) => (

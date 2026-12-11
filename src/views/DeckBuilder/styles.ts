@@ -504,6 +504,8 @@ export const Catalog = styled.aside`
 `;
 
 export const CatalogFilters = styled.div`
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -542,18 +544,6 @@ export const Chip = styled.button`
         background: rgba(220, 120, 100, 0.25);
         border-color: rgba(220, 120, 100, 0.55);
     }
-`;
-
-export const Select = styled.select`
-    flex: 1;
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid rgba(212, 184, 134, 0.3);
-    border-radius: 3px;
-    background: #1a1d24;
-    color: #f3ead7;
-    font: inherit;
-    font-size: 1.2rem;
 `;
 
 export const SearchInput = styled.input`

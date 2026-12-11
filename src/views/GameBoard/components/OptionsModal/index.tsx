@@ -16,10 +16,8 @@ import {
 } from '../../../../utils/fullscreen';
 import { usePreferences } from '../../../../contexts/PreferencesContext';
 import {
-    LANGUAGE_NATIVE_LABELS,
-    SUPPORTED_LANGUAGES,
-    type SupportedLanguage,
     isSupportedLanguage,
+    type SupportedLanguage,
 } from '../../../../i18n/languages';
 import { getUiMessages } from '../../../../i18n/ui';
 import {
@@ -31,6 +29,7 @@ import {
     type SessionAvatarId,
     type SessionProfile,
 } from '../../../../session/playerProfile';
+import { LanguageSelect } from './LanguageSelect';
 import * as S from './styles';
 
 /** Aligné sur `assertPasswordPolicy` serveur. */
@@ -105,6 +104,9 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
     const [accountSubView, setAccountSubView] = useState<'main' | 'contacts'>(
         initialAccountSubView
     );
+    const [openLanguageSelect, setOpenLanguageSelect] = useState<
+        string | null
+    >(null);
 
     const syncDraftsFromSaved = (profile: SessionProfile) => {
         setSessionProfile(profile);
@@ -228,7 +230,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
 
     const onSelectLanguage = (
         which: 'ui' | 'cards',
-        value: string
+        value: SupportedLanguage
     ) => {
         if (!isSupportedLanguage(value)) return;
         if (which === 'ui') setUiLanguage(value);
@@ -267,6 +269,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         setAccountSubView('main');
                                     }
                                     setQuitConfirm(false);
+                                    setOpenLanguageSelect(null);
                                 }}
                             >
                                 {t.options.tabs[id]}
@@ -280,24 +283,11 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                 <S.SectionTitle>
                                     {t.options.display.title}
                                 </S.SectionTitle>
-                                <S.SectionHint>
-                                    {t.options.display.hint}
-                                </S.SectionHint>
                                 <S.FieldGroup>
                                     <S.ToggleRow>
-                                        <div>
-                                            <S.Label htmlFor="options-fullscreen">
-                                                {t.options.display.fullscreen}
-                                            </S.Label>
-                                            <div>
-                                                <S.Hint>
-                                                    {
-                                                        t.options.display
-                                                            .fullscreenHint
-                                                    }
-                                                </S.Hint>
-                                            </div>
-                                        </div>
+                                        <S.Label htmlFor="options-fullscreen">
+                                            {t.options.display.fullscreen}
+                                        </S.Label>
                                         <S.Checkbox
                                             id="options-fullscreen"
                                             checked={fullscreen}
@@ -305,9 +295,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         />
                                     </S.ToggleRow>
                                 </S.FieldGroup>
-                                <S.PlaceholderNote>
-                                    {t.options.display.laterNote}
-                                </S.PlaceholderNote>
                             </>
                         )}
 
@@ -316,21 +303,11 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                 <S.SectionTitle>
                                     {t.options.audio.title}
                                 </S.SectionTitle>
-                                <S.SectionHint>
-                                    {t.options.audio.hint}
-                                </S.SectionHint>
                                 <S.FieldGroup>
                                     <S.ToggleRow>
-                                        <div>
-                                            <S.Label htmlFor="options-music">
-                                                {t.options.audio.music}
-                                            </S.Label>
-                                            <div>
-                                                <S.Hint>
-                                                    {t.options.audio.musicHint}
-                                                </S.Hint>
-                                            </div>
-                                        </div>
+                                        <S.Label htmlFor="options-music">
+                                            {t.options.audio.music}
+                                        </S.Label>
                                         <S.Checkbox
                                             id="options-music"
                                             checked={musicEnabled}
@@ -417,39 +394,22 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                 <S.SectionTitle>
                                     {t.options.language.title}
                                 </S.SectionTitle>
-                                <S.SectionHint>
-                                    {t.options.language.hint}
-                                </S.SectionHint>
                                 <S.FieldGroup>
                                     <S.Field>
                                         <S.Label htmlFor="options-ui-lang">
                                             {t.options.language.ui}
                                         </S.Label>
-                                        <S.Select
+                                        <LanguageSelect
                                             id="options-ui-lang"
                                             value={uiLanguage}
-                                            onChange={(event) =>
-                                                onSelectLanguage(
-                                                    'ui',
-                                                    event.target.value
-                                                )
+                                            labels="native"
+                                            openKey="ui"
+                                            openSelectKey={openLanguageSelect}
+                                            onOpenChange={setOpenLanguageSelect}
+                                            onChange={(lang) =>
+                                                onSelectLanguage('ui', lang)
                                             }
-                                        >
-                                            {SUPPORTED_LANGUAGES.map(
-                                                (lang: SupportedLanguage) => (
-                                                    <option
-                                                        key={lang}
-                                                        value={lang}
-                                                    >
-                                                        {
-                                                            LANGUAGE_NATIVE_LABELS[
-                                                                lang
-                                                            ]
-                                                        }
-                                                    </option>
-                                                )
-                                            )}
-                                        </S.Select>
+                                        />
                                     </S.Field>
                                     <S.Field>
                                         <S.Label htmlFor="options-card-lang">
@@ -458,31 +418,18 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         <S.Hint>
                                             {t.options.language.cardsHint}
                                         </S.Hint>
-                                        <S.Select
+                                        <LanguageSelect
                                             id="options-card-lang"
                                             value={cardLanguage}
-                                            onChange={(event) =>
-                                                onSelectLanguage(
-                                                    'cards',
-                                                    event.target.value
-                                                )
+                                            labels="ui"
+                                            names={t.options.language.names}
+                                            openKey="cards"
+                                            openSelectKey={openLanguageSelect}
+                                            onOpenChange={setOpenLanguageSelect}
+                                            onChange={(lang) =>
+                                                onSelectLanguage('cards', lang)
                                             }
-                                        >
-                                            {SUPPORTED_LANGUAGES.map(
-                                                (lang: SupportedLanguage) => (
-                                                    <option
-                                                        key={lang}
-                                                        value={lang}
-                                                    >
-                                                        {
-                                                            LANGUAGE_NATIVE_LABELS[
-                                                                lang
-                                                            ]
-                                                        }
-                                                    </option>
-                                                )
-                                            )}
-                                        </S.Select>
+                                        />
                                     </S.Field>
                                 </S.FieldGroup>
                             </>
@@ -551,9 +498,6 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                         <S.Label htmlFor="session-display-name">
                                             {t.options.account.displayName}
                                         </S.Label>
-                                        <S.Hint>
-                                            {t.options.account.displayNameHint}
-                                        </S.Hint>
                                         <S.TextInput
                                             id="session-display-name"
                                             type="text"
