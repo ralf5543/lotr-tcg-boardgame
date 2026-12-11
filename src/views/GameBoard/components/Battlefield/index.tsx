@@ -20,7 +20,13 @@ interface BattlefieldProps {
     playerRole?: '0' | '1';
     currentSiteIndex?: number;
     phase?: string;
-    skirmishes?: Array<{ companionId?: string; minionIds?: string[] }>;
+    skirmishes?: Array<{
+        id?: string;
+        companionId?: string;
+        minionIds?: string[];
+        resolved?: boolean;
+    }>;
+    activeSkirmishId?: string;
     lastWoundedCardIds?: string[];
     pendingDeadCardIds?: string[];
     isOpponent?: boolean;
@@ -38,6 +44,7 @@ export const Battlefield: React.FC<BattlefieldProps> = ({
     currentSiteIndex,
     phase,
     skirmishes = [],
+    activeSkirmishId,
     lastWoundedCardIds = [],
     pendingDeadCardIds = [],
     isOpponent: isOpponentProp,
@@ -71,13 +78,15 @@ export const Battlefield: React.FC<BattlefieldProps> = ({
 
     const isHovered = activeTargetId === 'battlefield' && isValidCard;
 
-    // Filtrer les séides non assignés
+    // Filtrer les séides non assignés (ignorer les combats résolus orphelins)
     const unassignedMinions = cards.filter(
         (minion) =>
-            !skirmishes.some((s) =>
-                s.minionIds?.some(
-                    (id) => id === minion.id || id === minion.instanceId
-                )
+            !skirmishes.some(
+                (s) =>
+                    (!s.resolved || s.id === activeSkirmishId) &&
+                    s.minionIds?.some(
+                        (id) => id === minion.id || id === minion.instanceId
+                    )
             )
     );
 

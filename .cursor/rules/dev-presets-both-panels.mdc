@@ -1,0 +1,24 @@
+---
+description: Presets DEV toujours sur accueil + panneau en partie
+alwaysApply: true
+---
+
+# Presets DEV — les deux panneaux
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+## Règle
+
+Quand on **ajoute**, **modifie** ou **retire** un preset / bouton de playtest DEV :
+
+1. **Accueil** — `src/views/Welcome/index.tsx` (section Dev Tools, via `launchDevPresetMatch`).
+2. **En partie** — `src/utils/DevPanel/index.tsx` (via `moves.devLoadPreset`).
+
+Les deux, toujours. Pas l’un sans l’autre.
+
+Logique du preset : `src/game/dev/presets.ts` (`applyDevPreset`) — une seule source ; les panneaux ne font que brancher le même id.
+
+## Hors scope
+
+- Outils hors preset (builder, BOT, mock contacts…) : pas obligés d’être dupliqués si l’un des panneaux n’a pas de sens pour l’outil.
+- Retrait d’un preset validé : retirer le `case` **et** les deux boutons.

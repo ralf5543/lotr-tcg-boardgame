@@ -19,6 +19,7 @@ interface SkirmishEntry {
     id?: string;
     companionId?: string;
     minionIds?: string[];
+    resolved?: boolean;
 }
 
 interface PlayerAreaProps {
@@ -247,8 +248,11 @@ export const PlayerArea: React.FC<PlayerAreaProps> = ({
                         );
                         const skirmish = skirmishes.find(
                             (s) =>
-                                s.companionId === companion.id ||
-                                s.companionId === companion.instanceId
+                                (s.companionId === companion.id ||
+                                    s.companionId === companion.instanceId) &&
+                                // Résolu orphelin (plus l’actif) : ne pas
+                                // garder le séide collé au compagnon.
+                                (!s.resolved || s.id === activeSkirmishId)
                         );
                         const assignedMinions = battlefield.filter((m) =>
                             skirmish?.minionIds?.some(

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ability } from '../types';
 import {
     parseAbilities as parseAbilitiesRaw,
+    parseAttachedTo,
     parseSiteAbilities,
     parseGrantsKeywords,
     parseKeywords,
@@ -762,6 +763,18 @@ describe('parseAbilities — Fortitude / Oath Sworn (culture tokens)', () => {
 });
 
 describe('parseAbilities — While exhausted / Each time place token / Arod', () => {
+    it('parseAttachedTo Sting : Bilbo OU Frodo OU Sam (pas un seul titre collé)', () => {
+        expect(
+            parseAttachedTo(
+                'Bearer must be Bilbo, Frodo, or Sam. Maneuver: …',
+                'POSSESSION'
+            )
+        ).toEqual([['Bilbo'], ['Frodo'], ['Sam']]);
+        expect(parseAttachedTo('Bearer must be Aragorn.', 'POSSESSION')).toEqual(
+            [['Aragorn']]
+        );
+    });
+
     it('parse Sting : Manœuvre Bilbo/Frodo + réponse Sam wins → remove burden', () => {
         const text =
             'Bearer must be Bilbo, Frodo, or Sam. <keyword>Maneuver:</keyword> If bearer is Bilbo or Frodo, exert him to make another companion resistance +2 until the regroup phase. If bearer is Sam, each time he wins a skirmish, you may remove a burden.';

@@ -353,6 +353,13 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         <S.Label>Presets :</S.Label>
                         <S.ButtonGroup>
                             <S.ActionButton
+                                onClick={() =>
+                                    moves.devLoadPreset?.('ACTIVE_CARDS')
+                                }
+                            >
+                                Cartes actives
+                            </S.ActionButton>
+                            <S.ActionButton
                                 onClick={() => {
                                     audioService.init();
                                     void audioService.play('HEAL');
@@ -362,8 +369,8 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                             </S.ActionButton>
                         </S.ButtonGroup>
                         <S.Hint>
-                            Options → Son : volume global / effets, puis
-                            recliquer ici.
+                            Une Promesse adverse inactive ; Sleep ne touche
+                            que les situations actives. Son : Options → volume.
                         </S.Hint>
                     </S.Section>
 

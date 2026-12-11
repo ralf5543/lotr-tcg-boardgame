@@ -1,0 +1,32 @@
+---
+description: Cartes actives / inactives (CR) — toujours filtrer
+alwaysApply: true
+---
+
+# Cartes actives / inactives
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+## Règle (CR)
+
+Pendant le tour, **actives** seulement :
+
+- sites (chemin / soutien) ;
+- cartes **Peuples Libres** du joueur FP (+ son Anneau Unique) ;
+- cartes **Ombre** du joueur Ombre (y compris attachements Ombre sur la compagnie FP).
+
+Le reste est **inactif** : n’affecte pas le jeu et n’est pas affecté (jetons ignorés). Porté par un inactif → inactif.
+
+Ex. Sleep, Caradhras (« discard every condition ») = **situations actives** seulement — pas les situations Ombre du FP ni les situations FP de l’Ombre.
+
+## Implémentation
+
+- `isCardActive` — `src/game/logic/activeCards.ts`
+- Parcours en jeu : `forEachInPlayCard` / jetons culture doivent **ignorer** les inactives
+- Capacités : `canUseAbility` refuse une source inactive
+- WHILE / spot / défausse / réponses : passer par ces filtres, pas un inventaire « toutes zones »
+
+## Hors scope
+
+- Unicité : les inactives comptent encore pour la règle d’unicité (ne pas les « effacer » de `findTargetCard` pour ça).
+- UI dormante (bandeau compagnie Ombre) : déjà hors `forEachInPlayCard`.

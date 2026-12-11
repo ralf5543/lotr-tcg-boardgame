@@ -56,6 +56,7 @@ export const resetBoardForPreset = (G: GameState): void => {
     G.skirmishes = [];
     G.activeSkirmishId = undefined;
     G.isFierceAssignment = false;
+    G.pendingFierceAssignment = false;
     G.actionWindow = undefined;
     G.awaitingSiteSelection = false;
     G.archeryState = undefined;
@@ -138,6 +139,68 @@ export const applyDevPreset = (
     }
 
     switch (presetType) {
+        case 'ACTIVE_CARDS': {
+            // CR actives : Sleep Caradhras ne doit défausser que FP du FP +
+            // Ombre de l’Ombre. WHILE FP adverse ne buffe pas la compagnie.
+            // Site 7 (région 3) : Gandalf ne donne PAS +2 aux autres (sinon
+            // on croit que ce sont les Une Promesse adverses).
+            resetBoardForPreset(G);
+            setupDevPath(G, 6, [
+                '11S245',
+                '11S251',
+                '11S228',
+                '11S233',
+                '11S239',
+                '11S237',
+                '11S253',
+                '11S247',
+                '11S229',
+            ]);
+            G.twilightPool = 0;
+
+            const frodo = {
+                ...clonePresetCard('11S164', 'dev-act-frodo'),
+                keywords: [
+                    ...(getCardById('11S164')?.keywords || []),
+                    'RING-BEARER',
+                    'RING-BOUND',
+                ],
+                attachments: [clonePresetCard('11S2', 'dev-act-ring')],
+            };
+            const sam = clonePresetCard('11U172', 'dev-act-sam');
+            const gandalf = clonePresetCard('11S33', 'dev-act-gandalf');
+            fpPlayer.fellowshipArea = [frodo, sam, gandalf];
+            // Situation FP active (sera défaussée par Sleep).
+            fpPlayer.supportArea = [
+                clonePresetCard('11C5', 'dev-act-my-fp-cond'),
+                // Ombre « à soi » (inactive tant qu’on est FP — doit survivre).
+                clonePresetCard('11S209', 'dev-act-my-shadow-cond'),
+            ];
+            fpPlayer.hand = [clonePresetCard('1C84', 'dev-act-sleep')];
+            fpPlayer.sitesDeck = [
+                clonePresetSite('11S232', fpId),
+                clonePresetSite('11S250', fpId),
+            ];
+
+            // Soutien adverse : FP inactive (A Promise ×3 ne doit PAS +1 Frodon/Sam)
+            // + Ombre active.
+            shadowPlayer.supportArea = [
+                clonePresetCard('2R112', 'dev-act-promise-1'),
+                clonePresetCard('2R112', 'dev-act-promise-2'),
+                clonePresetCard('2R112', 'dev-act-promise-3'),
+                clonePresetCard('11S213', 'dev-act-their-shadow-cond'),
+            ];
+            shadowPlayer.sitesDeck = [
+                clonePresetSite('11S262', shadowId),
+                clonePresetSite('11S234', shadowId),
+            ];
+
+            setRawStatus(
+                G,
+                '[DEV] Cartes actives — Frodon force 4 (3+anneau), Sam 3 : les Une Promesse ×3 adverses sont inactives (sinon 7 / 6). Sleep, Caradhras en main : affaiblir Gandalf → défausse ta situation FP + situation Ombre adverse ; survivent ta situation Ombre + les Une Promesse adverses.'
+            );
+            return { startPhase: 'fellowship' };
+        }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);
             return { startPhase: 'startOfFellowship' };

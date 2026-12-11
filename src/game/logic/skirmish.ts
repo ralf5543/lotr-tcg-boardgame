@@ -52,6 +52,47 @@ function joinNames(names: string[]): string {
 }
 
 /**
+ * Retire les combats déjà résolus une fois les réponses / anims closes.
+ * Sans ça, enchaîner sur le combat suivant avant le timer UI orpheline
+ * l’ancien combat → le séide reste collé au compagnon (souvent visible
+ * après la passe acharnée / en regroupement).
+ */
+export function pruneResolvedSkirmishes(G: GameState): boolean {
+    const responsesPending =
+        G.responseWindow?.isOpen ||
+        Boolean(G.pendingEvent) ||
+        Boolean(G.pendingWinsSkirmish) ||
+        Boolean(G.pendingLosesSkirmish);
+    if (responsesPending) return false;
+
+    const before = (G.skirmishes || []).length;
+    if (before === 0) return false;
+
+    const activeId = G.activeSkirmishId;
+    const activeWasResolved = Boolean(
+        activeId &&
+            G.skirmishes.some((s) => s.id === activeId && s.resolved)
+    );
+
+    G.skirmishes = G.skirmishes.filter((s) => !s.resolved);
+
+    if (
+        activeWasResolved ||
+        (activeId && !G.skirmishes.some((s) => s.id === activeId))
+    ) {
+        G.activeSkirmishId = undefined;
+        clearExpiredTempKeywords(G, 'SKIRMISH');
+        // Efface le récit de résolution du bandeau (reste au journal).
+        if (G.statusNotice?.journalJoin?.length) {
+            G.statusNotice = null;
+            G.statusMessage = '';
+        }
+    }
+
+    return G.skirmishes.length !== before;
+}
+
+/**
  * Vérifie s'il reste au moins un séide en vie sur le plateau ayant le mot-clé FIERCE.
  */
 export const hasFierceMinionsOnBattlefield = (G: GameState): boolean => {

@@ -5,6 +5,7 @@ import type {
     GameState,
 } from '../types';
 import { areCultureTokenChangesForbidden } from './sites';
+import { isCardActive } from './activeCards';
 
 /** Cultures Peuples Libres (reinforce « Free Peoples token »). */
 export const FREE_PEOPLES_CULTURES: ReadonlySet<CardCulture> = new Set([
@@ -33,9 +34,10 @@ function visitInPlayCards(
         if (!list) return;
         for (const card of list) {
             if (!card) continue;
+            if (!isCardActive(G, card)) continue;
             visit(card);
             card.attachments?.forEach((att) => {
-                if (att) visit(att);
+                if (att && isCardActive(G, att)) visit(att);
             });
         }
     };

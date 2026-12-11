@@ -23,6 +23,8 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 **Langue des textes affichés** : français intégral ou anglais intégral, jamais de mélange ni de calque (terminologie du jeu en français : *exert* = **affaiblir**, *burden* = **point-fardeau** / **points-fardeau**, *wound* = **blessure**, *skirmish* = **combat** — jamais « escarmouche »…).
 
+**Critère Beta** : quand les cartes inertes / jouables seront globalement couvertes (decks puis pool), on pourra parler d’une Beta publique.
+
 ## Plan actif
 
 | | |
@@ -41,24 +43,40 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Tokens de culture** | **fait** | Socle + étapes 1–15. Plan figé : [`culture-tokens-plan.mdc`](culture-tokens-plan.mdc). |
 | **Main / initiative** | **fait** | Étapes 1–5. Plan figé : [`hand-initiative-plan.mdc`](hand-initiative-plan.mdc). |
 | **Jeu réel / gaps** | **fait** | Decks Fumeurs & Gondor/Uruks + compagnie de départ. Plan figé : [`deck-play-gaps-plan.mdc`](deck-play-gaps-plan.mdc). |
-| **Création de deck** | **fait** | Builder + validation + JSON dans `src/game/decks/`. Plan figé : [`deck-builder-plan.mdc`](deck-builder-plan.mdc). |
-| **Affronter un BOT** | **fait** | Playtest solo Local + BOT siège 1 + heuristiques A–C. Plan figé : [`bot-plan.mdc`](bot-plan.mdc). |
+| **Création de deck** | **fait** | Builder + validation + JSON dans `src/game/decks/`. Plan figé : [`deck-builder-plan.mdc`](deck-builder-plan.mdc). Suite : recherche multi-langues (ci-dessous). |
+| **Affronter un BOT** | **fait** | Playtest solo Local + BOT siège 1 + heuristiques A–C. Plan figé : [`bot-plan.mdc`](bot-plan.mdc). IA encore très faible — OK pour test grossier de deck. |
 | **Chat** | **fait** | Fil journal + chat ; densité OK. Plan figé : [`chat-plan.mdc`](chat-plan.mdc). |
 | **Gagner / Perdre** | **fait** | Site 9 / corruption / mort Porteur + overlay. Plan : [`win-lose-plan.mdc`](win-lose-plan.mdc) (embellisement plus tard). |
-| **Options** | **fait** | UI 5 langues en l’état (chrome, consignes, status/journal, mots-clés, deck builder). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
-| **Écran de bienvenue** | **en cours** | Design / tutoriel en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
-| **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **en cours** | Starter Legolas ✅ ; en attente prochain deck. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
-| **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
-| **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
-| **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
-| **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit » (Créer / Rejoindre, hors deck actif, OK sans compte). 4 Shadows (Éowyn, Aragorn, Gandalf, Legolas). |
+| **Options** | **fait** | UI 5 langues ; volumes son **branchés** (musique grisée). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Liste de contacts** | **fait** | Socle + toasters ([`contacts-plan.mdc`](contacts-plan.mdc)). Chat / présence / FAB ([`contacts-chat-plan.mdc`](contacts-chat-plan.mdc)) — mock DEV permanent. |
-| **Formats de jeu** | **plus tard** | Plusieurs formats au-delà du **Standard** actuel : étendu, open, uniquement les 3 premiers sets, etc. Choix à la création de partie / deck + validation associée. |
-| **Listes restrictives (X-list…)** | **plus tard** | Appliquer une ou plusieurs listes plus ou moins officielles qui restreignent / interdisent des cartes (X-list, etc.), branchées sur le format et la validation de deck. |
+| **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
+| **Écran de bienvenue** | **en cours** | Design / **tutoriel** en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
+| **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). Invitation = **code de partie** (pas de deep-link partageable produit). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
+| **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starter Legolas ✅ ; en attente prochain deck. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
+| **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit ». 4 Shadows (Éowyn, Aragorn, Gandalf, Legolas). Suite : plus de starters, dont certains liés à un format. |
+| **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
+| **Formats de jeu** | **plus tard** | Au-delà du **Standard** actuel : Movie block, War of the Ring, etc. Choix à la création de partie / deck + validation ; starters éventuellement liés. |
+| **Listes restrictives (X-list…)** | **plus tard** | Listes qui restreignent / interdisent des cartes, branchées sur le format et la validation de deck. |
+| **Recherche deck builder multi-langues** | **plus tard** | Chercher titre / texte dans plusieurs langues à la fois (pas seulement la langue cartes courante). |
+| **Musique** | **plus tard** | Pistes + curseurs Options déjà prévus (aujourd’hui grisés). |
+| **Navigation SPA** | **plus tard** | Accueil / decks / partie sans reload (`history` + cycle de vie match). Confort « pro » ; pas prioritaire. Garder l’ouverture DEV 2ᵉ onglet Ombre. |
+| **Tablette** | **plus tard** | Jouable au moins sur tablette. Mobile téléphone : hors scope (perdu d’avance pour l’instant). |
+| **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
+| **Légal / licence** | **plus tard** | Hors code — clarifier ce qui est encore sous licence (cartes, art, noms…) avant une Beta large. |
+
+## Futur improbable
+
+Pas un engagement — idées gardées sous le coude.
+
+| Idée | Notes |
+| --- | --- |
+| **Multijoueur >2** | Mode préféré de Ralf ; aucune piste technique figée (regarder Gempe un jour). |
+| **Détourage des visuels** | Remplacer / nettoyer les découpes héritées de feu LOTRO. |
+| **Cartes « spéciales » vidéo** | Portrait figé → courte vidéo de scène pour certaines cartes. |
 
 ## Rappel — ce qu’il reste (hors polish ponctuel)
 
-1. **En cours** — starters / jeu sans compte ; écran de bienvenue (design Ralf) ; jeu en ligne déjà en prod.
-2. **Ensuite** — cartes inertes (decks / pool) ; exceptions par id ; formats ; X-list(s) ; couverture de deck.
+1. **En cours** — starters / jeu sans compte ; écran de bienvenue (+ tutoriel) ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
+2. **Ensuite / plus tard** — exceptions par id ; formats + X-list ; recherche multi-langues builder ; musique ; SPA ; tablette ; couverture de deck ; veille légale.
 3. **Toujours** — debug / corrections au fil du playtest réel (pas un axe séparé).
+4. **Futur improbable** — multi >2, détourage, cartes vidéo.

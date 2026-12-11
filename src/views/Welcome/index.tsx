@@ -65,7 +65,6 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
-import { audioService } from '../../services/audioService';
 import { CustomSelect } from '../../ui/CustomSelect';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
@@ -774,6 +773,27 @@ export const Welcome: React.FC = () => {
                         <DevS.PanelContent>
                             <DevS.Title>{welcome.devTools}</DevS.Title>
                             <DevS.Section>
+                                <DevS.Label>Presets playtest</DevS.Label>
+                                <DevS.ButtonGroup>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            void launchDevPresetMatch(
+                                                'ACTIVE_CARDS'
+                                            );
+                                        }}
+                                    >
+                                        Cartes actives
+                                    </DevS.ActionButton>
+                                </DevS.ButtonGroup>
+                                <DevS.Hint>
+                                    Frodon/Sam sans +1 des Une Promesse
+                                    adverses ; Sleep = situations actives
+                                    seulement.
+                                </DevS.Hint>
+                            </DevS.Section>
+                            <DevS.Section>
                                 <DevS.Label>Outils</DevS.Label>
                                 <DevS.ButtonGroup>
                                     <DevS.ActionButton
@@ -804,31 +824,7 @@ export const Welcome: React.FC = () => {
                                             ? 'Quitter mock contacts'
                                             : 'Mock contacts / chat'}
                                     </DevS.ActionButton>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        onClick={() => {
-                                            audioService.init();
-                                            void audioService.play('HEAL');
-                                        }}
-                                    >
-                                        Test son soin
-                                    </DevS.ActionButton>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        onClick={() => {
-                                            setOptionsInitialTab('audio');
-                                            setOptionsAccountSubView('main');
-                                            setOptionsInstance((n) => n + 1);
-                                            setOptionsOpen(true);
-                                        }}
-                                    >
-                                        Options → Son
-                                    </DevS.ActionButton>
                                 </DevS.ButtonGroup>
-                                <DevS.Hint>
-                                    Test son : ajuste Options → Son, puis
-                                    reclique « Test son soin ».
-                                </DevS.Hint>
                             </DevS.Section>
                             {error && panel === 'menu' ? (
                                 <S.ErrorText>{error}</S.ErrorText>

@@ -2815,13 +2815,19 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             (skirmish) => skirmish.id === G.activeSkirmishId
         );
         const skirmishOutcomeSettled = Boolean(activeSkirmish?.resolved);
+        // Combat résolu orphelin (plus d’actif, ou actif déjà vidé) :
+        // toujours nettoyer, sinon le séide reste collé au compagnon.
+        const hasOrphanResolvedSkirmish = (G.skirmishes || []).some(
+            (skirmish) => skirmish.resolved
+        );
 
         if (
             hasWounded ||
             hasExerted ||
             hasHealed ||
             hasPendingDead ||
-            skirmishOutcomeSettled
+            skirmishOutcomeSettled ||
+            hasOrphanResolvedSkirmish
         ) {
             const delay =
                 hasWounded || hasPendingDead || hasExerted || hasHealed
@@ -4417,6 +4423,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                 currentSiteIndex={currentSiteIndex}
                                 phase={ctx.phase}
                                 skirmishes={G.skirmishes}
+                                activeSkirmishId={G.activeSkirmishId}
                                 lastWoundedCardIds={G.lastWoundedCardIds}
                                 G={G}
                                 playerId={myId}

@@ -5,7 +5,10 @@ import {
 } from '../logic/sanctuary';
 import { proceedStartOfFellowship } from '../logic/startOfFellowship';
 import { exitStartOf, isPlayPhase } from '../logic/phaseEntry';
-import { resolveSkirmish } from '../logic/skirmish';
+import {
+    pruneResolvedSkirmishes,
+    resolveSkirmish,
+} from '../logic/skirmish';
 import { reconcileActiveSkirmishAfterLeave } from '../logic/skirmishVacated';
 import { confirmPendingReveal } from '../logic/pendingReveal';
 import { hasActionableStartOfPhaseCards } from '../logic/hasActionableStartOfPhaseCards';
@@ -27,7 +30,6 @@ import {
     applyEventAbility,
     findEventAbilityForPhase,
 } from '../engine/abilities/playEventAbility';
-import { clearExpiredTempKeywords } from '../engine/abilities/applyAbilityEffect';
 import { yieldPriorityAfterAction } from '../engine/actionWindow';
 import { findTargetCard } from '../../utils/cardUtils';
 import { beginMinionAssignment } from '../logic/assignment';
@@ -1304,31 +1306,9 @@ export const cleanupPendingDeaths = ({ G }: LotrMoveContext) => {
         reconcileActiveSkirmishAfterLeave(G, id, 'DEATH');
     }
 
-    if (G.activeSkirmishId) {
-        const skirmishIndex = G.skirmishes.findIndex(
-            (s) => s.id === G.activeSkirmishId
-        );
-        const skirmish =
-            skirmishIndex !== -1 ? G.skirmishes[skirmishIndex] : undefined;
-        // Un exert pendant le combat remplit lastWoundedCardIds : on ne clôture
-        // le combat que s'il a déjà été résolu — et seulement s’il n’y a plus
-        // de réponses WINS/LOSES en attente (mort mid-combat).
-        const responsesPending =
-            G.responseWindow?.isOpen ||
-            Boolean(G.pendingEvent) ||
-            Boolean(G.pendingWinsSkirmish) ||
-            Boolean(G.pendingLosesSkirmish);
-        if (skirmish?.resolved && !responsesPending) {
-            G.skirmishes.splice(skirmishIndex, 1);
-            G.activeSkirmishId = undefined;
-            clearExpiredTempKeywords(G, 'SKIRMISH');
-            // Efface le récit de résolution du bandeau (reste au journal).
-            if (G.statusNotice?.journalJoin?.length) {
-                G.statusNotice = null;
-                G.statusMessage = '';
-            }
-        }
-    }
+    // Tous les combats résolus (pas seulement l’actif) : sinon enchaîner sur
+    // le suivant avant le timer orpheline l’ancien → séide collé au compagnon.
+    pruneResolvedSkirmishes(G);
     G.pendingDeadCardIds = [];
     G.lastWoundedCardIds = [];
     G.lastExertedCardIds = [];

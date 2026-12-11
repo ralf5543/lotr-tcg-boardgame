@@ -4226,7 +4226,13 @@
     "subtype": "HAND-WEAPON",
     "attachedTo": [
       [
-        "Bilbo, Frodo, or Sam"
+        "Bilbo"
+      ],
+      [
+        "Frodo"
+      ],
+      [
+        "Sam"
       ]
     ],
     "abilities": [
@@ -88065,7 +88071,10 @@
     "type": "CONDITION",
     "attachedTo": [
       [
-        "Merry or Pippin"
+        "Merry"
+      ],
+      [
+        "Pippin"
       ]
     ],
     "culture": "SHIRE",
@@ -93553,7 +93562,10 @@
     "subtype": "HAND-WEAPON",
     "attachedTo": [
       [
-        "Frodo or Sam"
+        "Frodo"
+      ],
+      [
+        "Sam"
       ]
     ],
     "culture": "SHIRE",
@@ -94782,7 +94794,10 @@
     "subtype": "RING",
     "attachedTo": [
       [
-        "Círdan or Gandalf"
+        "Círdan"
+      ],
+      [
+        "Gandalf"
       ]
     ],
     "culture": "ELVEN",
@@ -94975,7 +94990,10 @@
     "subtype": "RING",
     "attachedTo": [
       [
-        "Elrond or Gil-galad"
+        "Elrond"
+      ],
+      [
+        "Gil-galad"
       ]
     ],
     "culture": "ELVEN",
@@ -96683,7 +96701,10 @@
     "type": "POSSESSION",
     "attachedTo": [
       [
-        "Merry or Pippin"
+        "Merry"
+      ],
+      [
+        "Pippin"
       ]
     ],
     "culture": "ROHAN",
@@ -113153,7 +113174,13 @@
     "subtype": "HAND-WEAPON",
     "attachedTo": [
       [
-        "Bilbo, Frodo, or Sam"
+        "Bilbo"
+      ],
+      [
+        "Frodo"
+      ],
+      [
+        "Sam"
       ]
     ],
     "abilities": [
@@ -117353,7 +117380,10 @@
     "subtype": "HAND-WEAPON",
     "attachedTo": [
       [
-        "Arwen or Elrond"
+        "Arwen"
+      ],
+      [
+        "Elrond"
       ]
     ],
     "culture": "ELVEN",
@@ -148933,7 +148963,10 @@
     ],
     "attachedTo": [
       [
-        "Elendil or Isildur"
+        "Elendil"
+      ],
+      [
+        "Isildur"
       ]
     ],
     "culture": "GONDOR",
@@ -160731,7 +160764,10 @@
     "subtype": "HAND-WEAPON",
     "attachedTo": [
       [
-        "Bilbo or Frodo"
+        "Bilbo"
+      ],
+      [
+        "Frodo"
       ]
     ],
     "abilities": [

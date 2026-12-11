@@ -8,15 +8,17 @@ import type {
 } from '../../types';
 import { findTargetCard } from '../../../utils/cardUtils';
 import { isMinionRoaming } from '../../../utils/roamingDetection';
+import { isCardActive } from '../../logic/activeCards';
 import { cardMatchesTarget } from '../validations/matchers';
 
 const matchCard = (c: CardState | undefined | null, targetId: string) =>
     Boolean(c && (c.instanceId === targetId || c.id === targetId));
 
 /**
- * Parcourt les cartes réellement en jeu : compagnie des Peuples Libres,
- * zones de soutien, champ de bataille (+ attachements).
- * La fellowship de l’Ombre n’est pas en jeu (reste de setup / bandeau dormant).
+ * Parcourt les cartes **actives** en jeu (CR) : compagnie FP, soutien actif,
+ * champ de bataille (+ attachements actifs).
+ * Fellowship Ombre = inactive (bandeau dormant) — non visitée.
+ * Situations FP du joueur Ombre / situations Ombre du joueur FP = inactives.
  */
 export function forEachInPlayCard(
     G: GameState,
@@ -26,9 +28,11 @@ export function forEachInPlayCard(
         if (!list) return;
         list.forEach((card) => {
             if (!card) return;
+            if (!isCardActive(G, card)) return;
             visit(card);
             card.attachments?.forEach((att) => {
-                if (att) visit(att, card);
+                // Porté par inactif → inactif (hôte déjà filtré).
+                if (att && isCardActive(G, att)) visit(att, card);
             });
         });
     };

@@ -23,6 +23,7 @@ import {
 import { getWhileTwilightCostModifier } from './logic/stats/mechanics/whileModifier';
 import {
     resolveSkirmish,
+    pruneResolvedSkirmishes,
     hasFierceMinionsOnBattlefield,
     canSelectSkirmish,
 } from './logic/skirmish';
@@ -1159,26 +1160,40 @@ export const LotrGame = {
             },
 
             onEnd: ({ G }) => {
+                // Filet : fin de phase (endIf ou endSkirmishPhase) sans
+                // laisser d’affectation résolue collée au compagnon.
+                G.skirmishes = [];
+                G.activeSkirmishId = undefined;
                 if (!G.isFierceAssignment && hasFierceMinionsOnBattlefield(G)) {
                     G.pendingFierceAssignment = true;
                 }
             },
 
             endIf: ({ G }) => {
-                const noSkirmishesLeft = (G.skirmishes || []).length === 0;
-                const noActiveSkirmish = !G.activeSkirmishId;
+                // Un combat résolu qui traîne (orphelins après enchaînement)
+                // ne doit pas bloquer la fin de phase : onEnd / prune les
+                // nettoient. Seuls les combats encore ouverts comptent.
+                const hasOpenSkirmish = (G.skirmishes || []).some(
+                    (s) => !s.resolved
+                );
+                const active = (G.skirmishes || []).find(
+                    (s) => s.id === G.activeSkirmishId
+                );
+                const activeStillOpen = Boolean(active && !active.resolved);
                 const noPendingAnims =
                     (!G.lastWoundedCardIds ||
                         G.lastWoundedCardIds.length === 0) &&
                     (!G.pendingDeadCardIds ||
                         G.pendingDeadCardIds.length === 0);
                 const noResponseWindow = !G.responseWindow?.isOpen;
+                const noPendingEvent = !G.pendingEvent;
 
                 return (
-                    noSkirmishesLeft &&
-                    noActiveSkirmish &&
+                    !hasOpenSkirmish &&
+                    !activeStillOpen &&
                     noPendingAnims &&
-                    noResponseWindow
+                    noResponseWindow &&
+                    noPendingEvent
                 );
             },
 
@@ -1210,6 +1225,20 @@ export const LotrGame = {
                         return 'INVALID_MOVE';
                     }
 
+                    // Enchaîner trop vite avant le timer UI : retirer d’abord
+                    // les combats déjà résolus (sinon séide orphelin collé).
+                    pruneResolvedSkirmishes(G);
+
+                    const target = (G.skirmishes || []).find(
+                        (s) => s.id === skirmishId
+                    );
+                    // Clic sur une paire déjà résolue / orpheline : le prune
+                    // vient de détacher — succès (pas INVALID, sinon rollback
+                    // Immer) pour laisser endIf passer au ralliement.
+                    if (!target || target.resolved) {
+                        return;
+                    }
+
                     // Contrôle Lurker déporté
                     if (!canSelectSkirmish(G, skirmishId)) {
                         setStatus(G, 'LURKER_LOCKED');
@@ -1237,15 +1266,7 @@ export const LotrGame = {
                 },
 
                 clearSkirmishAnimation: ({ G }: LotrMoveContext) => {
-                    if (G.activeSkirmishId) {
-                        const idx = G.skirmishes.findIndex(
-                            (s) => s.id === G.activeSkirmishId
-                        );
-                        if (idx !== -1) {
-                            G.skirmishes.splice(idx, 1);
-                        }
-                        G.activeSkirmishId = undefined;
-                    }
+                    pruneResolvedSkirmishes(G);
 
                     G.lastWoundedCardIds = [];
                     G.lastExertedCardIds = [];
@@ -1259,7 +1280,11 @@ export const LotrGame = {
                     clearExpiredTempKeywords(G, 'SKIRMISH');
                 },
 
-                endSkirmishPhase: ({ events }: LotrMoveContext) => {
+                endSkirmishPhase: ({ G, events }: LotrMoveContext) => {
+                    // Filet bot / fin forcée : ne pas emporter des affectations
+                    // résolues dans le regroupement (séide collé au compagnon).
+                    G.skirmishes = [];
+                    G.activeSkirmishId = undefined;
                     events?.endPhase?.();
                 },
             },
@@ -1277,6 +1302,8 @@ export const LotrGame = {
 
                 // Fin du dernier combat : on lève le grisage FIERCE du Battlefield
                 G.isFierceAssignment = false;
+                G.skirmishes = [];
+                G.activeSkirmishId = undefined;
 
                 clearExpiredTempKeywords(G, 'REGROUP');
 

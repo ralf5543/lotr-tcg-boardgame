@@ -2,6 +2,7 @@
 
 import type { CardState, GameState } from '../types';
 import { findInPlayCardOwnerId } from '../../utils/cardUtils';
+import { isCardActive } from '../logic/activeCards';
 import { getKeywordValue } from './keywords/keywordUtils';
 import { canActInActionWindow } from './actionWindow';
 import {
@@ -43,6 +44,19 @@ export function canUseAbility(
     const normalizedPhase = rawPhase
         .replace(/([a-z])([A-Z])/g, '$1_$2')
         .toUpperCase();
+
+    // 0. Carte inactive (soutien FP adverse, situations Ombre du FP…)
+    if (
+        card.kind !== 'SITE' &&
+        card.type !== 'SITE' &&
+        findInPlayCardOwnerId(G, card) != null &&
+        !isCardActive(G, card)
+    ) {
+        return {
+            valid: false,
+            reason: 'Cette carte est inactive ce tour.',
+        };
+    }
 
     // 1. Contrôle du joueur (Peuples Libres vs Ombre)
     const pid = String(playerID);

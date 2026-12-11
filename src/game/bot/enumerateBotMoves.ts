@@ -479,6 +479,12 @@ export function enumerateBotMoves(
             moves.push({ move: 'selectSkirmish', args: [nextId] });
             return moves;
         }
+        // Combats résolus orphelins (enchaînement trop rapide) : nettoyer
+        // avant de forcer la fin de phase.
+        if ((G.skirmishes || []).some((s) => s.resolved)) {
+            moves.push({ move: 'cleanupPendingDeaths', args: [] });
+            return moves;
+        }
         moves.push({ move: 'endSkirmishPhase', args: [] });
         return moves;
     }

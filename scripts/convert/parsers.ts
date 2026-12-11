@@ -695,6 +695,17 @@ export function parseAttachedTo(
     const isGeneric = /^(a|an)\s+/i.test(textWithoutTags);
 
     if (!isGeneric && textWithoutTags.length > 0) {
+        // Noms propres multiples : « Bilbo, Frodo, or Sam » → OU de titres
+        // (sinon un seul critère « Bilbo, Frodo, or Sam » ne matche personne).
+        if (/,|\bor\b/i.test(textWithoutTags)) {
+            const names = textWithoutTags
+                .split(/,|\bor\b/i)
+                .map((part) => part.trim())
+                .filter(Boolean);
+            if (names.length > 1) {
+                return names.map((name) => [name]);
+            }
+        }
         return [[textWithoutTags]];
     }
 
