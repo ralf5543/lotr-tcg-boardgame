@@ -1,36 +1,63 @@
 import { describe, expect, it } from 'vitest';
-import { applyDevPreset } from '../dev/presets';
+import { getCardById } from '../cardsData';
 import { isCardActive } from '../logic/activeCards';
 import { forEachInPlayCard } from '../engine/abilities/resolveCostTarget';
 import { getCalculatedStrength } from '../logic/stats/statCalculator';
-import { createGameState } from './createGameState';
+import {
+    createGameState,
+    createPlayerState,
+} from './createGameState';
 
-describe('ACTIVE_CARDS preset — Une Promesse adverse', () => {
+describe('cartes actives — Une Promesse adverse (2R112)', () => {
     it('Frodon et Sam restent sans le +1 des Une Promesse adverses', () => {
-        const G = createGameState();
-        applyDevPreset(G, 'ACTIVE_CARDS');
-        const fp = G.players[G.fpPlayerId || '0']!;
-        const sh = G.players[(G.fpPlayerId || '0') === '0' ? '1' : '0']!;
-        const frodo = fp.fellowshipArea.find(
-            (c) => c.instanceId === 'dev-act-frodo'
-        )!;
-        const sam = fp.fellowshipArea.find(
-            (c) => c.instanceId === 'dev-act-sam'
-        )!;
-        const promises = (sh.supportArea || []).filter((c) => c.id === '2R112');
-        expect(promises).toHaveLength(3);
+        const frodoBase = getCardById('11S164')!;
+        const ring = { ...getCardById('11S2')!, instanceId: 'ring' };
+        const frodo = {
+            ...frodoBase,
+            instanceId: 'frodo',
+            attachments: [ring],
+        };
+        const sam = { ...getCardById('11U172')!, instanceId: 'sam' };
+        const promises = [1, 2, 3].map((n) => ({
+            ...getCardById('2R112')!,
+            instanceId: `promise-${n}`,
+        }));
+        const G = createGameState({
+            fpPlayerId: '0',
+            currentSiteIndex: 6,
+            players: {
+                '0': createPlayerState('0', {
+                    fellowshipArea: [frodo, sam],
+                    currentSiteIndex: 6,
+                }),
+                '1': createPlayerState('1', {
+                    supportArea: promises,
+                    currentSiteIndex: 6,
+                }),
+            },
+        });
+        // Chemin minimal : site 7 = région 3 (évite un éventuel buff région 1).
+        G.path = Array.from({ length: 9 }, (_, i) => ({
+            id: `site-${i + 1}`,
+            instanceId: `site-${i + 1}`,
+            kind: 'SITE' as const,
+            type: 'SITE' as const,
+            siteNumber: i + 1,
+            ownerId: i === 0 ? '0' : '1',
+            twilightCost: 0,
+            name: `Site ${i + 1}`,
+        }));
+
         for (const p of promises) {
             expect(isCardActive(G, p)).toBe(false);
         }
-
         const visited: string[] = [];
         forEachInPlayCard(G, (c) => visited.push(c.instanceId || c.id));
-        expect(visited.some((id) => id.startsWith('dev-act-promise'))).toBe(
-            false
-        );
+        expect(visited.some((id) => id.startsWith('promise-'))).toBe(false);
 
-        // Frodon 3 + anneau 1 ; Sam 3. Gandalf en région 3 = pas de +2 aux autres.
-        expect(getCalculatedStrength(G, frodo)).toBe(4);
-        expect(getCalculatedStrength(G, sam)).toBe(3);
+        expect(getCalculatedStrength(G, frodo)).toBe(
+            (Number(frodo.strength) || 0) + (Number(ring.strength) || 0)
+        );
+        expect(getCalculatedStrength(G, sam)).toBe(Number(sam.strength) || 0);
     });
 });

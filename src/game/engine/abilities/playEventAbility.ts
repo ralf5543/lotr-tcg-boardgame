@@ -1,7 +1,11 @@
 import type { Ability, CardState, GameState } from '../../types';
 import { abilityMatchesPhase } from './collectAbilities';
 import { applyAbilityEffect } from './applyAbilityEffect';
-import { canPayAbilityCost, payAbilityCost } from './payAbilityCost';
+import {
+    abilityNeedsHandDiscard,
+    canPayAbilityCost,
+    payAbilityCost,
+} from './payAbilityCost';
 import {
     abilityHasLegalEffectTarget,
     abilityNeedsCostDesignation,
@@ -114,7 +118,8 @@ export function applyEventAbility(
     G: GameState,
     card: CardState,
     rawPhase: string,
-    chosenTargetId?: string | string[]
+    chosenTargetId?: string | string[],
+    discardedHandIds?: string[]
 ): boolean {
     if (card.type !== 'EVENT') return true;
     if (!card.abilities?.length) return false;
@@ -125,6 +130,10 @@ export function applyEventAbility(
         G
     );
     if (!ability) return false;
+
+    if (abilityNeedsHandDiscard(ability) && !discardedHandIds?.length) {
+        return false;
+    }
 
     const needsCost = abilityNeedsCostDesignation(G, card, ability);
     const needsEffect = abilityNeedsEffectDesignation(G, card, ability);
@@ -138,6 +147,16 @@ export function applyEventAbility(
     const costArg =
         costNeed > 1 ? ids.slice(0, costNeed) : ids[0];
 
+    const pay = (chosen?: string | string[], effectId?: string) =>
+        payAbilityCost(
+            G,
+            card,
+            ability.cost,
+            chosen,
+            discardedHandIds,
+            effectId
+        );
+
     // Coût désigné + effet désigné
     if (needsCost && needsEffect) {
         // Même filtre (Hobbit → Hobbit) ou sous-ensemble (Fallen Lord :
@@ -146,7 +165,7 @@ export function applyEventAbility(
             if (costNeed > 1) {
                 if (ids.length < costNeed) return false;
                 const costIds = ids.slice(0, costNeed);
-                if (!payAbilityCost(G, card, ability.cost, costIds)) {
+                if (!pay(costIds)) {
                     return false;
                 }
                 const effectId = pickSharedEffectTargetId(
@@ -159,7 +178,7 @@ export function applyEventAbility(
             }
             const sharedId = ids[0];
             if (!sharedId) return false;
-            if (!payAbilityCost(G, card, ability.cost, sharedId)) return false;
+            if (!pay(sharedId)) return false;
             return applyAbilityEffect(G, card, ability, sharedId);
         }
         // Coût ×N distincts + effet : [cost1…costN, effectId]
@@ -172,7 +191,7 @@ export function applyEventAbility(
         ) {
             return false;
         }
-        if (!payAbilityCost(G, card, ability.cost, costArg)) return false;
+        if (!pay(costArg, effectTargetId)) return false;
         return applyAbilityEffect(G, card, ability, effectTargetId);
     }
 
@@ -215,11 +234,14 @@ export function applyEventAbility(
             G.pendingForcedChoice.unpaidCost = ability.cost;
             G.pendingForcedChoice.costChosenTargetId =
                 typeof costArg === 'string' ? costArg : costArg?.[0];
+            G.pendingForcedChoice.costDiscardedHandIds = discardedHandIds;
         }
         return true;
     }
 
-    if (!payAbilityCost(G, card, ability.cost, costArg)) return false;
+    if (!pay(costArg, Array.isArray(chosenTargetId) ? chosenTargetId[0] : chosenTargetId)) {
+        return false;
+    }
     // Effet ancré sur le coût (Courroux Sanguinaire…) : l’id sert de
     // COST_TARGET, pas de cible de blessure — sinon on cherche le séide
     // affaibli parmi les compagnons et l’événement revient en main.

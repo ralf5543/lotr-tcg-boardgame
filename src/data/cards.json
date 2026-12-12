@@ -29755,7 +29755,8 @@
           }
         ],
         "source": "SELF",
-        "text": "MANEUVER: Discard this to make each Hobbit companion strength +2 until the regroup phase."
+        "text": "MANEUVER: Discard this to make each Hobbit companion strength +2 until the regroup phase.",
+        "textFr": "**Manœuvre :** Défaussez cette situation pour donner à chaque compagnon Hobbit +2 en force jusqu'à la phase de ralliement."
       }
     ],
     "actionPhases": [
@@ -29772,8 +29773,8 @@
       },
       "fr": {
         "title": "Histoire d'un Aller et Retour",
-        "gameText": "**Récit.**\nLe détenteur doit être un compagnon Hobbit.",
-        "loreText": "Man*uvre: Défaussez cette situation pour donner à chaque compagnon Hobbit +2 en force jusqu'à la phase de ralliement."
+        "gameText": "**Récit.**\nLe détenteur doit être un compagnon Hobbit.\n**Manœuvre :** Défaussez cette situation pour donner à chaque compagnon Hobbit +2 en force jusqu'à la phase de ralliement.",
+        "loreText": "Me voilà donc – à la merci de trois trolls monstrueux..."
       },
       "de": {
         "title": "Hin und wieder zurück",

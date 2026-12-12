@@ -422,7 +422,9 @@ export const playCard = (
     cardIndex: number,
     chosenTargetId?: string | string[],
     /** Affaiblissements pour Éreintement (Toil), optionnels. */
-    toilExertIds?: string[]
+    toilExertIds?: string[],
+    /** Coût défausse main (Serres Immondes…) — ids déjà choisis en UI. */
+    discardedHandIds?: string[]
 ) => {
     const actingPlayerId = playerID ?? ctx.currentPlayer ?? '0';
     const wasResponseWindowOpen = isResponseWindowOpen(G);
@@ -551,7 +553,15 @@ export const playCard = (
             card: displayFullName(playedCard),
         });
         } else if (playedCard.type === 'EVENT') {
-            if (!applyEventAbility(G, playedCard, ctx.phase || '', chosenTargetId)) {
+            if (
+                !applyEventAbility(
+                    G,
+                    playedCard,
+                    ctx.phase || '',
+                    chosenTargetId,
+                    discardedHandIds
+                )
+            ) {
                 player.hand.splice(cardIndex, 0, playedCard);
                 G.twilightPool -= cost;
                 return 'INVALID_MOVE';
@@ -628,7 +638,15 @@ export const playCard = (
             card: displayFullName(playedCard),
         });
         } else if (playedCard.type === 'EVENT') {
-            if (!applyEventAbility(G, playedCard, ctx.phase || '', chosenTargetId)) {
+            if (
+                !applyEventAbility(
+                    G,
+                    playedCard,
+                    ctx.phase || '',
+                    chosenTargetId,
+                    discardedHandIds
+                )
+            ) {
                 player.hand.splice(cardIndex, 0, playedCard);
                 G.twilightPool += cost;
                 return 'INVALID_MOVE';
@@ -769,7 +787,14 @@ export const playCardFromDiscard = (
     };
 
     if (playedCard.type === 'EVENT') {
-        if (!applyEventAbility(G, playedCard, ctx.phase || '', chosenTargetId)) {
+        if (
+            !applyEventAbility(
+                G,
+                playedCard,
+                ctx.phase || '',
+                chosenTargetId
+            )
+        ) {
             restore();
             refund();
             return 'INVALID_MOVE';

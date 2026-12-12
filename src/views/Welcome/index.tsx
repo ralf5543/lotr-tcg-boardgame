@@ -780,17 +780,16 @@ export const Welcome: React.FC = () => {
                                         disabled={busy}
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'ACTIVE_CARDS'
+                                                'SARUMAN_ASSIGN'
                                             );
                                         }}
                                     >
-                                        Cartes actives
+                                        Saroumane Affectation
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                                 <DevS.Hint>
-                                    Frodon/Sam sans +1 des Une Promesse
-                                    adverses ; Sleep = situations actives
-                                    seulement.
+                                    0P11 (=3C69) : séide Isengard → compagnon
+                                    (Empêcher = affaiblir).
                                 </DevS.Hint>
                             </DevS.Section>
                             <DevS.Section>

@@ -164,7 +164,8 @@ export interface GameBoardProps extends BoardProps<GameState> {
             playCard: (
                 index: number,
                 chosenTargetId?: string | string[],
-                toilExertIds?: string[]
+                toilExertIds?: string[],
+                discardedHandIds?: string[]
             ) => void;
             beginPendingPlay?: (index: number, prompt: string) => void;
             cancelPendingPlay?: () => void;
@@ -809,6 +810,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
             const kindFilter = abilityDiscardFromHandKind(ability);
             const cultureFilters = abilityDiscardFromHandFilters(ability);
+            // Événement encore en main (pendingPlay) : ne pas le compter
+            // comme carte de coût.
+            const excludeEventId =
+                source.type === 'EVENT'
+                    ? source.instanceId || source.id
+                    : undefined;
             const collect = (picked: string[]) => {
                 const remaining = need - picked.length;
                 const hand = G.players[ownerId]?.hand || [];
@@ -822,7 +829,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             return false;
                         }
                         const id = card.instanceId || card.id;
-                        return Boolean(id && !picked.includes(id));
+                        if (!id || picked.includes(id)) return false;
+                        if (excludeEventId && id === excludeEventId) {
+                            return false;
+                        }
+                        return true;
                     })
                     .flatMap((card) => cardTargetIds(card));
                 const commit = () => {
@@ -3037,38 +3048,97 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         !costAndEffectShareHandDesignation(eventAbility)
                     ) {
                         const costId = targetId as string;
+                        const playDual = (handIds?: string[]) => {
+                            if (
+                                requestDesignation(
+                                    card,
+                                    eventAbility,
+                                    (effectId) => {
+                                        stopTargeting();
+                                        moves.playCard?.(
+                                            index,
+                                            [costId, effectId],
+                                            undefined,
+                                            handIds
+                                        );
+                                        audioService.play('CARD_PLAY');
+                                    },
+                                    index,
+                                    'effect',
+                                    costId,
+                                    handIds
+                                )
+                            ) {
+                                return;
+                            }
+                        };
                         if (
-                            requestDesignation(
+                            abilityNeedsHandDiscard(eventAbility) &&
+                            !abilityHandDiscardDependsOnEffect(eventAbility)
+                        ) {
+                            moves.beginPendingPlay?.(
+                                index,
+                                tg.discardHandExact(
+                                    abilityDiscardFromHandCount(eventAbility)
+                                )
+                            );
+                            if (
+                                requestHandDiscard(
+                                    card,
+                                    eventAbility,
+                                    (cardIds) => playDual(cardIds)
+                                )
+                            ) {
+                                return;
+                            }
+                        }
+                        playDual();
+                        return;
+                    }
+
+                    const commitArrowPlay = (handIds?: string[]) => {
+                        if (typeof moves.playCard === 'function') {
+                            moves.playCard(
+                                index,
+                                targetId,
+                                undefined,
+                                handIds
+                            );
+                            audioService.play('CARD_PLAY');
+                            if (
+                                eventAbility &&
+                                abilityEffectWantsTargetingArrow(eventAbility)
+                            ) {
+                                playTargetingArrowHitSound({
+                                    sourceId: card.id,
+                                    abilityPhases: eventAbility.phases,
+                                    gamePhase: ctx.phase,
+                                });
+                            }
+                        }
+                    };
+                    if (
+                        eventAbility &&
+                        abilityNeedsHandDiscard(eventAbility) &&
+                        !abilityHandDiscardDependsOnEffect(eventAbility)
+                    ) {
+                        moves.beginPendingPlay?.(
+                            index,
+                            tg.discardHandExact(
+                                abilityDiscardFromHandCount(eventAbility)
+                            )
+                        );
+                        if (
+                            requestHandDiscard(
                                 card,
                                 eventAbility,
-                                (effectId) => {
-                                    stopTargeting();
-                                    moves.playCard?.(index, [costId, effectId]);
-                                    audioService.play('CARD_PLAY');
-                                },
-                                index,
-                                'effect',
-                                costId
+                                (cardIds) => commitArrowPlay(cardIds)
                             )
                         ) {
                             return;
                         }
                     }
-
-                    if (typeof moves.playCard === 'function') {
-                        moves.playCard(index, targetId);
-                        audioService.play('CARD_PLAY');
-                        if (
-                            eventAbility &&
-                            abilityEffectWantsTargetingArrow(eventAbility)
-                        ) {
-                            playTargetingArrowHitSound({
-                                sourceId: card.id,
-                                abilityPhases: eventAbility.phases,
-                                gamePhase: ctx.phase,
-                            });
-                        }
-                    }
+                    commitArrowPlay();
                     return;
                 }
 
@@ -3188,10 +3258,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 }
                 const finishEventPlay = (
                     chosen?: string | string[],
-                    toilIds?: string[]
+                    toilIds?: string[],
+                    handIds?: string[]
                 ) => {
                     stopTargeting();
-                    moves.playCard?.(index, chosen, toilIds);
+                    moves.playCard?.(index, chosen, toilIds, handIds);
                     audioService.play('CARD_PLAY');
                 };
 
@@ -3216,8 +3287,42 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         eventAbility
                     );
                     const costNeed = getCostDesignationCount(eventAbility);
+                    const needsHandDiscard =
+                        abilityNeedsHandDiscard(eventAbility);
+                    const handDiscardAfterEffect =
+                        abilityHandDiscardDependsOnEffect(eventAbility);
+
+                    const withHandThen = (
+                        handIds: string[] | undefined,
+                        run: (ids: string[] | undefined) => void
+                    ) => {
+                        if (
+                            needsHandDiscard &&
+                            !handDiscardAfterEffect &&
+                            !handIds?.length
+                        ) {
+                            moves.beginPendingPlay?.(
+                                index,
+                                tg.discardHandExact(
+                                    abilityDiscardFromHandCount(eventAbility)
+                                )
+                            );
+                            if (
+                                requestHandDiscard(
+                                    card,
+                                    eventAbility,
+                                    (cardIds) => run(cardIds)
+                                )
+                            ) {
+                                return;
+                            }
+                        }
+                        run(handIds);
+                    };
+
                     const afterCostChosen = (
-                        costIds: string | string[]
+                        costIds: string | string[],
+                        handIds?: string[]
                     ) => {
                         const costPayload = Array.isArray(costIds)
                             ? costIds
@@ -3226,6 +3331,43 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             costPayload.length === 1
                                 ? costPayload[0]
                                 : undefined;
+                        const finishWithEffect = (
+                            effectChosen: string | string[],
+                            discards?: string[]
+                        ) => {
+                            const payload = Array.isArray(effectChosen)
+                                ? [...costPayload, ...effectChosen]
+                                : [...costPayload, effectChosen];
+                            if (
+                                needsHandDiscard &&
+                                handDiscardAfterEffect &&
+                                !discards?.length
+                            ) {
+                                const effectCard = findTargetCard(
+                                    G,
+                                    Array.isArray(effectChosen)
+                                        ? effectChosen[0]
+                                        : effectChosen
+                                ) as CardState | null;
+                                const need = abilityDiscardFromHandCount(
+                                    eventAbility,
+                                    effectCard
+                                );
+                                requestHandDiscard(
+                                    card,
+                                    eventAbility,
+                                    (cardIds) =>
+                                        finishEventPlay(
+                                            payload,
+                                            toilIds,
+                                            cardIds
+                                        ),
+                                    need
+                                );
+                                return;
+                            }
+                            finishEventPlay(payload, toilIds, discards);
+                        };
                         if (effectNeed > 1) {
                             if (
                                 !requestMultiEffectDesignation(
@@ -3233,10 +3375,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                     eventAbility,
                                     effectNeed,
                                     (effectIds) => {
-                                        finishEventPlay(
-                                            [...costPayload, ...effectIds],
-                                            toilIds
-                                        );
+                                        finishWithEffect(effectIds, handIds);
                                     }
                                 )
                             ) {
@@ -3250,17 +3389,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             card,
                             eventAbility,
                             (effectId) => {
-                                finishEventPlay(
-                                    [...costPayload, effectId],
-                                    toilIds
-                                );
+                                finishWithEffect(effectId, handIds);
                             },
                             index,
                             'effect',
                             // Défausse / soin : pas de flèche
                             abilityEffectWantsTargetingArrow(eventAbility)
                                 ? arrowFrom
-                                : undefined
+                                : undefined,
+                            handIds
                         );
                     };
                     // Coût multi partagé avec l’effet (Fallen Lord : Porteur +
@@ -3270,18 +3407,25 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         costNeed > 1 &&
                         costAndEffectShareHandDesignation(eventAbility)
                     ) {
-                        if (
-                            requestMultiCostDesignation(
-                                card,
-                                eventAbility,
-                                costNeed,
-                                (costIds) =>
-                                    finishEventPlay(costIds, toilIds),
-                                index
-                            )
-                        ) {
-                            return;
-                        }
+                        withHandThen(undefined, (handIds) => {
+                            if (
+                                requestMultiCostDesignation(
+                                    card,
+                                    eventAbility,
+                                    costNeed,
+                                    (costIds) =>
+                                        finishEventPlay(
+                                            costIds,
+                                            toilIds,
+                                            handIds
+                                        ),
+                                    index
+                                )
+                            ) {
+                                return;
+                            }
+                        });
+                        return;
                     }
                     // Coût à désigner + effet (Vengeance de Gondor…) : halo coût
                     // puis effet — avant le raccourci « 1 cible d’effet seule ».
@@ -3290,42 +3434,95 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         needsEffect &&
                         !costAndEffectShareHandDesignation(eventAbility)
                     ) {
-                        if (costNeed > 1) {
-                            if (
-                                requestMultiCostDesignation(
+                        withHandThen(undefined, (handIds) => {
+                            if (costNeed > 1) {
+                                if (
+                                    requestMultiCostDesignation(
+                                        card,
+                                        eventAbility,
+                                        costNeed,
+                                        (costIds) =>
+                                            afterCostChosen(costIds, handIds),
+                                        index
+                                    )
+                                ) {
+                                    return;
+                                }
+                            } else if (
+                                requestDesignation(
                                     card,
                                     eventAbility,
-                                    costNeed,
-                                    afterCostChosen,
-                                    index
+                                    (costId) =>
+                                        afterCostChosen(costId, handIds),
+                                    index,
+                                    'cost',
+                                    undefined,
+                                    handIds
                                 )
                             ) {
                                 return;
                             }
-                        } else if (
-                            requestDesignation(
-                                card,
-                                eventAbility,
-                                afterCostChosen,
-                                index,
-                                'cost'
-                            )
-                        ) {
-                            return;
-                        }
+                        });
+                        return;
                     }
                     // Coût seul (Incognito ×2 / À leurs Trousses…) :
                     // halo coût — pas le raccourci « 1 cible d’effet ».
                     if (needsCost && !needsEffect) {
-                        if (costNeed > 1) {
-                            if (
-                                requestMultiCostDesignation(
+                        withHandThen(undefined, (handIds) => {
+                            if (costNeed > 1) {
+                                if (
+                                    requestMultiCostDesignation(
+                                        card,
+                                        eventAbility,
+                                        costNeed,
+                                        (costIds) =>
+                                            finishEventPlay(
+                                                costIds,
+                                                toilIds,
+                                                handIds
+                                            ),
+                                        index
+                                    )
+                                ) {
+                                    return;
+                                }
+                                console.warn(
+                                    '❌ Impossible de désigner le coût de cet événement.'
+                                );
+                                return;
+                            }
+                            const costCandidateIds =
+                                getCostDesignationCandidates(
+                                    G,
                                     card,
                                     eventAbility,
-                                    costNeed,
-                                    (costIds) =>
-                                        finishEventPlay(costIds, toilIds),
-                                    index
+                                    myId
+                                ).flatMap(cardTargetIds);
+                            // Drop déjà sur le coût → jouer tout de suite.
+                            if (
+                                targetId &&
+                                isDesignationTargetId(
+                                    costCandidateIds,
+                                    targetId
+                                )
+                            ) {
+                                finishEventPlay(targetId, toilIds, handIds);
+                                return;
+                            }
+                            if (
+                                requestDesignation(
+                                    card,
+                                    eventAbility,
+                                    (costId) =>
+                                        finishEventPlay(
+                                            costId,
+                                            toilIds,
+                                            handIds
+                                        ),
+                                    index,
+                                    'cost',
+                                    undefined,
+                                    handIds
                                 )
                             ) {
                                 return;
@@ -3333,77 +3530,88 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             console.warn(
                                 '❌ Impossible de désigner le coût de cet événement.'
                             );
-                            return;
-                        }
-                        const costCandidateIds = getCostDesignationCandidates(
-                            G,
-                            card,
-                            eventAbility,
-                            myId
-                        ).flatMap(cardTargetIds);
-                        // Drop déjà sur le coût → jouer tout de suite.
-                        if (
-                            targetId &&
-                            isDesignationTargetId(costCandidateIds, targetId)
-                        ) {
-                            finishEventPlay(targetId, toilIds);
-                            return;
-                        }
-                        if (
-                            requestDesignation(
-                                card,
-                                eventAbility,
-                                (costId) =>
-                                    finishEventPlay(costId, toilIds),
-                                index,
-                                'cost'
-                            )
-                        ) {
-                            return;
-                        }
-                        // Jamais jouer sans avoir payé le coût désigné.
-                        console.warn(
-                            '❌ Impossible de désigner le coût de cet événement.'
-                        );
+                        });
                         return;
                     }
                     // Défausse ×N : autant que possible (min(N, dispo)).
                     // 0 dispo → jouer sans cible ; 1 → désignation simple ;
                     // 2+ jusqu’au plafond → multi.
                     if (needsEffect && effectNeed > 1) {
-                        if (
-                            !requestMultiEffectDesignation(
-                                card,
-                                eventAbility,
-                                effectNeed,
-                                (effectIds) => {
-                                    if (effectIds.length !== effectNeed) {
-                                        return;
+                        withHandThen(undefined, (handIds) => {
+                            if (
+                                !requestMultiEffectDesignation(
+                                    card,
+                                    eventAbility,
+                                    effectNeed,
+                                    (effectIds) => {
+                                        if (
+                                            effectIds.length !== effectNeed
+                                        ) {
+                                            return;
+                                        }
+                                        finishEventPlay(
+                                            effectIds,
+                                            toilIds,
+                                            handIds
+                                        );
                                     }
-                                    finishEventPlay(effectIds, toilIds);
-                                }
-                            )
-                        ) {
-                            console.warn(
-                                `❌ Impossible de désigner ${effectNeed} cibles.`
-                            );
-                        }
+                                )
+                            ) {
+                                console.warn(
+                                    `❌ Impossible de désigner ${effectNeed} cibles.`
+                                );
+                            }
+                        });
                         return;
                     }
                     if (needsEffect && effectNeed === 1) {
-                        if (
-                            requestDesignation(
-                                card,
-                                eventAbility,
-                                (chosenId) =>
-                                    finishEventPlay(chosenId, toilIds),
-                                index,
-                                'effect'
-                            )
-                        ) {
-                            return;
-                        }
-                        finishEventPlay(undefined, toilIds);
+                        // Serres Immondes : défausse main d’abord, puis Nazgûl.
+                        withHandThen(undefined, (handIds) => {
+                            const finishOne = (chosenId?: string) => {
+                                if (
+                                    needsHandDiscard &&
+                                    handDiscardAfterEffect &&
+                                    !handIds?.length &&
+                                    chosenId
+                                ) {
+                                    const effectCard = findTargetCard(
+                                        G,
+                                        chosenId
+                                    ) as CardState | null;
+                                    const need = abilityDiscardFromHandCount(
+                                        eventAbility,
+                                        effectCard
+                                    );
+                                    requestHandDiscard(
+                                        card,
+                                        eventAbility,
+                                        (cardIds) =>
+                                            finishEventPlay(
+                                                chosenId,
+                                                toilIds,
+                                                cardIds
+                                            ),
+                                        need
+                                    );
+                                    return;
+                                }
+                                finishEventPlay(chosenId, toilIds, handIds);
+                            };
+                            if (
+                                requestDesignation(
+                                    card,
+                                    eventAbility,
+                                    (chosenId) => finishOne(chosenId),
+                                    index,
+                                    'effect',
+                                    undefined,
+                                    handIds
+                                )
+                            ) {
+                                return;
+                            }
+                            finishOne(undefined);
+                        });
                         return;
                     }
                     // effectNeed === 0 : aucune situation → effet vide OK.
@@ -3416,21 +3624,32 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                 (item.count || 1) > 1
                         )
                     ) {
-                        finishEventPlay(undefined, toilIds);
+                        withHandThen(undefined, (handIds) => {
+                            finishEventPlay(undefined, toilIds, handIds);
+                        });
                         return;
                     }
-                    if (
-                        requestDesignation(
-                            card,
-                            eventAbility,
-                            (chosenId) =>
-                                finishEventPlay(chosenId, toilIds),
-                            index
-                        )
-                    ) {
-                        return;
-                    }
-                    finishEventPlay(undefined, toilIds);
+                    withHandThen(undefined, (handIds) => {
+                        if (
+                            requestDesignation(
+                                card,
+                                eventAbility,
+                                (chosenId) =>
+                                    finishEventPlay(
+                                        chosenId,
+                                        toilIds,
+                                        handIds
+                                    ),
+                                index,
+                                'auto',
+                                undefined,
+                                handIds
+                            )
+                        ) {
+                            return;
+                        }
+                        finishEventPlay(undefined, toilIds, handIds);
+                    });
                 };
 
                 if (

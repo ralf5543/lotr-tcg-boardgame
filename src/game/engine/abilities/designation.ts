@@ -1211,16 +1211,30 @@ export function getEffectDesignationCount(
         return 0;
     }
     // Effet porté par le coût (Courroux Sanguinaire…) : pas de 2ᵉ halo.
+    // FORCE_ASSIGN : minion = COST_TARGET mais le compagnon reste à désigner
+    // (Saruman 0P11 / 3C69) — ne pas compter ça comme « tout est dans le coût ».
     if (
         (ability.effects || []).some(
             (item) =>
                 (item.type === 'WOUND' && item.involving === 'COST_TARGET') ||
                 ('target' in item && item.target === 'COST_TARGET') ||
-                ('host' in item && item.host === 'COST_TARGET') ||
-                ('minion' in item && item.minion === 'COST_TARGET')
+                ('host' in item && item.host === 'COST_TARGET')
         )
     ) {
         return 0;
+    }
+    const forceAssign = (ability.effects || []).find(
+        (item) => item.type === 'FORCE_ASSIGN'
+    );
+    if (forceAssign && forceAssign.type === 'FORCE_ASSIGN') {
+        if (forceAssign.companion === 'BEARER') return 0;
+        if (Array.isArray(forceAssign.companion)) {
+            const flat = forceAssign.companion.flat();
+            if (flat.length === 1 && flat[0] === 'RING-BEARER') return 0;
+        }
+        return getEffectDesignationCandidates(G, source, ability).length > 0
+            ? 1
+            : 0;
     }
     const onePerCulture = (ability.effects || []).find(
         (item) => item.type === 'HEAL' && item.onePerCulture

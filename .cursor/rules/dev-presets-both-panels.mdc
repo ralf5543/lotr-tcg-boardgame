@@ -1,5 +1,5 @@
 ---
-description: Presets DEV toujours sur accueil + panneau en partie
+description: Presets DEV — un seul à la fois, accueil + panneau, pas d’outils son
 alwaysApply: true
 ---
 
@@ -17,6 +17,19 @@ Quand on **ajoute**, **modifie** ou **retire** un preset / bouton de playtest DE
 Les deux, toujours. Pas l’un sans l’autre.
 
 Logique du preset : `src/game/dev/presets.ts` (`applyDevPreset`) — une seule source ; les panneaux ne font que brancher le même id.
+
+Accueil : si la section / `launchDevPresetMatch` a été retirée faute de preset, **la remettre** en même temps que le nouveau (avec `stashPendingDevPreset` + `createDevHotseatMatch`).
+
+## Un seul preset à la fois
+
+- **Avant** d’ajouter un nouveau preset de playtest : **retirer** le(s) preset(s) déjà présents (`case` dans `presets.ts` **et** les boutons Welcome + DevPanel).
+- Ne **pas** empiler les boutons de vagues / bugs précédents.
+- Dès qu’un preset est **validé** par Ralf : le retirer tout de suite (même règle).
+
+## Interdit dans le panneau DEV
+
+- **Pas** de bouton « Test son soin » (ni autre test audio ponctuel) — déjà demandé plusieurs fois ; le volume se règle dans Options.
+- Ne pas réintroduire d’outils son « pour debug » dans DevPanel / Welcome.
 
 ## Hors scope
 

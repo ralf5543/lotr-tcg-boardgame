@@ -7,7 +7,6 @@ import {
     consumePendingDevPreset,
     peekPendingDevPreset,
 } from '../../game/dev/pendingPreset';
-import { audioService } from '../../services/audioService';
 
 export interface DevMoves {
     devSetPhase: (phase: string) => void;
@@ -348,29 +347,20 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
-                    {/* Presets playtest */}
                     <S.Section>
                         <S.Label>Presets :</S.Label>
                         <S.ButtonGroup>
                             <S.ActionButton
                                 onClick={() =>
-                                    moves.devLoadPreset?.('ACTIVE_CARDS')
+                                    moves.devLoadPreset?.('SARUMAN_ASSIGN')
                                 }
                             >
-                                Cartes actives
-                            </S.ActionButton>
-                            <S.ActionButton
-                                onClick={() => {
-                                    audioService.init();
-                                    void audioService.play('HEAL');
-                                }}
-                            >
-                                Test son soin
+                                Saroumane Affectation
                             </S.ActionButton>
                         </S.ButtonGroup>
                         <S.Hint>
-                            Une Promesse adverse inactive ; Sleep ne touche
-                            que les situations actives. Son : Options → volume.
+                            0P11 (=3C69) : séide → compagnon ; Empêcher =
+                            affaiblir.
                         </S.Hint>
                     </S.Section>
 
