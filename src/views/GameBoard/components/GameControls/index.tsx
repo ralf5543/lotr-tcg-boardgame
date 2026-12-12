@@ -59,6 +59,30 @@ function skirmishFighterLabels(
     return { companion: companionName, minion: minionName };
 }
 
+/**
+ * Titre toaster de fenêtre d’actions : jamais le calque « ESCARMOUCHE ».
+ * Les titres moteur historiques restent mappés vers le chrome i18n.
+ */
+function actionWindowToastTitle(
+    raw: string | undefined,
+    c: ChromeMessages,
+    fallback: string
+): string {
+    if (!raw) return fallback;
+    const key = raw
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+    if (
+        key === 'ESCARMOUCHE' ||
+        key === 'COMBAT' ||
+        key === 'PHASE DE COMBAT'
+    ) {
+        return c.phases.skirmish.toUpperCase();
+    }
+    return raw;
+}
+
 /** Libellé court d'un mode de capacité de site « play… » (boutons du toaster). */
 function sitePhaseModeLabel(ability: any, labels: ChromeMessages): string {
     const m = labels.toast.sitePhaseMode;
@@ -1000,7 +1024,11 @@ export const GameControls: React.FC<GameControlsProps> = ({
         );
         toastConfig = {
             show: true,
-            title: G.actionWindow?.title || c.toast.yourTurnToRespond,
+            title: actionWindowToastTitle(
+                G.actionWindow?.title,
+                c,
+                c.toast.yourTurnToRespond
+            ),
             // Message moteur = « Au tour de {nom}… » (vue partagée) ;
             // côté local : actions/cartes de la phase courante.
             body: c.toast.actOrPass(phaseForAct),
@@ -1010,7 +1038,11 @@ export const GameControls: React.FC<GameControlsProps> = ({
     } else if (isActionWindowActive && !isMyTurnToAct) {
         toastConfig = {
             show: true,
-            title: G.actionWindow?.title || c.toast.yourTurnToAct,
+            title: actionWindowToastTitle(
+                G.actionWindow?.title,
+                c,
+                c.toast.yourTurnToAct
+            ),
             body: named(c.common.waitingFor),
             showPassButton: false,
             type: 'STANDARD',

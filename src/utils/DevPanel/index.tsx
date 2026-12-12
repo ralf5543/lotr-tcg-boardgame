@@ -353,16 +353,16 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                             <S.ActionButton
                                 onClick={() =>
                                     moves.devLoadPreset?.(
-                                        'SEEING_STONE_ORTHANC'
+                                        'TRAITORS_VOICE'
                                     )
                                 }
                             >
-                                Seeing Stone Orthanc
+                                Voix du Traître
                             </S.ActionButton>
                         </S.ButtonGroup>
                         <S.Hint>
-                            9R38 : Compagnie — jouer → choix de coût (spot
-                            vit.≥3 ou +2 menaces).
+                            1U142 : Ombre — jouer la situation (Ourouk déjà
+                            en jeu).
                         </S.Hint>
                     </S.Section>
 

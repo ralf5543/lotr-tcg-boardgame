@@ -125,7 +125,7 @@ export function createSkirmishActionWindow(
         actionWindow: {
             isOpen: true,
             activePlayerId,
-            title: 'ESCARMOUCHE',
+            title: 'PHASE DE COMBAT',
             message: '',
             canPass: true,
             passesCount: 0,

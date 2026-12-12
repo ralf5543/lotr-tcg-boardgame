@@ -88,7 +88,7 @@ describe('Rôdeurs / Mûmaks — 4 inertes (7R95 / 18U58 / 10U47 / 7R152)', () =
         G.actionWindow = {
             isOpen: true,
             activePlayerId: '1',
-            title: 'ESCARMOUCHE',
+            title: 'PHASE DE COMBAT',
             message: '…',
             canPass: true,
             passesCount: 0,

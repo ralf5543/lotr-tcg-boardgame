@@ -9,7 +9,9 @@ import {
     replacePathSiteFromDeck,
     canReplaceSiteInCurrentRegion,
 } from '../logic/sites';
+import { createEngineClient } from './createEngineClient';
 import {
+    createBiddingSetupState,
     createCard,
     createCompanion,
     createGameState,
@@ -171,6 +173,79 @@ describe('canReplaceSiteInCurrentRegion', () => {
 });
 
 describe('replaceCurrentSiteFromDeck', () => {
+    it('après pose site 1 (setup) : replace adversaire → une seule copie dans le deck', () => {
+        const starting = createSite({
+            id: '11U239',
+            instanceId: 'fp-start',
+            keywords: ['PLAINS'],
+            name: 'Bag End',
+        });
+        const replacement = createSite({
+            id: '11S263',
+            instanceId: 'sh-replace',
+            keywords: ['UNDERGROUND'],
+            ownerId: '1',
+        });
+        const engine = createEngineClient({
+            startPhase: 'setup',
+            G: {
+                setupState: createBiddingSetupState(),
+                players: {
+                    '0': createPlayerState('0', {
+                        fellowshipArea: [
+                            createCompanion({
+                                id: 'rb-0',
+                                isFaceDown: true,
+                                keywords: ['RING-BEARER'],
+                                twilightCost: 0,
+                            }),
+                        ],
+                        deck: Array.from({ length: 8 }, (_, i) =>
+                            createCard({ id: `p0-${i}` })
+                        ),
+                        sitesDeck: [starting],
+                    }),
+                    '1': createPlayerState('1', {
+                        fellowshipArea: [
+                            createCompanion({
+                                id: 'rb-1',
+                                isFaceDown: true,
+                                keywords: ['RING-BEARER'],
+                                twilightCost: 0,
+                            }),
+                        ],
+                        deck: Array.from({ length: 8 }, (_, i) =>
+                            createCard({ id: `p1-${i}` })
+                        ),
+                        sitesDeck: [replacement],
+                    }),
+                },
+            },
+        });
+
+        engine.moves.submitBid(2);
+        engine.updatePlayerID('1');
+        engine.moves.submitBid(0);
+        engine.updatePlayerID('0');
+        engine.moves.chooseFirstPlayer(true);
+        engine.moves.selectStartingSite(starting);
+
+        expect(engine.getG().path[0]?.id).toBe('11U239');
+        // Plus de copie fantôme dans le deck d’aventure FP.
+        expect(engine.getG().players['0']?.sitesDeck).toHaveLength(0);
+
+        // Clone : l’état boardgame.io est gelé hors move.
+        const G = structuredClone(engine.getG());
+        expect(
+            replaceCurrentSiteFromDeck(G, '1', 'sh-replace', 'UNDERGROUND')
+        ).toBe(true);
+        const returned = (G.players['0']?.sitesDeck || []).filter(
+            (s) => s.id === '11U239'
+        );
+        expect(returned).toHaveLength(1);
+        expect(G.players['1']?.sitesDeck).toHaveLength(0);
+    });
+
     it('échange le site courant, garde le numéro, renvoie l’ancien au propriétaire', () => {
         const oldSite = createSite({
             id: '11U239',

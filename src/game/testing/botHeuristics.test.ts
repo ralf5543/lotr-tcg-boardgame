@@ -452,7 +452,7 @@ describe('BOT heuristique A5 — boost seulement si ça retourne le combat', () 
             actionWindow: {
                 isOpen: true,
                 activePlayerId: '1',
-                title: 'ESCARMOUCHE',
+                title: 'PHASE DE COMBAT',
                 message: 'x',
                 canPass: true,
                 passesCount: 0,
@@ -796,7 +796,7 @@ describe('BOT heuristique C10 — ciblage combat', () => {
             actionWindow: {
                 isOpen: true,
                 activePlayerId: '1',
-                title: 'ESCARMOUCHE',
+                title: 'PHASE DE COMBAT',
                 message: 'x',
                 canPass: true,
                 passesCount: 0,
@@ -848,7 +848,7 @@ describe('BOT heuristique C10 — ciblage combat', () => {
             actionWindow: {
                 isOpen: true,
                 activePlayerId: '1',
-                title: 'ESCARMOUCHE',
+                title: 'PHASE DE COMBAT',
                 message: 'x',
                 canPass: true,
                 passesCount: 0,
@@ -897,7 +897,7 @@ describe('BOT heuristique C10 — ciblage combat', () => {
             actionWindow: {
                 isOpen: true,
                 activePlayerId: '1',
-                title: 'ESCARMOUCHE',
+                title: 'PHASE DE COMBAT',
                 message: 'x',
                 canPass: true,
                 passesCount: 0,

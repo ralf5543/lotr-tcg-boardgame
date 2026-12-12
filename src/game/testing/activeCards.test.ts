@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getCardById } from '../cardsData';
 import { applyAbilityEffect } from '../engine/abilities/applyAbilityEffect';
 import { forEachInPlayCard } from '../engine/abilities/resolveCostTarget';
 import { getCalculatedStrength } from '../logic/stats/statCalculator';
@@ -208,5 +209,72 @@ describe('cartes actives / inactives (CR)', () => {
 
         expect(isCardActive(G, tip)).toBe(true);
         expect(isCardActive(G, orc)).toBe(true);
+    });
+
+    it('Sleep, Caradhras ne coupe pas le +1/shire de Sam (10P122)', () => {
+        const sam = { ...getCardById('10P122')!, instanceId: 'sam' };
+        const frodo = createCompanion({
+            id: 'frodo',
+            instanceId: 'frodo',
+            title: 'Frodo',
+            culture: 'SHIRE',
+            keywords: ['RING-BEARER'],
+            strength: 3,
+        });
+        const pippin = createCompanion({
+            id: 'pippin',
+            instanceId: 'pippin',
+            culture: 'SHIRE',
+            strength: 3,
+        });
+        const myCond = createCard({
+            id: 'my-cond',
+            instanceId: 'my-cond',
+            kind: 'FREE_PEOPLE',
+            type: 'CONDITION',
+        });
+        const theirPromise = {
+            ...getCardById('2R112')!,
+            instanceId: 'their-promise',
+        };
+        const sleepAbility: Ability = {
+            id: '1C84:0',
+            phases: ['FELLOWSHIP'],
+            cost: [],
+            effects: [{ type: 'DISCARD_ALL', target: [['CONDITION']] }],
+            source: 'SELF',
+        };
+        const sleep = createCard({
+            id: '1C84',
+            kind: 'FREE_PEOPLE',
+            type: 'EVENT',
+            abilities: [sleepAbility],
+        });
+        const G = createGameState({
+            fpPlayerId: '0',
+            players: {
+                '0': createPlayerState('0', {
+                    fellowshipArea: [frodo, sam, pippin],
+                    supportArea: [myCond],
+                }),
+                '1': createPlayerState('1', {
+                    supportArea: [theirPromise],
+                }),
+            },
+        });
+
+        // base 3 + 3 compagnons Comté (Sam inclus)
+        expect(getCalculatedStrength(G, sam)).toBe(6);
+        // Une Promesse adverse inactive : pas de +1 parasite
+        expect(getCalculatedStrength(G, frodo)).toBe(3);
+
+        applyAbilityEffect(G, sleep, sleepAbility);
+
+        expect(G.players['0']!.supportArea || []).toHaveLength(0);
+        expect(G.players['1']!.supportArea?.map((c) => c.instanceId)).toEqual([
+            'their-promise',
+        ]);
+        expect(getCalculatedStrength(G, sam)).toBe(6);
+        expect(sam.abilities?.some((a) => a.id === '10P122:1')).toBe(true);
     });
 });

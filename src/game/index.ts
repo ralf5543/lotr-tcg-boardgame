@@ -443,18 +443,33 @@ export const LotrGame = {
                         return 'INVALID_MOVE';
                     }
 
-                    if (playerID !== G.fpPlayerId) {
+                    const fpId = G.fpPlayerId || '0';
+                    if (playerID !== fpId) {
                         return 'INVALID_MOVE';
                     }
 
-                    G.path[0] = {
-                        ...siteCard,
-                        ownerId: playerID || G.fpPlayerId || '0',
-                        siteNumber: 1,
-                    } as typeof G.path[0];
+                    // Comme playSite : retirer du deck d’aventure, poser
+                    // l’instance (pas une copie). Sinon le site 1 reste en
+                    // deck + revient encore au replace → doublon.
+                    const player = G.players[fpId];
+                    if (!player?.sitesDeck?.length) return 'INVALID_MOVE';
+                    const matchId = siteCard.instanceId || siteCard.id;
+                    const siteIndex = player.sitesDeck.findIndex(
+                        (s) =>
+                            s &&
+                            (s.instanceId === matchId ||
+                                s.id === matchId ||
+                                s.id === siteCard.id)
+                    );
+                    if (siteIndex < 0) return 'INVALID_MOVE';
+                    const playedSite = player.sitesDeck[siteIndex]!;
+                    player.sitesDeck.splice(siteIndex, 1);
+                    playedSite.ownerId = fpId;
+                    playedSite.siteNumber = 1;
+                    G.path[0] = playedSite;
                     G.awaitingSiteSelection = false;
 
-                    appendCardPlayedJournal(G, playerID, siteCard);
+                    appendCardPlayedJournal(G, playerID, playedSite);
 
                     // Compagnons de départ FP (sauf Porteur) = joués :
                     // toPlay + when-played ; coût crépuscule hors pool (plafond construction).

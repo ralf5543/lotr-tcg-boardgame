@@ -75,7 +75,11 @@ describe('mise en place', () => {
     });
 
     it('enchaîne site 1 → mulligan → fellowship', () => {
-        const site = createSite({ id: 'site-1', name: 'Bag End' });
+        const site = createSite({
+            id: 'site-1',
+            instanceId: 'site-1',
+            name: 'Bag End',
+        });
         const engine = createEngineClient({
             startPhase: 'setup',
             G: {
@@ -91,6 +95,7 @@ describe('mise en place', () => {
                             }),
                         ],
                         deck: deck('p0', 8),
+                        sitesDeck: [site],
                     }),
                     '1': createPlayerState('1', {
                         fellowshipArea: [
@@ -121,6 +126,7 @@ describe('mise en place', () => {
         engine.moves.selectStartingSite(site);
 
         expect(engine.getG().path[0]?.id).toBe('site-1');
+        expect(engine.getG().players['0']?.sitesDeck).toHaveLength(0);
         expect(engine.getG().setupState?.step).toBe('MULLIGAN');
         expect(
             engine.getG().players['0']?.fellowshipArea[0]?.isFaceDown

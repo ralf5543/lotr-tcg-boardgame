@@ -327,9 +327,9 @@ export function openSkirmishActionWindow(G: GameState): void {
     G.actionWindow = {
         isOpen: true,
         activePlayerId: fpId,
-        title: 'ESCARMOUCHE',
+        title: 'PHASE DE COMBAT',
         message:
-            'Phase d’actions de Skirmish : Jouez des cartes/effets ou PASSER.',
+            'Phase d’actions de combat : jouez des cartes / effets ou passez.',
         canPass: true,
         passesCount: 0,
     };

@@ -780,16 +780,16 @@ export const Welcome: React.FC = () => {
                                         disabled={busy}
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'SEEING_STONE_ORTHANC'
+                                                'TRAITORS_VOICE'
                                             );
                                         }}
                                     >
-                                        Seeing Stone Orthanc
+                                        Voix du Traître
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                                 <DevS.Hint>
-                                    9R38 : Compagnie — jouer → choix de coût
-                                    (spot vit.≥3 ou +2 menaces).
+                                    1U142 : Ombre — jouer la situation (Ourouk
+                                    déjà en jeu).
                                 </DevS.Hint>
                             </DevS.Section>
                             <DevS.Section>

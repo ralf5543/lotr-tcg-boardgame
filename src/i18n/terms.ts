@@ -275,8 +275,13 @@ export function localizeGameTerms(
     text: string,
     lang: SupportedLanguage
 ): string {
-    if (!text || lang === 'fr') return text;
-    let out = localizeTwilightWords(text, lang);
+    if (!text) return text;
+    // Calque interdit aussi en FR source (toasters / consignes historiques).
+    const scrubbed = text
+        .replace(/escarmouches/gi, 'combats')
+        .replace(/escarmouche/gi, 'combat');
+    if (lang === 'fr') return scrubbed;
+    let out = localizeTwilightWords(scrubbed, lang);
     for (const row of TERM_TABLE) {
         const repl = row[lang];
         out = out.replace(row.fr, repl);

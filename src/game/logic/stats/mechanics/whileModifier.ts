@@ -297,7 +297,9 @@ function modifyStatMagnitude(
         effect.perVitalityOver >= 0 &&
         beneficiary
     ) {
-        const vit = getEffectiveVitality(beneficiary, G);
+        // Sans G : getEffectiveVitality(G) → getWhileVitalityBonus →
+        // whileConditionHolds → ici (même schéma que Porteur épuisé / résistance).
+        const vit = getEffectiveVitality(beneficiary);
         return base * Math.max(0, vit - effect.perVitalityOver);
     }
     // Agents of Orthanc : +N par culture FP au-delà du seuil.
@@ -374,6 +376,15 @@ function getSkirmishOpponents(
     return companion ? [companion] : [];
 }
 
+/**
+ * Prédicat d’un passif While.
+ *
+ * Règle anti-récursion : ne pas rappeler getEffective*(…, G) /
+ * getWhile*Bonus depuis ici. Ces helpers re-parcourent tous les While
+ * (avant même de filtrer le type d’effet) — force / vitalité / résistance
+ * / limite de déplacement. Préférer la valeur sans G, ou un garde
+ * explicite (`spotMinStrengthGuard`).
+ */
 export function whileConditionHolds(
     G: GameState,
     source: CardState,
@@ -627,12 +638,12 @@ export function whileConditionHolds(
         if (burdens < need) {
             let rbExhausted = false;
             forEachInPlayCard(G, (card) => {
-                if (
-                    isRingBearerCard(card) &&
-                    !card.isDead &&
-                    getEffectiveVitality(card, G) === 1
-                ) {
-                    rbExhausted = true;
+                if (isRingBearerCard(card) && !card.isDead) {
+                    // Sans G : éviter getWhileVitalityBonus → WHILE
+                    // (Voix du Traître / limite de déplacement).
+                    if (getEffectiveVitality(card) === 1) {
+                        rbExhausted = true;
+                    }
                 }
             });
             if (!rbExhausted) return false;

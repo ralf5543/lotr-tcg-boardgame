@@ -3,6 +3,7 @@ import { parseAbilities } from '../../../scripts/convert/parsers';
 import { getCardById } from '../cardsData';
 import { getMoveLimit } from '../logic/moveLimit';
 import type { Ability } from '../types';
+import { createEngineClient } from './createEngineClient';
 import {
     createCard,
     createCompanion,
@@ -97,4 +98,43 @@ describe("Voix du Traître 1U142 — limite de déplacement −1", () => {
         expect(getMoveLimit(G)).toBe(1);
     });
 
+    it('jouable en Ombre (playCard) sans boucle WHILE / vitalité', () => {
+        const voice = { ...getCardById('1U142')!, instanceId: 'voice' };
+        const uruk = createMinion({
+            id: '1R127',
+            instanceId: 'uruk',
+            race: 'URUK-HAI',
+            culture: 'ISENGARD',
+        });
+        const engine = createEngineClient({
+            startPhase: 'shadow',
+            playerID: '1',
+            G: {
+                fpPlayerId: '0',
+                twilightPool: 10,
+                players: {
+                    '0': createPlayerState('0', {
+                        fellowshipArea: [
+                            createCompanion({
+                                id: 'frodo',
+                                keywords: ['RING-BEARER'],
+                            }),
+                        ],
+                    }),
+                    '1': createPlayerState('1', { hand: [voice] }),
+                },
+                battlefield: [uruk],
+                actionWindow: { isOpen: true, activePlayerId: '1' },
+            },
+        });
+        engine.moves.playCard(0);
+        expect(engine.getG().players['1']!.hand).toEqual([]);
+        expect(
+            engine.getG().players['1']!.supportArea.map((c) => c.instanceId)
+        ).toEqual(['voice']);
+        expect(engine.getG().twilightPool).toBe(8);
+        // getMoveLimit ne doit plus exploser (récursion WHILE ↔ vitalité).
+        expect(getMoveLimit(engine.getG())).toBe(2);
+        engine.stop();
+    });
 });

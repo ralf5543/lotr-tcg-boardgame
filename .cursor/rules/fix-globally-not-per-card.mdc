@@ -1,0 +1,32 @@
+---
+description: Bug découvert via une carte → corriger le schéma global, pas la carte seule
+alwaysApply: true
+---
+
+# Fix global, pas carte par carte
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+Quand un bug apparaît sur **une** carte (WHILE, coût, spot, syntaxe AST différente, récursion stats…) :
+
+1. **Identifier le schéma** (prédicat partagé, helper, fragment parser, chemin UI…).
+2. **Corriger à cet endroit** pour que **toutes** les cartes du même schéma en profitent.
+3. **Balayer les jumeaux** dans le même module / les appels similaires (même risque, autre branche).
+4. Exception par id **en dernier** — voir [`card-exceptions.mdc`](card-exceptions.mdc) et le credo roadmap.
+
+## Pourquoi
+
+Les inertes se comptent par centaines. Si on rustine carte par carte, on n’en voit jamais le bout. Une carte de playtest est un **révélateur**, pas le périmètre du fix.
+
+## Exemples
+
+| Découvert via | Fix global |
+| --- | --- |
+| 1U142 Voix du Traître (récursion WHILE ↔ vitalité) | `whileConditionHolds` / pas d’appel `getEffective*(…, G)` depuis un prédicat While |
+| Filtres de résistance qui soignaient des séides | Helper résistance hors `MINION` pour tout le moteur |
+| Coût toPlay alternatif (9R38) | Choix d’option `toPlay` générique, pas un handler 9R38 |
+
+## Hors scope
+
+- Preset DEV / test de non-régression : oui, centrés sur la carte révélatrice.
+- Vraie unicité papier (effet hors modèle) → exception id, listée dans `card-exceptions.mdc`.
