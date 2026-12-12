@@ -515,11 +515,11 @@ function catalogFor(lang: SupportedLanguage): Record<JournalKey, Template> {
             })[lang],
         ABILITY_USED_SUPPORT: (p) =>
             ({
-                fr: { named: `${p.card} a été utilisé.` },
+                fr: { named: `${p.card} a été utilisé(e).` },
                 en: { named: `${p.card} was used.` },
                 de: { named: `${p.card} wurde benutzt.` },
-                it: { named: `${p.card} è stato usato.` },
-                es: { named: `${p.card} fue usado.` },
+                it: { named: `${p.card} è stato/a usato/a.` },
+                es: { named: `${p.card} fue usado/a.` },
             })[lang],
         ABILITY_USED_ATTACHED: (p) =>
             ({

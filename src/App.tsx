@@ -220,7 +220,8 @@ function App() {
                     </HoverCardProvider>
                 </FactionProvider>
                 <PresenceHeartbeat />
-                <ContactsChatDock />
+                {/* FAB contacts : welcome / decks seulement — sur le plateau
+                    il chevauche la saisie du journal (pas de place). */}
                 <ContactInviteToasts />
             </ScreenViewport>
         </PreferencesProvider>

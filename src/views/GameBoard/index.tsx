@@ -563,6 +563,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 }
                 if (
                     ability &&
+                    (abilityNeedsCostDesignation(G, card, ability) ||
+                        abilityNeedsEffectDesignation(G, card, ability)) &&
                     requestDesignation(card, ability, (chosenId) =>
                         commit(chosenId)
                     )
@@ -3629,8 +3631,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         });
                         return;
                     }
+                    // Nom propre unique déjà auto (Gandalf…) : ne pas rouvrir
+                    // un halo via getDesignationCandidates (coût encore listé).
                     withHandThen(undefined, (handIds) => {
                         if (
+                            (needsCost || needsEffect) &&
                             requestDesignation(
                                 card,
                                 eventAbility,

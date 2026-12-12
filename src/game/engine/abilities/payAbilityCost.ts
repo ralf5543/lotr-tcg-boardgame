@@ -599,8 +599,19 @@ function payOption(
                             getEffectiveVitality(c, G) > count
                     )
                 );
-                if (matchIdx < 0) return false;
-                singleId = remainingDesignationIds.splice(matchIdx, 1)[0];
+                if (matchIdx >= 0) {
+                    singleId = remainingDesignationIds.splice(matchIdx, 1)[0];
+                } else if (remainingDesignationIds.length === 0) {
+                    // Aucun id fourni : une seule cible légale → paiement
+                    // direct (nom propre unique, ex. affaiblir Gandalf ×N).
+                    const sole = cards.filter(
+                        (c) => getEffectiveVitality(c, G) > count
+                    );
+                    if (sole.length !== 1) return false;
+                    singleId = sole[0]!.instanceId || sole[0]!.id;
+                } else {
+                    return false;
+                }
             }
             const target = isNamed
                 ? pickExertTarget(G, cards, count, singleId, needsChoice)

@@ -226,6 +226,8 @@ const fr: Record<StatusKey, Template> = {
     SITE_FOLLOWER_DECLINED: 'Ombre : effet du site (transfert) décliné.',
     SITE_COMPANION_EXERTED: (p) => `${p.site || 'Le site'} : compagnon affaibli.`,
     RING_BEARER_CONSTRAINT_CHOICE: 'Contrainte du Porteur : choisissez une option pour commencer ce combat.',
+    TO_PLAY_COST_CHOICE: (p) =>
+        `Choisissez comment payer le coût pour jouer ${p.card}.`,
     CHOOSE_EXERT_COMPANIONS: (p) => `Choisissez ${p.count} compagnons à affaiblir.`,
     CHOOSE_DISCARD_HAND: (p) => `Choisissez ${p.count} carte${Number(p.count) > 1 ? 's' : ''} de votre main à défausser.`,
     ACTION_CANCELLED: 'Action annulée.',
@@ -507,6 +509,8 @@ const en: Record<StatusKey, Template> = {
     SITE_FOLLOWER_DECLINED: 'Shadow: site effect (transfer) declined.',
     SITE_COMPANION_EXERTED: (p) => `${p.site || 'The site'}: companion exerted.`,
     RING_BEARER_CONSTRAINT_CHOICE: 'Ring-bearer constraint: choose an option to begin this skirmish.',
+    TO_PLAY_COST_CHOICE: (p) =>
+        `Choose how to pay the cost to play ${p.card}.`,
     CHOOSE_EXERT_COMPANIONS: (p) => `Choose ${p.count} companion(s) to exert.`,
     CHOOSE_DISCARD_HAND: (p) => `Choose ${p.count} card(s) from your hand to discard.`,
     ACTION_CANCELLED: 'Action cancelled.',
@@ -791,6 +795,8 @@ const de: Record<StatusKey, Template> = {
     SITE_FOLLOWER_DECLINED: 'Schatten: Ortseffekt (Transfer) abgelehnt.',
     SITE_COMPANION_EXERTED: (p) => `${p.site || 'Der Ort'}: Gefährte angespannt.`,
     RING_BEARER_CONSTRAINT_CHOICE: 'Zwang des Ringträgers: Wähle eine Option, um diesen Kampf zu beginnen.',
+    TO_PLAY_COST_CHOICE: (p) =>
+        `Wähle, wie du die Kosten zahlst, um ${p.card} zu spielen.`,
     CHOOSE_EXERT_COMPANIONS: (p) => `Wähle ${p.count} Gefährte(n) zum Anspannen.`,
     CHOOSE_DISCARD_HAND: (p) => `Wähle ${p.count} Karte(n) aus deiner Hand zum Ablegen.`,
     ACTION_CANCELLED: 'Aktion abgebrochen.',
@@ -1075,6 +1081,8 @@ const it: Record<StatusKey, Template> = {
     SITE_FOLLOWER_DECLINED: 'Ombra: effetto del sito (trasferimento) declinato.',
     SITE_COMPANION_EXERTED: (p) => `${p.site || 'Il sito'}: compagno affaticato.`,
     RING_BEARER_CONSTRAINT_CHOICE: 'Vincolo del Portatore: scegli un’opzione per iniziare questo combattimento.',
+    TO_PLAY_COST_CHOICE: (p) =>
+        `Scegli come pagare il costo per giocare ${p.card}.`,
     CHOOSE_EXERT_COMPANIONS: (p) => `Scegli ${p.count} compagni da affaticare.`,
     CHOOSE_DISCARD_HAND: (p) => `Scegli ${p.count} carta/e dalla tua mano da scartare.`,
     ACTION_CANCELLED: 'Azione annullata.',
@@ -1359,6 +1367,8 @@ const es: Record<StatusKey, Template> = {
     SITE_FOLLOWER_DECLINED: 'Sombra: efecto del sitio (traslado) rechazado.',
     SITE_COMPANION_EXERTED: (p) => `${p.site || 'El sitio'}: compañero agotado.`,
     RING_BEARER_CONSTRAINT_CHOICE: 'Restricción del Portador: elige una opción para empezar este combate.',
+    TO_PLAY_COST_CHOICE: (p) =>
+        `Elige cómo pagar el coste para jugar ${p.card}.`,
     CHOOSE_EXERT_COMPANIONS: (p) => `Elige ${p.count} compañero(s) que agotar.`,
     CHOOSE_DISCARD_HAND: (p) => `Elige ${p.count} carta(s) de tu mano que descartar.`,
     ACTION_CANCELLED: 'Acción cancelada.',

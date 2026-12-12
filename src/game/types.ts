@@ -2687,6 +2687,23 @@ export interface GameState {
             /** FP a ajouté le coût → delta négatif ; Ombre a retiré → delta positif. */
             twilightDelta: number;
         };
+        /**
+         * Choix de coût « To play » avant pose : carte encore en main.
+         * À la résolution → rejouer avec `toPlayOptionIndex`.
+         */
+        resumePlayCard?: {
+            cardIndex: number;
+            cardInstanceId: string;
+            chosenTargetId?: string | string[];
+            toilExertIds?: string[];
+            discardedHandIds?: string[];
+            /** Index dans `card.toPlay` pour chaque bouton du toaster. */
+            toPlayIndices: number[];
+            /** attachCard : porteur / site déjà désigné. */
+            attachTargetId?: string;
+            costTargetId?: string;
+            kind: 'PLAY' | 'ATTACH' | 'FROM_DISCARD';
+        };
     };
     /**
      * Révélation de cartes (Hidden Knowledge, Slippery as Fishes…) :

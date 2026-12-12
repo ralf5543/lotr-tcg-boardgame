@@ -336,11 +336,11 @@ export const GameControls: React.FC<GameControlsProps> = ({
         G.regroupStep === 'FP_DECISION' &&
         currentPlayerId === fpPlayerId;
 
+    // Étape regroupement fait foi : ne pas masquer refill si une AW /
+    // réponse orpheline traîne (sinon l’Ombre « saute » toute sa tranche).
     const isShadowRefill =
         !threatWoundsPending &&
         !siteCharacterWoundsPending &&
-        !isActionWindowActive &&
-        !isResponseWindowActive &&
         ctx.phase === 'regroup' &&
         G.regroupStep === 'SHADOW_REFILL' &&
         currentPlayerId === shadowPlayerId;
@@ -348,8 +348,6 @@ export const GameControls: React.FC<GameControlsProps> = ({
     const isFpRefill =
         !threatWoundsPending &&
         !siteCharacterWoundsPending &&
-        !isActionWindowActive &&
-        !isResponseWindowActive &&
         ctx.phase === 'regroup' &&
         G.regroupStep === 'FP_REFILL' &&
         currentPlayerId === fpPlayerId;
@@ -510,13 +508,16 @@ export const GameControls: React.FC<GameControlsProps> = ({
             (chooseOne && chooseOne.type === 'CHOOSE_ONE'
                 ? chooseOne.options.map((o) => o.label)
                 : []);
+        const isToPlayCost =
+            G.pendingForcedChoice?.abilityId === '__TO_PLAY_COST__';
         toastConfig = {
             show: true,
-            title:
-                !G.pendingForcedChoice?.title ||
-                G.pendingForcedChoice.title === 'CHOIX FORCÉ'
-                    ? c.toast.forcedChoice
-                    : G.pendingForcedChoice.title,
+            title: isToPlayCost
+                ? c.toast.toPlayCost
+                : !G.pendingForcedChoice?.title ||
+                    G.pendingForcedChoice.title === 'CHOIX FORCÉ'
+                  ? c.toast.forcedChoice
+                  : G.pendingForcedChoice.title,
             body:
                 formatStoredStatus(
                     uiLanguage,
@@ -778,6 +779,23 @@ export const GameControls: React.FC<GameControlsProps> = ({
             showPassButton: false,
             type: 'START_OF_PHASE',
         };
+    } else if (isShadowRefill) {
+        // Avant les réponses : l’étape SHADOW_REFILL ne doit pas rester invisible.
+        toastConfig = {
+            show: true,
+            title: c.toast.shadowRefill,
+            body: c.toast.shadowRefillBody,
+            showPassButton: false,
+            type: 'STANDARD',
+        };
+    } else if (isFpRefill) {
+        toastConfig = {
+            show: true,
+            title: c.toast.fpRefill,
+            body: c.toast.fpRefillBody,
+            showPassButton: false,
+            type: 'STANDARD',
+        };
     } else if (
         isResponseWindowActive &&
         isMyTurnToAct &&
@@ -1017,22 +1035,6 @@ export const GameControls: React.FC<GameControlsProps> = ({
             show: true,
             title: c.toast.siteChoice,
             body: named(c.common.waitingFor),
-            showPassButton: false,
-            type: 'STANDARD',
-        };
-    } else if (isShadowRefill) {
-        toastConfig = {
-            show: true,
-            title: c.toast.shadowRefill,
-            body: c.toast.shadowRefillBody,
-            showPassButton: false,
-            type: 'STANDARD',
-        };
-    } else if (isFpRefill) {
-        toastConfig = {
-            show: true,
-            title: c.toast.fpRefill,
-            body: c.toast.fpRefillBody,
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -1428,9 +1430,27 @@ export const GameControls: React.FC<GameControlsProps> = ({
                     ? ins.regroupFpRefillYou
                     : ins.regroupFpRefillWait;
             }
-            return currentPlayerId === fpPlayerId
-                ? ins.regroupDecideYou
-                : ins.regroupDecideWait;
+            // Fenêtre d’actions : ne pas afficher le texte « décider le voyage »
+            // (sinon l’Ombre croit que sa tranche est déjà zappée).
+            if (
+                G.regroupStep === 'ACTION_WINDOW' ||
+                G.actionWindow?.isOpen
+            ) {
+                const activeId = String(
+                    G.actionWindow?.activePlayerId ?? fpPlayerId
+                );
+                return String(currentPlayerId) === activeId
+                    ? ins.regroupActionsYou
+                    : ins.regroupActionsWait(
+                          playerDisplayName(G, activeId)
+                      );
+            }
+            if (G.regroupStep === 'FP_DECISION') {
+                return currentPlayerId === fpPlayerId
+                    ? ins.regroupDecideYou
+                    : ins.regroupDecideWait;
+            }
+            return '';
         }
 
         return '';

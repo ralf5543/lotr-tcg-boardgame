@@ -5,6 +5,7 @@ import { cardMatchesTarget } from './matchers';
 import { getEffectiveVitality } from '../../../utils/cardStats';
 import { countCultureTokensForPlayer } from '../../logic/cultureTokens';
 import { areBurdenRemovalsForbidden } from '../../logic/sites';
+import { getThreatLimit } from '../../logic/threats';
 
 export interface ValidationContext {
     G: GameState;
@@ -175,12 +176,24 @@ export function validateToPlayOption(
     }
 
     // 6. THREATS (Menaces sur PlayerState)
+    const fpId = G.fpPlayerId || '0';
+    const fpThreats = G.players[fpId]?.threats || 0;
     const threats = (player as any)?.threats || 0;
     if (typeof option.spotThreats === 'number' && threats < option.spotThreats) {
         return { valid: false, reason: `Menaces insuffisantes (${threats}/${option.spotThreats}).` };
     }
     if (typeof option.removeThreats === 'number' && threats < option.removeThreats) {
         return { valid: false, reason: `Pas assez de menaces à retirer (${threats}/${option.removeThreats}).` };
+    }
+    // Coût « add N threats » : place suffisante (comme payAbilityCost).
+    if (typeof option.addThreats === 'number' && option.addThreats > 0) {
+        const room = Math.max(0, getThreatLimit(G) - fpThreats);
+        if (room < option.addThreats) {
+            return {
+                valid: false,
+                reason: `Pas assez de place pour ${option.addThreats} menace(s).`,
+            };
+        }
     }
 
     // 7. Culture tokens (sur les cartes en jeu du joueur)

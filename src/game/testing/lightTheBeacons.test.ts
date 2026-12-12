@@ -7,6 +7,7 @@ import {
     resolveForcedChoice,
 } from '../engine/abilities/startOfSkirmish';
 import { applyEventAbility } from '../engine/abilities/playEventAbility';
+import { abilityNeedsCostDesignation } from '../engine/abilities/designation';
 import { canPayAbilityCost, payAbilityCost } from '../engine/abilities/payAbilityCost';
 import { getCalculatedStrength } from '../logic/stats/statCalculator';
 import type { Ability, CardState } from '../types';
@@ -82,7 +83,10 @@ describe('Light the Beacons 7R43', () => {
             },
         });
 
+        // Nom propre unique : pas d’étape de ciblage (même ×3 sur Gandalf).
+        expect(abilityNeedsCostDesignation(G, beacons, ability)).toBe(false);
         expect(canPayAbilityCost(G, beacons, ability.cost)).toBe(true);
+        // Paiement sans id cliqué (auto sur la seule cible).
         expect(payAbilityCost(G, beacons, ability.cost)).toBe(true);
         expect(gandalf.wounds || (typeof gandalf.tokens === "object" && gandalf.tokens && "wound" in gandalf.tokens ? gandalf.tokens.wound : 0) || 0).toBeGreaterThanOrEqual(
             3

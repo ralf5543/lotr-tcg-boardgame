@@ -93,12 +93,12 @@ export const discardCardFromHand = (
     { G, events, playerID }: LotrMoveContext,
     cardIndex: number
 ) => {
-    const actingPlayerId = playerID ?? '0';
+    const actingPlayerId = String(playerID ?? '0');
     const player = G.players?.[actingPlayerId];
     if (!player || !player.hand[cardIndex]) return 'INVALID_MOVE';
 
-    const shadowPlayerId = G.fpPlayerId === '0' ? '1' : '0';
-    const fpPlayerId = G.fpPlayerId || '0';
+    const fpPlayerId = String(G.fpPlayerId || '0');
+    const shadowPlayerId = fpPlayerId === '0' ? '1' : '0';
 
     if (
         G.regroupStep === 'SHADOW_REFILL' &&
@@ -152,13 +152,26 @@ export const discardCardFromHand = (
 };
 
 export const confirmHandRefill = ({ G, events, playerID }: LotrMoveContext) => {
-    const actingPlayerId = playerID ?? '0';
+    const actingPlayerId = String(playerID ?? '0');
     const player = G.players?.[actingPlayerId];
     if (!player) return 'INVALID_MOVE';
 
+    const fpPlayerId = String(G.fpPlayerId || '0');
+    const shadowPlayerId = fpPlayerId === '0' ? '1' : '0';
+
+    // Même garde que discardCardFromHand : un mauvais siège ne doit pas
+    // avancer l’étape (sinon l’Ombre saute sa reconstitution → main < 8).
+    if (G.regroupStep === 'SHADOW_REFILL') {
+        if (actingPlayerId !== shadowPlayerId) return 'INVALID_MOVE';
+    } else if (G.regroupStep === 'FP_REFILL') {
+        if (actingPlayerId !== fpPlayerId) return 'INVALID_MOVE';
+    } else {
+        // Pas de fallthrough depuis FP_DECISION / ACTION_WINDOW / autre.
+        return 'INVALID_MOVE';
+    }
+
     if (!player.discard) player.discard = [];
 
-    const fpPlayerId = G.fpPlayerId || '0';
     const watchInitiative = actingPlayerId === fpPlayerId;
     const hadInitiative = watchInitiative
         ? freePeoplesHasInitiative(G)
@@ -194,52 +207,47 @@ export const confirmHandRefill = ({ G, events, playerID }: LotrMoveContext) => {
         return;
     }
 
-    if (G.regroupStep === 'FP_DECISION') {
-        G.regroupStep = 'FP_REFILL';
-    }
+    // FP_REFILL uniquement (garde ci-dessus) → fin de tour.
+    const shadowId = shadowPlayerId;
+    const shadowPlayer = G.players[shadowId];
 
-    if (G.regroupStep === 'FP_REFILL' || !G.regroupStep) {
-        const shadowId = G.fpPlayerId === '0' ? '1' : '0';
-        const shadowPlayer = G.players[shadowId];
-
-        if (shadowPlayer) {
-            (G.battlefield || []).forEach((minion: any) => {
-                placeCardIntoDiscardPile(G, shadowId, minion);
-            });
-        }
-
-        G.battlefield = [];
-        G.twilightPool = 0;
-        G.movesThisTurn = 0;
-        G.forceChooseMoveAgain = false;
-        G.preventMoveAgain = false;
-        G.skirmishes = [];
-        G.activeSkirmishId = undefined;
-        G.regroupStep = undefined;
-
-        const nextFpPlayerId = G.fpPlayerId === '0' ? '1' : '0';
-        G.fpPlayerId = nextFpPlayerId;
-
-        const nextFpPlayer = G.players[nextFpPlayerId];
-
-        if (nextFpPlayer?.fellowshipArea) {
-            nextFpPlayer.fellowshipArea = nextFpPlayer.fellowshipArea.map(
-                (card: any) => ({
-                    ...card,
-                    isFaceDown: false,
-                })
-            );
-        }
-
-        appendSideRolesJournal(G, nextFpPlayerId, {
-            prefixKey: 'newTurn',
+    if (shadowPlayer) {
+        (G.battlefield || []).forEach((minion: any) => {
+            placeCardIntoDiscardPile(G, shadowId, minion);
         });
-        setSideRolesStatus(G, nextFpPlayerId, 'newTurn');
-
-        events?.endTurn?.({ next: nextFpPlayerId });
-        // Sanctuaire + capacités « début de compagnie » (ne pas sauter vers fellowship)
-        events?.setPhase?.('startOfFellowship');
     }
+
+    G.battlefield = [];
+    G.twilightPool = 0;
+    G.movesThisTurn = 0;
+    G.forceChooseMoveAgain = false;
+    G.preventMoveAgain = false;
+    G.skirmishes = [];
+    G.activeSkirmishId = undefined;
+    G.regroupStep = undefined;
+
+    const nextFpPlayerId = fpPlayerId === '0' ? '1' : '0';
+    G.fpPlayerId = nextFpPlayerId;
+
+    const nextFpPlayer = G.players[nextFpPlayerId];
+
+    if (nextFpPlayer?.fellowshipArea) {
+        nextFpPlayer.fellowshipArea = nextFpPlayer.fellowshipArea.map(
+            (card: any) => ({
+                ...card,
+                isFaceDown: false,
+            })
+        );
+    }
+
+    appendSideRolesJournal(G, nextFpPlayerId, {
+        prefixKey: 'newTurn',
+    });
+    setSideRolesStatus(G, nextFpPlayerId, 'newTurn');
+
+    events?.endTurn?.({ next: nextFpPlayerId });
+    // Sanctuaire + capacités « début de compagnie » (ne pas sauter vers fellowship)
+    events?.setPhase?.('startOfFellowship');
 };
 
 // 1. Défausse individuelle d'une carte au clic dans la main pendant le Ralliement (Muster)

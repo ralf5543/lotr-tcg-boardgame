@@ -78,6 +78,8 @@ export type ChromeMessages = {
         /** Consignes muster (Rassembleur). */
         musterBody: (n: number) => string;
         forcedChoice: string;
+        /** Choix entre coûts « To play » alternatifs. */
+        toPlayCost: string;
         chooseOption: string;
         exert: string;
         discard: string;
@@ -319,6 +321,7 @@ const fr: ChromeMessages = {
         musterBody: (n) =>
             `Vous avez ${n} carte${n > 1 ? 's' : ''} avec Rassembleur. Vous pouvez défausser jusqu'à ${n} carte${n > 1 ? 's' : ''} pour en piocher autant.`,
         forcedChoice: 'CHOIX FORCÉ',
+        toPlayCost: 'COÛT POUR JOUER',
         chooseOption: 'Choisissez une option.',
         exert: 'AFFAIBLIR',
         discard: 'DÉFAUSSE',
@@ -602,6 +605,7 @@ const en: ChromeMessages = {
         musterBody: (n) =>
             `You have ${n} Muster card${n > 1 ? 's' : ''}. You may discard up to ${n} card${n > 1 ? 's' : ''} to draw that many.`,
         forcedChoice: 'FORCED CHOICE',
+        toPlayCost: 'COST TO PLAY',
         chooseOption: 'Choose an option.',
         exert: 'EXERT',
         discard: 'DISCARD',
@@ -870,6 +874,7 @@ const de: ChromeMessages = {
         musterBody: (n) =>
             `Du hast ${n} Muster-Karte${n > 1 ? 'n' : ''}. Du darfst bis zu ${n} Karte${n > 1 ? 'n' : ''} ablegen und ebenso viele ziehen.`,
         forcedChoice: 'ERZWUNGENE WAHL',
+        toPlayCost: 'KOSTEN ZUM SPIELEN',
         chooseOption: 'Wähle eine Option.',
         exert: 'ERSCHÖPFEN',
         discard: 'ABLEGEN',
@@ -1142,6 +1147,7 @@ const it: ChromeMessages = {
         musterBody: (n) =>
             `Hai ${n} carta${n > 1 ? 'e' : ''} Raduno. Puoi scartare fino a ${n} carta${n > 1 ? 'e' : ''} per pescarne altrettante.`,
         forcedChoice: 'SCELTA OBBLIGATA',
+        toPlayCost: 'COSTO PER GIOCARE',
         chooseOption: 'Scegli un’opzione.',
         exert: 'SFINITE',
         discard: 'SCARTA',
@@ -1416,6 +1422,7 @@ const es: ChromeMessages = {
         musterBody: (n) =>
             `Tienes ${n} carta${n > 1 ? 's' : ''} Recluta. Puedes descartar hasta ${n} carta${n > 1 ? 's' : ''} para robar esa misma cantidad.`,
         forcedChoice: 'ELECCIÓN FORZADA',
+        toPlayCost: 'COSTE PARA JUGAR',
         chooseOption: 'Elige una opción.',
         exert: 'AGOTAR',
         discard: 'DESCARTAR',

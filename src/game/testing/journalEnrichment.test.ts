@@ -130,7 +130,7 @@ describe('journal défausse / phase / capacité', () => {
         expect(entry.playedCard?.label).toBeTruthy();
     });
 
-    it('capacité non-perso (soutien) : a été utilisé, sans nom de phase', () => {
+    it('capacité non-perso (soutien) : a été utilisé(e), sans nom de phase', () => {
         const G = createGameState();
         const pipe = {
             ...getCardById('17U21')!,
@@ -149,7 +149,7 @@ describe('journal défausse / phase / capacité', () => {
         appendAbilityUsedJournal(G, pipe, ability);
         const entry = G.journalLog![G.journalLog!.length - 1];
         expect(entry.named).toBe(
-            `${displayTitle(pipe)} a été utilisé.`
+            `${displayTitle(pipe)} a été utilisé(e).`
         );
         expect(entry.named).not.toMatch(/ralliement|compétence/i);
     });

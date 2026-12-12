@@ -780,16 +780,16 @@ export const Welcome: React.FC = () => {
                                         disabled={busy}
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'NEEKERBREEKERS_BOG'
+                                                'SEEING_STONE_ORTHANC'
                                             );
                                         }}
                                     >
-                                        Neekerbreekers’ Bog
+                                        Seeing Stone Orthanc
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                                 <DevS.Hint>
-                                    11S249 : avancer → soin rés.≥5 ; séide
-                                    inchangé (ni soin ni affaiblissement).
+                                    9R38 : Compagnie — jouer → choix de coût
+                                    (spot vit.≥3 ou +2 menaces).
                                 </DevS.Hint>
                             </DevS.Section>
                             <DevS.Section>

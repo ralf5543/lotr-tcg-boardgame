@@ -59,6 +59,8 @@ export type InstructionMessages = {
     skirmishSelectWait: (name: string) => string;
     /** Combat engagé (activeSkirmishId posé, non résolu). */
     skirmishActive: (companion: string, minion: string) => string;
+    regroupActionsYou: string;
+    regroupActionsWait: (name: string) => string;
     regroupShadowRefillYou: string;
     regroupShadowRefillWait: string;
     regroupFpRefillYou: string;
@@ -142,6 +144,10 @@ const fr: InstructionMessages = {
     skirmishSelectWait: (name) => `${name} choisit le combat à engager.`,
     skirmishActive: (companion, minion) =>
         `Combat en cours entre ${companion} et ${minion}.`,
+    regroupActionsYou:
+        'Jouez une action de ralliement ou passez.',
+    regroupActionsWait: (name) =>
+        `${name} joue une action de ralliement ou passe…`,
     regroupShadowRefillYou:
         'Ajustez votre main (max 8 cartes) et validez.',
     regroupShadowRefillWait: "L'Ombre réorganise sa main...",
@@ -220,6 +226,9 @@ const en: InstructionMessages = {
     skirmishSelectWait: (name) => `${name} is choosing which combat to engage.`,
     skirmishActive: (companion, minion) =>
         `Combat in progress between ${companion} and ${minion}.`,
+    regroupActionsYou: 'Play a regroup action or pass.',
+    regroupActionsWait: (name) =>
+        `${name} is playing a regroup action or passing…`,
     regroupShadowRefillYou: 'Adjust your hand (max 8 cards) and confirm.',
     regroupShadowRefillWait: 'Shadow is reorganizing their hand…',
     regroupFpRefillYou: 'Adjust your hand to 8 cards and end the turn.',
@@ -294,6 +303,9 @@ const de: InstructionMessages = {
     skirmishSelectWait: (name) => `${name} wählt den Kampf zum Beginnen.`,
     skirmishActive: (companion, minion) =>
         `Kampf läuft zwischen ${companion} und ${minion}.`,
+    regroupActionsYou: 'Spiele eine Sammelaktion oder passe.',
+    regroupActionsWait: (name) =>
+        `${name} spielt eine Sammelaktion oder passt…`,
     regroupShadowRefillYou: 'Passe deine Hand an (max. 8) und bestätige.',
     regroupShadowRefillWait: 'Schatten ordnet die Hand neu…',
     regroupFpRefillYou: 'Passe deine Hand auf 8 an und beende den Zug.',
@@ -369,6 +381,9 @@ const it: InstructionMessages = {
     skirmishSelectWait: (name) => `${name} sceglie il combattimento da impegnare.`,
     skirmishActive: (companion, minion) =>
         `Combattimento in corso tra ${companion} e ${minion}.`,
+    regroupActionsYou: 'Gioca un’azione di raduno o passa.',
+    regroupActionsWait: (name) =>
+        `${name} gioca un’azione di raduno o passa…`,
     regroupShadowRefillYou: 'Sistema la mano (max 8 carte) e conferma.',
     regroupShadowRefillWait: 'L’Ombra riorganizza la mano…',
     regroupFpRefillYou: 'Sistema la mano a 8 carte e termina il turno.',
@@ -444,6 +459,9 @@ const es: InstructionMessages = {
     skirmishSelectWait: (name) => `${name} elige el combate que enfrentar.`,
     skirmishActive: (companion, minion) =>
         `Combate en curso entre ${companion} y ${minion}.`,
+    regroupActionsYou: 'Juega una acción de reagrupación o pasa.',
+    regroupActionsWait: (name) =>
+        `${name} juega una acción de reagrupación o pasa…`,
     regroupShadowRefillYou: 'Ajusta tu mano (máx. 8 cartas) y valida.',
     regroupShadowRefillWait: 'La Sombra reorganiza su mano…',
     regroupFpRefillYou: 'Ajusta tu mano a 8 cartas y termina el turno.',

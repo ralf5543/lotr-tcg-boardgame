@@ -37,7 +37,12 @@ import {
     announceInitiativeIfChanged,
     freePeoplesHasInitiative,
 } from '../logic/initiative';
-import { applyAutomaticToPlayCosts } from '../logic/applyToPlayCosts';
+import {
+    applyAutomaticToPlayCosts,
+    formatToPlayOptionLabel,
+    listValidToPlayOptions,
+    needsToPlayOptionChoice,
+} from '../logic/applyToPlayCosts';
 import { checkRingBearerKilledLoss } from '../logic/gameEnd';
 import { notifyBoardCardsChanged } from '../logic/boardPassives';
 import { setStatus } from '../../i18n/status';
@@ -188,7 +193,9 @@ export const passActionWindow = ({
         return 'INVALID_MOVE';
     }
     if (G.responseWindow?.isOpen) {
-        return;
+        // Ne pas « réussir » un Passer pendant une réponse (sinon le joueur
+        // croit avoir passé la fenêtre d’action alors que rien n’a bougé).
+        return 'INVALID_MOVE';
     }
     if (!G.actionWindow || !G.actionWindow.isOpen) {
         console.warn(
@@ -196,7 +203,8 @@ export const passActionWindow = ({
         );
         return;
     }
-    if (playerID !== G.actionWindow.activePlayerId) {
+    const actingId = String(playerID ?? '');
+    if (!actingId || actingId !== String(G.actionWindow.activePlayerId)) {
         console.warn(
             `❌ [moves.passActionWindow] Tentative de passer hors tour. Actif: ${G.actionWindow.activePlayerId}, Reçu: ${playerID}`
         );
@@ -204,11 +212,9 @@ export const passActionWindow = ({
     }
 
     // Passer la priorité = ignorer un toaster optionnel encore ouvert.
-    if (playerID) {
-        dismissOwnOptionalPromptsAsPass(G, String(playerID), events);
-    }
+    dismissOwnOptionalPromptsAsPass(G, actingId, events);
 
-    const otherPlayer = playerID === '0' ? '1' : '0';
+    const otherPlayer = otherPlayerId(actingId);
     const currentPasses = (G.actionWindow.passesCount || 0) + 1;
 
     if (currentPasses >= 2) {
@@ -228,6 +234,14 @@ export const passActionWindow = ({
                 exitStartOf(events, 'regroup');
             }
 
+            // Fin des actions → reconstitution Ombre. Coupe une réponse /
+            // toaster optionnel orphelin qui masquerait toute la tranche Ombre.
+            if (G.responseWindow?.isOpen && G.responseWindow.optional) {
+                G.responseWindow = undefined;
+            }
+            G.pendingWhenPlayed = undefined;
+            G.pendingYouPlayQueue = undefined;
+
             G.regroupStep = 'SHADOW_REFILL';
             setStatus(G, 'SHADOW_REFILL_HAND');
         }
@@ -245,7 +259,8 @@ export const attachCard = (
     { G, ctx, playerID }: LotrMoveContext,
     cardIndex: number,
     targetCharacterId: string,
-    costTargetId?: string
+    costTargetId?: string,
+    toPlayOptionIndex?: number
 ) => {
     const actingPlayerId = playerID ?? ctx.currentPlayer ?? '0';
     const player = G.players[actingPlayerId];
@@ -272,7 +287,48 @@ export const attachCard = (
 
     dismissOwnOptionalPromptsAsPass(G, actingPlayerId);
 
-    applyAutomaticToPlayCosts(G, card, actingPlayerId, ctx.phase);
+    if (typeof toPlayOptionIndex !== 'number') {
+        const validToPlay = listValidToPlayOptions(
+            G,
+            card,
+            actingPlayerId,
+            ctx.phase
+        );
+        if (needsToPlayOptionChoice(validToPlay)) {
+            G.pendingForcedChoice = {
+                playerId: actingPlayerId,
+                sourceInstanceId: card.instanceId || card.id,
+                abilityId: '__TO_PLAY_COST__',
+                title: 'COÛT POUR JOUER',
+                cancelable: true,
+                options: validToPlay.map((v) => ({
+                    label: formatToPlayOptionLabel(v.option),
+                    effects: [],
+                })),
+                resumePlayCard: {
+                    kind: 'ATTACH',
+                    cardIndex,
+                    cardInstanceId: card.instanceId || card.id,
+                    attachTargetId: targetCharacterId,
+                    costTargetId,
+                    toPlayIndices: validToPlay.map((v) => v.index),
+                },
+            };
+            setStatus(G, 'TO_PLAY_COST_CHOICE', {
+                card: displayFullName(card),
+            });
+            G.pendingPlay = undefined;
+            return;
+        }
+    }
+
+    applyAutomaticToPlayCosts(
+        G,
+        card,
+        actingPlayerId,
+        ctx.phase,
+        toPlayOptionIndex
+    );
 
     const toPlayExert = (card.toPlay || []).find((opt) =>
         opt.exert?.some((r) => Array.isArray(r.target))
@@ -424,7 +480,9 @@ export const playCard = (
     /** Affaiblissements pour Éreintement (Toil), optionnels. */
     toilExertIds?: string[],
     /** Coût défausse main (Serres Immondes…) — ids déjà choisis en UI. */
-    discardedHandIds?: string[]
+    discardedHandIds?: string[],
+    /** Index dans `card.toPlay` après choix joueur (coûts alternatifs). */
+    toPlayOptionIndex?: number
 ) => {
     const actingPlayerId = playerID ?? ctx.currentPlayer ?? '0';
     const wasResponseWindowOpen = isResponseWindowOpen(G);
@@ -480,8 +538,51 @@ export const playCard = (
     // Toaster optionnel encore ouvert (herbe à pipe…) → traité comme Passer.
     dismissOwnOptionalPromptsAsPass(G, actingPlayerId);
 
+    // Coûts toPlay alternatifs (Seeing Stone…) : choix avant de quitter la main.
+    if (typeof toPlayOptionIndex !== 'number') {
+        const validToPlay = listValidToPlayOptions(
+            G,
+            card,
+            actingPlayerId,
+            ctx.phase
+        );
+        if (needsToPlayOptionChoice(validToPlay)) {
+            G.pendingForcedChoice = {
+                playerId: actingPlayerId,
+                sourceInstanceId: card.instanceId || card.id,
+                abilityId: '__TO_PLAY_COST__',
+                title: 'COÛT POUR JOUER',
+                cancelable: true,
+                options: validToPlay.map((v) => ({
+                    label: formatToPlayOptionLabel(v.option),
+                    effects: [],
+                })),
+                resumePlayCard: {
+                    kind: 'PLAY',
+                    cardIndex,
+                    cardInstanceId: card.instanceId || card.id,
+                    chosenTargetId,
+                    toilExertIds,
+                    discardedHandIds,
+                    toPlayIndices: validToPlay.map((v) => v.index),
+                },
+            };
+            setStatus(G, 'TO_PLAY_COST_CHOICE', {
+                card: displayFullName(card),
+            });
+            G.pendingPlay = undefined;
+            return;
+        }
+    }
+
     // toPlay automatiques (add burden / threats…) + exert à désigner plus bas.
-    applyAutomaticToPlayCosts(G, card, actingPlayerId, ctx.phase);
+    applyAutomaticToPlayCosts(
+        G,
+        card,
+        actingPlayerId,
+        ctx.phase,
+        toPlayOptionIndex
+    );
 
     const toPlayExert = (card.toPlay || []).find((opt) =>
         opt.exert?.some((r) => Array.isArray(r.target))
@@ -1139,6 +1240,45 @@ export const resolveForcedChoiceMove = (
     if (!G.pendingForcedChoice || G.pendingForcedChoice.playerId !== playerID) {
         return 'INVALID_MOVE';
     }
+
+    // Coût « To play » : carte encore en main → rejouer avec l’option choisie.
+    const resume = G.pendingForcedChoice.resumePlayCard;
+    if (resume) {
+        const toPlayIndex = resume.toPlayIndices[optionIndex];
+        if (typeof toPlayIndex !== 'number') return 'INVALID_MOVE';
+        const player = G.players[playerID];
+        if (!player?.hand) return 'INVALID_MOVE';
+        let cardIndex = resume.cardIndex;
+        const atIndex = player.hand[cardIndex];
+        if (
+            !atIndex ||
+            (atIndex.instanceId || atIndex.id) !== resume.cardInstanceId
+        ) {
+            cardIndex = player.hand.findIndex(
+                (c) => (c.instanceId || c.id) === resume.cardInstanceId
+            );
+        }
+        if (cardIndex < 0) return 'INVALID_MOVE';
+        G.pendingForcedChoice = undefined;
+        if (resume.kind === 'ATTACH' && resume.attachTargetId) {
+            return attachCard(
+                { G, ctx, events, playerID } as LotrMoveContext,
+                cardIndex,
+                resume.attachTargetId,
+                resume.costTargetId,
+                toPlayIndex
+            );
+        }
+        return playCard(
+            { G, ctx, events, playerID } as LotrMoveContext,
+            cardIndex,
+            resume.chosenTargetId,
+            resume.toilExertIds,
+            resume.discardedHandIds,
+            toPlayIndex
+        );
+    }
+
     const actingPlayerId = G.pendingForcedChoice.actingPlayerId;
     if (
         !resolveForcedChoice(

@@ -8,6 +8,7 @@ import {
     payAbilityCost,
 } from '../engine/abilities/payAbilityCost';
 import { resolveForcedChoice } from '../engine/abilities/startOfSkirmish';
+import { formatToPlayOptionLabel } from '../logic/applyToPlayCosts';
 import type { Ability, CardState } from '../types';
 import { createEngineClient } from './createEngineClient';
 import {
@@ -164,6 +165,102 @@ describe('Seeing Stone of Orthanc 9R38 — menace ou défausse, puis crépuscule
 
 });
 
+describe('Seeing Stone 9R38 — libellés toPlay', () => {
+    it('Homme puis symbole Gondor ; pas de ≥ (police symboles)', () => {
+        const card = getCardById('9R38');
+        expect(card?.toPlay).toHaveLength(2);
+        expect(formatToPlayOptionLabel(card!.toPlay![0]!)).toBe(
+            'Désigner un homme <symbol>gondor</symbol> (vitalité 3 ou plus)'
+        );
+        expect(formatToPlayOptionLabel(card!.toPlay![1]!)).toBe(
+            'Désigner un homme <symbol>gondor</symbol> et ajouter 2 menaces'
+        );
+    });
+});
+
+describe('Seeing Stone 9R38 — coût toPlay au jeu', () => {
+    function fellowshipWithStone() {
+        return createEngineClient({
+            startPhase: 'fellowship',
+            G: {
+                twilightPool: 0,
+                players: {
+                    '0': createPlayerState('0', {
+                        threats: 0,
+                        fellowshipArea: [
+                            createCompanion({
+                                id: 'frodo',
+                                keywords: ['RING-BEARER', 'RING-BOUND'],
+                            }),
+                            createCompanion({
+                                id: 'faramir',
+                                title: 'Faramir',
+                                culture: 'GONDOR',
+                                race: 'MAN',
+                                vitality: 3,
+                            }),
+                        ],
+                        hand: [realCard('9R38', 'stone')],
+                    }),
+                    '1': createPlayerState('1'),
+                },
+            },
+        });
+    }
+
+    it('propose un choix si les deux options toPlay sont légales', () => {
+        const engine = fellowshipWithStone();
+        engine.moves.playCard(0);
+        const pending = engine.getG().pendingForcedChoice;
+        expect(pending?.abilityId).toBe('__TO_PLAY_COST__');
+        expect(pending?.cancelable).toBe(true);
+        expect(pending?.options).toHaveLength(2);
+        expect(pending?.resumePlayCard?.toPlayIndices).toEqual([0, 1]);
+        expect(engine.getG().players['0']!.hand.map((c) => c.instanceId)).toEqual([
+            'stone',
+        ]);
+        expect(engine.getG().players['0']!.supportArea).toEqual([]);
+        engine.stop();
+    });
+
+    it('option menaces : pose + 2 menaces', () => {
+        const engine = fellowshipWithStone();
+        engine.moves.playCard(0);
+        engine.moves.resolveForcedChoiceMove(1);
+        expect(engine.getG().pendingForcedChoice).toBeUndefined();
+        expect(engine.getG().players['0']!.threats).toBe(2);
+        expect(
+            engine.getG().players['0']!.supportArea.map((c) => c.instanceId)
+        ).toEqual(['stone']);
+        expect(engine.getG().players['0']!.hand).toEqual([]);
+        engine.stop();
+    });
+
+    it('option spot vit.≥3 : pose sans menace', () => {
+        const engine = fellowshipWithStone();
+        engine.moves.playCard(0);
+        engine.moves.resolveForcedChoiceMove(0);
+        expect(engine.getG().players['0']!.threats).toBe(0);
+        expect(
+            engine.getG().players['0']!.supportArea.map((c) => c.instanceId)
+        ).toEqual(['stone']);
+        engine.stop();
+    });
+
+    it('Annuler : rien n’est payé, carte reste en main', () => {
+        const engine = fellowshipWithStone();
+        engine.moves.playCard(0);
+        engine.moves.cancelForcedChoiceMove();
+        expect(engine.getG().pendingForcedChoice).toBeUndefined();
+        expect(engine.getG().players['0']!.threats).toBe(0);
+        expect(engine.getG().players['0']!.hand.map((c) => c.instanceId)).toEqual([
+            'stone',
+        ]);
+        expect(engine.getG().players['0']!.supportArea).toEqual([]);
+        engine.stop();
+    });
+});
+
 describe('Seeing Stone 9R38 — fenêtre de ralliement', () => {
     function regroupEngine() {
         return createEngineClient({
@@ -173,7 +270,10 @@ describe('Seeing Stone 9R38 — fenêtre de ralliement', () => {
                 players: {
                     '0': createPlayerState('0', {
                         fellowshipArea: [
-                            createCompanion({ id: 'frodo' }),
+                            createCompanion({
+                                id: 'frodo',
+                                keywords: ['RING-BEARER', 'RING-BOUND'],
+                            }),
                             createCompanion({
                                 id: 'aragorn',
                                 culture: 'GONDOR',

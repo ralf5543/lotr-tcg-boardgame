@@ -140,13 +140,12 @@ export const applyDevPreset = (
 
     // Un seul preset de playtest à la fois — les vagues validées sont retirées.
     switch (presetType) {
-        case 'NEEKERBREEKERS_BOG': {
-            // 11S249 : moves to → soin rés.≥5 ; affaiblit rés.≤4
-            // (séides : ni soignés ni affaiblis — pas de résistance).
+        case 'SEEING_STONE_ORTHANC': {
+            // 9R38 : toPlay — Homme Gondor vit.≥3 OU Homme Gondor + 2 menaces.
             resetBoardForPreset(G);
             setupDevPath(G, 0, [
                 '11S245',
-                '11S249',
+                '11S251',
                 '11S228',
                 '11S233',
                 '11S239',
@@ -155,35 +154,23 @@ export const applyDevPreset = (
                 '11S247',
                 '11S229',
             ]);
-            G.twilightPool = 8;
+            G.twilightPool = 0;
 
             const frodo = {
-                ...clonePresetCard('11S164', 'dev-bog-frodo'),
+                ...clonePresetCard('11S164', 'dev-stone-frodo'),
                 keywords: [
                     ...(getCardById('11S164')?.keywords || []),
                     'RING-BEARER',
                     'RING-BOUND',
                 ],
-                attachments: [clonePresetCard('11S2', 'dev-bog-ring')],
-                wounds: 0,
+                attachments: [clonePresetCard('11S2', 'dev-stone-ring')],
             };
-            // Rés. ≥5 blessé → doit être soigné.
-            const aragorn = {
-                ...clonePresetCard('11S53', 'dev-bog-aragorn'),
-                wounds: 1,
-            };
-            // Rés. ≤4 → doit être affaibli (pas soigné).
-            const gimli = {
-                ...clonePresetCard('9R+4', 'dev-bog-gimli'),
-                wounds: 0,
-            };
-            // Séide blessé déjà en jeu : inchangé (ni soin ni affaiblissement).
-            const minion = {
-                ...clonePresetCard('11S97', 'dev-bog-minion'),
-                wounds: 1,
-            };
-            fpPlayer.fellowshipArea = [frodo, aragorn, gimli];
-            G.battlefield = [minion];
+            // Homme Gondor à 3+ vitalité → les deux options toPlay sont légales.
+            const faramir = clonePresetCard('7R91', 'dev-stone-faramir');
+            const stone = clonePresetCard('9R38', 'dev-stone-orthanc');
+            fpPlayer.fellowshipArea = [frodo, faramir];
+            fpPlayer.threats = 0;
+            fpPlayer.hand = [stone];
             fpPlayer.sitesDeck = [
                 clonePresetSite('11S232', fpId),
                 clonePresetSite('11S250', fpId),
@@ -195,7 +182,7 @@ export const applyDevPreset = (
 
             setRawStatus(
                 G,
-                '[DEV] 11S249 Neekerbreekers’ Bog — Avancer ici : Aragorn (rés.≥5 blessé) soigné ; Gimli (rés.≤4) affaibli ; le séide blessé reste à 1 blessure (ni soin ni affaiblissement).'
+                '[DEV] 9R38 Seeing Stone of Orthanc — Compagnie : joue la Pierre → toaster de coût (spot vit.≥3 OU spot + 2 menaces). Annuler laisse la carte en main.'
             );
             return { startPhase: 'fellowship' };
         }

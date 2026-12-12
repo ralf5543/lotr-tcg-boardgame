@@ -55,7 +55,7 @@ describe('ralliement (Muster)', () => {
                         fellowshipArea: [
                             createCompanion({
                                 id: 'frodo',
-                                keywords: ['MUSTER'],
+                                keywords: ['MUSTER', 'RING-BEARER'],
                             }),
                         ],
                         hand: cards('fp-hand', 4),
@@ -108,6 +108,65 @@ describe('regroupement : refill et fin de tour', () => {
         goToFpDecision(engine);
 
         expect(engine.getG().players['1']?.hand).toHaveLength(8);
+    });
+
+    it('refuse confirmHandRefill du FP pendant SHADOW_REFILL (main Ombre intacte)', () => {
+        const engine = createEngineClient({
+            startPhase: 'regroup',
+            G: {
+                players: {
+                    '0': createPlayerState('0', {
+                        hand: cards('fp-hand', 3),
+                        deck: cards('fp-deck', 10),
+                    }),
+                    '1': createPlayerState('1', {
+                        hand: cards('sh-hand', 4),
+                        deck: cards('sh-deck', 10),
+                    }),
+                },
+            },
+        });
+
+        passBothActionWindows(engine);
+        expect(engine.getG().regroupStep).toBe('SHADOW_REFILL');
+
+        // Mauvais siège (FP) : ne doit ni piocher pour lui, ni avancer l’étape.
+        engine.updatePlayerID('0');
+        engine.moves.confirmHandRefill();
+
+        expect(engine.getG().regroupStep).toBe('SHADOW_REFILL');
+        expect(engine.getG().players['1']?.hand).toHaveLength(4);
+        expect(engine.getG().players['0']?.hand).toHaveLength(3);
+
+        engine.updatePlayerID('1');
+        engine.moves.confirmHandRefill();
+        expect(engine.getG().players['1']?.hand).toHaveLength(8);
+        expect(engine.getG().regroupStep).toBe('FP_DECISION');
+    });
+
+    it('refuse confirmHandRefill hors étape de reconstitution', () => {
+        const engine = createEngineClient({
+            startPhase: 'regroup',
+            G: {
+                players: {
+                    '1': createPlayerState('1', {
+                        hand: cards('sh-hand', 5),
+                        deck: cards('sh-deck', 10),
+                    }),
+                },
+            },
+        });
+
+        goToFpDecision(engine);
+        expect(engine.getG().regroupStep).toBe('FP_DECISION');
+
+        engine.updatePlayerID('0');
+        const fpHandBefore = engine.getG().players['0']?.hand?.length ?? 0;
+        engine.moves.confirmHandRefill();
+
+        expect(engine.getG().regroupStep).toBe('FP_DECISION');
+        expect(engine.getG().players['0']?.hand).toHaveLength(fpHandBefore);
+        expect(engine.getG().fpPlayerId).toBe('0');
     });
 
     it('après une défausse optionnelle (main ≤ 8), enchaîne tout de suite la pioche', () => {
@@ -164,6 +223,7 @@ describe('regroupement : refill et fin de tour', () => {
                         fellowshipArea: [
                             createCompanion({
                                 id: 'comp-1',
+                                keywords: ['RING-BEARER'],
                                 attachments: [follower],
                             }),
                         ],
@@ -213,7 +273,10 @@ describe('avancée de la compagnie au regroupement', () => {
                     '0': createPlayerState('0', {
                         currentSiteIndex: 0,
                         fellowshipArea: [
-                            createCompanion({ id: 'comp-1' }),
+                            createCompanion({
+                                id: 'comp-1',
+                                keywords: ['RING-BEARER'],
+                            }),
                             createCompanion({ id: 'comp-2' }),
                         ],
                     }),
@@ -255,7 +318,12 @@ describe('avancée de la compagnie au regroupement', () => {
                 players: {
                     '0': createPlayerState('0', {
                         currentSiteIndex: 0,
-                        fellowshipArea: [createCompanion({ id: 'comp-1' })],
+                        fellowshipArea: [
+                            createCompanion({
+                                id: 'comp-1',
+                                keywords: ['RING-BEARER'],
+                            }),
+                        ],
                     }),
                     '1': createPlayerState('1', {
                         sitesDeck: [nextSite],
