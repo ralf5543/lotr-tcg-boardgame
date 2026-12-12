@@ -57,6 +57,43 @@ export const getEffectiveStrength = (card: CardState, G?: GameState): number => 
 };
 
 /**
+ * CR : seuls compagnons et alliés ont une résistance.
+ * Les séides (et le reste) n’en ont pas — un gametext qui cible la
+ * résistance ne les concerne pas.
+ */
+export const cardHasResistance = (
+    card: CardState | null | undefined
+): boolean => {
+    if (!card) return false;
+    return card.type === 'COMPANION' || card.type === 'ALLY';
+};
+
+export type ResistanceFilterOpts = {
+    minResistance?: number;
+    maxResistance?: number;
+};
+
+/**
+ * Filtre « qui a résistance … » — hors séides (pas de caractéristique
+ * résistance) et hors tout personnage qui n’en a pas.
+ */
+export const matchesResistanceFilter = (
+    card: CardState,
+    burdens: number = 0,
+    opts: ResistanceFilterOpts,
+    G?: GameState
+): boolean => {
+    const hasMin = typeof opts.minResistance === 'number';
+    const hasMax = typeof opts.maxResistance === 'number';
+    if (!hasMin && !hasMax) return true;
+    if (!cardHasResistance(card)) return false;
+    const res = getEffectiveResistance(card, burdens, G);
+    if (hasMin && res < (opts.minResistance as number)) return false;
+    if (hasMax && res > (opts.maxResistance as number)) return false;
+    return true;
+};
+
+/**
  * 5. Résistance Effective (Base + Attachments - Burdens [+ passifs While si G])
  */
 export const getEffectiveResistance = (
@@ -65,6 +102,8 @@ export const getEffectiveResistance = (
     G?: GameState
 ): number => {
     if (!card) return 0;
+    // Séides / hors compagnon|allié : pas de caractéristique résistance.
+    if (!cardHasResistance(card)) return 0;
     let resistance = Number(card.resistance) || 6;
     if (card.attachments) {
         card.attachments.forEach((att) => {
@@ -73,9 +112,7 @@ export const getEffectiveResistance = (
             }
         });
     }
-    if (card.type === 'COMPANION' || card.type === 'ALLY') {
-        resistance -= burdens;
-    }
+    resistance -= burdens;
     if (G) {
         resistance += getWhileResistanceBonus(G, card);
         const cardId = card.instanceId || card.id;

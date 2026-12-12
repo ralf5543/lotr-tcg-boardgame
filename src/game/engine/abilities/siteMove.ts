@@ -3,7 +3,7 @@ import { discardCardFromPlay } from '../../../utils/discardCardFromPlay';
 import { applyHeal } from '../../../utils/applyHeal';
 import { applyExert } from '../../../utils/applyExert';
 import { applyWoundAndCheckDeath } from '../../../utils/applyWoundAndCheckDeath';
-import { getEffectiveResistance } from '../../../utils/cardStats';
+import { matchesResistanceFilter } from '../../../utils/cardStats';
 import {
     areBurdenRemovalsForbidden,
     areHealsForbidden,
@@ -127,16 +127,11 @@ function collectMatchingCharacters(
                 return;
             }
         }
-        const res = getEffectiveResistance(card, burdens);
         if (
-            typeof opts?.minResistance === 'number' &&
-            res < opts.minResistance
-        ) {
-            return;
-        }
-        if (
-            typeof opts?.maxResistance === 'number' &&
-            res > opts.maxResistance
+            !matchesResistanceFilter(card, burdens, {
+                minResistance: opts?.minResistance,
+                maxResistance: opts?.maxResistance,
+            }, G)
         ) {
             return;
         }

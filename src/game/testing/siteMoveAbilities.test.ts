@@ -5,6 +5,7 @@ import {
     createGameState,
     createCard,
     createCompanion,
+    createMinion,
     createPlayerState,
     createSite,
 } from './createGameState';
@@ -321,7 +322,7 @@ describe('site move abilities', () => {
         expect(G.twilightPool).toBe(2);
     });
 
-    it('Neekerbreekers : soigne rés.≥5, affaiblit les autres', () => {
+    it('Neekerbreekers : soigne rés.≥5, affaiblit rés.≤4 ; ignore les séides', () => {
         const toSite = createSite({
             id: '11S249',
             twilightCost: 0,
@@ -363,6 +364,13 @@ describe('site move abilities', () => {
             vitality: 4,
             wounds: 0,
         });
+        // Séide blessé : pas de résistance → ni soigné ni affaibli.
+        const minion = createMinion({
+            id: 'minion',
+            instanceId: 'minion-1',
+            vitality: 3,
+            wounds: 1,
+        });
         const G = createGameState({
             path: [
                 createSite({ id: 'from' }),
@@ -375,6 +383,7 @@ describe('site move abilities', () => {
                 null,
                 null,
             ],
+            battlefield: [minion],
             players: {
                 '0': createPlayerState('0', {
                     currentSiteIndex: 0,
@@ -386,6 +395,7 @@ describe('site move abilities', () => {
         advanceCompany(G);
         expect(tough.wounds).toBe(0);
         expect(weak.wounds).toBe(1);
+        expect(minion.wounds).toBe(1);
     });
 
     it('Crags : blessure de masse seulement en regroup région 2', () => {

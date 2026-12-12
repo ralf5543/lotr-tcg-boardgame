@@ -13,6 +13,7 @@ import {
 import {
     getEffectiveResistance,
     getEffectiveVitality,
+    matchesResistanceFilter,
 } from '../../../utils/cardStats';
 import { findTargetCard, isRingBearerCard } from '../../../utils/cardUtils';
 import {
@@ -240,8 +241,13 @@ function candidatesForEffect(
         const fpId = G.fpPlayerId || '0';
         const burdens = G.players[fpId]?.burdens || 0;
         const minRes = effect.targetMinResistance;
-        matches = matches.filter(
-            (card) => getEffectiveResistance(card, burdens, G) >= minRes
+        matches = matches.filter((card) =>
+            matchesResistanceFilter(
+                card,
+                burdens,
+                { minResistance: minRes },
+                G
+            )
         );
     }
     if (effect.type === 'ADD_TEMP_STAT' && effect.perWoundOnSkirmishing) {

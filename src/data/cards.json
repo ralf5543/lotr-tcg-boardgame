@@ -32399,7 +32399,7 @@
         ],
         "source": "SELF",
         "text": "Shadow: Remove twilight1 and exert Uruk Captain to play an Uruk-hai from your discard pile.",
-        "textFr": "Ombre : Retirez <symbol>twilight1</symbol> et affaiblissez Capitaine Ourouk pour jouer un Ourouk-Haï de votre pile de défausse."
+        "textFr": "**Ombre :** Retirez <symbol>twilight1</symbol> et affaiblissez Capitaine Ourouk pour jouer un Ourouk-Haï de votre pile de défausse."
       }
     ],
     "actionPhases": [
@@ -32420,7 +32420,7 @@
       },
       "fr": {
         "title": "Capitaine Ourouk",
-        "gameText": "**Dégâts +1.**\nOmbre : Retirez <symbol>twilight1</symbol> et affaiblissez Capitaine Ourouk pour jouer un Ourouk-Haï de votre pile de défausse.",
+        "gameText": "**Dégâts +1.**\n**Ombre :** Retirez <symbol>twilight1</symbol> et affaiblissez Capitaine Ourouk pour jouer un Ourouk-Haï de votre pile de défausse.",
         "loreText": "Les capitaines forcèrent sans relâche la marche des Ourouk-Haï vers la rivière."
       },
       "de": {

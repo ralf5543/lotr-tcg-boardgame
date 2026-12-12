@@ -204,6 +204,8 @@ export type ChromeMessages = {
         chatMessageAria: string;
         send: string;
         playerFallback: (id: string) => string;
+        /** Affiché une fois dans le fil quand le plafond journal est atteint. */
+        journalCapReached: (n: number) => string;
     };
     overlay: {
         emptyPile: string;
@@ -475,6 +477,8 @@ const fr: ChromeMessages = {
         chatMessageAria: 'Message de chat',
         send: 'Envoyer',
         playerFallback: (id) => `Joueur ${id}`,
+        journalCapReached: (n) =>
+            `Limite de mémoire du journal atteinte (${n} lignes). Les entrées les plus anciennes ont été retirées.`,
     },
     overlay: {
         emptyPile: 'Cette pile est vide.',
@@ -742,6 +746,8 @@ const en: ChromeMessages = {
         chatMessageAria: 'Chat message',
         send: 'Send',
         playerFallback: (id) => `Player ${id}`,
+        journalCapReached: (n) =>
+            `Journal memory limit reached (${n} lines). The oldest entries have been removed.`,
     },
     overlay: {
         emptyPile: 'This pile is empty.',
@@ -1011,6 +1017,8 @@ const de: ChromeMessages = {
         chatMessageAria: 'Chatnachricht',
         send: 'Senden',
         playerFallback: (id) => `Spieler ${id}`,
+        journalCapReached: (n) =>
+            `Speichergrenze des Protokolls erreicht (${n} Zeilen). Die ältesten Einträge wurden entfernt.`,
     },
     overlay: {
         emptyPile: 'Dieser Stapel ist leer.',
@@ -1283,6 +1291,8 @@ const it: ChromeMessages = {
         chatMessageAria: 'Messaggio di chat',
         send: 'Invia',
         playerFallback: (id) => `Giocatore ${id}`,
+        journalCapReached: (n) =>
+            `Limite di memoria del diario raggiunto (${n} righe). Le voci più vecchie sono state rimosse.`,
     },
     overlay: {
         emptyPile: 'Questa pila è vuota.',
@@ -1555,6 +1565,8 @@ const es: ChromeMessages = {
         chatMessageAria: 'Mensaje de chat',
         send: 'Enviar',
         playerFallback: (id) => `Jugador ${id}`,
+        journalCapReached: (n) =>
+            `Límite de memoria del diario alcanzado (${n} líneas). Se han eliminado las entradas más antiguas.`,
     },
     overlay: {
         emptyPile: 'Esta pila está vacía.',

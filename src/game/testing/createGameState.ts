@@ -174,6 +174,7 @@ export function createGameState(overrides: Partial<GameState> = {}): GameState {
         statusMessage: '',
         statusNotice: null,
         journalLog: [],
+        journalSeq: 0,
         awaitingSiteSelection: false,
         skirmishes: [],
         path: [...EMPTY_PATH],

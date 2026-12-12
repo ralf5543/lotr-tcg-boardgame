@@ -35,6 +35,7 @@ import {
     getEffectiveResistance,
     getEffectiveStrength,
     getEffectiveVitality,
+    matchesResistanceFilter,
 } from '../../../../utils/cardStats';
 
 /**
@@ -493,7 +494,9 @@ export function whileConditionHolds(
                 }
                 const maxRes = trigger.skirmishing!.resistanceAtMost;
                 if (typeof maxRes === 'number') {
-                    return getEffectiveResistance(opp, burdens) <= maxRes;
+                    return matchesResistanceFilter(opp, burdens, {
+                        maxResistance: maxRes,
+                    });
                 }
                 return true;
             })
@@ -870,10 +873,15 @@ function beneficiaryResistanceAllows(
     }
     const fpId = G.fpPlayerId || '0';
     const burdens = G.players[fpId]?.burdens || 0;
-    const res = getEffectiveResistance(card, burdens, G);
-    if (typeof minRes === 'number' && res < minRes) return false;
-    if (typeof maxRes === 'number' && res > maxRes) return false;
-    return true;
+    return matchesResistanceFilter(
+        card,
+        burdens,
+        {
+            ...(typeof minRes === 'number' ? { minResistance: minRes } : {}),
+            ...(typeof maxRes === 'number' ? { maxResistance: maxRes } : {}),
+        },
+        G
+    );
 }
 
 /**

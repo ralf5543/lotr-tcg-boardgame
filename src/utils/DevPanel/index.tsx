@@ -352,15 +352,17 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         <S.ButtonGroup>
                             <S.ActionButton
                                 onClick={() =>
-                                    moves.devLoadPreset?.('SARUMAN_ASSIGN')
+                                    moves.devLoadPreset?.(
+                                        'NEEKERBREEKERS_BOG'
+                                    )
                                 }
                             >
-                                Saroumane Affectation
+                                Neekerbreekers’ Bog
                             </S.ActionButton>
                         </S.ButtonGroup>
                         <S.Hint>
-                            0P11 (=3C69) : séide → compagnon ; Empêcher =
-                            affaiblir.
+                            11S249 : avancer → soin rés.≥5 ; séide inchangé
+                            (ni soin ni affaiblissement).
                         </S.Hint>
                     </S.Section>
 

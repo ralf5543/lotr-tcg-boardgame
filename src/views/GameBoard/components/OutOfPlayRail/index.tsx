@@ -5,7 +5,10 @@ import {
     makePlayerChatPayload,
     type ChatLike,
 } from '../../../../game/chat/playerChat';
-import { formatJournalEntry } from '../../../../game/logic/journal';
+import {
+    formatJournalEntry,
+    JOURNAL_CAP,
+} from '../../../../game/logic/journal';
 import { getCardById } from '../../../../game/cardsData';
 import { useHoverCard } from '../../../../contexts/HoverCardContext';
 import { usePreferencesOptional } from '../../../../contexts/PreferencesContext';
@@ -31,11 +34,13 @@ type FeedEntry =
           text: string;
           senderName: string;
           mine: boolean;
-      };
+      }
+    | { kind: 'warning'; key: string; text: string };
 
 type FeedTab = 'journal' | 'chat';
 
-const MAX_FEED = 80;
+/** Aligné sur JOURNAL_CAP moteur — le fil UI ne doit pas être plus court. */
+const MAX_FEED = 1000;
 
 const PHASE_ICON: Record<string, string> = {
     FELLOWSHIP: 'interface/icons/phase_fellowship.webp',
@@ -69,6 +74,11 @@ interface OutOfPlayRailProps {
     onOpenZone: (zone: OutOfPlayZoneKey) => void;
     /** Faits passés (pas consignes / attentes). */
     journalLog?: JournalEntry[];
+    /**
+     * Compteur monotone (`G.journalSeq`). Indispensable une fois le
+     * plafond atteint : `journalLog.length` ne bouge plus.
+     */
+    journalSeq?: number;
     myPlayerId?: string;
     /** Noms de profil par id de siège (`0` / `1`). */
     playerNames?: Record<string, string>;
@@ -323,6 +333,7 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
     opponentRemovedFromGame,
     onOpenZone,
     journalLog,
+    journalSeq,
     myPlayerId,
     playerNames,
     chatMessages,
@@ -341,7 +352,10 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
     const [feedTab, setFeedTab] = useState<FeedTab>('journal');
     const [draft, setDraft] = useState('');
     const seenChatIdsRef = useRef<Set<string>>(new Set());
-    const seenJournalLenRef = useRef(0);
+    /** Dernier `journalSeq` déjà injecté dans le fil (pas `.length`). */
+    const seenJournalSeqRef = useRef(0);
+    /** Avertissement plafond déjà injecté pour cette partie. */
+    const journalCapWarnedRef = useRef(false);
     const feedEndRef = useRef<HTMLDivElement>(null);
     const uiLangRef = useRef(uiLanguage);
 
@@ -355,43 +369,68 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
     useEffect(() => {
         if (uiLangRef.current === uiLanguage) return;
         uiLangRef.current = uiLanguage;
-        seenJournalLenRef.current = 0;
+        seenJournalSeqRef.current = 0;
+        journalCapWarnedRef.current = false;
         setFeed((prev) => prev.filter((e) => e.kind === 'chat'));
     }, [uiLanguage]);
 
     useEffect(() => {
         const log = journalLog ?? [];
-        if (log.length < seenJournalLenRef.current) {
-            seenJournalLenRef.current = 0;
+        const seq =
+            typeof journalSeq === 'number' && journalSeq >= 0
+                ? journalSeq
+                : log.length;
+
+        if (seq < seenJournalSeqRef.current) {
+            // Reset partie / reload : repartir de zéro.
+            seenJournalSeqRef.current = 0;
+            journalCapWarnedRef.current = false;
             seenChatIdsRef.current = new Set();
-            setFeed([]);
+            setFeed((prev) => prev.filter((e) => e.kind === 'chat'));
         }
-        if (log.length === seenJournalLenRef.current) return;
-        const additions: FeedEntry[] = log
-            .slice(seenJournalLenRef.current)
-            .map((entry, index) => {
-                const normalized =
-                    typeof entry === 'string'
-                        ? ({ named: entry } as JournalEntry)
-                        : entry;
-                return {
-                    kind: 'journal' as const,
-                    key: `journal-${seenJournalLenRef.current + index}`,
-                    text: formatJournalEntry(
-                        normalized,
-                        myPlayerId,
-                        uiLanguage
-                    ),
-                    entry: normalized,
-                };
+
+        if (seq === seenJournalSeqRef.current) return;
+
+        const delta = seq - seenJournalSeqRef.current;
+        // Sous le plafond, `.length` est fixe : on prend les `delta` dernières.
+        // Si delta > fenêtre (reconnect / 1ʳᵉ synchro), tout le log.
+        const start =
+            delta > 0 && delta <= log.length ? log.length - delta : 0;
+        const baseSeq = seq - (log.length - start);
+        const additions: FeedEntry[] = log.slice(start).map((entry, index) => {
+            const normalized =
+                typeof entry === 'string'
+                    ? ({ named: entry } as JournalEntry)
+                    : entry;
+            return {
+                kind: 'journal' as const,
+                key: `journal-${baseSeq + index}`,
+                text: formatJournalEntry(
+                    normalized,
+                    myPlayerId,
+                    uiLanguage
+                ),
+                entry: normalized,
+            };
+        });
+
+        // Première fois qu’on dépasse le plafond : message rouge dans le fil.
+        if (seq > JOURNAL_CAP && !journalCapWarnedRef.current) {
+            journalCapWarnedRef.current = true;
+            additions.push({
+                kind: 'warning',
+                key: `journal-cap-${JOURNAL_CAP}`,
+                text: ui.chrome.rail.journalCapReached(JOURNAL_CAP),
             });
-        seenJournalLenRef.current = log.length;
+        }
+
+        seenJournalSeqRef.current = seq;
         if (!additions.length) return;
         setFeed((prev) => {
             const next = [...prev, ...additions];
             return next.length > MAX_FEED ? next.slice(-MAX_FEED) : next;
         });
-    }, [journalLog, myPlayerId, uiLanguage]);
+    }, [journalLog, journalSeq, myPlayerId, uiLanguage]);
 
     useEffect(() => {
         const playerChats = listPlayerChatMessages(chatMessages);
@@ -426,7 +465,9 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
 
     const visibleFeed =
         feedTab === 'chat'
-            ? feed.filter((entry) => entry.kind === 'chat')
+            ? feed.filter(
+                  (entry) => entry.kind === 'chat' || entry.kind === 'warning'
+              )
             : feed;
 
     const canSend = Boolean(sendChatMessage);
@@ -542,9 +583,20 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
                                 : ui.chrome.rail.gameJournal}
                         </S.ChatEmpty>
                     ) : (
-                        visibleFeed.map((entry) =>
-                            entry.kind === 'journal' ? (
-                                entry.entry.kind === 'phase' ? (
+                        visibleFeed.map((entry) => {
+                            if (entry.kind === 'warning') {
+                                return (
+                                    <S.ChatEntry
+                                        key={entry.key}
+                                        $kind="warning"
+                                        role="alert"
+                                    >
+                                        {entry.text}
+                                    </S.ChatEntry>
+                                );
+                            }
+                            if (entry.kind === 'journal') {
+                                return entry.entry.kind === 'phase' ? (
                                     <S.ChatEntry key={entry.key} $kind="phase">
                                         <S.JournalPhaseRow>
                                             {entry.entry.phaseKey &&
@@ -575,8 +627,9 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
                                             entry.text
                                         )}
                                     </S.ChatEntry>
-                                )
-                            ) : (
+                                );
+                            }
+                            return (
                                 <S.ChatEntry key={entry.key} $kind="chat">
                                     <S.ChatSender $mine={entry.mine}>
                                         {entry.mine
@@ -585,8 +638,8 @@ export const OutOfPlayRail: React.FC<OutOfPlayRailProps> = ({
                                     </S.ChatSender>
                                     {entry.text}
                                 </S.ChatEntry>
-                            )
-                        )
+                            );
+                        })
                     )}
                     <div ref={feedEndRef} />
                 </S.ChatFeed>

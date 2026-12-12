@@ -9,8 +9,8 @@ import type {
 import { applyExert } from '../../../utils/applyExert';
 import { discardCardFromPlay } from '../../../utils/discardCardFromPlay';
 import {
-    getEffectiveResistance,
     getEffectiveVitality,
+    matchesResistanceFilter,
 } from '../../../utils/cardStats';
 import { findTargetCard } from '../../../utils/cardUtils';
 import { getKeywordValue } from '../keywords/keywordUtils';
@@ -293,9 +293,13 @@ function canPayOption(
                 const fpId = G.fpPlayerId || '0';
                 const burdens = G.players[fpId]?.burdens || 0;
                 const minRes = req.minResistance;
-                cards = cards.filter(
-                    (card) =>
-                        getEffectiveResistance(card, burdens, G) >= minRes
+                cards = cards.filter((card) =>
+                    matchesResistanceFilter(
+                        card,
+                        burdens,
+                        { minResistance: minRes },
+                        G
+                    )
                 );
             }
             if (cards.length < count) return false;

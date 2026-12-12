@@ -780,16 +780,16 @@ export const Welcome: React.FC = () => {
                                         disabled={busy}
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'SARUMAN_ASSIGN'
+                                                'NEEKERBREEKERS_BOG'
                                             );
                                         }}
                                     >
-                                        Saroumane Affectation
+                                        Neekerbreekers’ Bog
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                                 <DevS.Hint>
-                                    0P11 (=3C69) : séide Isengard → compagnon
-                                    (Empêcher = affaiblir).
+                                    11S249 : avancer → soin rés.≥5 ; séide
+                                    inchangé (ni soin ni affaiblissement).
                                 </DevS.Hint>
                             </DevS.Section>
                             <DevS.Section>

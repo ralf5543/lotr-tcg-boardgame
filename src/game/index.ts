@@ -246,6 +246,7 @@ export const setupGame = (
             key: antichamber ? 'LOBBY_WAITING' : 'BIDDING_SETUP',
         },
         journalLog: [],
+        journalSeq: 0,
         awaitingSiteSelection: false,
         skirmishes: [],
         activeSkirmishId: undefined,

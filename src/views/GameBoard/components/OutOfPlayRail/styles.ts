@@ -318,18 +318,30 @@ export const ChatEmpty = styled.p`
     color: #64748b;
 `;
 
-export const ChatEntry = styled.div<{ $kind: 'journal' | 'chat' | 'phase' }>`
+export const ChatEntry = styled.div<{
+    $kind: 'journal' | 'chat' | 'phase' | 'warning';
+}>`
     font-size: ${({ $kind }) =>
-        $kind === 'phase' ? '10px' : $kind === 'journal' ? '10px' : '11px'};
+        $kind === 'phase'
+            ? '10px'
+            : $kind === 'journal'
+              ? '10px'
+              : $kind === 'warning'
+                ? '11px'
+                : '11px'};
     line-height: 1.35;
     color: ${({ $kind }) =>
         $kind === 'phase'
             ? '#e2c044'
-            : $kind === 'journal'
-              ? '#94a3b8'
-              : '#e2e8f0'};
-    font-style: ${({ $kind }) => ($kind === 'journal' ? 'italic' : 'normal')};
-    font-weight: ${({ $kind }) => ($kind === 'phase' ? 700 : 400)};
+            : $kind === 'warning'
+              ? '#f87171'
+              : $kind === 'journal'
+                ? '#94a3b8'
+                : '#e2e8f0'};
+    font-style: ${({ $kind }) =>
+        $kind === 'journal' || $kind === 'warning' ? 'italic' : 'normal'};
+    font-weight: ${({ $kind }) =>
+        $kind === 'phase' || $kind === 'warning' ? 700 : 400};
     letter-spacing: ${({ $kind }) =>
         $kind === 'phase' ? '0.03em' : 'normal'};
     word-break: break-word;

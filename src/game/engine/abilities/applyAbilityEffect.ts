@@ -59,7 +59,10 @@ import {
     removeCultureTokensFromCard,
     tokenCountOnCard,
 } from '../../logic/cultureTokens';
-import { getEffectiveResistance } from '../../../utils/cardStats';
+import {
+    getEffectiveResistance,
+    matchesResistanceFilter,
+} from '../../../utils/cardStats';
 import { applyHeal } from '../../../utils/applyHeal';
 import { applyExert } from '../../../utils/applyExert';
 import { getEffectiveVitality } from '../../../utils/cardStats';
@@ -578,9 +581,11 @@ export function applyAbilityEffect(
                 (card) => {
                     if (card.isDead || (card.wounds || 0) <= 0) return false;
                     if (minRes == null) return true;
-                    return (
-                        getEffectiveResistance(card, burdensForHeal, G) >=
-                        minRes
+                    return matchesResistanceFilter(
+                        card,
+                        burdensForHeal,
+                        { minResistance: minRes },
+                        G
                     );
                 }
             );
@@ -2178,8 +2183,12 @@ function applyOneEffect(
             const fpId = G.fpPlayerId || '0';
             const burdens = G.players[fpId]?.burdens || 0;
             if (
-                getEffectiveResistance(target, burdens, G) <
-                effect.ifResistance.min
+                !matchesResistanceFilter(
+                    target,
+                    burdens,
+                    { minResistance: effect.ifResistance.min },
+                    G
+                )
             ) {
                 // Condition non remplie : pas de mot-clé, le reste de l’effet OK.
                 return true;
@@ -2274,8 +2283,13 @@ function applyOneEffect(
                 const minRes = effect.perSpot.minResistance;
                 const fpId = G.fpPlayerId || '0';
                 const burdens = G.players[fpId]?.burdens || 0;
-                spotted = spotted.filter(
-                    (c) => getEffectiveResistance(c, burdens, G) >= minRes
+                spotted = spotted.filter((c) =>
+                    matchesResistanceFilter(
+                        c,
+                        burdens,
+                        { minResistance: minRes },
+                        G
+                    )
                 );
             }
             const n = spotted.length;

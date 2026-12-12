@@ -41,6 +41,7 @@ import { appendAbilityUsedJournal } from '../logic/journal';
 import {
     getEffectiveResistance,
     getEffectiveVitality,
+    matchesResistanceFilter,
 } from '../../utils/cardStats';
 import { applyExert } from '../../utils/applyExert';
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
@@ -414,8 +415,12 @@ export function abilityMatchesTrigger(
             const burdens =
                 G.players[G.fpPlayerId || '0']?.burdens || 0;
             if (
-                getEffectiveResistance(wounded, burdens, G) <
-                ability.trigger.minResistance
+                !matchesResistanceFilter(
+                    wounded,
+                    burdens,
+                    { minResistance: ability.trigger.minResistance },
+                    G
+                )
             ) {
                 return false;
             }

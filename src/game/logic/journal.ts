@@ -28,12 +28,15 @@ import { clearAbilityPhaseUses } from './abilityPhaseUses';
 import { clearStaleInteractionOnPhaseEntry } from './interactionCleanup';
 import { otherPlayerId, playerDisplayName } from './playerName';
 
-const JOURNAL_CAP = 200;
+/** Fenêtre conservée dans G (sync online) — assez large pour une partie. */
+export const JOURNAL_CAP = 1000;
 
 function pushEntry(G: GameState, entry: JournalEntry): void {
     if (!G.journalLog) G.journalLog = [];
     G.journalLog.push(entry);
+    G.journalSeq = (G.journalSeq || 0) + 1;
     if (G.journalLog.length > JOURNAL_CAP) {
+        // Longueur plafonnée : l’UI doit suivre `journalSeq`, pas `.length`.
         G.journalLog = G.journalLog.slice(-JOURNAL_CAP);
     }
 }

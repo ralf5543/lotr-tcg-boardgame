@@ -11900,6 +11900,8 @@ function parseSiteMoveAbilities(
                     type: 'EXERT',
                     count: 1,
                     all: true,
+                    // « each other » = résistance ≤ N−1 (séides exclus :
+                    // pas de caractéristique résistance).
                     maxResistance: Math.max(0, minRes - 1),
                     target: [['CHARACTER']],
                 },

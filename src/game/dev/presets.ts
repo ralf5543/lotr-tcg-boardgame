@@ -140,13 +140,13 @@ export const applyDevPreset = (
 
     // Un seul preset de playtest à la fois — les vagues validées sont retirées.
     switch (presetType) {
-        case 'SARUMAN_ASSIGN': {
-            // 0P11 = 3C69 : Affectation exert → séide Isengard → compagnon
-            // (hors Porteur) ; le compagnon peut s’affaiblir pour empêcher.
+        case 'NEEKERBREEKERS_BOG': {
+            // 11S249 : moves to → soin rés.≥5 ; affaiblit rés.≤4
+            // (séides : ni soignés ni affaiblis — pas de résistance).
             resetBoardForPreset(G);
             setupDevPath(G, 0, [
                 '11S245',
-                '11S251',
+                '11S249',
                 '11S228',
                 '11S233',
                 '11S239',
@@ -155,37 +155,39 @@ export const applyDevPreset = (
                 '11S247',
                 '11S229',
             ]);
-            G.twilightPool = 0;
+            G.twilightPool = 8;
 
             const frodo = {
-                ...clonePresetCard('11S164', 'dev-sar-frodo'),
+                ...clonePresetCard('11S164', 'dev-bog-frodo'),
                 keywords: [
                     ...(getCardById('11S164')?.keywords || []),
                     'RING-BEARER',
                     'RING-BOUND',
                 ],
-                attachments: [clonePresetCard('11S2', 'dev-sar-ring')],
+                attachments: [clonePresetCard('11S2', 'dev-bog-ring')],
+                wounds: 0,
             };
-            const gandalf = clonePresetCard('11S33', 'dev-sar-gandalf');
-            fpPlayer.fellowshipArea = [frodo, gandalf];
+            // Rés. ≥5 blessé → doit être soigné.
+            const aragorn = {
+                ...clonePresetCard('11S53', 'dev-bog-aragorn'),
+                wounds: 1,
+            };
+            // Rés. ≤4 → doit être affaibli (pas soigné).
+            const gimli = {
+                ...clonePresetCard('9R+4', 'dev-bog-gimli'),
+                wounds: 0,
+            };
+            // Séide blessé déjà en jeu : inchangé (ni soin ni affaiblissement).
+            const minion = {
+                ...clonePresetCard('11S97', 'dev-bog-minion'),
+                wounds: 1,
+            };
+            fpPlayer.fellowshipArea = [frodo, aragorn, gimli];
+            G.battlefield = [minion];
             fpPlayer.sitesDeck = [
                 clonePresetSite('11S232', fpId),
                 clonePresetSite('11S250', fpId),
             ];
-
-            const saruman = clonePresetCard('0P11', 'dev-sar-saruman');
-            const forger = clonePresetCard('3C56', 'dev-sar-forger');
-            G.battlefield = [saruman, forger];
-            G.assignmentStep = 'ACTIONS';
-            G.actionWindow = {
-                isOpen: true,
-                activePlayerId: shadowId,
-                title: 'AFFECTATION',
-                message: '',
-                canPass: true,
-                passesCount: 0,
-            };
-
             shadowPlayer.sitesDeck = [
                 clonePresetSite('11S262', shadowId),
                 clonePresetSite('11S234', shadowId),
@@ -193,9 +195,9 @@ export const applyDevPreset = (
 
             setRawStatus(
                 G,
-                '[DEV] Saroumane 0P11 (=3C69) — Affectation : affaiblir Saroumane → désigner le séide Isengard → désigner Gandalf (pas Frodon). Empêcher = affaiblir Gandalf.'
+                '[DEV] 11S249 Neekerbreekers’ Bog — Avancer ici : Aragorn (rés.≥5 blessé) soigné ; Gimli (rés.≤4) affaibli ; le séide blessé reste à 1 blessure (ni soin ni affaiblissement).'
             );
-            return { startPhase: 'assignment' };
+            return { startPhase: 'fellowship' };
         }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);

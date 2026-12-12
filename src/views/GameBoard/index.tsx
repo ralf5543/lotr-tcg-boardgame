@@ -4607,6 +4607,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             setOpenOutOfPlayZone(zone);
                         }}
                         journalLog={G.journalLog}
+                        journalSeq={G.journalSeq}
                         myPlayerId={myId}
                         playerNames={{
                             '0': G.players['0']?.profile?.name || 'Joueur 0',

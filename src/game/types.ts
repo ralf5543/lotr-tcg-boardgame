@@ -1360,7 +1360,10 @@ export type AbilityEffect =
            * `count` reste le nombre d’affaiblissements par cible (1).
            */
           multiCount?: number;
-          /** Résistance effective maximale (inclus) — Neekerbreekers « each other ». */
+          /**
+           * Résistance effective maximale (inclus) — Neekerbreekers
+           * « each other » (séides exclus : pas de résistance).
+           */
           maxResistance?: number;
       }
     | {
@@ -2443,6 +2446,12 @@ export interface GameState {
      * `actorId` + `vous` : le client local affiche « Vous … ».
      */
     journalLog?: JournalEntry[];
+    /**
+     * Compteur monotone des lignes journal (ne redescend pas au plafonnage).
+     * Sert à l’UI : sous le plafond, `journalLog.length` reste fixe et ne
+     * suffit plus à détecter les nouvelles lignes.
+     */
+    journalSeq?: number;
     activeSkirmishId?: string;
     actionWindow?: ActionWindow;
     pendingEvent?: PendingEvent;
