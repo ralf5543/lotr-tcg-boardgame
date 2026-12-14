@@ -89,6 +89,7 @@ import {
 import {
     getDeckOrDiscardPlayCandidates,
     getHandPlayCandidates,
+    playPhaseForAbility,
 } from '../../logic/playFromOutOfPlay';
 import { canPlayCard } from '../canPlayCard';
 import {
@@ -250,13 +251,8 @@ function candidatesForEffect(
             )
         );
     }
-    if (effect.type === 'ADD_TEMP_STAT' && effect.perWoundOnSkirmishing) {
-        matches = matches.filter((card) =>
-            resolveSkirmishingOpponents(G, card).some(
-                (opp) => (opp.wounds || 0) > 0
-            )
-        );
-    }
+    // perWoundOnSkirmishing : le bonus peut être +0 (aucune blessure) —
+    // la carte reste jouable ; on ne filtre pas les cibles ici.
     if (effect.type === 'STACK_ON_CONTROLLED_SITE') {
         const sourceId = source.instanceId || source.id;
         // « Stack a besieger to make this strength +N » : pas soi-même.
@@ -469,6 +465,20 @@ function filterExertDesignationCandidates(
             if (
                 req.excludeKeywords.some(
                     (kw) => getKeywordValue(card, kw, G) >= 0
+                )
+            ) {
+                return false;
+            }
+        }
+        if (typeof req.minResistance === 'number' && req.minResistance > 0) {
+            const fpId = G.fpPlayerId || '0';
+            const burdens = G.players[fpId]?.burdens || 0;
+            if (
+                !matchesResistanceFilter(
+                    card,
+                    burdens,
+                    { minResistance: req.minResistance },
+                    G
                 )
             ) {
                 return false;
@@ -838,8 +848,7 @@ export function getEffectDesignationCandidates(
         const ownerId =
             actingPlayerId || abilityOwnerPlayerId(G, source);
         if (!ownerId) return [];
-        const playPhase =
-            ownerId === (G.fpPlayerId || '0') ? 'fellowship' : 'shadow';
+        const playPhase = playPhaseForAbility(G, ownerId, ability);
         const attachHost =
             playFromHand.attachTo === 'SELF' ? source : null;
         const matches = getHandPlayCandidates(
@@ -1012,7 +1021,7 @@ export function getEffectDesignationCandidates(
     // DISCARD_ALL / EXERT all / HEAL all / WOUND all : pas de désignation —
     // on applique tout d’un coup.
     // HEAL onePerCulture : désignation (1 compagnon blessé par culture).
-    // DISCARD chooser FREE_PEOPLE : pending dédié (pas de halo Ombre).
+    // DISCARD / EXERT chooser FREE_PEOPLE : pending dédié (pas de halo Ombre).
     const effect = (ability.effects || []).find(
         (item) =>
             item.type !== 'DISCARD_ALL' &&
@@ -1034,6 +1043,7 @@ export function getEffectDesignationCandidates(
             !(item.type === 'WOUND' && item.all) &&
             !(item.type === 'ADD_TEMP_STAT' && item.all) &&
             !(item.type === 'DISCARD' && item.chooser === 'FREE_PEOPLE') &&
+            !(item.type === 'EXERT' && item.chooser === 'FREE_PEOPLE') &&
             'target' in item &&
             (Array.isArray(item.target) || item.target === 'SKIRMISHING')
     );
@@ -1041,16 +1051,23 @@ export function getEffectDesignationCandidates(
     return candidatesForEffect(G, source, ability, effect);
 }
 
-/** Cibles pour `pendingFpDiscard` (Dol Guldur…). */
+/** Cibles pour `pendingFpDiscard` (Dol Guldur défausse / Arc affaiblir…). */
 export function getFpDiscardCandidates(
     G: GameState,
     source: CardState,
     ability: Ability
 ): CardState[] {
     const effect = (ability.effects || []).find(
-        (item) => item.type === 'DISCARD' && item.chooser === 'FREE_PEOPLE'
+        (item) =>
+            (item.type === 'DISCARD' || item.type === 'EXERT') &&
+            item.chooser === 'FREE_PEOPLE'
     );
-    if (!effect || effect.type !== 'DISCARD') return [];
+    if (
+        !effect ||
+        (effect.type !== 'DISCARD' && effect.type !== 'EXERT')
+    ) {
+        return [];
+    }
     return candidatesForEffect(G, source, ability, effect);
 }
 
@@ -1645,8 +1662,7 @@ export function abilityHasLegalEffectTarget(
             const ownerId =
                 actingPlayerId || abilityOwnerPlayerId(G, source);
             if (!ownerId) return false;
-            const playPhase =
-                ownerId === (G.fpPlayerId || '0') ? 'fellowship' : 'shadow';
+            const playPhase = playPhaseForAbility(G, ownerId, ability);
             const attachHost =
                 effect.attachTo === 'SELF' ? source : null;
             if (
@@ -1688,8 +1704,7 @@ export function abilityHasLegalEffectTarget(
             if (!ownerId) return false;
             const attachHost =
                 effect.attachTo === 'SELF' ? source : null;
-            const playPhase =
-                ownerId === (G.fpPlayerId || '0') ? 'fellowship' : 'shadow';
+            const playPhase = playPhaseForAbility(G, ownerId, ability);
             if (
                 getDeckOrDiscardPlayCandidates(
                     G,
@@ -1877,6 +1892,16 @@ export function abilityHasLegalEffectTarget(
             (effect.count || 1) > 1
         ) {
             // Effet partiel OK (0 ou 1 cible) — CR « as much as you can ».
+            continue;
+        }
+        // Dol Guldur / Long Battle Bow… : le FP désignera ensuite.
+        if (
+            (effect.type === 'DISCARD' || effect.type === 'EXERT') &&
+            effect.chooser === 'FREE_PEOPLE'
+        ) {
+            if (getFpDiscardCandidates(G, source, ability).length < 1) {
+                return false;
+            }
             continue;
         }
         if (effect.type === 'HEAL' && effect.all) {

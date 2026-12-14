@@ -53,7 +53,22 @@ export function checkPhases(
             ) {
                 return { valid: true };
             }
-            if (!allowedPhases.includes(currentPhase)) {
+            // Exception papier (« you may … to play this event during the X
+            // phase ») : ability avec `phases: [X]` sans élargir le bandeau Class.
+            const exceptionPhases = (card.abilities || [])
+                .flatMap((ability) => ability.phases || [])
+                .map((p) => String(p).toUpperCase())
+                .filter(
+                    (p) =>
+                        p &&
+                        p !== 'RESPONSE' &&
+                        !p.startsWith('START_OF_') &&
+                        !allowedPhases.includes(p)
+                );
+            if (
+                !allowedPhases.includes(currentPhase) &&
+                !exceptionPhases.includes(currentPhase)
+            ) {
                 return {
                     valid: false,
                     reason: `Cet Événement ne peut être joué qu'en phase : ${card.phases.join(', ')}.`,

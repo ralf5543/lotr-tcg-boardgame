@@ -25,6 +25,7 @@ import {
     parseToPlayConditions,
     parseAidCost,
     parseAbilities,
+    expandEventAlternatePlayAbilities,
     parseSiteAbilities,
     parseCharacterPlayRestrictions,
     coerceOrphanGameTextAsLore,
@@ -192,7 +193,7 @@ async function convert() {
             ? resolveCardVisualUrl(rawImageCode)
             : undefined;
 
-        const { subtype, phases, actionPhases } = parseClassAndPhases(
+        let { subtype, phases, actionPhases } = parseClassAndPhases(
             data['Class'],
             englishText,
             type
@@ -240,14 +241,39 @@ async function convert() {
             formatGameText(frenchText) || frenchText
         );
 
+        if (!isSite && type === 'EVENT' && abilities?.length) {
+            // Exception « may … during the X phase » : ability dédiée seulement
+            // (phases imprimées = Class, pas de bandeau multi-phases).
+            expandEventAlternatePlayAbilities(
+                englishText,
+                abilities,
+                phases,
+                titleVO,
+                cardId
+            );
+        }
+
         // actionPhases = phases d’abilities réellement parsées (hors RESPONSE).
         // Pas de repli sur les mots-clés du texte : sinon bouton « combat » sans capacité.
+        // Événements : ignorer les phases d’exception (« may play during X ») —
+        // le bandeau / Class reste seul dans `phases`.
+        const printedEventPhases = new Set(
+            type === 'EVENT'
+                ? (phases || []).map((p: string) => String(p).toUpperCase())
+                : []
+        );
         const parsedActionPhases = [
             ...new Set(
                 (abilities || [])
                     .flatMap((ability: { phases?: string[] }) => ability.phases || [])
                     .map((p: string) => String(p).toUpperCase())
-                    .filter((p: string) => p && p !== 'RESPONSE')
+                    .filter((p: string) => {
+                        if (!p || p === 'RESPONSE') return false;
+                        if (type === 'EVENT' && printedEventPhases.size > 0) {
+                            return printedEventPhases.has(p);
+                        }
+                        return true;
+                    })
             ),
         ];
 

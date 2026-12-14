@@ -8,7 +8,7 @@ import {
 import { findTargetCard } from '../../utils/cardUtils';
 
 /**
- * FP désigne une situation après un coût Ombre (Dol Guldur…).
+ * FP désigne après un effet Ombre (Dol Guldur : défausse ; Arc : affaiblir…).
  */
 export function resolvePendingFpDiscard(
     G: GameState,
@@ -32,18 +32,23 @@ export function resolvePendingFpDiscard(
     const target = findUniqueCardByTargetId(legal, chosenTargetId);
     if (!target) return false;
 
-    // Appliquer seulement l’effet DISCARD (coût déjà payé à l’activation).
-    const discardOnly = {
+    const kind = pending.kind || 'DISCARD';
+    // Appliquer seulement l’effet chooser FP (coût déjà payé à l’activation).
+    const effectOnly = {
         ...ability,
         effects: (ability.effects || []).filter(
-            (e) => e.type === 'DISCARD' && e.chooser === 'FREE_PEOPLE'
+            (e) =>
+                e.chooser === 'FREE_PEOPLE' &&
+                (kind === 'EXERT'
+                    ? e.type === 'EXERT'
+                    : e.type === 'DISCARD')
         ),
     };
     if (
         !applyAbilityEffect(
             G,
             source,
-            discardOnly,
+            effectOnly,
             chosenTargetId,
             undefined,
             undefined,
@@ -54,8 +59,14 @@ export function resolvePendingFpDiscard(
     }
 
     G.pendingFpDiscard = undefined;
-    const name =
-        target.i18n?.fr?.title || target.title || 'La situation';
-    setStatus(G, 'CARD_DISCARDED', { card: name });
+    if (kind === 'EXERT') {
+        const name =
+            target.i18n?.fr?.title || target.title || 'Le personnage';
+        setStatus(G, 'CHARACTER_EXERTED', { card: name });
+    } else {
+        const name =
+            target.i18n?.fr?.title || target.title || 'La situation';
+        setStatus(G, 'CARD_DISCARDED', { card: name });
+    }
     return true;
 }

@@ -1934,12 +1934,31 @@ describe('parseAbilities — While you can spot → strength', () => {
         ]);
     });
 
-    it('parse Raging Dunlending : spot 6 companions → each Men minion fierce', () => {
+    it('parse Raging Dunlending : when played exert fierce + spot 6 → Men fierce', () => {
         const text =
-            'While you can spot 6 companions, each <symbol>men</symbol> minion is <keyword>Fierce.</keyword>';
+            'When you play this minion, you may exert it to make it fierce until the regroup phase.  While you can spot 6 companions, each <symbol>men</symbol> minion is <keyword>Fierce.</keyword>';
         expect(parseAbilities(text, 'Raging Dunlending', '11S97')).toEqual([
             {
                 id: '11S97:0',
+                phases: [],
+                optional: true,
+                trigger: { type: 'WHEN_PLAYED' },
+                cost: [{ exert: [{ count: 1, target: 'SELF' }] }],
+                effects: [
+                    {
+                        type: 'ADD_TEMP_KEYWORD',
+                        keyword: 'FIERCE',
+                        target: 'SELF',
+                        expiresAtPhase: 'REGROUP',
+                    },
+                ],
+                source: 'SELF',
+                text: expect.stringMatching(
+                    /When you play this minion, you may exert it to make it fierce/i
+                ),
+            },
+            {
+                id: '11S97:1',
                 phases: [],
                 trigger: {
                     type: 'WHILE',

@@ -1,6 +1,11 @@
 import type { GameState, PlayerState, CardState } from '../types';
 import { canTransferAid } from '../engine/validations/canTransferAid';
 import { canUseAbility } from '../engine/canUseAbility';
+import { abilityMatchesPhase } from '../engine/abilities/collectAbilities';
+import { abilityMeetsPlayRestrictions } from '../engine/abilities/abilityRestrictions';
+import { canPayAbilityCost } from '../engine/abilities/payAbilityCost';
+import { abilityHasLegalEffectTarget } from '../engine/abilities/designation';
+import { getKeywordValue } from '../engine/keywords/keywordUtils';
 
 /** Pose le flag UI uniquement hors rendu React (G figé / Object.freeze). */
 function setActionableFlag(card: CardState, value: boolean): void {
@@ -59,9 +64,58 @@ export const hasActionableStartOfPhaseCards = (
             }
         }
 
-        // 2. Capacités de début de phase de la carte elle-même
-        if (!cardCanAct && canUseAbility(card, context).valid) {
-            cardCanAct = true;
+        // 2. Capacités de début de phase (pas le seul mot-clé muster —
+        // celui-ci a son toaster / musterState à part).
+        if (!cardCanAct) {
+            const use = canUseAbility(card, context);
+            if (use.valid) {
+                const onlyMusterShortcut =
+                    phaseName === 'startOfRegroup' &&
+                    getKeywordValue(card, 'MUSTER', G) >= 0 &&
+                    !(card.abilities || []).some(
+                        (ability) =>
+                            abilityMatchesPhase(ability, phaseName) &&
+                            abilityMeetsPlayRestrictions(G, card, ability) &&
+                            canPayAbilityCost(
+                                G,
+                                card,
+                                ability.cost,
+                                playerID
+                            ) &&
+                            abilityHasLegalEffectTarget(
+                                G,
+                                card,
+                                ability,
+                                playerID
+                            )
+                    ) &&
+                    !(card.attachments || []).some((att) =>
+                        (att.abilities || []).some(
+                            (ability) =>
+                                abilityMatchesPhase(ability, phaseName) &&
+                                abilityMeetsPlayRestrictions(
+                                    G,
+                                    att,
+                                    ability
+                                ) &&
+                                canPayAbilityCost(
+                                    G,
+                                    att,
+                                    ability.cost,
+                                    playerID
+                                ) &&
+                                abilityHasLegalEffectTarget(
+                                    G,
+                                    att,
+                                    ability,
+                                    playerID
+                                )
+                        )
+                    );
+                if (!onlyMusterShortcut) {
+                    cardCanAct = true;
+                }
+            }
         }
 
         setActionableFlag(card, cardCanAct);

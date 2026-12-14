@@ -100,7 +100,9 @@ import {
 } from '../../logic/cardStack';
 import { areThreatRemovalsForbiddenForFpCard } from '../../logic/threatRestrictions';
 import {
+    findInDeckOrDiscard,
     getDeckOrDiscardPlayCandidates,
+    playPhaseForAbility,
     getHandPlayCandidates,
     playCardFromDeckOrDiscard,
     playCardFromHand,
@@ -111,6 +113,7 @@ import { getWhileTwilightCostModifier } from '../../logic/stats/mechanics/whileM
 import { isSiteReplaceForbidden } from '../../logic/siteReplaceRestrictions';
 import { afterCardPlayed } from './eachTimeYouPlay';
 import { enforceWhileSelfDiscards } from './enforceWhileDiscard';
+import { applyEventAbility } from './playEventAbility';
 import type { CardKeyword } from '../../types';
 
 export function abilityReplaceSiteEffect(
@@ -804,9 +807,7 @@ export function applyAbilityEffect(
             if (!ownerId) return false;
             const cardId = chosenIds[0];
             if (!cardId) return false;
-            const fpId = G.fpPlayerId || '0';
-            const playPhase =
-                ownerId === fpId ? 'fellowship' : 'shadow';
+            const playPhase = playPhaseForAbility(G, ownerId, ability);
             const playOpts = {
                 ignoreDeadPileUniqueness: Boolean(effect.ignoreDeadPile),
             };
@@ -855,9 +856,7 @@ export function applyAbilityEffect(
             if (!ownerId) return false;
             const cardId = chosenIds[0];
             if (!cardId) return false;
-            const fpId = G.fpPlayerId || '0';
-            const playPhase =
-                ownerId === fpId ? 'fellowship' : 'shadow';
+            const playPhase = playPhaseForAbility(G, ownerId, ability);
             let attachHost: CardState | null =
                 effect.attachTo === 'SELF' ? source : null;
             if (!attachHost && chosenIds[1]) {
@@ -874,13 +873,80 @@ export function applyAbilityEffect(
                 effect.attachTo === 'SELF' ? source : null,
                 from
             );
-            if (
-                !candidates.some(
-                    (c) => c.instanceId === cardId || c.id === cardId
-                )
-            ) {
+            const candidate = candidates.find(
+                (c) => c.instanceId === cardId || c.id === cardId
+            );
+            if (!candidate) {
                 return false;
             }
+
+            // Événement : même cycle que playCard (coût crépuscule → effet →
+            // défausse). playCardFromDeckOrDiscard ne gère que les permanents.
+            if (candidate.type === 'EVENT') {
+                const found = findInDeckOrDiscard(G, ownerId, cardId);
+                if (!found) return false;
+                if (from === 'DECK' && found.source !== 'DECK') return false;
+                if (from === 'DISCARD' && found.source !== 'DISCARD') {
+                    return false;
+                }
+                const player = G.players[ownerId];
+                if (!player) return false;
+
+                let removed: CardState | undefined;
+                if (found.source === 'DECK') {
+                    [removed] = player.deck!.splice(found.index, 1);
+                } else if (found.source === 'DISCARD') {
+                    [removed] = player.discard!.splice(found.index, 1);
+                } else {
+                    return false;
+                }
+                if (!removed) return false;
+
+                const restore = () => {
+                    if (found.source === 'DECK') {
+                        player.deck!.splice(found.index, 0, removed!);
+                    } else {
+                        player.discard!.splice(found.index, 0, removed!);
+                    }
+                };
+
+                const fpId = G.fpPlayerId || '0';
+                const isFP = ownerId === fpId;
+                const twilight = Number(removed.twilightCost) || 0;
+                if (isFP) {
+                    G.twilightPool = (G.twilightPool || 0) + twilight;
+                } else {
+                    if ((G.twilightPool || 0) < twilight) {
+                        restore();
+                        return false;
+                    }
+                    G.twilightPool = (G.twilightPool || 0) - twilight;
+                }
+
+                const eventTargets = chosenIds.slice(1);
+                const targetArg =
+                    eventTargets.length === 0
+                        ? undefined
+                        : eventTargets.length === 1
+                          ? eventTargets[0]
+                          : eventTargets;
+                if (!applyEventAbility(G, removed, playPhase, targetArg)) {
+                    restore();
+                    if (isFP) G.twilightPool -= twilight;
+                    else G.twilightPool = (G.twilightPool || 0) + twilight;
+                    return false;
+                }
+
+                placeCardIntoDiscardPile(G, ownerId, removed);
+                shufflePlayerDeck(G, ownerId);
+                afterCardPlayed(G, removed, {
+                    playerId: ownerId,
+                    phase: playPhase,
+                    skipWhenPlayed: true,
+                });
+                continue;
+            }
+
             const played = playCardFromDeckOrDiscard(
                 G,
                 ownerId,
@@ -1417,32 +1483,47 @@ export function applyAbilityEffect(
                         );
                         if (targets.length === 0) return false;
                     }
+                    // Wrathful Hillman… : retirer N crépuscule seulement si
+                    // le pool le permet (sinon l’autre option reste seule).
+                    if (optEffect.type === 'REMOVE_TWILIGHT') {
+                        const need = optEffect.countFromSpot
+                            ? countFromSpotCost(G, source, ability)
+                            : optEffect.count || 0;
+                        if ((G.twilightPool || 0) < need) return false;
+                    }
                 }
                 return true;
             });
             if (legalOptions.length === 0) return false;
 
-            // Une seule option légale → appliquer sans toaster.
+            // Une seule option légale → auto, sauf si c’est une défausse en jeu
+            // (Homme Courroucé : crépuscule insuffisant → le joueur confirme
+            // quand même la défausse, pas d’auto-résolution silencieuse).
             if (legalOptions.length === 1) {
                 const only = legalOptions[0]!;
-                const nested: Ability = {
-                    ...ability,
-                    effects: only.effects,
-                };
-                if (
-                    !applyAbilityEffect(
-                        G,
-                        source,
-                        nested,
-                        chosenTargetId,
-                        discardedHandIds,
-                        costTargetId,
-                        actingPlayerId
-                    )
-                ) {
-                    return false;
+                const discardsFromPlay = only.effects.some(
+                    (e) => e.type === 'DISCARD'
+                );
+                if (!discardsFromPlay) {
+                    const nested: Ability = {
+                        ...ability,
+                        effects: only.effects,
+                    };
+                    if (
+                        !applyAbilityEffect(
+                            G,
+                            source,
+                            nested,
+                            chosenTargetId,
+                            discardedHandIds,
+                            costTargetId,
+                            actingPlayerId
+                        )
+                    ) {
+                        return false;
+                    }
+                    continue;
                 }
-                continue;
             }
 
             G.pendingForcedChoice = {
@@ -2095,21 +2176,45 @@ export function applyAbilityEffect(
             }
             continue;
         }
-        // Dol Guldur : coût déjà payé → le FP désigne ensuite (`pendingFpDiscard`).
+        // Dol Guldur / Long Battle Bow… : le FP désigne ensuite (`pendingFpDiscard`).
         if (
-            effect.type === 'DISCARD' &&
-            effect.chooser === 'FREE_PEOPLE' &&
+            ((effect.type === 'DISCARD' &&
+                effect.chooser === 'FREE_PEOPLE') ||
+                (effect.type === 'EXERT' &&
+                    effect.chooser === 'FREE_PEOPLE')) &&
             chosenIds.length === 0
         ) {
             const sourceId = source.instanceId || source.id;
             if (!sourceId || G.pendingFpDiscard) return false;
+            // EXERT FP : refuser s’il n’y a personne à affaiblir (évite un
+            // pending bloqué). DISCARD : inchangé (Dol Guldur…).
+            if (effect.type === 'EXERT') {
+                const fpTargets = resolveCostTarget(
+                    G,
+                    source,
+                    effect.target
+                ).filter(
+                    (c) =>
+                        c &&
+                        !c.isDead &&
+                        getEffectiveVitality(c, G) > 1
+                );
+                if (fpTargets.length === 0) return false;
+            }
             const fpId = G.fpPlayerId || '0';
+            const kind = effect.type === 'EXERT' ? 'EXERT' : 'DISCARD';
             G.pendingFpDiscard = {
                 playerId: fpId,
                 sourceInstanceId: sourceId,
                 abilityId: ability.id,
+                kind,
             };
-            setStatus(G, 'FP_DISCARD_POSSESSION_OR_CONDITION');
+            setStatus(
+                G,
+                kind === 'EXERT'
+                    ? 'FP_EXERT_A_MAN'
+                    : 'FP_DISCARD_POSSESSION_OR_CONDITION'
+            );
             continue;
         }
         // Famille sites « Shadow: play… » (Buckland…) : la carte jouée est

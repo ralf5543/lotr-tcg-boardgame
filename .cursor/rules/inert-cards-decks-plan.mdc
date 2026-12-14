@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — 4 starters Shadows couverts (Éowyn / Aragorn / Gandalf / Legolas).
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starters Shadows (Éowyn / Aragorn / Gandalf / Legolas / Mouth of Sauron).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -19,6 +19,11 @@ Le jeu est **quasi fini** mécaniquement. Il reste surtout à **réveiller / cor
 2. **Phase pool** (plus tard, quand les decks de Ralf seront couverts) — on tape directement dans le pool de cartes restantes (listing / filtres), toujours par vagues + preset.
 
 Playtest : toujours un **preset DEV** (`presets.ts` + bouton panneau / accueil DEV). `devLoadPreset` atterrit sur la phase renvoyée.
+
+### Ce qu’on compte / ce qu’on ignore au balayage
+
+- **Compter** : gametext avec un **effet jouable ou passif manquant** (WHILE, phase, réponse, when played…).
+- **Ne pas remonter** dans le décompte ni le récap Ralf : restriction de porteur seule (`Bearer must be…` / `attachedTo` sans effet), ni les cartes déjà OK. Pas de ligne « OK inerte — porteur seule » (ex. `11S166` Épée de Hobbit) à chaque deck.
 
 ## Deck précédent (Shadows — Rohan vs Ourouks) ✅
 
@@ -97,10 +102,52 @@ Inertes traitées (hors sites) : `11S21`, `11C7`, `11S18`, `11U16`, `11C19`, `11
 
 Preset retiré après validation.
 
-## Deck courant
+## Deck précédent (Starter Deck - Shadow The Mouth of Sauron) ✅
 
-_Aucun — en attente du prochain deck (code LOTR1.… ou listing)._
+Starter en dur : `starter-shadows-mouth-of-sauron` (`src/game/decks/starters/starter-shadows-mouth-of-sauron.json`).
+
+Porteur `11S164` Frodo · Anneau `11S2` · Départ `11U145` Éomer + `11C168` Merry.
+
+Inertes traitées (hors sites) : `12S113`, `12S73`, `12U117`, `11U159`, `12S55`, `11C89`, `12C78`, `12C160`, `11S97`, `12C114`. OK déjà / inertes OK : `11S164`, `11S2`, `11S153`, `11U156`, `11S166` (porteur seule), `12S125`, `11S160`, `11C148`, `11S150`, `11C73`, `12C61`, `12S65`, `11S95`, `11S92`.
+
+### Vague 1 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12S113` | Éored Warrior | ✅ Champ de bataille / plaines → +3 force |
+| `12S73` | The Mouth of Sauron | ✅ Manœuvre : affaiblir → situation\|possession Hommes depuis pioche |
+| `12U117` | Léofric | ✅ Combat (si affecté) : affaiblir → événement combat Rohan depuis pioche |
+
+Preset retiré après validation.
+
+### Vague 2 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11U159` | Théoden | ✅ Spot compagnon Gandalf → muster ; champ\|plaines → Hommes Rohan +1 |
+| `12S55` | Brutal Easterling | ✅ Assigné à un compagnon épuisé → acharné jusqu’au ralliement |
+| `11C89` | Long Battle Bow | ✅ Porteur Archer ; when played → Ombre peut activer, **puis FP** désigne un Homme à affaiblir |
+
+Preset retiré après validation.
+
+### Vague 3 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C78` | Wrathful Hillman | ✅ Affecté hors plaines → −2 crépuscule **ou** défausse |
+| `12C160` | Worthy of Mordor | ✅ Début ralliement : −1 crépuscule → séide Uruk rassembleur |
+| `11S97` | Raging Dunlending | ✅ When played : may affaiblir → acharné jusqu’au ralliement (+ WHILE 6 déjà OK) |
+
+Preset retiré après validation.
+
+### Vague 4 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C114` | For the Mark | ✅ Regroup : spot Homme Rohan → défausse possession ; **peut** affaiblir Homme Rohan résist. ≥3 pour jouer en Manœuvre |
+
+Preset retiré après validation.
 
 ## Suite
 
-Ralf fournit le prochain deck → balayage inertes → vague + preset.
+Balayage deck suivant / inertes restantes (phase decks).

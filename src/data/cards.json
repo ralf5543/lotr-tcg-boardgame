@@ -10075,6 +10075,46 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "12S73:0",
+        "phases": [
+          "MANEUVER"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PLAY_FROM_DECK_OR_DISCARD",
+            "from": "DECK",
+            "target": [
+              [
+                "MEN",
+                "CONDITION"
+              ],
+              [
+                "MEN",
+                "POSSESSION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Maneuver: Exert The Mouth of Sauron to play a men condition or men possession from your draw deck.",
+        "textFr": "**Manœuvre :** Affaiblissez la Bouche de Sauron pour jouer une situation <symbol>men</symbol> ou une possession <symbol>men</symbol> de votre pioche."
+      }
+    ],
+    "actionPhases": [
+      "MANEUVER"
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -14610,6 +14650,25 @@
         "ELF"
       ]
     ],
+    "abilities": [
+      {
+        "id": "1C41:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_01_041.jpg",
@@ -15712,6 +15771,25 @@
         "COMPANION"
       ]
     ],
+    "abilities": [
+      {
+        "id": "1R62:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "bearer is an archer"
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_01_062.jpg",
@@ -16058,6 +16136,25 @@
         "ELF",
         "COMPANION"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "1C68:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "bearer is an archer"
+      }
     ],
     "culture": "ELVEN",
     "twilightCost": 1,
@@ -45476,6 +45573,25 @@
         "ELF"
       ]
     ],
+    "abilities": [
+      {
+        "id": "4U62:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_04_062.jpg",
@@ -54816,6 +54932,25 @@
         "RAIDER",
         "MAN"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "4R247:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer."
+      }
     ],
     "culture": "RAIDER",
     "twilightCost": 3,
@@ -79621,6 +79756,25 @@
         "MAN"
       ]
     ],
+    "abilities": [
+      {
+        "id": "7C155:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer"
+      }
+    ],
     "culture": "RAIDER",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_07_155.jpg",
@@ -90668,6 +90822,25 @@
       [
         "CORSAIR"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "8C52:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "bearer is an archer"
+      }
     ],
     "culture": "RAIDER",
     "twilightCost": 0,
@@ -104269,6 +104442,25 @@
         "ELF"
       ]
     ],
+    "abilities": [
+      {
+        "id": "11R23:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an Archer."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_11_023.jpg",
@@ -108140,6 +108332,48 @@
         "MINION"
       ]
     ],
+    "abilities": [
+      {
+        "id": "11C89:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "EXERT",
+            "count": 1,
+            "target": [
+              [
+                "MAN"
+              ]
+            ],
+            "chooser": "FREE_PEOPLE"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession, you may make the Free Peoples player exert his or her man."
+      },
+      {
+        "id": "11C89:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an Archer."
+      }
+    ],
     "culture": "MEN",
     "twilightCost": 2,
     "strength": 1,
@@ -108601,6 +108835,34 @@
     "abilities": [
       {
         "id": "11S97:0",
+        "phases": [],
+        "optional": true,
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "FIERCE",
+            "target": "SELF",
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this minion, you may exert it to make it fierce until the regroup phase."
+      },
+      {
+        "id": "11S97:1",
         "phases": [],
         "trigger": {
           "type": "WHILE",
@@ -112157,6 +112419,63 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "11U159:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "BATTLEGROUND",
+            "PLAINS"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "ROHAN",
+                "MAN"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "While Théoden is at a battleground or plains site each rohan Man is strength +1."
+      },
+      {
+        "id": "11U159:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "GANDALF",
+                  "COMPANION"
+                ]
+              ]
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "MUSTER",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While you can spot a gandalf companion, Théoden gains muster."
+      }
+    ],
     "culture": "ROHAN",
     "race": "MAN",
     "twilightCost": 3,
@@ -119053,6 +119372,28 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "12S55:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_ASSIGNED",
+          "by": "FREE_PEOPLE",
+          "toExhaustedCompanion": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "FIERCE",
+            "target": "SELF",
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time this minion is assigned to skirmish an exhausted companion, it is fierce until the regroup phase."
+      }
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 4,
@@ -120117,6 +120458,47 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "12C78:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_ASSIGNED"
+        },
+        "requiresNotAtSiteKeyword": "PLAINS",
+        "cost": [],
+        "effects": [
+          {
+            "type": "CHOOSE_ONE",
+            "title": "CHOIX FORCÉ",
+            "message": "Retirer du crépuscule ou défausser ce séide ?",
+            "options": [
+              {
+                "label": "Retirer <symbol>twilight2</symbol>",
+                "effects": [
+                  {
+                    "type": "REMOVE_TWILIGHT",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "label": "Défausser ce séide",
+                "effects": [
+                  {
+                    "type": "DISCARD",
+                    "count": 1,
+                    "target": "SELF"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time this minion is assigned to a skirmish, if it is not at a plains site, remove twilight2 or discard this minion."
+      }
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -121678,6 +122060,30 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "12S113:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeywords": [
+            "BATTLEGROUND",
+            "PLAINS"
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this companion is at a battleground or plains site, he is strength +3."
+      }
+    ],
     "culture": "ROHAN",
     "race": "MAN",
     "twilightCost": 2,
@@ -121723,7 +122129,9 @@
     "abilities": [
       {
         "id": "12C114:0",
-        "phases": [],
+        "phases": [
+          "REGROUP"
+        ],
         "cost": [
           {
             "spot": [
@@ -121752,9 +122160,59 @@
         ],
         "source": "SELF",
         "text": "Spot a rohan Man to discard a possession from play"
+      },
+      {
+        "id": "12C114:1",
+        "phases": [
+          "MANEUVER"
+        ],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ROHAN",
+                    "MAN"
+                  ]
+                ]
+              }
+            ],
+            "exert": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ROHAN",
+                    "MAN"
+                  ]
+                ],
+                "mode": "DESIGNATION",
+                "minResistance": 3
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": [
+              [
+                "POSSESSION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "You may exert a rohan Man who has resistance 3 or more to play this event during the maneuver phase"
       }
     ],
     "phases": [
+      "REGROUP"
+    ],
+    "actionPhases": [
       "REGROUP"
     ],
     "culture": "ROHAN",
@@ -121914,6 +122372,44 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "12U117:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "requiresAssigned": true,
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PLAY_FROM_DECK_OR_DISCARD",
+            "from": "DECK",
+            "target": [
+              [
+                "ROHAN",
+                "SKIRMISH",
+                "EVENT"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Skirmish: If Léofric is in a skirmish, exert him to play a rohan skirmish event from your draw deck.",
+        "textFr": "**Combat :** Si Léofric est dans un combat, affaiblissez-le pour jouer un événement de combat <symbol>rohan</symbol> de votre pioche."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "ROHAN",
     "race": "MAN",
     "twilightCost": 2,
@@ -123727,6 +124223,47 @@
     "keywords": [
       "DAMAGE +1"
     ],
+    "abilities": [
+      {
+        "id": "12C149:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_ASSIGNED"
+        },
+        "requiresNotAtSiteKeyword": "BATTLEGROUND",
+        "cost": [],
+        "effects": [
+          {
+            "type": "CHOOSE_ONE",
+            "title": "CHOIX FORCÉ",
+            "message": "Retirer du crépuscule ou défausser ce séide ?",
+            "options": [
+              {
+                "label": "Retirer <symbol>twilight2</symbol>",
+                "effects": [
+                  {
+                    "type": "REMOVE_TWILIGHT",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "label": "Défausser ce séide",
+                "effects": [
+                  {
+                    "type": "DISCARD",
+                    "count": 1,
+                    "target": "SELF"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time this minion is assigned to a skirmish, if it is not at a battleground site, remove twilight2 or discard this minion."
+      }
+    ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
     "twilightCost": 4,
@@ -124289,6 +124826,38 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "12C160:0",
+        "phases": [
+          "START_OF_REGROUP"
+        ],
+        "optional": true,
+        "cost": [
+          {
+            "removeTwilight": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "MUSTER",
+            "target": [
+              [
+                "URUK-HAI",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "At the start of the regroup phase, you may remove twilight1 to make an urukhai minion gain muster until the end of the regroup phase."
+      }
+    ],
+    "actionPhases": [
+      "START_OF_REGROUP"
+    ],
     "culture": "URUK-HAI",
     "twilightCost": 0,
     "imageUrl": "/cards_visuals/o_12_160.jpg",
@@ -136916,6 +137485,25 @@
     "grantsKeywords": [
       "ARCHER"
     ],
+    "abilities": [
+      {
+        "id": "15R12:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_15_012.jpg",
@@ -136967,6 +137555,25 @@
       [
         "ELF"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "15C13:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer."
+      }
     ],
     "culture": "ELVEN",
     "twilightCost": 1,
@@ -151093,6 +151700,43 @@
     "keywords": [
       "HUNTER 2"
     ],
+    "abilities": [
+      {
+        "id": "17R71:0",
+        "phases": [
+          "SHADOW"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 2,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PLAY_FROM_DECK_OR_DISCARD",
+            "from": "DECK",
+            "target": [
+              [
+                "URUK-HAI",
+                "HUNTER",
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Shadow: Exert Grishnákh twice to play an urukhai hunter minion from your draw deck.",
+        "textFr": "**Ombre :** Affaiblissez Grishnákh deux fois pour jouer un séide chasseur <symbol>urukhai</symbol> de votre pioche."
+      }
+    ],
+    "actionPhases": [
+      "SHADOW"
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 4,
@@ -158180,6 +158824,25 @@
         "MINION"
       ]
     ],
+    "abilities": [
+      {
+        "id": "18U61:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "BEARER"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Bearer is an archer."
+      }
+    ],
     "culture": "MEN",
     "twilightCost": 2,
     "strength": 1,
@@ -159891,6 +160554,41 @@
         "ROHAN",
         "MAN"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "18R96:0",
+        "phases": [
+          "FELLOWSHIP"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "BEARER"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PLAY_FROM_DECK_OR_DISCARD",
+            "from": "DECK",
+            "target": [
+              [
+                "FOLLOWER"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Fellowship: Exert bearer to play a follower from your draw deck.",
+        "textFr": "**Compagnie :** Affaiblissez le détenteur pour jouer un suivant de votre pioche. Remélanger votre pioche."
+      }
+    ],
+    "actionPhases": [
+      "FELLOWSHIP"
     ],
     "culture": "ROHAN",
     "twilightCost": 0,

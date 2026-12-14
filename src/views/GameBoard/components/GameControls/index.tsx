@@ -27,6 +27,11 @@ import { getEligibleSitePhaseAbilities } from '../../../../game/logic/sitePhaseA
 import { movesRemainThisTurn } from '../../../../game/logic/moveLimit';
 import { hasActionableStartOfPhaseCards } from '../../../../game/logic/hasActionableStartOfPhaseCards';
 import {
+    musterPendingFor,
+    startOfPhasePendingFor,
+    waitingOnOpponentStartOfRegroup,
+} from '../../../../game/logic/startOfRegroupDual';
+import {
     otherPlayerId,
     playerDisplayName,
 } from '../../../../game/logic/playerName';
@@ -489,13 +494,15 @@ export const GameControls: React.FC<GameControlsProps> = ({
             showPassButton: false,
             type: 'MULLIGAN',
         };
-    } else if (isMusterStep && myMusterState) {
+    } else if (
+        isMusterStep &&
+        musterPendingFor(G, currentPlayerId)
+    ) {
+        // Rassembleur encore à faire — parallèle avec l’adversaire.
         toastConfig = {
             show: true,
             title: c.toast.muster,
-            body: myMusterState.isDone
-                ? named(c.common.waitingFor)
-                : c.toast.musterBody(myMusterState.allowedCount),
+            body: c.toast.musterBody(myMusterState!.allowedCount),
             showPassButton: false,
             type: 'MUSTER',
         };
@@ -729,23 +736,30 @@ export const GameControls: React.FC<GameControlsProps> = ({
             type: 'STANDARD',
         };
     } else if (isFpDiscardActive && isMyTurnToAct) {
+        const fpExert = G.pendingFpDiscard?.kind === 'EXERT';
         toastConfig = {
             show: true,
-            title: c.toast.discard,
+            title: fpExert ? c.toast.exert : c.toast.discard,
             body:
                 formatStoredStatus(
                     uiLanguage,
                     G.statusNotice,
                     G.statusMessage
-                ) || c.toast.discardPossessionOrCondition,
+                ) ||
+                (fpExert
+                    ? c.toast.exertAMan
+                    : c.toast.discardPossessionOrCondition),
             showPassButton: false,
             type: 'FP_DISCARD',
         };
     } else if (isFpDiscardActive && !isMyTurnToAct) {
+        const fpExert = G.pendingFpDiscard?.kind === 'EXERT';
         toastConfig = {
             show: true,
-            title: c.toast.discard,
-            body: c.toast.fpChooseDiscard,
+            title: fpExert ? c.toast.exert : c.toast.discard,
+            body: fpExert
+                ? c.toast.fpChooseExertMan
+                : c.toast.fpChooseDiscard,
             showPassButton: false,
             type: 'STANDARD',
         };
@@ -791,17 +805,27 @@ export const GameControls: React.FC<GameControlsProps> = ({
             showPassButton: false,
             type: 'STANDARD',
         };
-    } else if (isStartOfPhaseStep && myStartOfPhaseState) {
+    } else if (
+        isStartOfPhaseStep &&
+        startOfPhasePendingFor(G, currentPlayerId)
+    ) {
         toastConfig = {
             show: true,
             title: c.toast.startOfPhase,
-            body: myStartOfPhaseState.isDone
-                ? named(c.common.waitingFor)
-                : startOfPhaseHasActions
-                  ? ins.startOfPhaseAct
-                  : ins.startOfPhaseValidate,
+            body: startOfPhaseHasActions
+                ? ins.startOfPhaseAct
+                : ins.startOfPhaseValidate,
             showPassButton: false,
             type: 'START_OF_PHASE',
+        };
+    } else if (waitingOnOpponentStartOfRegroup(G, currentPlayerId)) {
+        // Uniquement quand MOI j’ai tout fini et l’adversaire non (dual parallèle).
+        toastConfig = {
+            show: true,
+            title: '',
+            body: named(c.common.waitingFor),
+            showPassButton: false,
+            type: 'STANDARD',
         };
     } else if (isShadowRefill) {
         // Avant les réponses : l’étape SHADOW_REFILL ne doit pas rester invisible.
@@ -1226,10 +1250,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
                 : ins.mulliganDecide;
         }
 
-        if (isMusterStep && myMusterState) {
-            if (myMusterState.isDone) {
-                return ins.musterDoneWaiting(opponentName);
-            }
+        if (musterPendingFor(G, currentPlayerId) && myMusterState) {
             return ins.musterProgress(
                 myMusterState.discardedCount,
                 myMusterState.allowedCount
@@ -1250,13 +1271,14 @@ export const GameControls: React.FC<GameControlsProps> = ({
                 : ins.forcedChoiceWait(opponentName);
         }
 
-        if (isStartOfPhaseStep && myStartOfPhaseState) {
-            if (myStartOfPhaseState.isDone) {
-                return c.common.waitingFor(opponentName);
-            }
+        if (startOfPhasePendingFor(G, currentPlayerId)) {
             return startOfPhaseHasActions
                 ? ins.startOfPhaseAct
                 : ins.startOfPhaseValidate;
+        }
+
+        if (waitingOnOpponentStartOfRegroup(G, currentPlayerId)) {
+            return c.common.waitingFor(opponentName);
         }
 
         if (G.sanctuaryHeal) {

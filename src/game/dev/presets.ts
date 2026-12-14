@@ -140,51 +140,6 @@ export const applyDevPreset = (
 
     // Un seul preset de playtest à la fois — les vagues validées sont retirées.
     switch (presetType) {
-        case 'TRAITORS_VOICE': {
-            // 1U142 : spot Ourouk → soutien ; WHILE ne doit plus planter au jeu.
-            resetBoardForPreset(G);
-            setupDevPath(G, 0, [
-                '11S245',
-                '11S251',
-                '11S228',
-                '11S233',
-                '11S239',
-                '11S237',
-                '11S253',
-                '11S247',
-                '11S229',
-            ]);
-            G.twilightPool = 6;
-
-            const frodo = {
-                ...clonePresetCard('11S164', 'dev-tv-frodo'),
-                keywords: [
-                    ...(getCardById('11S164')?.keywords || []),
-                    'RING-BEARER',
-                    'RING-BOUND',
-                ],
-                attachments: [clonePresetCard('11S2', 'dev-tv-ring')],
-            };
-            const uruk = clonePresetCard('1R127', 'dev-tv-uruk');
-            const voice = clonePresetCard('1U142', 'dev-tv-voice');
-            fpPlayer.fellowshipArea = [frodo];
-            G.battlefield = [uruk];
-            shadowPlayer.hand = [voice];
-            fpPlayer.sitesDeck = [
-                clonePresetSite('11S232', fpId),
-                clonePresetSite('11S250', fpId),
-            ];
-            shadowPlayer.sitesDeck = [
-                clonePresetSite('11S262', shadowId),
-                clonePresetSite('11S234', shadowId),
-            ];
-
-            setRawStatus(
-                G,
-                '[DEV] 1U142 Voix du Traître — Ombre : jouer la situation (Ourouk déjà en jeu). Doit aller en soutien sans planter.'
-            );
-            return { startPhase: 'shadow' };
-        }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);
             return { startPhase: 'startOfFellowship' };

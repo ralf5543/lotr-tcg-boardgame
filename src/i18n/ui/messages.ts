@@ -212,14 +212,6 @@ export type UiMessages = {
         codeHint: string;
         copyCode: string;
         copied: string;
-        /** Libellé sélection : copier un message pour un contact. */
-        copyForContact: string;
-        copyForContactHint: string;
-        /** Message presse-papiers avec `{name}` et `{code}`. */
-        copyMessageTemplate: string;
-        /** Confirmation avec `{name}`. */
-        copiedFor: string;
-        noContactsYet: string;
         enterMatch: string;
         waitingOpponent: string;
         opponentJoined: string;
@@ -466,13 +458,6 @@ const fr: UiBase = {
         codeHint: 'Code à transmettre',
         copyCode: 'Copier le code',
         copied: 'Copié',
-        copyForContact: 'Copier pour un contact',
-        copyForContactHint: 'Prépare un message avec le code à coller ailleurs.',
-        copyMessageTemplate:
-            'Salut {name} ! Voici le code pour rejoindre ma partie LOTR TCG : {code}',
-        copiedFor: 'Message copié pour {name}',
-        noContactsYet:
-            'Aucun contact pour l’instant — ajoutez-en dans Options → Compte.',
         enterMatch: 'Entrer dans la partie',
         waitingOpponent: 'En attente de l’adversaire…',
         opponentJoined: 'Adversaire connecté — entrée…',
@@ -715,13 +700,6 @@ const en: UiBase = {
         codeHint: 'Code to share',
         copyCode: 'Copy code',
         copied: 'Copied',
-        copyForContact: 'Copy for a contact',
-        copyForContactHint: 'Prepares a message with the code to paste elsewhere.',
-        copyMessageTemplate:
-            'Hi {name}! Here is the code to join my LOTR TCG match: {code}',
-        copiedFor: 'Message copied for {name}',
-        noContactsYet:
-            'No contacts yet — add some in Options → Account.',
         enterMatch: 'Enter the match',
         waitingOpponent: 'Waiting for opponent…',
         opponentJoined: 'Opponent joined — entering…',
@@ -969,14 +947,6 @@ const de: UiBase = {
         codeHint: 'Code zum Weitergeben',
         copyCode: 'Code kopieren',
         copied: 'Kopiert',
-        copyForContact: 'Für einen Kontakt kopieren',
-        copyForContactHint:
-            'Bereitet eine Nachricht mit dem Code zum Einfügen vor.',
-        copyMessageTemplate:
-            'Hallo {name}! Hier ist der Code, um meiner LOTR-TCG-Partie beizutreten: {code}',
-        copiedFor: 'Nachricht für {name} kopiert',
-        noContactsYet:
-            'Noch keine Kontakte — füge welche unter Optionen → Konto hinzu.',
         enterMatch: 'Zur Partie',
         waitingOpponent: 'Warte auf Gegner…',
         opponentJoined: 'Gegner da — Eintritt…',
@@ -1224,14 +1194,6 @@ const it: UiBase = {
         codeHint: 'Codice da trasmettere',
         copyCode: 'Copia il codice',
         copied: 'Copiato',
-        copyForContact: 'Copia per un contatto',
-        copyForContactHint:
-            'Prepara un messaggio con il codice da incollare altrove.',
-        copyMessageTemplate:
-            'Ciao {name}! Ecco il codice per unirti alla mia partita LOTR TCG: {code}',
-        copiedFor: 'Messaggio copiato per {name}',
-        noContactsYet:
-            'Nessun contatto per ora — aggiungine in Opzioni → Account.',
         enterMatch: 'Entra nella partita',
         waitingOpponent: 'In attesa dell’avversario…',
         opponentJoined: 'Avversario connesso — ingresso…',
@@ -1479,14 +1441,6 @@ const es: UiBase = {
         codeHint: 'Código a transmitir',
         copyCode: 'Copiar código',
         copied: 'Copiado',
-        copyForContact: 'Copiar para un contacto',
-        copyForContactHint:
-            'Prepara un mensaje con el código para pegarlo en otro sitio.',
-        copyMessageTemplate:
-            '¡Hola {name}! Aquí tienes el código para unirte a mi partida de LOTR TCG: {code}',
-        copiedFor: 'Mensaje copiado para {name}',
-        noContactsYet:
-            'Ningún contacto por ahora — añade algunos en Opciones → Cuenta.',
         enterMatch: 'Entrar en la partida',
         waitingOpponent: 'Esperando al adversario…',
         opponentJoined: 'Adversario conectado — entrando…',

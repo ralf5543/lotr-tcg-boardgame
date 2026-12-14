@@ -1,4 +1,4 @@
-import type { CardState, GameState, SiteCardState } from '../types';
+import type { Ability, CardState, GameState, SiteCardState } from '../types';
 import { cardMatchesTarget } from '../engine/validations/matchers';
 import {
     attachesToSite,
@@ -145,6 +145,23 @@ export function findLegalAttachmentHosts(
             { ignorePhase: true, ignoreTwilightPool: true }
         ).valid;
     });
+}
+
+/**
+ * Phase passée à canPlayCard / findEventAbility pour un effet « jouer depuis… »
+ * d’une capacité. Si la capacité a une phase (Combat, Manœuvre…), on l’utilise —
+ * sinon repli Compagnie / Ombre selon le camp (when played, etc.).
+ */
+export function playPhaseForAbility(
+    G: GameState,
+    ownerId: string,
+    ability?: Pick<Ability, 'phases'> | null
+): string {
+    const fromAbility = (ability?.phases || []).find(
+        (p) => p && String(p).toUpperCase() !== 'RESPONSE'
+    );
+    if (fromAbility) return String(fromAbility).toLowerCase();
+    return ownerId === (G.fpPlayerId || '0') ? 'fellowship' : 'shadow';
 }
 
 /**

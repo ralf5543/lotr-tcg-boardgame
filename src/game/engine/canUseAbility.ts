@@ -191,7 +191,8 @@ export function canUseAbility(
         };
     }
 
-    // 2. Traitement du mot-clé MUSTER en phase START_OF_REGROUP / REGROUP
+    // 2. Mot-clé MUSTER (halo UI / main) — pas une capacité activateAbility.
+    // Le dual-wait début de ralliement ignore ce cas (hasActionableStartOfPhaseCards).
     if (
         currentPhase === 'START_OF_REGROUP' ||
         currentPhase === 'REGROUP' ||

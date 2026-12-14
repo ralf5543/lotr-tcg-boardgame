@@ -4,11 +4,12 @@ import type { LotrMoveContext } from '../types';
 import { setStatus } from '../../i18n/status';
 import { drawCardsForPlayer } from '../../utils/drawCards';
 import type { GameState } from '../types';
-import { exitStartOf } from '../logic/phaseEntry';
 import {
     announceInitiativeIfChanged,
     freePeoplesHasInitiative,
 } from '../logic/initiative';
+import { hasActionableStartOfPhaseCards } from '../logic/hasActionableStartOfPhaseCards';
+import { tryExitStartOfRegroup } from '../logic/startOfRegroupExit';
 import { placeCardIntoDiscardPile } from '../logic/sites';
 import { getMoveLimit, movesRemainThisTurn } from '../logic/moveLimit';
 import {
@@ -338,6 +339,20 @@ export const confirmMuster = ({
 
     playerMuster.isDone = true;
 
+    // Rassembleur = une seule action de début : s’il ne reste pas d’autre
+    // capacité START_OF_REGROUP, ce joueur a fini son début de phase.
+    if (G.startOfPhaseState?.players?.[pId]) {
+        const stillHasStart = hasActionableStartOfPhaseCards(
+            G.players[pId],
+            G,
+            pId,
+            'startOfRegroup'
+        );
+        if (!stillHasStart) {
+            G.startOfPhaseState.players[pId].isDone = true;
+        }
+    }
+
     const fpId = G.fpPlayerId || '0';
     const shadowId = fpId === '0' ? '1' : '0';
     const fpDone = G.musterState.players[fpId]?.isDone ?? true;
@@ -348,15 +363,14 @@ export const confirmMuster = ({
         appendActorJournalNotice(G, pId, 'MUSTER_VALIDATED', {
             player: name,
         });
-        setStatus(G, 'MUSTER_WAITING', {
-            player: name,
-            other: playerDisplayName(G, otherPlayerId(pId)),
-        });
+        // Pas de bandeau « en attente » forcé ici : le toaster UI le montre
+        // seulement pour le joueur qui a déjà validé (voir GameControls).
         return;
     }
 
-    G.musterState = undefined;
-    exitStartOf(events, 'regroup');
+    // Les deux camps ont fini le muster — ne pas sauter les capacités de
+    // début de ralliement encore ouvertes (Worthy of Mordor…).
+    tryExitStartOfRegroup(G, events);
 };
 
 export const regroupMoves = {

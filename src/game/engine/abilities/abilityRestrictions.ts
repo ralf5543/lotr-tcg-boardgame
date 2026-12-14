@@ -57,6 +57,9 @@ export function abilityMeetsPlayRestrictions(
     if (ability.requiresUnassigned && isAssignedToSkirmish(G, source)) {
         return false;
     }
+    if (ability.requiresAssigned && !isAssignedToSkirmish(G, source)) {
+        return false;
+    }
     if (ability.requiresInitiative) {
         const ownerId = abilityOwnerPlayerId(G, source);
         if (!ownerId || !playerHasInitiative(G, ownerId)) {

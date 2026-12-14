@@ -64,7 +64,7 @@ describe('interactionCleanup', () => {
         expect(G.pendingWhenPlayed).toBeUndefined();
     });
 
-    it('mandatoryPromptBlocksActor bloque un choix forcé non annulable', () => {
+    it('mandatoryPromptBlocksActor bloque le décideur et l’adversaire', () => {
         const ability: Ability = {
             id: 'x:0',
             phases: ['SKIRMISH'],
@@ -82,6 +82,6 @@ describe('interactionCleanup', () => {
             },
         });
         expect(mandatoryPromptBlocksActor(G, '0')).toMatch(/choix/);
-        expect(mandatoryPromptBlocksActor(G, '1')).toBeNull();
+        expect(mandatoryPromptBlocksActor(G, '1')).toMatch(/adverse/);
     });
 });

@@ -12,6 +12,7 @@ import {
 import { reconcileActiveSkirmishAfterLeave } from '../logic/skirmishVacated';
 import { confirmPendingReveal } from '../logic/pendingReveal';
 import { hasActionableStartOfPhaseCards } from '../logic/hasActionableStartOfPhaseCards';
+import { tryExitStartOfRegroup } from '../logic/startOfRegroupExit';
 import { drawCardsForPlayer } from '../../utils/drawCards';
 import { advanceArcheryAssignmentStep } from '../index';
 import { getEffectiveVitality } from '../../utils/cardStats';
@@ -160,6 +161,12 @@ export const confirmStartOfPhase = ({
     const shadowDone = G.startOfPhaseState.players[shadowId]?.isDone;
 
     if (fpDone && shadowDone) {
+        // Début de ralliement : muster peut encore tourner en parallèle.
+        if (currentPhase === 'startOfRegroup') {
+            tryExitStartOfRegroup(G, events);
+            return;
+        }
+
         G.startOfPhaseState = undefined;
 
         // Transformation universelle : 'startOfArchery' -> 'archery'

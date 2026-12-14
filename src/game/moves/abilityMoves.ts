@@ -38,6 +38,10 @@ import { abilityMeetsPlayRestrictions } from '../engine/abilities/abilityRestric
 import { recordAbilityUseThisPhase } from '../logic/abilityPhaseUses';
 import { afterSiteStartAbilityResolved } from '../logic/siteStartAbility';
 import { hasActionableStartOfPhaseCards } from '../logic/hasActionableStartOfPhaseCards';
+import {
+    musterStillPending,
+    tryExitStartOfRegroup,
+} from '../logic/startOfRegroupExit';
 import { tryExitStartOfManeuver } from './maneuverMoves';
 import { exitStartOf } from '../logic/phaseEntry';
 import { dismissOwnOptionalPromptsAsPass } from '../logic/interactionCleanup';
@@ -73,6 +77,13 @@ function syncStartOfPhaseAfterAbility(
 
     if (phase === 'startOfManeuver') {
         tryExitStartOfManeuver(G, events);
+        return;
+    }
+
+    if (phase === 'startOfRegroup') {
+        // Muster encore ouvert chez l’adversaire → ne pas quitter.
+        if (musterStillPending(G)) return;
+        tryExitStartOfRegroup(G, events);
         return;
     }
 

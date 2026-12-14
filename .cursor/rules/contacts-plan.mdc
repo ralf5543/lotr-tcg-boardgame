@@ -45,7 +45,7 @@ Deux comptes DEV (e-mail ou Google) :
 
 1. Compte A : Options → Compte → Contacts → ajouter l’e-mail de B.
 2. Compte B : accepter la demande.
-3. A crée une partie → panneau hôte → choisir B → « Copier pour un contact » (message + code) ; coller ailleurs / rejoindre avec B.
+3. A crée une partie → panneau hôte → « Copier le code » ; B rejoint avec le code.
 
 Pas de preset plateau (hors moteur).
 
@@ -56,4 +56,4 @@ Pas de preset plateau (hors moteur).
 | [`server/db.ts`](../../server/db.ts) | Migration `friendships` |
 | [`server/contacts/`](../../server/contacts/) | Store + routes |
 | [`src/account/api.ts`](../../src/account/api.ts) | Client fetch |
-| Options + Welcome | UI gestion + confort hôte |
+| Options | UI gestion des contacts |

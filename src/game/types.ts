@@ -1365,6 +1365,11 @@ export type AbilityEffect =
            * « each other » (séides exclus : pas de résistance).
            */
           maxResistance?: number;
+          /**
+           * Long Battle Bow… : le FP désigne et affaiblit (`pendingFpDiscard`
+           * kind EXERT) — pas le joueur qui a joué la carte.
+           */
+          chooser?: 'FREE_PEOPLE';
       }
     | {
           /**
@@ -1610,9 +1615,13 @@ export type AbilityTrigger =
           /**
            * À l’affectation (Mad Thing…) : le joueur indiqué assigne ce séide.
            * Effet auto (ex. force +3 jusqu’au regroupement).
+           * Sans `by` : toute affectation (Wrathful Hillman…).
+           * `toExhaustedCompanion` : uniquement si le compagnon assigné est
+           * épuisé (Brutal Easterling…).
            */
           type: 'WHEN_ASSIGNED';
-          by: 'FREE_PEOPLE';
+          by?: 'FREE_PEOPLE' | 'SHADOW';
+          toExhaustedCompanion?: boolean;
       }
     | {
           /**
@@ -1858,8 +1867,10 @@ export interface Ability {
      * Défaut si omis sur un site = FREE_PEOPLE.
      */
     responsePlayer?: 'FREE_PEOPLE' | 'SHADOW';
-    /** Ex. Merry : seulement s’il n’est pas affecté à une escarmouche. */
+    /** Ex. Merry : seulement s’il n’est pas affecté à un combat. */
     requiresUnassigned?: boolean;
+    /** Ex. Léofric : seulement s’il est affecté à un combat. */
+    requiresAssigned?: boolean;
     /**
      * Expanding Marshland : activable seulement si
      * (séides en jeu + jetons de crépuscule) ≤ cette valeur.
@@ -2604,12 +2615,15 @@ export interface GameState {
         abilityId: string;
     };
     /**
-     * Après coût Ombre (Dol Guldur…) : FP doit désigner une situation à défausser.
+     * Après coût / effet Ombre : FP doit désigner (Dol Guldur défausse ;
+     * Long Battle Bow affaiblissement…).
      */
     pendingFpDiscard?: {
         playerId: string;
         sourceInstanceId: string;
         abilityId: string;
+        /** Défaut DISCARD (compat Dol Guldur). */
+        kind?: 'DISCARD' | 'EXERT';
     };
     /**
      * Affectation forcée : FP choisit un compagnon dissocié à défausser

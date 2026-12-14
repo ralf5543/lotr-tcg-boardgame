@@ -16,6 +16,7 @@ import {
 import { appendJournalNotice } from '../logic/journal';
 import { findUniqueCardByTargetId } from '../engine/abilities/designation';
 import { getCardText } from '../../utils/i18n';
+import { mandatoryPromptBlocksActor } from '../logic/interactionCleanup';
 
 export const assignMinion = (
     { G, ctx, playerID, events }: LotrMoveContext,
@@ -25,6 +26,10 @@ export const assignMinion = (
     const fpId = G.fpPlayerId || '0';
     const isFP = playerID === fpId;
     const isShadow = playerID !== fpId;
+
+    if (mandatoryPromptBlocksActor(G, String(playerID))) {
+        return 'INVALID_MOVE';
+    }
 
     if (G.assignmentStep !== 'FP_ASSIGN' && G.assignmentStep !== 'SHADOW_ASSIGN') {
         return 'INVALID_MOVE';
@@ -120,13 +125,23 @@ export const assignMinion = (
 
     const ambushAdded = applyAmbushTwilight(G, minionCard, isFP);
 
-    if (isFP && minionCard) {
-        resolveWhenAssigned(G, minionCard as CardState, 'FREE_PEOPLE');
-        resolveWhenFpAssignsTo(
+    if (minionCard) {
+        const companionForAssign = (
+            (compCard as { card?: CardState }).card || compCard
+        ) as CardState;
+        resolveWhenAssigned(
             G,
-            ((compCard as { card?: CardState }).card || compCard) as CardState,
-            minionCard as CardState
+            minionCard as CardState,
+            isFP ? 'FREE_PEOPLE' : 'SHADOW',
+            companionForAssign
         );
+        if (isFP) {
+            resolveWhenFpAssignsTo(
+                G,
+                companionForAssign,
+                minionCard as CardState
+            );
+        }
     }
 
     const compCardState =
@@ -199,6 +214,9 @@ export const yieldAssignmentToShadow = ({
     events,
 }: LotrMoveContext) => {
     const fpId = G.fpPlayerId || '0';
+    if (mandatoryPromptBlocksActor(G, String(playerID))) {
+        return 'INVALID_MOVE';
+    }
     if (playerID !== fpId) return 'INVALID_MOVE';
     if (G.assignmentStep !== 'FP_ASSIGN') return 'INVALID_MOVE';
 

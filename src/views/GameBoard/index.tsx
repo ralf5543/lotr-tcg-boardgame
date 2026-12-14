@@ -105,6 +105,7 @@ import {
     getDeckSearchToDiscardCandidates,
     getHandPlayCandidates,
     getPlayableFromDiscardCards,
+    playPhaseForAbility,
 } from '../../game/logic/playFromOutOfPlay';
 import { getSitePhaseDesignationCandidates } from '../../game/logic/sitePhaseAbility';
 import {
@@ -1527,9 +1528,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             const playEffect = abilityPlayFromDeckOrDiscardEffect(ability);
             if (playEffect) {
                 const from = playEffect.from || 'DECK_OR_DISCARD';
-                // startOfFellowship / site : jouer comme en fellowship (ignorePhase côté candidats).
-                const playPhase =
-                    myId === (G.fpPlayerId || '0') ? 'fellowship' : 'shadow';
+                // Phase de la capacité (Combat, Manœuvre…) — pas Compagnie/Ombre figés.
+                const playPhase = playPhaseForAbility(G, myId, ability);
                 const attachHost =
                     playEffect.attachTo === 'SELF' ? source : null;
                 const openDeckPick = (costIds?: string | string[]) => {
@@ -2121,10 +2121,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         const candidates = getFpDiscardCandidates(G, source, ability);
         if (candidates.length === 0) return;
 
+        const isExert = pending.kind === 'EXERT';
         startTargeting({
             kind: 'DESIGNATION',
             targetableCardIds: candidates.flatMap(cardTargetIds),
-            message: tg.discardPossessionOrCondition,
+            message: isExert
+                ? ui.chrome.toast.exertAMan
+                : ui.chrome.toast.discardPossessionOrCondition,
             onSelectTarget: (cardId) => {
                 stopTargeting();
                 setHoveredCard(null);
@@ -2140,6 +2143,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         stopTargeting,
         setHoveredCard,
         moves,
+        ui.chrome.toast.exertAMan,
+        ui.chrome.toast.discardPossessionOrCondition,
     ]);
 
     /** Southron Commander : halo sur les compagnons dissociés à défausser. */
@@ -4896,6 +4901,124 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                                 ]);
                                             },
                                         });
+                                        return;
+                                    }
+                                    // Événement depuis pioche / défausse (Léofric…) :
+                                    // désigner coût / effet avant d’activer.
+                                    if (picked && picked.type === 'EVENT') {
+                                        const sourceCard = findTargetCard(
+                                            G,
+                                            activate.sourceInstanceId
+                                        ) as CardState | null;
+                                        const hostAbility =
+                                            sourceCard?.abilities?.find(
+                                                (ab) =>
+                                                    ab.id === activate.abilityId
+                                            );
+                                        const playPhase = hostAbility
+                                            ? playPhaseForAbility(
+                                                  G,
+                                                  myId,
+                                                  hostAbility
+                                              )
+                                            : ctx.phase || '';
+                                        const eventAbility =
+                                            findEventAbilityForPhase(
+                                                picked,
+                                                playPhase,
+                                                G
+                                            );
+                                        if (!eventAbility) {
+                                            finishActivate(cardId);
+                                            return;
+                                        }
+                                        const needsCost =
+                                            abilityNeedsCostDesignation(
+                                                G,
+                                                picked,
+                                                eventAbility
+                                            );
+                                        const needsEffect =
+                                            abilityNeedsEffectDesignation(
+                                                G,
+                                                picked,
+                                                eventAbility
+                                            );
+                                        const share =
+                                            costAndEffectShareHandDesignation(
+                                                eventAbility
+                                            );
+                                        const finishWithTargets = (
+                                            targets: string | string[]
+                                        ) => {
+                                            stopTargeting();
+                                            const extra = Array.isArray(targets)
+                                                ? targets
+                                                : [targets];
+                                            finishActivate([
+                                                cardId,
+                                                ...extra,
+                                            ]);
+                                        };
+                                        if (
+                                            needsCost &&
+                                            needsEffect &&
+                                            !share
+                                        ) {
+                                            if (
+                                                requestDesignation(
+                                                    picked,
+                                                    eventAbility,
+                                                    (costId) => {
+                                                        requestDesignation(
+                                                            picked,
+                                                            eventAbility,
+                                                            (effectId) => {
+                                                                finishWithTargets(
+                                                                    [
+                                                                        costId,
+                                                                        effectId,
+                                                                    ]
+                                                                );
+                                                            },
+                                                            undefined,
+                                                            'effect',
+                                                            abilityEffectWantsTargetingArrow(
+                                                                eventAbility
+                                                            )
+                                                                ? costId
+                                                                : undefined
+                                                        );
+                                                    },
+                                                    undefined,
+                                                    'cost'
+                                                )
+                                            ) {
+                                                return;
+                                            }
+                                        }
+                                        if (needsCost || needsEffect) {
+                                            if (
+                                                requestDesignation(
+                                                    picked,
+                                                    eventAbility,
+                                                    (chosenId) =>
+                                                        finishWithTargets(
+                                                            chosenId
+                                                        ),
+                                                    undefined,
+                                                    needsCost && !needsEffect
+                                                        ? 'cost'
+                                                        : needsEffect &&
+                                                            !needsCost
+                                                          ? 'effect'
+                                                          : 'auto'
+                                                )
+                                            ) {
+                                                return;
+                                            }
+                                        }
+                                        finishActivate(cardId);
                                         return;
                                     }
                                     finishActivate(cardId);

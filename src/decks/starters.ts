@@ -2,12 +2,15 @@ import starterShadowsAragorn from '../game/decks/starters/starter-shadows-aragor
 import starterShadowsEowyn from '../game/decks/starters/starter-shadows-eowyn.json';
 import starterShadowsGandalf from '../game/decks/starters/starter-shadows-gandalf.json';
 import starterShadowsLegolas from '../game/decks/starters/starter-shadows-legolas.json';
+import starterShadowsMouthOfSauron from '../game/decks/starters/starter-shadows-mouth-of-sauron.json';
 import type { DeckConfig } from './types';
 
 export const STARTER_SHADOWS_EOWYN_ID = 'starter-shadows-eowyn';
 export const STARTER_SHADOWS_ARAGORN_ID = 'starter-shadows-aragorn';
 export const STARTER_SHADOWS_GANDALF_ID = 'starter-shadows-gandalf';
 export const STARTER_SHADOWS_LEGOLAS_ID = 'starter-shadows-legolas';
+export const STARTER_SHADOWS_MOUTH_OF_SAURON_ID =
+    'starter-shadows-mouth-of-sauron';
 
 const PRECON_DECK_KEY = 'lotr.preconDeckId';
 
@@ -29,6 +32,7 @@ export function getStarterDecks(): DeckConfig[] {
         cloneStarter(starterShadowsAragorn as DeckConfig),
         cloneStarter(starterShadowsGandalf as DeckConfig),
         cloneStarter(starterShadowsLegolas as DeckConfig),
+        cloneStarter(starterShadowsMouthOfSauron as DeckConfig),
     ];
 }
 

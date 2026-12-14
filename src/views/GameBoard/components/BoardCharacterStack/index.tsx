@@ -13,6 +13,7 @@ import { getEffectiveVitality } from '../../../../utils/cardStats';
 import { canTransferAid } from '../../../../game/engine/validations/canTransferAid';
 import { isInPlayCardDraggable } from './isInPlayCardDraggable';
 import { canCompanionBeAssigned } from '../../../../game/logic/assignment';
+import { mandatoryPromptBlocksActor } from '../../../../game/logic/interactionCleanup';
 import { useAssignedMinionsTrack } from '../PlayerArea/AssignedMinionsTrackContext';
 import { isCostlessPlayFromCardStack } from '../../../../game/engine/abilities/applyAbilityEffect';
 import { abilityMatchesPhase } from '../../../../game/engine/abilities/collectAbilities';
@@ -196,6 +197,8 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
         isDisabled,
         isTargetable,
         isFpOwner,
+        G,
+        playerID,
     });
 
     const isMinionAssignment =
@@ -206,7 +209,8 @@ export const BoardCharacterStack: React.FC<BoardCharacterStackProps> = ({
         (G.assignmentStep === 'FP_ASSIGN' ||
             G.assignmentStep === 'SHADOW_ASSIGN') &&
         (character.type === 'COMPANION' || character.type === 'ALLY') &&
-        canCompanionBeAssigned(character);
+        canCompanionBeAssigned(character) &&
+        !mandatoryPromptBlocksActor(G, String(playerID));
 
     // On récupère la carte complète en cours de drag
     const draggedCard = dragged?.card as CardState | undefined;

@@ -242,6 +242,19 @@ function canPayOption(
                         )
                 );
             }
+            if (typeof req.minResistance === 'number' && req.minResistance > 0) {
+                const fpId = G.fpPlayerId || '0';
+                const burdens = G.players[fpId]?.burdens || 0;
+                const minRes = req.minResistance;
+                cards = cards.filter((card) =>
+                    matchesResistanceFilter(
+                        card,
+                        burdens,
+                        { minResistance: minRes },
+                        G
+                    )
+                );
+            }
             if (cards.length === 0) return false;
             if (req.distinctTargets && count > 1) {
                 const payable = cards.filter(
@@ -568,6 +581,19 @@ function payOption(
                         !req.excludeKeywords!.some(
                             (kw) => getKeywordValue(c, kw, G) >= 0
                         )
+                );
+            }
+            if (typeof req.minResistance === 'number' && req.minResistance > 0) {
+                const fpId = G.fpPlayerId || '0';
+                const burdens = G.players[fpId]?.burdens || 0;
+                const minRes = req.minResistance;
+                cards = cards.filter((card) =>
+                    matchesResistanceFilter(
+                        card,
+                        burdens,
+                        { minResistance: minRes },
+                        G
+                    )
                 );
             }
             // « Exert 2 hunters » : N cartes distinctes, 1 affaiblissement chacune.

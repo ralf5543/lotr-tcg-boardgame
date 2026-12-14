@@ -5,24 +5,90 @@ import { declinePendingSiteStartAbility } from './siteStartAbility';
 import { resolvePendingSiteMoveAbility } from './siteMoveAbility';
 import { resolvePendingSitePhaseAbility } from './sitePhaseAbility';
 import { clearActionableFlags } from '../../utils/clearActionableFlags';
+import { waitingOnOpponentStartOfRegroup } from './startOfRegroupDual';
 
 type PhaseEvents = { setPhase?: (phase: string) => void };
 
 /**
- * Obligation non contournable (choix forcé sans Annuler) : bloque le reste.
- * Les prompts optionnels sont plutôt « auto-passés » via
- * `dismissOwnOptionalPromptsAsPass`.
+ * Prompt qui exige une décision avant toute autre action de jeu.
+ * Le joueur désigné peut résoudre ce prompt ; l’adversaire est bloqué
+ * (toaster « En attente de… ») — chrome UI seulement.
+ */
+function activeDecisionOwnerId(G: GameState): string | null {
+    if (G.pendingForcedChoice?.playerId != null) {
+        return String(G.pendingForcedChoice.playerId);
+    }
+    if (G.pendingFpDiscard?.playerId != null) {
+        return String(G.pendingFpDiscard.playerId);
+    }
+    if (
+        G.pendingWhenPlayed?.playerId != null &&
+        !G.pendingWhenPlayed.fromSite
+    ) {
+        // When-played optionnel : le propriétaire décide ; l’autre attend.
+        return String(G.pendingWhenPlayed.playerId);
+    }
+    if (G.pendingReveal?.playerId != null) {
+        return String(G.pendingReveal.viewerId || G.pendingReveal.playerId);
+    }
+    if (G.responseWindow?.isOpen && G.responseWindow.activePlayerId != null) {
+        return String(G.responseWindow.activePlayerId);
+    }
+    if (G.pendingDeadPileRemoval?.playerId != null) {
+        return String(G.pendingDeadPileRemoval.playerId);
+    }
+    if (G.pendingSiteCharacterWounds?.playerId != null) {
+        return String(G.pendingSiteCharacterWounds.playerId);
+    }
+    return null;
+}
+
+/**
+ * Obligation / décision en cours : bloque le joueur qui doit répondre
+ * (autres actions) **et** l’adversaire (aucune action de jeu).
+ * Les moves de résolution du prompt (choix forcé, défausse FP…) ne passent
+ * pas par ici.
  */
 export function mandatoryPromptBlocksActor(
     G: GameState,
     playerID: string
 ): string | null {
     const pid = String(playerID);
-    const forced = G.pendingForcedChoice;
-    if (forced && !forced.cancelable && String(forced.playerId) === pid) {
-        return 'Résolvez d’abord le choix en cours.';
+
+    // Début de ralliement : dual parallèle — on ne bloque que le joueur
+    // qui a TOUT fini de son côté pendant que l’autre agit encore.
+    if (waitingOnOpponentStartOfRegroup(G, pid)) {
+        return 'En attente d’une décision adverse.';
     }
-    return null;
+
+    const ownerId = activeDecisionOwnerId(G);
+    if (!ownerId) return null;
+
+    if (ownerId === pid) {
+        // Choix forcé non annulable : pas d’autre action tant que non résolu.
+        const forced = G.pendingForcedChoice;
+        if (forced && !forced.cancelable) {
+            return 'Résolvez d’abord le choix en cours.';
+        }
+        if (G.pendingFpDiscard) {
+            return 'Résolvez d’abord le choix en cours.';
+        }
+        if (G.pendingDeadPileRemoval) {
+            return 'Résolvez d’abord le choix en cours.';
+        }
+        if (G.pendingSiteCharacterWounds) {
+            return 'Assignez d’abord les blessures du site.';
+        }
+        if (G.pendingReveal) {
+            return 'Résolvez d’abord la révélation en cours.';
+        }
+        // When-played / réponse optionnelle / choix annulable : on laisse
+        // dismissOwnOptionalPromptsAsPass gérer si le joueur agit ailleurs.
+        return null;
+    }
+
+    // Adversaire : aucune action de jeu pendant la décision.
+    return 'En attente d’une décision adverse.';
 }
 
 /**

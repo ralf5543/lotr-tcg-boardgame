@@ -347,25 +347,6 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
-                    <S.Section>
-                        <S.Label>Presets :</S.Label>
-                        <S.ButtonGroup>
-                            <S.ActionButton
-                                onClick={() =>
-                                    moves.devLoadPreset?.(
-                                        'TRAITORS_VOICE'
-                                    )
-                                }
-                            >
-                                Voix du Traître
-                            </S.ActionButton>
-                        </S.ButtonGroup>
-                        <S.Hint>
-                            1U142 : Ombre — jouer la situation (Ourouk déjà
-                            en jeu).
-                        </S.Hint>
-                    </S.Section>
-
                     {/* Session / debug UI */}
                     <S.Section>
                         <S.Label>Session :</S.Label>

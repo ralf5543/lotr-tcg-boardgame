@@ -3,11 +3,7 @@ import {
     AccountAuthForm,
     type AuthFormMode,
 } from '../../account/AccountAuthForm';
-import {
-    googleAuthStartUrl,
-    listContacts,
-    type ContactPublic,
-} from '../../account/api';
+import { googleAuthStartUrl } from '../../account/api';
 import {
     CONTACTS_CHAT_MOCK_EVENT,
     isContactsChatMockEnabled,
@@ -65,7 +61,6 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
-import { CustomSelect } from '../../ui/CustomSelect';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
@@ -125,9 +120,6 @@ export const Welcome: React.FC = () => {
     /** D’où on a ouvert Rejoindre — pour le Retour et le deck utilisé. */
     const [joinSource, setJoinSource] = useState<JoinSource>('active');
     const [copied, setCopied] = useState(false);
-    const [hostContacts, setHostContacts] = useState<ContactPublic[]>([]);
-    const [hostContactId, setHostContactId] = useState('');
-    const [copiedForName, setCopiedForName] = useState<string | null>(null);
     const [decks, setDecks] = useState<DeckConfig[]>([]);
     /** Deck actif (siège 0) — utilisé pour créer / rejoindre / BOT. */
     const [activeDeckId, setActiveDeckId] = useState('');
@@ -251,28 +243,6 @@ export const Welcome: React.FC = () => {
             cancelled = true;
         };
     }, [account.user]);
-
-    /** Hôte connecté : charger les amis acceptés pour « Copier pour un contact ». */
-    useEffect(() => {
-        if (panel !== 'host' || !account.user) {
-            setHostContacts([]);
-            setHostContactId('');
-            return;
-        }
-        let cancelled = false;
-        void listContacts().then((list) => {
-            if (cancelled) return;
-            setHostContacts(list.accepted);
-            setHostContactId((prev) =>
-                list.accepted.some((c) => c.id === prev)
-                    ? prev
-                    : (list.accepted[0]?.id ?? '')
-            );
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [panel, account.user]);
 
     /** Hôte : poll jusqu’à ce que le siège 1 ait un nom (lobby), puis entrée. */
     useEffect(() => {
@@ -417,26 +387,6 @@ export const Welcome: React.FC = () => {
         try {
             await navigator.clipboard.writeText(hostMatch.matchID);
             setCopied(true);
-            setCopiedForName(null);
-        } catch {
-            /* sélection manuelle possible via user-select */
-        }
-    };
-
-    const copyCodeForContact = async () => {
-        if (!hostMatch || !hostContactId) return;
-        const contact = hostContacts.find((c) => c.id === hostContactId);
-        if (!contact) return;
-        const name =
-            contact.displayName.trim() ||
-            opt.account.contactsPanel.unnamed;
-        const message = mt.copyMessageTemplate
-            .replace('{name}', name)
-            .replace('{code}', hostMatch.matchID);
-        try {
-            await navigator.clipboard.writeText(message);
-            setCopied(false);
-            setCopiedForName(name);
         } catch {
             /* sélection manuelle possible via user-select */
         }
@@ -572,7 +522,11 @@ export const Welcome: React.FC = () => {
      * DEV playtest : partie SocketIO 2 humains (pas de BOT).
      * Onglet Ombre via le lien du panneau DEV.
      */
-    const launchDevPresetMatch = async (preset: string) => {
+    const launchDevPresetMatch = async (
+        preset: string,
+        /** Siège d’atterrissage (Ombre = 1 pour presets main Ombre). */
+        seat: '0' | '1' = '0'
+    ) => {
         if (busy) return;
         if (activeDeck) {
             const deckCheck = validateDeck(activeDeck);
@@ -592,7 +546,7 @@ export const Welcome: React.FC = () => {
                 activeDeck || undefined
             );
             goTo(
-                `?view=play&player=0&match=${encodeURIComponent(matchID)}`
+                `?view=play&player=${seat}&match=${encodeURIComponent(matchID)}`
             );
         } catch (err) {
             console.error(err);
@@ -772,26 +726,6 @@ export const Welcome: React.FC = () => {
                     {devOpen && (
                         <DevS.PanelContent>
                             <DevS.Title>{welcome.devTools}</DevS.Title>
-                            <DevS.Section>
-                                <DevS.Label>Presets playtest</DevS.Label>
-                                <DevS.ButtonGroup>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        disabled={busy}
-                                        onClick={() => {
-                                            void launchDevPresetMatch(
-                                                'TRAITORS_VOICE'
-                                            );
-                                        }}
-                                    >
-                                        Voix du Traître
-                                    </DevS.ActionButton>
-                                </DevS.ButtonGroup>
-                                <DevS.Hint>
-                                    1U142 : Ombre — jouer la situation (Ourouk
-                                    déjà en jeu).
-                                </DevS.Hint>
-                            </DevS.Section>
                             <DevS.Section>
                                 <DevS.Label>Outils</DevS.Label>
                                 <DevS.ButtonGroup>
@@ -1246,57 +1180,6 @@ export const Welcome: React.FC = () => {
                             ? mt.opponentJoined
                             : mt.waitingOpponent}
                     </S.PanelHint>
-                    {account.user && (
-                        <>
-                            <S.Field>
-                                {mt.copyForContact}
-                                {hostContacts.length === 0 ? (
-                                    <S.PanelHint>
-                                        {mt.noContactsYet}
-                                    </S.PanelHint>
-                                ) : (
-                                    <CustomSelect
-                                        variant="welcome"
-                                        value={hostContactId}
-                                        options={hostContacts.map(
-                                            (contact) => ({
-                                                value: contact.id,
-                                                label:
-                                                    contact.displayName.trim() ||
-                                                    opt.account.contactsPanel
-                                                        .unnamed,
-                                            })
-                                        )}
-                                        onChange={(id) => {
-                                            setHostContactId(id);
-                                            setCopiedForName(null);
-                                        }}
-                                    />
-                                )}
-                            </S.Field>
-                            {hostContacts.length > 0 && (
-                                <>
-                                    <S.PanelHint>
-                                        {mt.copyForContactHint}
-                                    </S.PanelHint>
-                                    <S.MenuButton
-                                        type="button"
-                                        disabled={!hostContactId}
-                                        onClick={() =>
-                                            void copyCodeForContact()
-                                        }
-                                    >
-                                        {copiedForName
-                                            ? mt.copiedFor.replace(
-                                                  '{name}',
-                                                  copiedForName
-                                              )
-                                            : mt.copyForContact}
-                                    </S.MenuButton>
-                                </>
-                            )}
-                        </>
-                    )}
                     <S.ButtonRow>
                         <S.MenuButton
                             type="button"

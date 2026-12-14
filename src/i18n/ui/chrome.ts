@@ -134,7 +134,9 @@ export type ChromeMessages = {
         leaveShadowAssign: string;
         assignRemaining: string;
         discardPossessionOrCondition: string;
+        exertAMan: string;
         fpChooseDiscard: string;
+        fpChooseExertMan: string;
         shadowChooseCondition: string;
         discardConditionInPlay: string;
         gameInProgress: string;
@@ -317,7 +319,7 @@ const fr: ChromeMessages = {
         mulliganBody:
             'Examinez votre main de 8 cartes. Voulez-vous la garder ou faire un Mulligan ?',
         mulliganWait: 'En attente de la décision Mulligan…',
-        muster: 'PHASE DE RALLIEMENT (MUSTER)',
+        muster: 'RASSEMBLEUR',
         musterBody: (n) =>
             `Vous avez ${n} carte${n > 1 ? 's' : ''} avec Rassembleur. Vous pouvez défausser jusqu'à ${n} carte${n > 1 ? 's' : ''} pour en piocher autant.`,
         forcedChoice: 'CHOIX FORCÉ',
@@ -388,8 +390,11 @@ const fr: ChromeMessages = {
         assignRemaining: 'Affectez vos séides restants, ou validez.',
         discardPossessionOrCondition:
             'Défaussez une possession ou une situation.',
+        exertAMan: 'Affaiblissez un Homme.',
         fpChooseDiscard:
             'Les Peuples Libres choisissent une possession ou une situation à défausser…',
+        fpChooseExertMan:
+            'Les Peuples Libres choisissent un Homme à affaiblir…',
         shadowChooseCondition: 'L’Ombre choisit une situation à défausser…',
         discardConditionInPlay: 'Défaussez une situation en jeu.',
         gameInProgress: 'Partie en cours',
@@ -601,7 +606,7 @@ const en: ChromeMessages = {
         mulliganBody:
             'Look at your hand of 8 cards. Keep it or take a mulligan?',
         mulliganWait: 'Waiting for mulligan decision…',
-        muster: 'REGROUP (MUSTER)',
+        muster: 'MUSTER',
         musterBody: (n) =>
             `You have ${n} Muster card${n > 1 ? 's' : ''}. You may discard up to ${n} card${n > 1 ? 's' : ''} to draw that many.`,
         forcedChoice: 'FORCED CHOICE',
@@ -662,8 +667,10 @@ const en: ChromeMessages = {
         leaveShadowAssign: 'Let Shadow assign minions…',
         assignRemaining: 'Assign your remaining minions, or confirm.',
         discardPossessionOrCondition: 'Discard a possession or condition.',
+        exertAMan: 'Exert a Man.',
         fpChooseDiscard:
             'Free Peoples choose a possession or condition to discard…',
+        fpChooseExertMan: 'Free Peoples choose a Man to exert…',
         shadowChooseCondition: 'Shadow chooses a condition to discard…',
         discardConditionInPlay: 'Discard a condition in play.',
         gameInProgress: 'Game in progress',
@@ -870,9 +877,9 @@ const de: ChromeMessages = {
         mulliganBody:
             'Sieh dir deine 8 Karten an. Behalten oder Mulligan?',
         mulliganWait: 'Warte auf die Mulligan-Entscheidung…',
-        muster: 'SAMMELN (MUSTER)',
+        muster: 'APPELL',
         musterBody: (n) =>
-            `Du hast ${n} Muster-Karte${n > 1 ? 'n' : ''}. Du darfst bis zu ${n} Karte${n > 1 ? 'n' : ''} ablegen und ebenso viele ziehen.`,
+            `Du hast ${n} Appell-Karte${n > 1 ? 'n' : ''}. Du darfst bis zu ${n} Karte${n > 1 ? 'n' : ''} ablegen und ebenso viele ziehen.`,
         forcedChoice: 'ERZWUNGENE WAHL',
         toPlayCost: 'KOSTEN ZUM SPIELEN',
         chooseOption: 'Wähle eine Option.',
@@ -915,7 +922,7 @@ const de: ChromeMessages = {
         keepHand: 'Hand behalten',
         mulliganDraw: 'Mulligan (8 neue)',
         validateDrawn: (n) => `Bestätigen (${n} gezogen)`,
-        ignoreMuster: 'Muster ignorieren',
+        ignoreMuster: 'Appell ignorieren',
         endStartOfPhase: 'Phasenbeginn beenden',
         validate: 'Bestätigen',
         proceedToSkirmishes: 'Zu den Kämpfen',
@@ -933,8 +940,11 @@ const de: ChromeMessages = {
         leaveShadowAssign: 'Lass den Schatten Diener zuweisen…',
         assignRemaining: 'Weise restliche Diener zu oder bestätige.',
         discardPossessionOrCondition: 'Lege einen Besitz oder Zustand ab.',
+        exertAMan: 'Spanne einen Menschen an.',
         fpChooseDiscard:
             'Die Freien Völker wählen einen Besitz oder Zustand zum Ablegen…',
+        fpChooseExertMan:
+            'Die Freien Völker wählen einen Menschen zum Anspannen…',
         shadowChooseCondition: 'Der Schatten wählt einen Zustand zum Ablegen…',
                 discardConditionInPlay: 'Lege eine Situation im Spiel ab.',
         gameInProgress: 'Partie läuft',
@@ -1143,7 +1153,7 @@ const it: ChromeMessages = {
         mulliganBody:
             'Guarda la tua mano di 8 carte. Tenerla o fare mulligan?',
         mulliganWait: 'In attesa della decisione sul mulligan…',
-        muster: 'RADUNO (MUSTER)',
+        muster: 'RADUNO',
         musterBody: (n) =>
             `Hai ${n} carta${n > 1 ? 'e' : ''} Raduno. Puoi scartare fino a ${n} carta${n > 1 ? 'e' : ''} per pescarne altrettante.`,
         forcedChoice: 'SCELTA OBBLIGATA',
@@ -1188,7 +1198,7 @@ const it: ChromeMessages = {
         keepHand: 'Tieni la mano',
         mulliganDraw: 'Mulligan (8 nuove)',
         validateDrawn: (n) => `Conferma (${n} pescate)`,
-        ignoreMuster: 'Ignora Muster',
+        ignoreMuster: 'Ignora Raduno',
         endStartOfPhase: 'Termina inizio fase',
         validate: 'Conferma',
         proceedToSkirmishes: 'Passa alle schermaglie',
@@ -1206,8 +1216,10 @@ const it: ChromeMessages = {
         leaveShadowAssign: 'Lascia che l’Ombra assegni i servitori…',
         assignRemaining: 'Assegna i servitori restanti, o conferma.',
         discardPossessionOrCondition: 'Scarta un possesso o una condizione.',
+        exertAMan: 'Affatica un Uomo.',
         fpChooseDiscard:
             'I Popoli Liberi scelgono un possesso o una condizione da scartare…',
+        fpChooseExertMan: 'I Popoli Liberi scelgono un Uomo da affaticare…',
         shadowChooseCondition: 'L’Ombra sceglie una condizione da scartare…',
                 discardConditionInPlay: 'Scarta una situazione in gioco.',
         gameInProgress: 'Partita in corso',
@@ -1418,7 +1430,7 @@ const es: ChromeMessages = {
         mulliganBody:
             'Mira tu mano de 8 cartas. ¿La conservas o haces mulligan?',
         mulliganWait: 'Esperando la decisión de mulligan…',
-        muster: 'REAGRUPACIÓN (MUSTER)',
+        muster: 'RECLUTA',
         musterBody: (n) =>
             `Tienes ${n} carta${n > 1 ? 's' : ''} Recluta. Puedes descartar hasta ${n} carta${n > 1 ? 's' : ''} para robar esa misma cantidad.`,
         forcedChoice: 'ELECCIÓN FORZADA',
@@ -1463,7 +1475,7 @@ const es: ChromeMessages = {
         keepHand: 'Conservar mi mano',
         mulliganDraw: 'Mulligan (8 nuevas)',
         validateDrawn: (n) => `Validar (${n} robada${n > 1 ? 's' : ''})`,
-        ignoreMuster: 'Ignorar Muster',
+        ignoreMuster: 'Ignorar Recluta',
         endStartOfPhase: 'Terminar inicio de fase',
         validate: 'Validar',
         proceedToSkirmishes: 'Pasar a las escaramuzas',
@@ -1481,8 +1493,11 @@ const es: ChromeMessages = {
         leaveShadowAssign: 'Deja que la Sombra asigne esbirros…',
         assignRemaining: 'Asigna tus esbirros restantes, o valida.',
         discardPossessionOrCondition: 'Descarta una posesión o condición.',
+        exertAMan: 'Agota a un Hombre.',
         fpChooseDiscard:
             'Los Pueblos Libres eligen una posesión o condición para descartar…',
+        fpChooseExertMan:
+            'Los Pueblos Libres eligen a un Hombre que agotar…',
         shadowChooseCondition: 'La Sombra elige una condición para descartar…',
                 discardConditionInPlay: 'Descarta una situación en juego.',
         gameInProgress: 'Partida en curso',

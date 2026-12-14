@@ -634,6 +634,10 @@ export function parseClassAndPhases(
         if (/<keyword>Muster<\/keyword>/i.test(englishText)) {
             textPhasesSet.add('START_OF_REGROUP');
         }
+
+        // Pas d’ajout de phase pour « You may … to play this event during the X
+        // phase » : la colonne Class reste la phase imprimée ; l’exception
+        // vit dans une ability dédiée (For the Mark…), sans polluer le bandeau.
     }
 
     const detectedPhases = Array.from(textPhasesSet);
@@ -3335,6 +3339,45 @@ function parseStartOfRegroupExertGainMusterAbilities(
 }
 
 /**
+ * Worthy of Mordor… : At the start of the regroup phase, you may remove
+ * twilightN to make an [culture] minion gain muster until the end of the
+ * regroup phase.
+ */
+function parseStartOfRegroupRemoveTwilightGainMusterAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /At the start of the regroup phase,\s*you may remove\s+(?:<symbol>)?twilight(\d+)(?:<\/symbol>)?\s+to make (?:a|an)\s+((?:<symbol>[^<]+<\/symbol>\s*)?[\w’'\-]+(?:\s+[\w’'\-]+)?)\s+gain\s*(?:\*\*|<(?:keyword)>)muster(?:\*\*|<\/(?:keyword)>)\s*until the end of the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const twilight = parseInt(match[1] || '', 10);
+        const filters = parseClassFilters(match[2].trim());
+        if (!Number.isFinite(twilight) || twilight < 1 || filters.length === 0) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:regroup-remove-twilight-muster`,
+            phases: ['START_OF_REGROUP'],
+            optional: true,
+            cost: [{ removeTwilight: twilight }],
+            effects: [
+                {
+                    type: 'ADD_TEMP_KEYWORD',
+                    keyword: 'MUSTER',
+                    target: [filters],
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * Crouched Down : Stealth. Cancel a skirmish involving a Hobbit and a minion
  * whose strength is lower than that Hobbit's resistance.
  */
@@ -5407,15 +5450,62 @@ function parseWhileAtSiteStrengthAbilities(
         }
     }
 
-    // « While Gollum is at a mountain, river, or underground site, he is strength +2. »
-    // « While Farmer Maggot is at a dwelling or forest site, he is strength +4. »
+    // « While this companion is at a battleground or plains site, he is strength +3. »
+    // (Éored Warrior…) — le « or » des terrains ne doit pas faire échouer la clause.
     const multiTerrain =
         '[\\w-]+(?:\\s*,\\s*[\\w-]+)*(?:\\s+or\\s+[\\w-]+)+';
+    const thisMultiRe = new RegExp(
+        `While this (?:minion|companion) is at an? (${multiTerrain}) site, ([^,]+?) is strength ([+-]\\d+)\\.`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = thisMultiRe.exec(text)) !== null) {
+        const sentence = match[0];
+        const sentenceForGate = sentence.replace(
+            new RegExp(`\\bat an? (?:${multiTerrain}) site\\b`, 'i'),
+            ''
+        );
+        if (
+            /\b(and|or|each|may|fierce|damage|archery|discard|wound|heal|draw)\b/i.test(
+                sentenceForGate
+            )
+        ) {
+            continue;
+        }
+        const terrains = match[1]
+            .split(/,|\bor\b/i)
+            .map((t) => parseSiteLocationKeyword(t.trim()))
+            .filter((t): t is string => Boolean(t));
+        if (terrains.length < 2) continue;
+        const who = parseWhileStrengthWho(match[2], cardTitle);
+        if (!who) continue;
+        const value = parseInt(match[3], 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-site-multi`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeywords: terrains },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: who,
+                },
+            ],
+            source: who === 'BEARER' ? 'ATTACHMENT' : 'SELF',
+            text: stripAbilityMarkup(sentence),
+        });
+    }
+
+    // « While Gollum is at a mountain, river, or underground site, he is strength +2. »
+    // « While Farmer Maggot is at a dwelling or forest site, he is strength +4. »
     const namedMultiRe = new RegExp(
         `While ([A-ZÀ-ŸÉ][^,]+?) is at an? (${multiTerrain}) site, ([^,]+?) is strength ([+-]\\d+)\\.`,
         'gi'
     );
-    let match: RegExpExecArray | null;
     while ((match = namedMultiRe.exec(text)) !== null) {
         const sentence = match[0];
         if (
@@ -5533,6 +5623,50 @@ function parseWhileAtSiteStrengthAbilities(
             id: `${cardId || 'ability'}:${found.length}:while-at-site-each`,
             phases: [],
             trigger: { type: 'WHILE', atSiteKeyword: keyword },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: eachTarget,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(sentence),
+        });
+    }
+
+    // « While Théoden is at a battleground or plains site each Rohan Man is strength +1. »
+    // (virgule optionnelle après « site »)
+    const namedMultiEachRe = new RegExp(
+        `While ([A-ZÀ-ŸÉ][^,]+?) is at an? (${multiTerrain}) site,?\\s*each ([^,]+?) is strength ([+-]\\d+)\\.`,
+        'gi'
+    );
+    while ((match = namedMultiEachRe.exec(text)) !== null) {
+        const sentence = match[0];
+        const atName = stripAbilityMarkup(match[1]).replace(/\s+/g, ' ').trim();
+        const title = (cardTitle || '').trim();
+        if (
+            !title ||
+            atName.toLowerCase() !== title.toLowerCase()
+        ) {
+            continue;
+        }
+        const terrains = match[2]
+            .split(/,|\bor\b/i)
+            .map((t) => parseSiteLocationKeyword(t.trim()))
+            .filter((t): t is string => Boolean(t));
+        if (terrains.length < 2) continue;
+        const eachTarget = parseWhileEachClass(match[3]);
+        if (!eachTarget) continue;
+        const value = parseInt(match[4], 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-site-multi-each`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeywords: terrains },
             cost: [],
             effects: [
                 {
@@ -9435,6 +9569,139 @@ function parseWhenFpAssignsToExertAbilities(
 }
 
 /**
+ * Each time this minion is assigned to skirmish an exhausted companion,
+ * it is fierce until the regroup phase. (Brutal Easterling…)
+ */
+function parseWhenAssignedToExhaustedCompanionFierceAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time this minion is assigned to (?:a )?skirmish an exhausted companion,\s*it is\s+(?:\*\*|<(?:keyword)>)?fierce(?:\*\*|<\/(?:keyword)>)?\s+until the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-assigned-exhausted-fierce`,
+            phases: [],
+            trigger: {
+                type: 'WHEN_ASSIGNED',
+                by: 'FREE_PEOPLE',
+                toExhaustedCompanion: true,
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_KEYWORD',
+                    keyword: 'FIERCE',
+                    target: 'SELF',
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Each time this minion is assigned to a skirmish, if it is not at a plains
+ * site, remove twilightN or discard this minion. (Wrathful Hillman…)
+ */
+function parseWhenAssignedNotAtSiteRemoveTwilightOrDiscardAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time this minion is assigned to a skirmish,\s*if it is not at a (\w+) site,\s*remove\s+(?:<symbol>)?twilight(\d+)(?:<\/symbol>)?\s+or discard this minion\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        const twilight = parseInt(match[2] || '', 10);
+        if (!siteKw || !Number.isFinite(twilight) || twilight < 1) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-assigned-not-site-or-discard`,
+            phases: [],
+            trigger: { type: 'WHEN_ASSIGNED' },
+            requiresNotAtSiteKeyword: siteKw,
+            cost: [],
+            effects: [
+                {
+                    type: 'CHOOSE_ONE',
+                    title: 'CHOIX FORCÉ',
+                    message:
+                        'Retirer du crépuscule ou défausser ce séide ?',
+                    options: [
+                        {
+                            label: `Retirer <symbol>twilight${twilight}</symbol>`,
+                            effects: [
+                                {
+                                    type: 'REMOVE_TWILIGHT',
+                                    count: twilight,
+                                },
+                            ],
+                        },
+                        {
+                            label: 'Défausser ce séide',
+                            effects: [
+                                {
+                                    type: 'DISCARD',
+                                    count: 1,
+                                    target: 'SELF',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * When you play this minion, you may exert it to make it fierce until the
+ * regroup phase. (Raging Dunlending…)
+ */
+function parseWhenPlayedExertSelfFierceUntilRegroupAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /When you play this(?:\s+minion)?,\s*you may exert (?:it|him|her|this minion)\s+to make (?:it|him|her|this minion)\s+(?:\*\*|<(?:keyword)>)?fierce(?:\*\*|<\/(?:keyword)>)?\s+until the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-exert-fierce`,
+            phases: [],
+            optional: true,
+            trigger: { type: 'WHEN_PLAYED' },
+            cost: [
+                {
+                    exert: [{ count: 1, target: 'SELF' }],
+                },
+            ],
+            effects: [
+                {
+                    type: 'ADD_TEMP_KEYWORD',
+                    keyword: 'FIERCE',
+                    target: 'SELF',
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * To assign Gollum to a skirmish, the Free Peoples player must make Gollum
  * strength +3 until the regroup phase or add a burden.
  * (Mad Thing…) — +3 auto à l’affectation FP (choix fardeau non exposé).
@@ -9628,6 +9895,105 @@ function parseRemoveTwilightExertPlayFromDiscardAbilities(
             text: stripAbilityMarkup(match[0]),
         });
     }
+    return found;
+}
+
+/**
+ * Cibles « a men condition or men possession » / « a rohan skirmish event ».
+ * Garde les `<symbol>` : parseClassFilters distingue culture MEN vs race MAN.
+ */
+function parsePlayFromZoneTargets(raw: string): string[][] | null {
+    const plain = raw.replace(/\s+/g, ' ').trim();
+    if (!plain) return null;
+    const withArticle = /^(a|an)\s+/i.test(plain) ? plain : `a ${plain}`;
+    const orTargets = parseArticleOrFilters(withArticle);
+    if (orTargets && orTargets.length > 0) return orTargets;
+    const filters = parseClassFilters(plain.replace(/^(a|an)\s+/i, ''));
+    if (filters.length === 0) return null;
+    return [filters];
+}
+
+/**
+ * Phase: Exert X to play a CLASS from your draw deck.
+ * (The Mouth of Sauron…)
+ * Variante : If Name is in a skirmish, exert him to play… (Léofric…).
+ */
+function parseExertPlayFromDrawDeckAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const phaseTok =
+        '(?:\\*\\*|<(?:keyword)>)(Fellowship|Shadow|Maneuver|Archery|Assignment|Skirmish|Regroup):?(?:\\s*</(?:keyword)>)?(?:\\*\\*)?';
+
+    const ifInSkirmishRe = new RegExp(
+        `${phaseTok}\\s*If\\s+(.+?)\\s+is in a skirmish,\\s*exert\\s+(?:him|her|it)\\s+to play\\s+(?:a|an)\\s+(.+?)\\s+from your draw deck\\.`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = ifInSkirmishRe.exec(text)) !== null) {
+        const phase = match[1]?.toUpperCase();
+        if (!phase) continue;
+        const whoRaw = stripAbilityMarkup(match[2]).replace(/\s+/g, ' ').trim();
+        const title = (cardTitle || '').trim();
+        if (
+            !title ||
+            whoRaw.toLowerCase() !== title.toLowerCase()
+        ) {
+            continue;
+        }
+        const targets = parsePlayFromZoneTargets(match[3]);
+        if (!targets) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:exert-play-deck-if-skirmish`,
+            phases: [phase],
+            requiresAssigned: true,
+            cost: [{ exert: [{ count: 1, target: 'SELF' }] }],
+            effects: [
+                {
+                    type: 'PLAY_FROM_DECK_OR_DISCARD',
+                    from: 'DECK',
+                    target: targets,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    const classRe = new RegExp(
+        `${phaseTok}\\s*Exert\\s+(.+?)\\s+to play\\s+(?:a|an)\\s+(.+?)\\s+from your draw deck\\.`,
+        'gi'
+    );
+    while ((match = classRe.exec(text)) !== null) {
+        // Déjà couvert par la variante « If … is in a skirmish ».
+        if (/\bis in a skirmish\b/i.test(match[0])) continue;
+        const phase = match[1]?.toUpperCase();
+        if (!phase) continue;
+        const subject = parseExertSubject(match[2].trim(), cardTitle, text);
+        if (!subject) continue;
+        if (subject.target !== 'SELF' && subject.target !== 'BEARER') {
+            continue;
+        }
+        const targets = parsePlayFromZoneTargets(match[3]);
+        if (!targets) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:exert-play-deck`,
+            phases: [phase],
+            cost: [{ exert: [exertSelectorFromSubject(subject)] }],
+            effects: [
+                {
+                    type: 'PLAY_FROM_DECK_OR_DISCARD',
+                    from: 'DECK',
+                    target: targets,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
     return found;
 }
 
@@ -11705,8 +12071,9 @@ function parseWhileSpotKeywordAbilities(
         });
     }
 
+    // « is » ou « gains » (Théoden : gains muster).
     const classRe = new RegExp(
-        `While you can spot ((?:a|an|\\d+) [^,.]+), ([^,]+?) is ${kwTail}`,
+        `While you can spot ((?:a|an|\\d+) [^,.]+), ([^,]+?) (?:is|gains) (?:an?\\s+)?${kwTail}`,
         'gi'
     );
     while ((match = classRe.exec(text)) !== null) {
@@ -12662,6 +13029,65 @@ function parseWhenPlayedMayExertCompanionAbilities(
                 },
             ],
             source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    // Long Battle Bow… : you may make the Free Peoples player exert his or her man.
+    // Le FP choisit et affaiblit (pas le joueur qui pose la carte).
+    const fpManRe =
+        /When you play this(?:\s+possession)?,\s*you may make the Free Peoples player exert (?:a |his or her |their )?man\.?/gi;
+    while ((match = fpManRe.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-may-fp-exert-man`,
+            phases: [],
+            trigger: { type: 'WHEN_PLAYED' },
+            optional: true,
+            cost: [],
+            effects: [
+                {
+                    type: 'EXERT',
+                    count: 1,
+                    target: [['MAN']],
+                    chooser: 'FREE_PEOPLE',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Bearer is an Archer / Bearer is fierce. (Long Battle Bow…)
+ * Mot-clé permanent tant que l’attachement est en jeu.
+ */
+function parseBearerIsKeywordAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const kwTail =
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|damage\\s*\\+\\s*\\d+|fierce|archer|muster)\\.?)';
+    const re = new RegExp(`Bearer is an?\\s+${kwTail}`, 'gi');
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const grant = parseWhileKeywordGrant(match[1]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:bearer-is-kw`,
+            phases: [],
+            trigger: { type: 'WHILE' },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target: 'BEARER',
+                },
+            ],
+            source: 'ATTACHMENT',
             text: stripAbilityMarkup(match[0]),
         });
     }
@@ -15862,6 +16288,130 @@ function parseExchangeSiteEffect(
     }
 
     return null;
+}
+
+/**
+ * « You may [cost] to play this event during the X phase. »
+ * (For the Mark…) — coût additionnel pour une phase hors colonne Class.
+ */
+function parseEventAlternatePlayCost(
+    text: string,
+    cardTitle?: string
+): { phase: string; extraCost: Record<string, unknown> } | null {
+    const match = text.match(
+        /You may\s+(.+?)\s+to play this event during the\s+(\w+)\s+phase\.?/i
+    );
+    if (!match) return null;
+    const phase = match[2].toUpperCase();
+    if (!GAME_PHASES.has(phase)) return null;
+
+    const costRaw = match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const exertMatch = costRaw.match(/^exert\s+(.+)$/i);
+    if (exertMatch) {
+        let body = exertMatch[1].trim();
+        let minResistance: number | undefined;
+        const resMatch = body.match(
+            /^(.*?)\s+who has resistance\s+(\d+)\s+or more$/i
+        );
+        if (resMatch) {
+            body = resMatch[1].trim();
+            const n = parseInt(resMatch[2], 10);
+            if (!Number.isFinite(n) || n < 0) return null;
+            minResistance = n;
+        }
+        const subject = parseExertSubject(body, cardTitle, text);
+        if (!subject) return null;
+        return {
+            phase,
+            extraCost: {
+                exert: [
+                    {
+                        ...exertSelectorFromSubject(subject),
+                        ...(minResistance != null
+                            ? { minResistance }
+                            : {}),
+                    },
+                ],
+            },
+        };
+    }
+
+    return null;
+}
+
+/**
+ * Après parseAbilities : coût d’exception pour jouer hors phase imprimée
+ * (For the Mark — Class = Regroup ; exception Manœuvre + exert).
+ * Ne modifie **pas** `card.phases` (bandeau = Class seule).
+ */
+export function expandEventAlternatePlayAbilities(
+    text: string,
+    abilities: Record<string, unknown>[] | undefined,
+    classPhases: string[] | undefined,
+    cardTitle?: string,
+    cardId?: string
+): void {
+    if (!abilities?.length) return;
+    const alt = parseEventAlternatePlayCost(text, cardTitle);
+    if (!alt) return;
+
+    const primaryIdx = abilities.findIndex(
+        (ability) =>
+            Array.isArray(ability.phases) &&
+            (ability.phases as string[]).length === 0 &&
+            Array.isArray(ability.effects) &&
+            (ability.effects as unknown[]).length > 0 &&
+            Array.isArray(ability.cost)
+    );
+    if (primaryIdx < 0) return;
+
+    const primary = abilities[primaryIdx];
+    const basePhases = (classPhases || [])
+        .map((p) => String(p).toUpperCase())
+        .filter(
+            (p) =>
+                p &&
+                p !== alt.phase &&
+                !p.startsWith('START_OF_') &&
+                p !== 'RESPONSE'
+        );
+    if (basePhases.length === 0) return;
+    primary.phases = basePhases;
+
+    const baseOpt =
+        ((primary.cost as Record<string, unknown>[]) || [])[0] || {};
+    const altOpt = alt.extraCost;
+    const mergedExert = [
+        ...((baseOpt.exert as unknown[]) || []),
+        ...((altOpt.exert as unknown[]) || []),
+    ];
+    const merged: Record<string, unknown> = {
+        ...baseOpt,
+        ...altOpt,
+        ...(baseOpt.spot ? { spot: baseOpt.spot } : {}),
+        ...(mergedExert.length > 0 ? { exert: mergedExert } : {}),
+    };
+
+    // Texte = clause d’exception papier (pas un doublon du spot Regroup).
+    const exceptionMatch = text.match(
+        /You may\s+.+?\s+to play this event during the\s+\w+\s+phase\.?/i
+    );
+    const exceptionText = exceptionMatch
+        ? stripAbilityMarkup(exceptionMatch[0])
+              .replace(/\s+/g, ' ')
+              .replace(/[.\s]+$/u, '')
+              .trim()
+        : `Play during the ${alt.phase.toLowerCase()} phase`;
+
+    abilities.push({
+        id: `${cardId || 'ability'}:${abilities.length}`,
+        phases: [alt.phase],
+        cost: [merged],
+        effects: JSON.parse(JSON.stringify(primary.effects)),
+        source: primary.source || 'SELF',
+        text: exceptionText,
+    });
 }
 
 /**
@@ -22372,6 +22922,13 @@ export function parseAbilities(
         }
     );
 
+    parseBearerIsKeywordAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
     parsePhaseAtSiteExertPlayNextSiteAbilities(
         text,
         cardTitle,
@@ -22544,6 +23101,34 @@ export function parseAbilities(
         }
     );
 
+    parseWhenAssignedToExhaustedCompanionFierceAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parseWhenAssignedNotAtSiteRemoveTwilightOrDiscardAbilities(
+        text,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
+    parseWhenPlayedExertSelfFierceUntilRegroupAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
     parseToAssignFpMustMakeStrengthAbilities(text, cardTitle, cardId).forEach(
         (ability) => {
             abilities.push({
@@ -22680,6 +23265,15 @@ export function parseAbilities(
         }
     );
 
+    parseExertPlayFromDrawDeckAbilities(text, cardTitle, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
     parseSuppressPlayRestrictionsAbilities(text, cardId).forEach((ability) => {
         abilities.push({
             ...ability,
@@ -22803,6 +23397,15 @@ export function parseAbilities(
             id: `${cardId || 'ability'}:${abilities.length}`,
         });
     });
+
+    parseStartOfRegroupRemoveTwilightGainMusterAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
 
     parseStandaloneCancelSkirmishWeakerMinionAbilities(text, cardId).forEach(
         (ability) => {

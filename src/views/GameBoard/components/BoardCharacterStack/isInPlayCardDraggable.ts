@@ -1,4 +1,5 @@
-import type { CardState } from '../../../../game/types';
+import type { CardState, GameState } from '../../../../game/types';
+import { mandatoryPromptBlocksActor } from '../../../../game/logic/interactionCleanup';
 
 interface InPlayDragOptions {
     card: CardState;
@@ -9,6 +10,8 @@ interface InPlayDragOptions {
     isTargetable?: boolean;
     isFpOwner?: boolean;
     isAttachment?: boolean;
+    G?: GameState;
+    playerID?: string;
 }
 
 /** L'Anneau Unique (`type: RING`), pas une possession subtype RING. */
@@ -31,8 +34,17 @@ export function isInPlayCardDraggable({
     isTargetable = false,
     isFpOwner = false,
     isAttachment = false,
+    G,
+    playerID,
 }: InPlayDragOptions): boolean {
     if (isDisabled || isTargetable) return false;
+    if (
+        G &&
+        playerID != null &&
+        mandatoryPromptBlocksActor(G, String(playerID))
+    ) {
+        return false;
+    }
 
     if (phase === 'fellowship') {
         if (isOpponent || !isFpOwner || card.kind !== 'FREE_PEOPLE') {
