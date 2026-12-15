@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starters Shadows (Éowyn / Aragorn / Gandalf / Legolas / Mouth of Sauron).
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starters Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -33,7 +33,7 @@ Porteur `11S164` Frodo · Anneau `11S2` · Départ `11S146` Éowyn + `11U145` É
 
 Inertes traitées (hors sites) : `11S146`, `11S152`, `11U145`, `11S183`, `11S190`, `11U197`, `11S153`, `11S160`, `11S187`, `11U156`, `11C148`, `11S150`, `11C157`. (`11S166` Hobbit Sword = restriction de porteur seule — OK inerte. `11C155` / `11C196` = toPlay / bearer only — OK.)
 
-## Deck précédent (Starter Deck - Shadows Gandalf) ✅
+## Deck précédent (Shadows - Gandalf) ✅
 
 Starter en dur : `starter-shadows-gandalf` (`src/game/decks/starters/starter-shadows-gandalf.json`).
 
@@ -83,7 +83,7 @@ Preset retiré après validation.
 
 Preset retiré après validation.
 
-## Deck précédent (Starter Deck - Shadow Legolas) ✅
+## Deck précédent (Shadows - Legolas) ✅
 
 Starter en dur : `starter-shadows-legolas` (`src/game/decks/starters/starter-shadows-legolas.json`).
 
@@ -102,7 +102,7 @@ Inertes traitées (hors sites) : `11S21`, `11C7`, `11S18`, `11U16`, `11C19`, `11
 
 Preset retiré après validation.
 
-## Deck précédent (Starter Deck - Shadow The Mouth of Sauron) ✅
+## Deck précédent (Black Rider - The Mouth of Sauron) ✅
 
 Starter en dur : `starter-shadows-mouth-of-sauron` (`src/game/decks/starters/starter-shadows-mouth-of-sauron.json`).
 
