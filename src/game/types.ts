@@ -355,11 +355,14 @@ export type AbilityEffect =
           /**
            * Si tu peux spotter `count` cartes matchant `target`, utiliser `value`
            * (Furor : +3 si compagnon épuisé).
+           * Avec `perSpot` : `value` = unité avant × spot (Dominator…).
+           * `resistanceAtMost` : filtre résistance sur les cartes spotées.
            */
           valueIfSpot?: {
               count: number;
               target: string[][];
               value: number;
+              resistanceAtMost?: number;
           };
           /**
            * Cible légale seulement si résistance ≥ `min`
@@ -534,6 +537,11 @@ export type AbilityEffect =
            * (Everyone Knows : +1 for each vitality over 3).
            */
           perVitalityOver?: number;
+          /**
+           * Bonus = value × blessures sur le bénéficiaire
+           * (Uruk Desecrator : −2 résist. par blessure).
+           */
+          perWounds?: boolean;
           /**
            * Bonus = value × max(0, cultures FP distinctes spotées − seuil)
            * (Agents of Orthanc : over 2).
@@ -1608,6 +1616,11 @@ export type AbilityTrigger =
            * le site courant de la compagnie doit avoir ce terrain.
            */
           atSiteKeyword?: CardKeyword;
+          /**
+           * « When you play this possession on a minion that has a twilight
+           * cost of N or more… » — coût crépusculaire de l’hôte (Weapon…).
+           */
+          hostMinTwilightCost?: number;
           /** Ignore si la carte est membre de la fellowship de départ. */
           exceptStartingFellowship?: boolean;
       }

@@ -727,6 +727,27 @@ export const Welcome: React.FC = () => {
                         <DevS.PanelContent>
                             <DevS.Title>{welcome.devTools}</DevS.Title>
                             <DevS.Section>
+                                <DevS.Label>Presets playtest</DevS.Label>
+                                <DevS.ButtonGroup>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            void launchDevPresetMatch(
+                                                'SARUMAN_WAVE2',
+                                                '0'
+                                            );
+                                        }}
+                                    >
+                                        Vague 2 Saruman
+                                    </DevS.ActionButton>
+                                </DevS.ButtonGroup>
+                                <DevS.Hint>
+                                    Desecrator / Dominator en combat ; Ombre =
+                                    Arme Improvisée → pioche.
+                                </DevS.Hint>
+                            </DevS.Section>
+                            <DevS.Section>
                                 <DevS.Label>Outils</DevS.Label>
                                 <DevS.ButtonGroup>
                                     <DevS.ActionButton

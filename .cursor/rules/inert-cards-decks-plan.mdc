@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starters Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron).
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starters Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron, Saruman).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -148,6 +148,44 @@ Preset retiré après validation.
 
 Preset retiré après validation.
 
+## Deck courant (Black Rider - Saruman)
+
+Starter en dur : `starter-black-rider-saruman` (`src/game/decks/starters/starter-black-rider-saruman.json`).
+
+Code : `LOTR1.BjExUzE2NAQxMVMyAAMGMTFVMTYzBjExQzE2OAYxMlMxMzMACQUxMVM2NQIGMTFVMTcyAgYxMVMxNjYEBjEyQzEyMwQGMTFDMTY5AgYxMlMxMjYEBjExUzE3NAQGMTFDMTYyAwYxMUMxNjcCAAsGMTJTMTQ0AgYxMVUxODkCBjExQzE5OAIGMTFDMjAyBAYxMlMxNTEDBjEyUzE1MgMGMTJDMTU5AwYxMVMxODcDBjExQzE5NgMGMTJDMTUzAwYxMkMxNDYCAAkGMTJTMTg4BjEyUzE4OQYxMVMyMzEGMTFTMjQxBjExUzI0MgYxMVMyNDUGMTFTMjU4BjExUzI2MAYxMVMyNTY`
+
+Porteur `11S164` Frodo · Anneau `11S2` · Départ `11U163` Père Maggotte + `11C168` Merry + `12S133` Tom Chaumine.
+
+OK déjà / hors décompte : `11S164`, `11S2`, `11U163`, `11C168`, `12S133`, `11S65`, `11U172`, `11S166` (porteur seule), `11S174`, `11C162`, `11C167`, `12S144`, `11C198`, `11C202`, `11S187`, `11C196` (toPlay + porteur + limit — pas d’effet).
+
+### Inventaire inertes restantes (hors sites)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C123` | Hope is Kindled | Make Hobbit +2 ; si gagne → may remove burden (follow-up win) |
+| `12S126` | No Worse for Wear | Prevent overwhelm tripled ; Then dwelling → discard 2 hand → return event |
+| `12C146` | Strange Device | Spot uruk → draw 3 ; Then discard 2 hand **ou** discard uruk hand |
+
+### Vague 1 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11U189` | Intimidating Uruk | ✅ Play battleground → spot unbound −2 résist. (fin de tour) |
+| `11C169` | The More, The Merrier | ✅ Spot 2 Shire → −2 fardeaux (Toil déjà OK) |
+| `12C153` | Uruk Pikeman | ✅ WHILE exhausted → +3 (or +5 si résist. ≤4) |
+
+Preset retiré après validation.
+
+### Vague 2 (tests + preset `SARUMAN_WAVE2`)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12S152` | Uruk Dominator | ✅ CSV Damage+1 ; Skirmish exert → +1/uruk (or +2 si résist. ≤3) |
+| `12S151` | Uruk Desecrator | ✅ Each unbound −2 résist. / blessure |
+| `12C159` | Weapon of Opportunity | ✅ When play on minion twilight ≥4 → draw |
+
+Preset : Welcome + DevPanel — playtest en cours.
+
 ## Suite
 
-Balayage deck suivant / inertes restantes (phase decks).
+Vague 3 Black Rider - Saruman (Hope is Kindled / No Worse for Wear / Strange Device).

@@ -347,6 +347,25 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
+                    {/* Presets playtest (vague en cours) */}
+                    <S.Section>
+                        <S.Label>Preset playtest :</S.Label>
+                        <S.ButtonGroup>
+                            <S.ActionButton
+                                onClick={() =>
+                                    moves.devLoadPreset?.('SARUMAN_WAVE2')
+                                }
+                                title="Dominator / Desecrator / Weapon of Opportunity"
+                            >
+                                Vague 2 Saruman
+                            </S.ActionButton>
+                        </S.ButtonGroup>
+                        <S.Hint>
+                            Scénario dans le bandeau de statut. Ombre =
+                            ouvrir l’onglet ?player=1.
+                        </S.Hint>
+                    </S.Section>
+
                     {/* Session / debug UI */}
                     <S.Section>
                         <S.Label>Session :</S.Label>

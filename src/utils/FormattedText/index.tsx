@@ -32,6 +32,8 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text }) => {
     const safeText = text || '';
 
     // Symboles, gras Markdown, italique HTML (<i>…</i>)
+    // Les `<symbol>` imbriqués dans `<i>…</i>` (rappels Toil FR…) doivent
+    // rester parsés — on redescend FormattedText dans gras / italique.
     const tokens = safeText.split(
         /(<symbol>[^<]+<\/symbol>|\*\*[^*]+\*\*|<i>[\s\S]*?<\/i>)/gi
     );
@@ -69,13 +71,21 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text }) => {
                 // B. CAS : TEXTE EN GRAS (**mot**)
                 if (token.startsWith('**') && token.endsWith('**')) {
                     const cleanText = token.slice(2, -2);
-                    return <BoldText key={index}>{cleanText}</BoldText>;
+                    return (
+                        <BoldText key={index}>
+                            <FormattedText text={cleanText} />
+                        </BoldText>
+                    );
                 }
 
                 // C. CAS : ITALIQUE HTML (<i>…</i>) — rappels de règles, etc.
                 if (/^<i>[\s\S]*<\/i>$/i.test(token)) {
                     const cleanText = token.replace(/<\/?i>/gi, '');
-                    return <ItalicText key={index}>{cleanText}</ItalicText>;
+                    return (
+                        <ItalicText key={index}>
+                            <FormattedText text={cleanText} />
+                        </ItalicText>
+                    );
                 }
 
                 // D. CAS : TEXTE NORMAL

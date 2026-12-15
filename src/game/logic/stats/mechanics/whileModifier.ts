@@ -44,6 +44,13 @@ import {
  */
 let spotMinStrengthGuard = false;
 
+/**
+ * Évite la récursion : calculer la résistance effective depuis un
+ * `whileConditionHolds` (ringBearerMinResistance…) re-parcourt les While.
+ * Le filtre escarmouche `resistanceAtMost` passe bien `G` (Escouade + Desecrator).
+ */
+let resistanceWhileGuard = false;
+
 function matchCard(card: CardState, targetId: string): boolean {
     return card.instanceId === targetId || card.id === targetId;
 }
@@ -302,6 +309,10 @@ function modifyStatMagnitude(
         const vit = getEffectiveVitality(beneficiary);
         return base * Math.max(0, vit - effect.perVitalityOver);
     }
+    // Uruk Desecrator : −2 résist. × blessures sur le bénéficiaire.
+    if (effect.perWounds && beneficiary) {
+        return base * Math.max(0, beneficiary.wounds || 0);
+    }
     // Agents of Orthanc : +N par culture FP au-delà du seuil.
     if (
         typeof effect.perDistinctFpCultureOver === 'number' &&
@@ -505,9 +516,25 @@ export function whileConditionHolds(
                 }
                 const maxRes = trigger.skirmishing!.resistanceAtMost;
                 if (typeof maxRes === 'number') {
-                    return matchesResistanceFilter(opp, burdens, {
-                        maxResistance: maxRes,
-                    });
+                    // Toujours la résistance effective (While Desecrator,
+                    // fardeaux, temp…) — jamais la seule base imprimée.
+                    // Garde si un calcul de résist. est déjà en cours.
+                    if (resistanceWhileGuard) {
+                        return matchesResistanceFilter(opp, burdens, {
+                            maxResistance: maxRes,
+                        });
+                    }
+                    resistanceWhileGuard = true;
+                    try {
+                        return matchesResistanceFilter(
+                            opp,
+                            burdens,
+                            { maxResistance: maxRes },
+                            G
+                        );
+                    } finally {
+                        resistanceWhileGuard = false;
+                    }
                 }
                 return true;
             })
@@ -657,13 +684,20 @@ export function whileConditionHolds(
         const need = trigger.ringBearerMinResistance;
         const fpId = G.fpPlayerId || '0';
         const burdens = G.players[fpId]?.burdens || 0;
+        // Garde : calcul de résist. peut re-parcourir des While.
+        if (resistanceWhileGuard) return false;
         let ok = false;
-        forEachInPlayCard(G, (card) => {
-            if (ok || card.isDead || !isRingBearerCard(card)) return;
-            // Sans G : éviter la récursion getWhileResistanceBonus → WHILE.
-            // (même pattern que resistanceAtMost en escarmouche).
-            if (getEffectiveResistance(card, burdens) >= need) ok = true;
-        });
+        resistanceWhileGuard = true;
+        try {
+            forEachInPlayCard(G, (card) => {
+                if (ok || card.isDead || !isRingBearerCard(card)) return;
+                if (getEffectiveResistance(card, burdens, G) >= need) {
+                    ok = true;
+                }
+            });
+        } finally {
+            resistanceWhileGuard = false;
+        }
         if (!ok) return false;
     }
 
@@ -1410,7 +1444,7 @@ export function getWhileResistanceBonus(
                     const sourceId = source.instanceId || source.id;
                     if ((card.instanceId || card.id) === sourceId) continue;
                 }
-                bonus += modifyStatMagnitude(G, source, effect);
+                bonus += modifyStatMagnitude(G, source, effect, card);
             }
         }
     });
@@ -1436,7 +1470,8 @@ export function getWhileResistanceBonus(
                 bonus += modifyStatMagnitude(
                     G,
                     currentSite as CardState,
-                    effect
+                    effect,
+                    card
                 );
             }
         }

@@ -2375,6 +2375,30 @@ function applyOneEffect(
             if (cap != null) value = Math.min(value, cap);
             if (value <= 0) return false;
         }
+        // Unité avant × perSpot (Dominator : +1 / +2 for each uruk).
+        if (effect.valueIfSpot) {
+            let spotted = resolveCostTarget(
+                G,
+                source,
+                effect.valueIfSpot.target
+            ).filter((c) => !c.isDead);
+            if (typeof effect.valueIfSpot.resistanceAtMost === 'number') {
+                const maxRes = effect.valueIfSpot.resistanceAtMost;
+                const fpId = G.fpPlayerId || '0';
+                const burdens = G.players[fpId]?.burdens || 0;
+                spotted = spotted.filter((c) =>
+                    matchesResistanceFilter(
+                        c,
+                        burdens,
+                        { maxResistance: maxRes },
+                        G
+                    )
+                );
+            }
+            if (spotted.length >= (effect.valueIfSpot.count || 1)) {
+                value = effect.valueIfSpot.value;
+            }
+        }
         if (effect.perSpot) {
             let spotted = resolveCostTarget(
                 G,
@@ -2398,7 +2422,7 @@ function applyOneEffect(
                 );
             }
             const n = spotted.length;
-            value = effect.value * n;
+            value = value * n;
             if (
                 typeof effect.perSpot.limit === 'number' &&
                 effect.perSpot.limit > 0
@@ -2532,16 +2556,7 @@ function applyOneEffect(
                 value = effect.valueIfFewerCardsInHand.value;
             }
         }
-        if (effect.valueIfSpot) {
-            const spotted = resolveCostTarget(
-                G,
-                source,
-                effect.valueIfSpot.target
-            ).filter((c) => !c.isDead);
-            if (spotted.length >= (effect.valueIfSpot.count || 1)) {
-                value = effect.valueIfSpot.value;
-            }
-        }
+        // valueIfSpot : appliqué avant perSpot (unité × spot).
         if (effect.perWoundOnSkirmishing) {
             const wounds = resolveSkirmishingOpponents(G, target).reduce(
                 (sum, opp) => sum + Math.max(0, opp.wounds || 0),

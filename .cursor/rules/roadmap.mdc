@@ -52,8 +52,8 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
 | **Écran de bienvenue** | **en cours** | Design / **tutoriel** en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). Invitation = **code de partie** (pas de deep-link partageable produit). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starters Shadows (Éowyn → Mouth of Sauron) ✅ ; en attente prochain deck. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
-| **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit ». Shadows (Éowyn, Aragorn, Gandalf, Legolas) + Black Rider (Mouth of Sauron). Suite : plus de starters, dont certains liés à un format. |
+| **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starters Shadows + Black Rider (Mouth of Sauron ✅) ; courant : **Black Rider - Saruman**. Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
+| **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit ». Shadows (Éowyn, Aragorn, Gandalf, Legolas) + Black Rider (Mouth of Sauron, Saruman). Suite : plus de starters, dont certains liés à un format. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Formats de jeu** | **plus tard** | Au-delà du **Standard** actuel : Movie block, War of the Ring, etc. Choix à la création de partie / deck + validation ; starters éventuellement liés. |
 | **Listes restrictives (X-list…)** | **plus tard** | Listes qui restreignent / interdisent des cartes, branchées sur le format et la validation de deck. |

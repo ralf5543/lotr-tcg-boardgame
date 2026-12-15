@@ -1,0 +1,26 @@
+---
+description: Jamais les stats de base seules — toujours effectives (G)
+alwaysApply: true
+---
+
+# Jamais les stats de base seules
+
+**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+
+## Règle
+
+Pour force, vitalité, résistance, dégâts, crépuscule, etc. : **toujours** les valeurs **effectives** (While, fardeaux, temp, attachements, site…).
+
+| Interdit | Obligatoire |
+| --- | --- |
+| `card.resistance` / `card.strength` / `card.vitality` comme filtre de règles | `getEffectiveResistance(…, G)`, `getEffectiveStrength(…, G)`, `getCalculatedStrength`, `getEffectiveVitality(…, G)` |
+| `matchesResistanceFilter(…)` **sans** `G` en contexte de jeu | `matchesResistanceFilter(…, G)` |
+| Omettre `G` « pour éviter la récursion » sans garde | Garde explicite (`resistanceWhileGuard` / `spotMinStrengthGuard`) **puis** `G` |
+
+## Piège
+
+`whileConditionHolds` → `skirmishing.resistanceAtMost` (Escouade `11C202`) : sans `G`, un Desecrator qui baisse la résist. est ignoré → Damage +1 While faux.
+
+## Ambre
+
+Voir aussi mémoire perso `lotr-never-base-stats.md`.

@@ -113196,6 +113196,35 @@
     "keywords": [
       "TOIL 2"
     ],
+    "abilities": [
+      {
+        "id": "11C169:0",
+        "phases": [],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 2,
+                "target": [
+                  [
+                    "SHIRE",
+                    "COMPANION"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "REMOVE_BURDENS",
+            "count": 2
+          }
+        ],
+        "source": "SELF",
+        "text": "Spot 2 shire companions to remove 2 burdens"
+      }
+    ],
     "phases": [
       "FELLOWSHIP"
     ],
@@ -114672,6 +114701,34 @@
     "type": "MINION",
     "keywords": [
       "DAMAGE +1"
+    ],
+    "abilities": [
+      {
+        "id": "11U189:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED",
+          "atSiteKeyword": "BATTLEGROUND"
+        },
+        "optional": false,
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "RESISTANCE",
+            "value": -2,
+            "target": [
+              [
+                "UNBOUND",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "TURN_END"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this minion at a battleground site, spot an unbound companion to make that companion resistance –2 until the end of the turn."
+      }
     ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
@@ -124396,6 +124453,32 @@
     "keywords": [
       "DAMAGE +1"
     ],
+    "abilities": [
+      {
+        "id": "12S151:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "RESISTANCE",
+            "value": -2,
+            "target": [
+              [
+                "UNBOUND",
+                "COMPANION"
+              ]
+            ],
+            "perWounds": true
+          }
+        ],
+        "source": "SELF",
+        "text": "Each unbound companion is resistance –2 for each wound he or she has."
+      }
+    ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
     "twilightCost": 4,
@@ -124438,6 +124521,60 @@
     "isUnique": true,
     "kind": "SHADOW",
     "type": "MINION",
+    "keywords": [
+      "DAMAGE +1"
+    ],
+    "abilities": [
+      {
+        "id": "12S152:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": "SELF",
+            "expiresAtPhase": "SKIRMISH",
+            "perSpot": {
+              "target": [
+                [
+                  "URUK-HAI",
+                  "URUK-HAI"
+                ]
+              ]
+            },
+            "valueIfSpot": {
+              "count": 1,
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ],
+              "value": 2,
+              "resistanceAtMost": 3
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Exert this minion to make it strength +1 for each urukhai Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
+        "textFr": "**Combat :** Affaiblissez ce séide pour lui donner +1 en force pour chaque Ourouk-Haï <symbol>urukhai</symbol> que vous désignez (ou +2 pour chacun si vous pouvez désigner un compagnon de résistance 3 ou moins)."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
     "twilightCost": 4,
@@ -124448,7 +124585,7 @@
     "i18n": {
       "en": {
         "title": "Uruk Dominator",
-        "gameText": "**Damage +1. \nSkirmish:** Exert this minion to make it strength +1 for each <symbol>urukhai</symbol> Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
+        "gameText": "**Damage +1.**\n**Skirmish:** Exert this minion to make it strength +1 for each <symbol>urukhai</symbol> Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
         "loreText": "The Great Orc race revels in its ability to overwhelm an enemy."
       },
       "fr": {
@@ -124463,12 +124600,12 @@
       },
       "it": {
         "title": "Uruk Dominator",
-        "gameText": "**Damage +1. \nSkirmish:** Exert this minion to make it strength +1 for each <symbol>urukhai</symbol> Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
+        "gameText": "**Damage +1.**\n**Skirmish:** Exert this minion to make it strength +1 for each <symbol>urukhai</symbol> Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
         "loreText": "The Great Orc race revels in its ability to overwhelm an enemy."
       },
       "es": {
         "title": "Uruk Dominator",
-        "gameText": "**Damage +1. \nSkirmish:** Exert this minion to make it strength +1 for each <symbol>urukhai</symbol> Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
+        "gameText": "**Damage +1.**\n**Skirmish:** Exert this minion to make it strength +1 for each <symbol>urukhai</symbol> Uruk-hai you spot (or +2 for each if you can spot a companion who has resistance 3 or less).",
         "loreText": "The Great Orc race revels in its ability to overwhelm an enemy."
       }
     }
@@ -124482,6 +124619,61 @@
     "type": "MINION",
     "keywords": [
       "DAMAGE +1"
+    ],
+    "abilities": [
+      {
+        "id": "12C153:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "skirmishing": {
+            "target": [
+              [
+                "EXHAUSTED",
+                "COMPANION"
+              ]
+            ]
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is skirmishing an exhausted companion, this minion is strength +3 (or +5 if that companion has resistance 4 or less)."
+      },
+      {
+        "id": "12C153:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "skirmishing": {
+            "target": [
+              [
+                "EXHAUSTED",
+                "COMPANION"
+              ]
+            ],
+            "resistanceAtMost": 4
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While this minion is skirmishing an exhausted companion, this minion is strength +3 (or +5 if that companion has resistance 4 or less)."
+      }
     ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
@@ -124785,6 +124977,25 @@
         "URUKHAI",
         "MINION"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "12C159:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED",
+          "hostMinTwilightCost": 4
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DRAW",
+            "count": 1
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession on a minion that has a twilight cost of 4 or more, draw a card."
+      }
     ],
     "culture": "URUK-HAI",
     "twilightCost": 1,

@@ -25,6 +25,7 @@ import {
     countSitesWithKeyword,
     isAtSiteWithKeyword,
 } from '../../logic/sites';
+import { findBearer } from './resolveCostTarget';
 import { abilityNeedsEffectDesignation } from './designation';
 import {
     getDeckOrDiscardPlayCandidates,
@@ -53,6 +54,20 @@ function whenPlayedAtSiteMet(G: GameState, ability: Ability): boolean {
     return isAtSiteWithKeyword(G, trigger.atSiteKeyword);
 }
 
+/** « … on a minion that has a twilight cost of N or more… » */
+function whenPlayedHostTwilightMet(
+    G: GameState,
+    card: CardState,
+    ability: Ability
+): boolean {
+    const trigger = ability.trigger;
+    if (!trigger || trigger.type !== 'WHEN_PLAYED') return true;
+    if (typeof trigger.hostMinTwilightCost !== 'number') return true;
+    const host = findBearer(G, card);
+    if (!host) return false;
+    return (Number(host.twilightCost) || 0) >= trigger.hostMinTwilightCost;
+}
+
 function whenPlayedExceptStartingMet(
     card: CardState,
     ability: Ability
@@ -77,6 +92,7 @@ function canFulfillWhenPlayedEffects(
 ): boolean {
     if (!whenPlayedSpotSiteMet(G, ability)) return false;
     if (!whenPlayedAtSiteMet(G, ability)) return false;
+    if (!whenPlayedHostTwilightMet(G, card, ability)) return false;
     if (!whenPlayedExceptStartingMet(card, ability)) return false;
 
     const playFromDeck = (ability.effects || []).find(
@@ -237,6 +253,7 @@ export function resolveWhenPlayed(
         if (!isWhenPlayedAbility(ability)) continue;
         if (!whenPlayedSpotSiteMet(G, ability)) continue;
         if (!whenPlayedAtSiteMet(G, ability)) continue;
+        if (!whenPlayedHostTwilightMet(G, card, ability)) continue;
         if (!whenPlayedExceptStartingMet(card, ability)) continue;
 
         if (ability.optional) {
@@ -250,16 +267,13 @@ export function resolveWhenPlayed(
             continue;
         }
 
-        // Reinforce multi-cibles : toaster (désignation) même si requis.
-        if (
-            abilityNeedsEffectDesignation(G, card, ability) &&
-            (ability.effects || []).some(
-                (item) => item.type === 'REINFORCE_CULTURE_TOKEN'
-            )
-        ) {
+        // Désignation d’effet (reinforce, spot unbound → résist. Intimidating…) :
+        // toaster même si l’effet n’est pas « you may » — sinon apply sans cible.
+        if (abilityNeedsEffectDesignation(G, card, ability)) {
             if (
                 !firstOptional &&
-                canPayAbilityCost(G, card, ability.cost)
+                canPayAbilityCost(G, card, ability.cost) &&
+                canFulfillWhenPlayedEffects(G, card, ability)
             ) {
                 firstOptional = ability;
             }

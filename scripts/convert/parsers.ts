@@ -9216,6 +9216,81 @@ function parseWhileSkirmishingResistanceStrengthAbilities(
 }
 
 /**
+ * While this minion is skirmishing an exhausted companion, this minion is
+ * strength +N (or +M if that companion has resistance K or less).
+ * (Uruk Pikeman…) — le bonus or = 2ᵉ WHILE (delta) avec resistanceAtMost.
+ */
+function parseWhileSkirmishingExhaustedCompanionStrengthAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While this minion is skirmishing an exhausted companion,\s*this minion is strength \+(\d+)(?:\s*\(\s*or\s+\+(\d+)\s+if that companion has\s+resistance\s+(\d+)\s+or less\s*\))?\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const base = parseInt(match[1], 10);
+        if (!Number.isFinite(base) || base <= 0) continue;
+        const clause = stripAbilityMarkup(match[0]);
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-skirmish-exhausted`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                skirmishing: { target: [['EXHAUSTED', 'COMPANION']] },
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'STRENGTH',
+                    value: base,
+                    target: 'SELF',
+                },
+            ],
+            source: 'SELF',
+            text: clause,
+        });
+        if (match[2] != null && match[3] != null) {
+            const orValue = parseInt(match[2], 10);
+            const resistanceAtMost = parseInt(match[3], 10);
+            const delta = orValue - base;
+            if (
+                Number.isFinite(orValue) &&
+                orValue > base &&
+                Number.isFinite(resistanceAtMost) &&
+                resistanceAtMost >= 0 &&
+                delta > 0
+            ) {
+                found.push({
+                    id: `${cardId || 'ability'}:${found.length}:while-skirmish-exhausted-res`,
+                    phases: [],
+                    trigger: {
+                        type: 'WHILE',
+                        skirmishing: {
+                            target: [['EXHAUSTED', 'COMPANION']],
+                            resistanceAtMost,
+                        },
+                    },
+                    cost: [],
+                    effects: [
+                        {
+                            type: 'MODIFY_STAT',
+                            stat: 'STRENGTH',
+                            value: delta,
+                            target: 'SELF',
+                        },
+                    ],
+                    source: 'SELF',
+                    text: clause,
+                });
+            }
+        }
+    }
+    return found;
+}
+
+/**
  * While this minion is skirmishing a character who has resistance N or less,
  * this minion is Damage +1. (Squad of Uruk-hai…)
  */
@@ -15228,6 +15303,44 @@ function parseEachVitalityOverStrengthAbilities(
 }
 
 /**
+ * « Each unbound companion is resistance –2 for each wound he or she has. »
+ * (Uruk Desecrator…)
+ */
+function parseEachWoundsResistanceAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each\s+([\s\S]+?)\s+is resistance\s*[–\-−](\d+)\s+for each wound\s+(?:he or she|he|she|it|they)\s+has\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const eachTarget = parseWhileEachClass(match[1]);
+        if (!eachTarget) continue;
+        const amount = parseInt(match[2], 10);
+        if (!Number.isFinite(amount) || amount <= 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:each-wounds-res`,
+            phases: [],
+            trigger: { type: 'WHILE' },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'RESISTANCE',
+                    value: -amount,
+                    target: eachTarget,
+                    perWounds: true,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * « This minion is strength +N and Damage +1 for each Free Peoples culture
  * that you can spot over M. » (Agents of Orthanc…)
  */
@@ -15769,13 +15882,15 @@ function parseCultureTokenAbilities(
     // « When you play this minion at a plains site, you may spot an unbound
     // companion to make that companion resistance –1 until the end of the turn. »
     // (Fearsome Dunlending…)
+    // Variante sans « you may » (Intimidating Uruk…) → optional: false.
     const atSiteSpotResistRe =
-        /When you play this(?:\s+(?:minion|possession|condition|companion|artifact|ally|follower))?\s+at an?\s+([\w-]+)\s+site,\s*you may spot ((?:a|an)\s+[\s\S]+?)\s+to make that\s+([\w-]+)\s+resistance\s*[–\-−](\d+)\s+until the end of the turn\.?/gi;
+        /When you play this(?:\s+(?:minion|possession|condition|companion|artifact|ally|follower))?\s+at an?\s+([\w-]+)\s+site,\s*(you may )?spot ((?:a|an)\s+[\s\S]+?)\s+to make that\s+([\w-]+)\s+resistance\s*[–\-−](\d+)\s+until the end of the turn\.?/gi;
     while ((match = atSiteSpotResistRe.exec(text)) !== null) {
         const siteKw = parseSiteLocationKeyword(match[1]);
-        const spotSubject = parseExertSubject(match[2].trim());
-        const thatWord = match[3].trim().toLowerCase();
-        const amount = parseInt(match[4], 10);
+        const optional = Boolean(match[2]);
+        const spotSubject = parseExertSubject(match[3].trim());
+        const thatWord = match[4].trim().toLowerCase();
+        const amount = parseInt(match[5], 10);
         if (
             !siteKw ||
             !spotSubject ||
@@ -15803,7 +15918,7 @@ function parseCultureTokenAbilities(
                 type: 'WHEN_PLAYED',
                 atSiteKeyword: siteKw,
             },
-            optional: true,
+            optional,
             cost: [],
             effects: [
                 {
@@ -16007,6 +16122,37 @@ function parseWhenPlayedAbilities(
             phases: [],
             trigger: { type: 'WHEN_PLAYED' },
             optional: true,
+            cost: [],
+            effects: [{ type: 'DRAW', count }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+
+    // « When you play this possession on a minion that has a twilight cost of
+    // 4 or more, draw a card. » (Weapon of Opportunity…)
+    const hostTwilightDrawRe =
+        /When you play this(?:\s+(?:possession|condition|artifact|follower))?\s+on a minion that has a twilight cost of\s+(\d+)\s+or more,\s*draw (a card|\d+ cards?)\./gi;
+    while ((match = hostTwilightDrawRe.exec(text)) !== null) {
+        const minTwilight = parseInt(match[1], 10);
+        const countToken = match[2].trim().toLowerCase();
+        const count =
+            countToken === 'a card' ? 1 : parseInt(countToken, 10);
+        if (
+            !Number.isFinite(minTwilight) ||
+            minTwilight < 0 ||
+            !Number.isFinite(count) ||
+            count <= 0
+        ) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-host-twilight-draw`,
+            phases: [],
+            trigger: {
+                type: 'WHEN_PLAYED',
+                hostMinTwilightCost: minTwilight,
+            },
             cost: [],
             effects: [{ type: 'DRAW', count }],
             source: 'SELF',
@@ -16475,6 +16621,66 @@ function parseStandaloneSpotDiscardAbilities(
             source: 'SELF',
             text: stripAbilityMarkup(
                 `Spot ${match[1].trim()} to discard ${match[2].trim()}`
+            )
+                .replace(/\s+/g, ' ')
+                .replace(/[.\s]+$/u, '')
+                .trim(),
+        });
+    }
+    return found;
+}
+
+/**
+ * Événements sans balise de phase (phase = colonne Class) :
+ * « Spot 2 [shire] companions to remove 2 burdens. »
+ * (The More, The Merrier…) — après Toil / rappel entre parenthèses.
+ */
+function parseStandaloneSpotRemoveBurdensAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:^|[.!?]\s*|\)\s*)Spot\s+([\s\S]+?)\s+to remove\s+(a|an|one|two|\d+)\s+burdens?(?:\.|$)/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const before = text.slice(Math.max(0, match.index - 40), match.index);
+        if (
+            /<(?:keyword)>(?:Fellowship|Shadow|Maneuver|Archery|Assignment|Skirmish|Regroup)/i.test(
+                before
+            ) ||
+            /\*\*(?:Fellowship|Shadow|Maneuver|Archery|Assignment|Skirmish|Regroup)/i.test(
+                before
+            )
+        ) {
+            continue;
+        }
+        if (/\b(and|or)\b/i.test(match[1])) continue;
+        const spotSubject = parseExertSubject(match[1].trim(), cardTitle, text);
+        if (!spotSubject || !Array.isArray(spotSubject.target)) continue;
+        const burdenCount = parseBurdenWord(match[2]);
+        if (!burdenCount || burdenCount <= 0) continue;
+        // Spot = condition (existence), pas une désignation à cliquer.
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:spot-remove-burdens`,
+            phases: [],
+            cost: [
+                {
+                    spot: [
+                        {
+                            count: spotSubject.count,
+                            target: spotSubject.target,
+                        },
+                    ],
+                },
+            ],
+            effects: [{ type: 'REMOVE_BURDENS', count: burdenCount }],
+            source: 'SELF',
+            text: stripAbilityMarkup(
+                `Spot ${match[1].trim()} to remove ${match[2].trim()} burden${
+                    burdenCount === 1 ? '' : 's'
+                }`
             )
                 .replace(/\s+/g, ' ')
                 .replace(/[.\s]+$/u, '')
@@ -19949,10 +20155,12 @@ export function parseAbilities(
 
         // Exert X to make him|a companion strength +N for each Y you spot (limit +M).
         // (Pippin's Sword… / Trust Me as You Once Did…)
+        // Variante Dominator : (or +M for each if you can spot a companion who
+        // has resistance K or less).
         const { text: perSpotBody, limit: perSpotLimit } =
             stripMakeStatLimit(bodyPlain);
         const exertMakePerSpot = perSpotBody.match(
-            /^Exert\s+([\s\S]+?)\s+to make\s+(him|her|it|bearer|this (?:companion|minion)|(?:a|an)\s+[\s\S]+?|[\p{L}’'\-]+)\s+strength\s*\+\s*(\d+)\s+for each\s+([\s\S]+?)\s+you(?: can)? spot\.?$/iu
+            /^Exert\s+([\s\S]+?)\s+to make\s+(him|her|it|bearer|this (?:companion|minion)|(?:a|an)\s+[\s\S]+?|[\p{L}’'\-]+)\s+strength\s*\+\s*(\d+)\s+for each\s+([\s\S]+?)\s+you(?: can)? spot(?:\s*\(\s*or\s+\+(\d+)\s+for each if you can spot\s+(?:a|an)\s+companion who has resistance\s+(\d+)\s+or less\s*\))?\.?$/iu
         );
         if (exertMakePerSpot) {
             if (/\b(and|or)\b/i.test(exertMakePerSpot[1])) return;
@@ -20002,6 +20210,27 @@ export function parseAbilities(
                 bodyPlain,
                 marker.phase
             );
+            const orPerSpot =
+                exertMakePerSpot[5] != null
+                    ? parseInt(exertMakePerSpot[5], 10)
+                    : null;
+            const orResAtMost =
+                exertMakePerSpot[6] != null
+                    ? parseInt(exertMakePerSpot[6], 10)
+                    : null;
+            const valueIfSpot =
+                orPerSpot != null &&
+                orPerSpot > value &&
+                orResAtMost != null &&
+                Number.isFinite(orResAtMost) &&
+                orResAtMost >= 0
+                    ? {
+                          count: 1,
+                          target: [['COMPANION']],
+                          value: orPerSpot,
+                          resistanceAtMost: orResAtMost,
+                      }
+                    : undefined;
 
             abilities.push({
                 id: `${cardId || 'ability'}:${abilities.length}`,
@@ -20032,13 +20261,14 @@ export function parseAbilities(
                                 ? { limit: perSpotLimit }
                                 : {}),
                         },
+                        ...(valueIfSpot ? { valueIfSpot } : {}),
                     },
                 ],
                 source:
                     subject.target === 'BEARER' || makeTarget === 'BEARER'
                         ? 'ATTACHMENT'
                         : 'SELF',
-                text: `${marker.phase}: Exert ${exertMakePerSpot[1].trim()} to make ${whoRaw} strength +${value} for each ${stripAbilityMarkup(exertMakePerSpot[4])} you spot${perSpotLimit != null ? ` (limit +${perSpotLimit})` : ''}.`
+                text: `${marker.phase}: Exert ${exertMakePerSpot[1].trim()} to make ${whoRaw} strength +${value} for each ${stripAbilityMarkup(exertMakePerSpot[4])} you spot${perSpotLimit != null ? ` (limit +${perSpotLimit})` : ''}${valueIfSpot ? ` (or +${valueIfSpot.value} for each if you can spot a companion who has resistance ${valueIfSpot.resistanceAtMost} or less)` : ''}.`
                     .replace(/<[^>]+>/g, '')
                     .replace(/\s+/g, ' ')
                     .trim(),
@@ -22971,6 +23201,14 @@ export function parseAbilities(
             });
         }
     );
+    parseEachWoundsResistanceAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
 
     parseFpCultureOverStrengthAbilities(text, cardId).forEach((ability) => {
         abilities.push({
@@ -24228,6 +24466,15 @@ export function parseAbilities(
             });
         }
     );
+    parseWhileSkirmishingExhaustedCompanionStrengthAbilities(
+        text,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
     parseEachSkirmishingCharacterResistanceStrengthAbilities(
         text,
         cardTitle,
@@ -24474,6 +24721,16 @@ export function parseAbilities(
                 });
             }
         );
+        parseStandaloneSpotRemoveBurdensAbilities(
+            text,
+            cardTitle,
+            cardId
+        ).forEach((ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        });
         parseStandaloneDiscardHandMakeAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({
