@@ -531,7 +531,7 @@ export const CardContainer = styled.div<CardContainerProps>`
                 ${isNotCharacter(props.$type) &&
                 css`
                     margin-block-start: 0px;
-                    inset: 88px 330px 260px 22px;
+                    inset: 78px 330px 230px 22px;
                 `}
             }
 
@@ -727,7 +727,7 @@ export const CardTitles = styled.div<{ $type?: string }>`
         css`
             /* Absolute → référent = CardContainer (header non positionné). */
             position: absolute;
-            inset: 28px 109px 79px 7px;
+            inset: 27px 109px 77px 7px;
             writing-mode: sideways-lr;
             line-height: 0.8;
             text-align: end;
