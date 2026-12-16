@@ -18,6 +18,7 @@ import { findForcedChoiceSource } from './startOfManeuver';
 import { abilityHasLegalEffectTarget } from './designation';
 import { pauseActionYieldForResponses } from '../responseWindow';
 import { addCardToPlayerHand } from '../../logic/initiative';
+import { cardMatchesTarget } from '../validations/matchers';
 
 function abilityHasChooseOne(ability: Ability): boolean {
     return (ability.effects || []).some((e) => e.type === 'CHOOSE_ONE');
@@ -191,8 +192,16 @@ export function resolveForcedChoice(
         !needsHand.upTo
     ) {
         const need = needsHand.count || 0;
-        const handSize = G.players[playerID]?.hand?.length || 0;
-        if (handSize < need && !discardedHandIds) {
+        const filters =
+            needsHand.filters && needsHand.filters.length > 0
+                ? needsHand.filters
+                : undefined;
+        const hand = G.players[playerID]?.hand || [];
+        const eligible = hand.filter(
+            (card) =>
+                Boolean(card) && (!filters || cardMatchesTarget(card, filters))
+        );
+        if (eligible.length < need && !discardedHandIds) {
             // Option illégale : pas assez de cartes.
             return false;
         }
@@ -202,9 +211,18 @@ export function resolveForcedChoice(
                 ...pending,
                 pendingOptionIndex: optionIndex,
                 needsHandDiscard: need,
+                ...(filters ? { needsHandDiscardFilters: filters } : {}),
             };
             setStatus(G, 'CHOOSE_DISCARD_HAND', { count: need });
             return true;
+        }
+        if (
+            filters &&
+            !discardedHandIds.every((id) =>
+                eligible.some((card) => (card.instanceId || card.id) === id)
+            )
+        ) {
+            return false;
         }
     }
 
@@ -232,7 +250,9 @@ export function resolveForcedChoice(
         source: ability?.source || 'SELF',
         text: ability?.text || '',
     };
+    // Option « Passer » (aucun effet) : rien à appliquer.
     if (
+        synthetic.effects.length > 0 &&
         !applyAbilityEffect(
             G,
             source,

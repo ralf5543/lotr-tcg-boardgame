@@ -1140,6 +1140,8 @@ export type AbilityEffect =
           atRandom?: boolean;
           /** Main ciblée (défaut = propriétaire de la source). */
           whose?: 'OWNER' | 'FREE_PEOPLES' | 'SHADOW';
+          /** DNF : seules ces cartes de main (« an uruk-hai minion »…). */
+          filters?: string[][];
       }
     | {
           /**
@@ -1434,7 +1436,22 @@ export type AbilityEffect =
                * (Sneaking!…).
                */
               requiresMoreVitalityThanSkirmishingMinions?: boolean;
+              /** Option légale seulement au site courant ayant ce mot-clé. */
+              requiresAtSiteKeyword?: CardKeyword;
           }[];
+      }
+    | {
+          /**
+           * « If that X wins this skirmish, you may … » (Hope is Kindled) :
+           * arme `tempWinFollowUp` sur la cible (même désignation que
+           * l’effet précédent) pour le combat actif.
+           */
+          type: 'ARM_WIN_FOLLOW_UP';
+          target: AbilityTargetRef;
+          effects: AbilityEffect[];
+          optional?: boolean;
+          /** Clause EN imprimée (alignée sur le gametext pour le toaster). */
+          text?: string;
       }
     | {
           type: 'PREVENT_WOUND';
@@ -2083,6 +2100,20 @@ export interface CardState {
         expiresAtPhase: AbilityEffectExpiry;
     };
     /**
+     * Suite « si ce personnage gagne ce combat » (Hope is Kindled) :
+     * offerte à la victoire du combat `skirmishId`.
+     */
+    tempWinFollowUp?: {
+        skirmishId: string;
+        effects: AbilityEffect[];
+        optional: boolean;
+        expiresAtPhase?: AbilityEffectExpiry;
+        /** Carte d’origine (événement) : texte du toaster. */
+        sourceCardId?: string;
+        abilityId?: string;
+        text?: string;
+    };
+    /**
      * Condition animée en séide (A Shadow Rises…) jusqu’à `expiresAtPhase`.
      * Snapshot pour restaurer le type / les stats au regroupement.
      */
@@ -2551,6 +2582,13 @@ export interface GameState {
          * `sourceInstanceId` porte alors la clé du site sur le chemin.
          */
         fromSite?: boolean;
+        /**
+         * Capacité hors `source.abilities` (suite de victoire Hope is
+         * Kindled…) : appliquée telle quelle.
+         */
+        syntheticAbility?: Ability;
+        /** Carte dont le gametext fournit la clause du toaster. */
+        clauseCardId?: string;
     };
     /**
      * YOU_PLAY qui nécessitent une désignation pendant qu’un autre
@@ -2561,6 +2599,8 @@ export interface GameState {
         sourceInstanceId: string;
         abilityId: string;
         phase?: string;
+        syntheticAbility?: Ability;
+        clauseCardId?: string;
     }[];
     /**
      * Capacité optionnelle du site courant en début de phase
@@ -2689,6 +2729,8 @@ export interface GameState {
         /** Option choisie en attente de défausse main. */
         pendingOptionIndex?: number;
         needsHandDiscard?: number;
+        /** DNF des cartes de main défaussables pour `needsHandDiscard`. */
+        needsHandDiscardFilters?: string[][];
         /** Option choisie en attente de N cibles à affaiblir (désignation plateau). */
         needsExertTargets?: number;
         /**

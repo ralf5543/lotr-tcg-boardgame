@@ -58293,6 +58293,22 @@
               ]
             ],
             "expiresAtPhase": "SKIRMISH"
+          },
+          {
+            "type": "ARM_WIN_FOLLOW_UP",
+            "target": [
+              [
+                "Sam"
+              ]
+            ],
+            "optional": true,
+            "effects": [
+              {
+                "type": "REMOVE_BURDENS",
+                "count": 1
+              }
+            ],
+            "text": "If Sam wins this skirmish, you may remove a burden"
           }
         ],
         "source": "SELF",
@@ -122766,6 +122782,44 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "12C123:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "HOBBIT"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          },
+          {
+            "type": "ARM_WIN_FOLLOW_UP",
+            "target": [
+              [
+                "HOBBIT"
+              ]
+            ],
+            "optional": true,
+            "effects": [
+              {
+                "type": "REMOVE_BURDENS",
+                "count": 1
+              }
+            ],
+            "text": "If that Hobbit wins this skirmish, you may remove a burden"
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a Hobbit strength +2. If that Hobbit wins this skirmish, you may remove a burden"
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -122934,6 +122988,50 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "12S126:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "SET_OVERWHELM_FACTOR",
+            "target": [
+              [
+                "HOBBIT"
+              ]
+            ],
+            "factor": 3,
+            "expiresAtPhase": "SKIRMISH"
+          },
+          {
+            "type": "CHOOSE_ONE",
+            "options": [
+              {
+                "label": "Passer",
+                "effects": []
+              },
+              {
+                "label": "Défausser 2 cartes pour reprendre cet événement",
+                "requiresAtSiteKeyword": "DWELLING",
+                "effects": [
+                  {
+                    "type": "DISCARD_FROM_HAND",
+                    "count": 2
+                  },
+                  {
+                    "type": "RETURN_TO_HAND",
+                    "target": "SELF"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Prevent a Hobbit from being overwhelmed unless his or her strength is tripled. Then, if the fellowship is at a dwelling site, you may discard 2 cards from hand to return this event to your hand"
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -124121,6 +124219,64 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "12C146:0",
+        "phases": [],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "URUK-HAI",
+                    "MINION"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "DRAW",
+            "count": 3
+          },
+          {
+            "type": "CHOOSE_ONE",
+            "options": [
+              {
+                "label": "Défausser 2 cartes de votre main",
+                "effects": [
+                  {
+                    "type": "DISCARD_FROM_HAND",
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "label": "Défausser un séide <symbol>urukhai</symbol> de votre main",
+                "effects": [
+                  {
+                    "type": "DISCARD_FROM_HAND",
+                    "count": 1,
+                    "filters": [
+                      [
+                        "URUK-HAI",
+                        "MINION"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Spot an urukhai minion to draw 3 cards. Then discard 2 cards from hand or discard an urukhai minion from hand"
+      }
+    ],
     "phases": [
       "SHADOW"
     ],

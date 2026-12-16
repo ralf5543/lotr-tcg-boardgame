@@ -217,9 +217,9 @@ export function applyEventAbility(
     }
 
     // Même règle que activateAbility : CHOOSE_ONE (toi) → coût reporté + Annuler.
-    const chooseOne = (ability.effects || []).find(
-        (effect) => effect.type === 'CHOOSE_ONE'
-    );
+    // Seulement en premier effet : après une pioche (Strange Device…), le
+    // « Then » ne s’annule plus.
+    const chooseOne = ability.effects?.[0];
     const delayCostUntilChoice =
         chooseOne?.type === 'CHOOSE_ONE' &&
         (!chooseOne.chooser || chooseOne.chooser === 'OWNER');

@@ -224,9 +224,8 @@ export const activateAbility = (
     }
     const wasResponseWindowOpen = isResponseWindowOpen(G);
     const isResponseAbility = abilityMatchesPhase(ability, 'RESPONSE');
-    const chooseOne = (ability.effects || []).find(
-        (effect) => effect.type === 'CHOOSE_ONE'
-    );
+    // Coût reporté + Annuler seulement si le choix est le premier effet.
+    const chooseOne = ability.effects?.[0];
     const delayCostUntilChoice =
         chooseOne?.type === 'CHOOSE_ONE' &&
         (!chooseOne.chooser || chooseOne.chooser === 'OWNER');

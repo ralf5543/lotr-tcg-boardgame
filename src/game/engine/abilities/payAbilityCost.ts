@@ -169,14 +169,20 @@ function handCardMatchesDiscardFilters(
 
 export function abilityDiscardFromHandEffect(
     ability: Ability
-): { count: number; upTo?: boolean } | undefined {
+): { count: number; upTo?: boolean; filters?: string[][] } | undefined {
     const effect = ability.effects?.find(
         (item) => item.type === 'DISCARD_FROM_HAND'
     );
     if (!effect || effect.type !== 'DISCARD_FROM_HAND') return undefined;
     // Au hasard : pas de choix joueur.
     if (effect.atRandom) return undefined;
-    return { count: effect.count, upTo: effect.upTo };
+    return {
+        count: effect.count,
+        upTo: effect.upTo,
+        ...(effect.filters && effect.filters.length > 0
+            ? { filters: effect.filters }
+            : {}),
+    };
 }
 
 /**

@@ -675,8 +675,12 @@ export const playCard = (
                 return 'INVALID_MOVE';
             }
             placeCardIntoDiscardPile(G, actingPlayerId, playedCard);
-            if (G.pendingForcedChoice?.cancelable) {
+            // Choix après résolution partielle (No Worse for Wear…) : céder
+            // la priorité une fois tranché.
+            if (G.pendingForcedChoice && !G.pendingForcedChoice.actingPlayerId) {
                 G.pendingForcedChoice.actingPlayerId = actingPlayerId;
+            }
+            if (G.pendingForcedChoice?.cancelable) {
                 G.pendingForcedChoice.cancelRestoreEvent = {
                     playerId: actingPlayerId,
                     twilightDelta: -cost,
@@ -760,8 +764,12 @@ export const playCard = (
                 return 'INVALID_MOVE';
             }
             placeCardIntoDiscardPile(G, actingPlayerId, playedCard);
-            if (G.pendingForcedChoice?.cancelable) {
+            // Choix après résolution partielle (No Worse for Wear…) : céder
+            // la priorité une fois tranché.
+            if (G.pendingForcedChoice && !G.pendingForcedChoice.actingPlayerId) {
                 G.pendingForcedChoice.actingPlayerId = actingPlayerId;
+            }
+            if (G.pendingForcedChoice?.cancelable) {
                 G.pendingForcedChoice.cancelRestoreEvent = {
                     playerId: actingPlayerId,
                     twilightDelta: cost,

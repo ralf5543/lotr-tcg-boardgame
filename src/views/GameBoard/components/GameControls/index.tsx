@@ -38,6 +38,8 @@ import {
 import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
 import { submitLobbyLoadout } from '../../../../match/submitLobbyLoadout';
 import { findUniqueCardByTargetId } from '../../../../game/engine/abilities/designation';
+import { findPendingWhenPlayedAbility } from '../../../../game/engine/abilities/whenPlayed';
+import { getCardById } from '../../../../game/cardsData';
 
 function skirmishFighterLabels(
     G: GameState,
@@ -928,17 +930,28 @@ export const GameControls: React.FC<GameControlsProps> = ({
                   G.pendingWhenPlayed.sourceInstanceId
               ) as CardState | null)
             : null;
-        const whenPlayedAbility = whenPlayedSource?.abilities?.find(
-            (ab) => ab.id === G.pendingWhenPlayed?.abilityId
+        const whenPlayedAbility = findPendingWhenPlayedAbility(
+            whenPlayedSource,
+            G.pendingWhenPlayed
         );
         const fromSite = Boolean(G.pendingWhenPlayed?.fromSite);
         const triggerType = whenPlayedAbility?.trigger?.type;
         const isStartOfSkirmish = triggerType === 'START_OF_SKIRMISH';
         // YOU_PLAY = réponse optionnelle : titre RÉPONSE (le corps a déjà
         // « Chaque fois… » — pas un second bandeau « CHAQUE FOIS »).
-        const isYouPlayResponse = triggerType === 'YOU_PLAY';
+        // Suite de victoire (Hope is Kindled…) : même registre.
+        const isYouPlayResponse =
+            triggerType === 'YOU_PLAY' ||
+            Boolean(G.pendingWhenPlayed?.syntheticAbility);
+        const clauseCard = G.pendingWhenPlayed?.clauseCardId
+            ? getCardById(G.pendingWhenPlayed.clauseCardId)
+            : undefined;
         // Clause de l’ability seule (pas tout le gametext) — textFr ou alignement EN→FR.
-        const clause = getAbilityToastClause(whenPlayedAbility, whenPlayedSource, cardLanguage);
+        const clause = getAbilityToastClause(
+            whenPlayedAbility,
+            clauseCard || whenPlayedSource,
+            cardLanguage
+        );
         toastConfig = {
             show: true,
             title: fromSite
@@ -967,8 +980,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
                   G.pendingWhenPlayed.sourceInstanceId
               ) as CardState | null)
             : null;
-        const whenPlayedAbility = whenPlayedSource?.abilities?.find(
-            (ab) => ab.id === G.pendingWhenPlayed?.abilityId
+        const whenPlayedAbility = findPendingWhenPlayedAbility(
+            whenPlayedSource,
+            G.pendingWhenPlayed
         );
         const isStartOfSkirmish =
             whenPlayedAbility?.trigger?.type === 'START_OF_SKIRMISH';

@@ -302,8 +302,25 @@ export function flushPendingYouPlayQueue(G: GameState): void {
         delete G.pendingYouPlayQueue;
     }
     G.pendingWhenPlayed = next;
+    if (next.syntheticAbility) {
+        setStatus(G, 'OPTIONAL_EFFECT_AVAILABLE');
+        return;
+    }
     setStatus(G, 'DESIGNATE_TRIGGERED_TARGET');
     pauseActionYieldForResponses(G, next.playerId);
+}
+
+/** Capacité d’un `pendingWhenPlayed` (synthétique ou sur la source). */
+export function findPendingWhenPlayedAbility(
+    source: CardState | null | undefined,
+    pending:
+        | { abilityId: string; syntheticAbility?: Ability }
+        | null
+        | undefined
+): Ability | undefined {
+    if (!pending) return undefined;
+    if (pending.syntheticAbility) return pending.syntheticAbility;
+    return source?.abilities?.find((ab) => ab.id === pending.abilityId);
 }
 
 export function acceptPendingWhenPlayed(
@@ -330,9 +347,7 @@ export function acceptPendingWhenPlayed(
         );
         source = (site as unknown as CardState) || null;
     }
-    const ability = source?.abilities?.find(
-        (ab) => ab.id === pending.abilityId
-    );
+    const ability = findPendingWhenPlayedAbility(source, pending);
     if (!source || !ability) {
         G.pendingWhenPlayed = undefined;
         return false;

@@ -1298,15 +1298,7 @@ export function applyAbilityEffect(
         }
 
         if (effect.type === 'DISCARD_FROM_HAND') {
-            const fpId = G.fpPlayerId || '0';
-            const shadowId = fpId === '0' ? '1' : '0';
-            const whose = effect.whose || 'OWNER';
-            const ownerId =
-                whose === 'FREE_PEOPLES'
-                    ? fpId
-                    : whose === 'SHADOW'
-                      ? shadowId
-                      : abilityOwnerPlayerId(G, source);
+            const ownerId = discardFromHandOwnerId(G, source, effect);
             if (!ownerId) return false;
             const need = effect.count || 0;
             if (effect.atRandom) {
@@ -1329,6 +1321,18 @@ export function applyAbilityEffect(
                 if (ids.length > need) return false;
             } else if (ids.length !== need) {
                 return false;
+            }
+            if (effect.filters && effect.filters.length > 0) {
+                const hand = G.players[ownerId]?.hand || [];
+                const allMatch = ids.every((id) => {
+                    const card = hand.find(
+                        (c) => c && (c.instanceId === id || c.id === id)
+                    );
+                    return Boolean(
+                        card && cardMatchesTarget(card, effect.filters!)
+                    );
+                });
+                if (!allMatch) return false;
             }
             if (ids.length > 0 && !discardCardsFromHand(G, ownerId, ids)) {
                 return false;
@@ -1456,7 +1460,22 @@ export function applyAbilityEffect(
                 if (!chooseOneOptionMeetsVitalityGate(G, source, option)) {
                     return false;
                 }
+                if (
+                    option.requiresAtSiteKeyword &&
+                    !isAtSiteWithKeyword(G, option.requiresAtSiteKeyword)
+                ) {
+                    return false;
+                }
                 for (const optEffect of option.effects) {
+                    if (
+                        optEffect.type === 'DISCARD_FROM_HAND' &&
+                        !optEffect.upTo &&
+                        !optEffect.atRandom &&
+                        countDiscardableHandCards(G, source, optEffect) <
+                            (optEffect.count || 0)
+                    ) {
+                        return false;
+                    }
                     if (optEffect.type === 'CANCEL_SKIRMISH') {
                         if (
                             !findSkirmishToCancel(
@@ -1501,10 +1520,18 @@ export function applyAbilityEffect(
             // quand même la défausse, pas d’auto-résolution silencieuse).
             if (legalOptions.length === 1) {
                 const only = legalOptions[0]!;
-                const discardsFromPlay = only.effects.some(
-                    (e) => e.type === 'DISCARD'
+                // Défausse en jeu / choix de cartes de main : le joueur
+                // confirme (et désigne) via le toaster.
+                const needsPlayerPick = only.effects.some(
+                    (e) =>
+                        e.type === 'DISCARD' ||
+                        (e.type === 'DISCARD_FROM_HAND' &&
+                            !e.atRandom &&
+                            discardedHandIds === undefined)
                 );
-                if (!discardsFromPlay) {
+                // Seul « Passer » reste (No Worse for Wear hors résidence…).
+                if (only.effects.length === 0) continue;
+                if (!needsPlayerPick) {
                     const nested: Ability = {
                         ...ability,
                         effects: only.effects,
@@ -1579,6 +1606,8 @@ export function applyAbilityEffect(
                     G,
                     pending.sourceInstanceId
                 ) as CardState | null;
+            } else if (effect.target === 'SELF') {
+                target = source;
             } else {
                 const pick = chosenIds[0];
                 target = resolveAbilityTarget(
@@ -2334,6 +2363,22 @@ function applyOneEffect(
         return true;
     }
 
+    if (effect.type === 'ARM_WIN_FOLLOW_UP') {
+        // Hors combat actif : « wins this skirmish » ne peut pas arriver.
+        const skirmishId = G.activeSkirmishId;
+        if (!skirmishId || effect.effects.length === 0) return true;
+        target.tempWinFollowUp = {
+            skirmishId,
+            effects: effect.effects,
+            optional: Boolean(effect.optional),
+            expiresAtPhase: 'SKIRMISH',
+            sourceCardId: source.id,
+            abilityId: ability.id,
+            ...(effect.text ? { text: effect.text } : {}),
+        };
+        return true;
+    }
+
     if (effect.type === 'ADD_TEMP_SITE_NUMBER') {
         if (
             target.type !== 'MINION' ||
@@ -3040,11 +3085,58 @@ function countFromSpotCost(
 
 export { countFromSpotCost };
 
+type DiscardFromHandEffect = Extract<
+    Ability['effects'][number],
+    { type: 'DISCARD_FROM_HAND' }
+>;
+
+/** Main d’où part un effet DISCARD_FROM_HAND (whose, sinon propriétaire). */
+export function discardFromHandOwnerId(
+    G: GameState,
+    source: CardState,
+    effect: DiscardFromHandEffect
+): string | undefined {
+    const fpId = G.fpPlayerId || '0';
+    const shadowId = fpId === '0' ? '1' : '0';
+    const whose = effect.whose || 'OWNER';
+    if (whose === 'FREE_PEOPLES') return fpId;
+    if (whose === 'SHADOW') return shadowId;
+    return abilityOwnerPlayerId(G, source);
+}
+
+/** Cartes de main qui satisfont les filtres d’un DISCARD_FROM_HAND. */
+export function countDiscardableHandCards(
+    G: GameState,
+    source: CardState,
+    effect: DiscardFromHandEffect
+): number {
+    const ownerId = discardFromHandOwnerId(G, source, effect);
+    if (!ownerId) return 0;
+    const hand = G.players[ownerId]?.hand || [];
+    const filters = effect.filters;
+    return hand.filter(
+        (card) =>
+            Boolean(card) &&
+            (!filters || filters.length === 0 || cardMatchesTarget(card, filters))
+    ).length;
+}
+
 function returnCardToOwnerHand(G: GameState, card: CardState): boolean {
     const ownerId = abilityOwnerPlayerId(G, card);
     if (!ownerId) return false;
     const player = G.players[ownerId];
     if (!player) return false;
+    // Événement déjà résolu (No Worse for Wear…) : défausse → main.
+    const cardId = card.instanceId || card.id;
+    const discardIdx = (player.discard || []).findIndex(
+        (c) => c && (c === card || (c.instanceId || c.id) === cardId)
+    );
+    if (discardIdx >= 0 && card.type === 'EVENT') {
+        const [fromDiscard] = player.discard!.splice(discardIdx, 1);
+        if (!fromDiscard) return false;
+        addCardToPlayerHand(G, ownerId, fromDiscard);
+        return true;
+    }
     // Retirer via défausse puis déplacer vers la main (réutilise la logique de retrait).
     if (!discardCardFromPlay(G, card)) return false;
     const pile = player.discard || [];
@@ -3296,12 +3388,15 @@ export function clearExpiredTempKeywords(
     phase: AbilityEffectExpiry
 ): void {
     forEachInPlayCard(G, (card) => {
-        if (!card.tempKeywords || card.tempKeywords.length === 0) return;
-        card.tempKeywords = card.tempKeywords.filter(
-            (mod) => mod.expiresAtPhase !== phase
-        );
-        if (card.tempKeywords.length === 0) {
-            delete card.tempKeywords;
+        // Pas de retour anticipé : les autres temporaires (submersion,
+        // suite de victoire…) expirent même sans mot-clé temporaire.
+        if (card.tempKeywords && card.tempKeywords.length > 0) {
+            card.tempKeywords = card.tempKeywords.filter(
+                (mod) => mod.expiresAtPhase !== phase
+            );
+            if (card.tempKeywords.length === 0) {
+                delete card.tempKeywords;
+            }
         }
         if (card.forbidAssignUntil === phase) {
             delete card.forbidAssignUntil;
@@ -3314,6 +3409,15 @@ export function clearExpiredTempKeywords(
         }
         if (card.tempOverwhelmFactor?.expiresAtPhase === phase) {
             delete card.tempOverwhelmFactor;
+        }
+        // Victoire pas encore traitée (fenêtre de blessure ouverte) : garder.
+        if (
+            card.tempWinFollowUp &&
+            (card.tempWinFollowUp.expiresAtPhase || 'SKIRMISH') === phase &&
+            card.tempWinFollowUp.skirmishId !==
+                G.pendingWinsSkirmish?.skirmishId
+        ) {
+            delete card.tempWinFollowUp;
         }
         if (card.tempSiteNumberMods && card.tempSiteNumberMods.length > 0) {
             card.tempSiteNumberMods = card.tempSiteNumberMods.filter(

@@ -80,6 +80,7 @@ import {
     abilityNeedsHandDiscard,
     abilityOwnerPlayerId,
 } from '../../game/engine/abilities/payAbilityCost';
+import { findPendingWhenPlayedAbility } from '../../game/engine/abilities/whenPlayed';
 import {
     abilityNeedsSiteReplace,
     abilityNeedsSiteExchange,
@@ -812,7 +813,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       : fpId;
 
             const kindFilter = abilityDiscardFromHandKind(ability);
-            const cultureFilters = abilityDiscardFromHandFilters(ability);
+            const cultureFilters =
+                abilityDiscardFromHandFilters(ability) ?? effect?.filters;
             // Événement encore en main (pendingPlay) : ne pas le compter
             // comme carte de coût.
             const excludeEventId =
@@ -2226,9 +2228,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 G,
                 pending.sourceInstanceId
             ) as CardState | null;
-            const ability = source?.abilities?.find(
-                (ab) => ab.id === pending.abilityId
-            );
+            const ability = findPendingWhenPlayedAbility(source, pending);
             if (!source || !ability) {
                 moves.resolveWhenPlayedChoice?.(true);
                 return;
@@ -2657,12 +2657,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 kind: 'SITE',
                 type: 'SITE',
             } as CardState);
+        const filters = pending.needsHandDiscardFilters;
         const ability = {
             id: pending.abilityId,
             phases: [],
             cost: [],
             effects: [
-                { type: 'DISCARD_FROM_HAND' as const, count: need },
+                {
+                    type: 'DISCARD_FROM_HAND' as const,
+                    count: need,
+                    ...(filters && filters.length > 0 ? { filters } : {}),
+                },
             ],
             source: 'SELF' as const,
             text: '',

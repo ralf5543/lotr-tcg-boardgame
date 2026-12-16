@@ -17189,6 +17189,274 @@ function parseStandaloneDiscardCountMakePerSpotAbilities(
     ];
 }
 
+const FR_HAND_CARD_NOUNS: Record<string, string> = {
+    minion: 'un séide',
+    companion: 'un compagnon',
+    ally: 'un allié',
+    condition: 'une condition',
+    possession: 'une possession',
+    event: 'un événement',
+    artifact: 'un artefact',
+    card: 'une carte',
+};
+
+/**
+ * « an <symbol>urukhai</symbol> minion » → « un séide <symbol>urukhai</symbol> »
+ * (libellé FR de choix). Nom inconnu → null (pas de libellé mixte).
+ */
+function frHandCardPhrase(raw: string): string | null {
+    const symbols = raw.match(/<symbol>[^<]+<\/symbol>/gi) || [];
+    const words = raw
+        .replace(/<symbol>[^<]+<\/symbol>/gi, ' ')
+        .replace(/^\s*(a|an)\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const noun = FR_HAND_CARD_NOUNS[words.toLowerCase()];
+    if (!noun) return null;
+    return [noun, ...symbols].join(' ');
+}
+
+/**
+ * « Spot an X to draw N cards. Then discard M cards from hand or discard
+ * an Y from hand. » (Strange Device…) — event sans marqueur de phase.
+ */
+function parseStandaloneSpotDrawThenDiscardChoiceAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    // Symboles gardés : parseClassFilters les lit.
+    const working = text
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Spot\s+([\s\S]+?)\s+to draw\s+(a|an|one|two|three|\d+)\s+cards?\.\s*Then discard\s+(a|one|two|\d+)\s+cards?\s+from hand\s+or discard\s+(?:a|an)\s+([\s\S]+?)\s+from hand\.?$/i
+    );
+    if (!match) return [];
+    if (/\b(and|or)\b/i.test(match[1])) return [];
+    const spotSubject = parseExertSubject(match[1].trim(), cardTitle, text);
+    if (!spotSubject || !Array.isArray(spotSubject.target)) return [];
+    const drawCount = parseBurdenWord(match[2]);
+    const discardCount = parseBurdenWord(match[3]);
+    const handFilters = parseClassFilters(match[4]);
+    const handPhrase = frHandCardPhrase(match[4]);
+    if (
+        !drawCount ||
+        !discardCount ||
+        handFilters.length === 0 ||
+        !handPhrase
+    ) {
+        return [];
+    }
+    return [
+        {
+            id: `${cardId || 'ability'}:0:spot-draw-then-discard-choice`,
+            phases: [],
+            cost: [
+                {
+                    spot: [
+                        {
+                            count: spotSubject.count,
+                            target: spotSubject.target,
+                        },
+                    ],
+                },
+            ],
+            effects: [
+                { type: 'DRAW', count: drawCount },
+                {
+                    type: 'CHOOSE_ONE',
+                    options: [
+                        {
+                            label: `Défausser ${discardCount} carte${
+                                discardCount > 1 ? 's' : ''
+                            } de votre main`,
+                            effects: [
+                                {
+                                    type: 'DISCARD_FROM_HAND',
+                                    count: discardCount,
+                                },
+                            ],
+                        },
+                        {
+                            label: `Défausser ${handPhrase} de votre main`,
+                            effects: [
+                                {
+                                    type: 'DISCARD_FROM_HAND',
+                                    count: 1,
+                                    filters: [handFilters],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0])
+                .replace(/[.\s]+$/u, '')
+                .trim(),
+        },
+    ];
+}
+
+/**
+ * « Prevent a Hobbit from being overwhelmed unless his or her strength is
+ * tripled. [Then, if the fellowship is at a dwelling site, you may discard
+ * 2 cards from hand to return this event to your hand.] »
+ * (No Worse for Wear…) — event sans marqueur de phase.
+ */
+function parseStandalonePreventOverwhelmEventAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = stripAbilityMarkup(
+        text.replace(/<br\s*\/?>/gi, ' ').replace(/\*\*/g, ' ')
+    );
+    const match = working.match(
+        /^Prevent\s+((?:a|an)\s+[\s\S]+?)\s+from being overwhelmed unless (?:his or her|his|her|its|their)\s+strength is tripled\.(?:\s*Then,?\s*if the fellowship is at (?:a|an)\s+(\w+)\s+site,\s*you may discard\s+(a|one|two|\d+)\s+cards?\s+from hand to return this event to your hand\.?)?$/i
+    );
+    if (!match) return [];
+    const filters = parseClassFilters(match[1].replace(/^(a|an)\s+/i, ''));
+    if (filters.length === 0) return [];
+    const effects: Record<string, unknown>[] = [
+        {
+            type: 'SET_OVERWHELM_FACTOR',
+            target: [filters],
+            factor: 3,
+            expiresAtPhase: 'SKIRMISH',
+        },
+    ];
+    if (match[2]) {
+        const siteKeyword = normalizeFilterToken(match[2]);
+        const discardCount = parseBurdenWord(match[3] || '');
+        if (!VALID_KEYWORDS.has(siteKeyword) || !discardCount) return [];
+        effects.push({
+            type: 'CHOOSE_ONE',
+            options: [
+                { label: 'Passer', effects: [] },
+                {
+                    label: `Défausser ${discardCount} carte${
+                        discardCount > 1 ? 's' : ''
+                    } pour reprendre cet événement`,
+                    requiresAtSiteKeyword: siteKeyword,
+                    effects: [
+                        { type: 'DISCARD_FROM_HAND', count: discardCount },
+                        { type: 'RETURN_TO_HAND', target: 'SELF' },
+                    ],
+                },
+            ],
+        });
+    }
+    return [
+        {
+            id: `${cardId || 'ability'}:0:prevent-overwhelm-event`,
+            phases: [],
+            cost: [],
+            effects,
+            source: 'SELF',
+            text: match[0].replace(/[.\s]+$/u, '').trim(),
+        },
+    ];
+}
+
+/**
+ * « Make a Hobbit strength +2. If that Hobbit wins this skirmish, you may
+ * remove a burden. » (Hope is Kindled…) — event sans marqueur de phase.
+ */
+function parseStandaloneMakeWinsRemoveBurdenAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = text
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Make\s+((?:a|an)\s+[\s\S]+?)\s+strength\s*\+\s*(\d+)\.\s*(If that\s+[\s\S]+?\s+wins this skirmish,\s*you may remove (a|an|one|\d+) burdens?)\.?$/i
+    );
+    if (!match) return [];
+    const filters = parseClassFilters(match[1].replace(/^(a|an)\s+/i, ''));
+    const value = parseInt(match[2], 10);
+    const burdens = parseBurdenWord(match[4]);
+    if (filters.length === 0 || !Number.isFinite(value) || value <= 0) {
+        return [];
+    }
+    if (!burdens) return [];
+    return [
+        {
+            id: `${cardId || 'ability'}:0:make-wins-remove-burden`,
+            phases: [],
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: [filters],
+                    expiresAtPhase: 'SKIRMISH',
+                },
+                {
+                    type: 'ARM_WIN_FOLLOW_UP',
+                    target: [filters],
+                    optional: true,
+                    effects: [{ type: 'REMOVE_BURDENS', count: burdens }],
+                    text: stripAbilityMarkup(match[3]),
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0])
+                .replace(/[.\s]+$/u, '')
+                .trim(),
+        },
+    ];
+}
+
+/**
+ * « …make X strength +N. If X wins this skirmish, you may remove a burden. »
+ * (Sam 4R307…) : la clause de victoire collée à un bonus de force déjà
+ * parsé → `ARM_WIN_FOLLOW_UP` sur la même cible.
+ */
+function attachWinsRemoveBurdenFollowUp(
+    ability: Record<string, unknown>
+): void {
+    const effects = ability.effects as Record<string, unknown>[] | undefined;
+    if (!Array.isArray(effects)) return;
+    if (effects.some((e) => e.type === 'ARM_WIN_FOLLOW_UP')) return;
+    const text = stripAbilityMarkup(String(ability.text || ''));
+    const clause = text.match(
+        /If\s+(that\s+[\p{L}'’\- ]+?|[\p{Lu}][\p{L}'’\-]*(?:\s+[\p{Lu}][\p{L}'’\-]*)?|he|she)\s+wins this skirmish,\s*you may remove (a|an|one|\d+) burdens?\.?$/iu
+    );
+    if (!clause) return;
+    const buffs = effects.filter(
+        (e) => e.type === 'ADD_TEMP_STAT' && e.stat === 'STRENGTH'
+    );
+    if (buffs.length !== 1) return;
+    const buffTarget = buffs[0]!.target;
+    if (!Array.isArray(buffTarget)) return;
+    const subject = clause[1]!.trim();
+    // Nom propre : doit être la cible du bonus (pas un autre personnage).
+    if (!/^(that|he|she)\b/i.test(subject)) {
+        const names = (buffTarget as string[][]).flat();
+        if (!names.some((n) => n.toLowerCase() === subject.toLowerCase())) {
+            return;
+        }
+    }
+    const burdens = parseBurdenWord(clause[2]!);
+    if (!burdens) return;
+    effects.push({
+        type: 'ARM_WIN_FOLLOW_UP',
+        target: buffTarget,
+        optional: true,
+        effects: [{ type: 'REMOVE_BURDENS', count: burdens }],
+        text: clause[0]!.replace(/[.\s]+$/u, '').trim(),
+    });
+}
+
 /**
  * Skirmish: Exert bearer to add twilightN.
  * (Raider Spear / Pertuisane de Pillard…)
@@ -24930,6 +25198,32 @@ export function parseAbilities(
                 });
             }
         );
+        parseStandaloneSpotDrawThenDiscardChoiceAbilities(
+            text,
+            cardTitle,
+            cardId
+        ).forEach((ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        });
+        parseStandalonePreventOverwhelmEventAbilities(text, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
+        parseStandaloneMakeWinsRemoveBurdenAbilities(text, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
         parseStandalonePlayFromDeckOrDiscardAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({
@@ -24945,6 +25239,8 @@ export function parseAbilities(
             });
         });
     }
+
+    abilities.forEach(attachWinsRemoveBurdenFollowUp);
 
     return abilities.length > 0 ? abilities : undefined;
 }

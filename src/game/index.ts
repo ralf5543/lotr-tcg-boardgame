@@ -1203,13 +1203,17 @@ export const LotrGame = {
                         G.pendingDeadCardIds.length === 0);
                 const noResponseWindow = !G.responseWindow?.isOpen;
                 const noPendingEvent = !G.pendingEvent;
+                // Suite de victoire (Hope is Kindled…) : l’entrée de phase
+                // suivante viderait le toaster.
+                const noOptionalPrompt = !G.pendingWhenPlayed;
 
                 return (
                     !hasOpenSkirmish &&
                     !activeStillOpen &&
                     noPendingAnims &&
                     noResponseWindow &&
-                    noPendingEvent
+                    noPendingEvent &&
+                    noOptionalPrompt
                 );
             },
 

@@ -37,6 +37,7 @@ import {
     collectProjectedAbilities,
 } from './abilities/collectAbilities';
 import { applyAbilityEffect } from './abilities/applyAbilityEffect';
+import { offerWinFollowUps } from './abilities/winFollowUp';
 import { appendAbilityUsedJournal } from '../logic/journal';
 import {
     getEffectiveResistance,
@@ -1165,6 +1166,8 @@ export function tryOpenWinsSkirmish(G: GameState): 'APPLIED' | 'WAITING' {
     if (!pending || pending.winnerIds.length === 0) return 'APPLIED';
 
     G.pendingWinsSkirmish = undefined;
+    // Hope is Kindled… : toaster en file derrière la fenêtre de réponses.
+    offerWinFollowUps(G, pending.winnerIds, pending.skirmishId);
     G.pendingEvent = {
         type: 'WINS_SKIRMISH',
         winnerIds: pending.winnerIds,

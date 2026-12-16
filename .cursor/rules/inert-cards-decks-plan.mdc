@@ -148,7 +148,7 @@ Preset retiré après validation.
 
 Preset retiré après validation.
 
-## Deck courant (Black Rider - Saruman)
+## Deck précédent (Black Rider - Saruman) ✅
 
 Starter en dur : `starter-black-rider-saruman` (`src/game/decks/starters/starter-black-rider-saruman.json`).
 
@@ -160,11 +160,7 @@ OK déjà / hors décompte : `11S164`, `11S2`, `11U163`, `11C168`, `12S133`, `11
 
 ### Inventaire inertes restantes (hors sites)
 
-| Id | Titre | Manque |
-| --- | --- | --- |
-| `12C123` | Hope is Kindled | Make Hobbit +2 ; si gagne → may remove burden (follow-up win) |
-| `12S126` | No Worse for Wear | Prevent overwhelm tripled ; Then dwelling → discard 2 hand → return event |
-| `12C146` | Strange Device | Spot uruk → draw 3 ; Then discard 2 hand **ou** discard uruk hand |
+Aucune — starter bouclé.
 
 ### Vague 1 ✅
 
@@ -176,7 +172,7 @@ OK déjà / hors décompte : `11S164`, `11S2`, `11U163`, `11C168`, `12S133`, `11
 
 Preset retiré après validation.
 
-### Vague 2 (tests + preset `SARUMAN_WAVE2`)
+### Vague 2 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
@@ -184,8 +180,20 @@ Preset retiré après validation.
 | `12S151` | Uruk Desecrator | ✅ Each unbound −2 résist. / blessure |
 | `12C159` | Weapon of Opportunity | ✅ When play on minion twilight ≥4 → draw |
 
-Preset : Welcome + DevPanel — playtest en cours.
+Preset retiré après validation.
+
+### Vague 3 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C146` | Strange Device | ✅ Spot uruk → pioche 3 ; puis choix : défausser 2 cartes **ou** un séide ourouk de la main (`DISCARD_FROM_HAND.filters`) |
+| `12S126` | No Worse for Wear | ✅ Hobbit submergé seulement ×3 ; en résidence : Passer / défausser 2 → l’événement revient en main (`requiresAtSiteKeyword`) |
+| `12C123` | Hope is Kindled | ✅ Hobbit +2 ; s’il gagne ce combat → toaster « retirer un fardeau » (`ARM_WIN_FOLLOW_UP`) |
+
+Fix global : la suite « If X wins this skirmish, you may remove a burden » profite aussi à `4R307` (Sam). Correctif au passage : `clearExpiredTempKeywords` n’expirait pas les temporaires (submersion…) d’une carte sans mot-clé temporaire.
+
+Preset retiré après validation.
 
 ## Suite
 
-Vague 3 Black Rider - Saruman (Hope is Kindled / No Worse for Wear / Strange Device).
+Starter Black Rider - Saruman ✅ → deck / starter suivant.
