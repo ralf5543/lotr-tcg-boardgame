@@ -11,7 +11,7 @@ Document **vivant** : précisé, modifié, complété au fur et à mesure. **Lis
 
 ## Mode de travail
 
-1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement **Navigation SPA**.
+1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement **jeu sans compte / starters** (inertes decks en attente).
 2. **Cette roadmap** = vision d’ensemble + statut des grands axes.
 3. À la bascule : figer / désactiver le plan courant (`alwaysApply: false`), activer le suivant, mettre à jour le statut ici.
 
@@ -29,9 +29,9 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 | | |
 | --- | --- |
-| **Chantier** | Navigation SPA (Accueil / Decks / Partie sans reload) |
-| **Plan** | [`spa-navigation-plan.mdc`](spa-navigation-plan.mdc) |
-| **Statut** | En cours — routes `/`, `/decks`, `/play` ; playtest checklist dans le plan |
+| **Chantier** | Jeu sans compte / starters |
+| **Plan** | Pas de plan dédié figé — catalogue starters ; inertes : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc) |
+| **Statut** | En cours — SPA **livrée** ; suite : starters ou reprise inertes |
 
 ## Grands axes
 
@@ -50,7 +50,7 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Options** | **fait** | UI 5 langues ; volumes son **branchés** (musique grisée). Hors scope : DEV, `effect.message` papier, grammaire AST 5×. |
 | **Liste de contacts** | **fait** | Socle + toasters ([`contacts-plan.mdc`](contacts-plan.mdc)). Chat / présence / FAB ([`contacts-chat-plan.mdc`](contacts-chat-plan.mdc)) — mock DEV permanent. |
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
-| **Écran de bienvenue** | **en cours** | Design / **tutoriel** en parallèle (Ralf) — hors scope Phase 2 ; le flux créer/rejoindre s’y branche sans figer le visuel. |
+| **Écran de bienvenue** | polish continu | Design / tutoriel (Ralf) + retouches au fil de l’eau — **pas** un plan Cursor. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). Invitation = **code de partie** (pas de deep-link partageable produit). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
 | **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starters Shadows + Black Rider (Mouth of Sauron ✅, Saruman ✅). Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
 | **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit ». Shadows (Éowyn, Aragorn, Gandalf, Legolas) + Black Rider (Mouth of Sauron, Saruman). Suite : plus de starters, dont certains liés à un format. |
@@ -59,7 +59,7 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Listes restrictives (X-list…)** | **plus tard** | Listes qui restreignent / interdisent des cartes, branchées sur le format et la validation de deck. |
 | **Recherche deck builder multi-langues** | **plus tard** | Chercher titre / texte dans plusieurs langues à la fois (pas seulement la langue cartes courante). |
 | **Musique** | **plus tard** | Pistes + curseurs Options déjà prévus (aujourd’hui grisés). |
-| **Navigation SPA** | **en cours** | Routes `/`, `/decks`, `/play` (react-router). Plan : [`spa-navigation-plan.mdc`](spa-navigation-plan.mdc). Garder l’ouverture DEV 2ᵉ onglet Ombre. |
+| **Navigation SPA** | **fait** | Routes `/`, `/decks`, `/play` (react-router), validé en ligne. Plan figé : [`spa-navigation-plan.mdc`](spa-navigation-plan.mdc). |
 | **Tablette** | **plus tard** | Jouable au moins sur tablette. Mobile téléphone : hors scope (perdu d’avance pour l’instant). |
 | **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
 | **Légal / licence** | **plus tard** | Hors code — clarifier ce qui est encore sous licence (cartes, art, noms…) avant une Beta large. |
@@ -76,7 +76,7 @@ Pas un engagement — idées gardées sous le coude.
 
 ## Rappel — ce qu’il reste (hors polish ponctuel)
 
-1. **En cours** — Navigation SPA ; starters / jeu sans compte ; écran de bienvenue (+ tutoriel) ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
+1. **En cours** — starters / jeu sans compte ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
 2. **Ensuite / plus tard** — exceptions par id ; formats + X-list ; recherche multi-langues builder ; musique ; tablette ; couverture de deck ; veille légale.
-3. **Toujours** — debug / corrections au fil du playtest réel (pas un axe séparé).
+3. **Toujours** — debug / playtest ; polish Welcome / tutoriel (pas un plan dédié).
 4. **Futur improbable** — multi >2, détourage, cartes vidéo.

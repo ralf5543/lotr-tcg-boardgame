@@ -1,9 +1,11 @@
 ---
-description: Plan navigation SPA — routes Accueil / Decks / Partie
-alwaysApply: true
+description: ARCHIVÉ — Navigation SPA Accueil / Decks / Partie (figé ; validé en ligne)
+alwaysApply: false
 ---
 
 # Navigation SPA — routes Accueil / Decks / Partie
+
+> **Plan figé** (playtest local + en ligne validé). Ajustements ponctuels OK.
 
 **Format : Standard (règles modernes).** Voir [`format-standard.mdc`](format-standard.mdc).
 
