@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import {
     AccountAuthForm,
     type AuthFormMode,
@@ -61,6 +62,7 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
+import { decksPath, playPath } from '../../app/paths';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
@@ -76,23 +78,18 @@ type Panel =
 
 type JoinSource = 'active' | 'precon';
 
-function goTo(search: string) {
-    const url = new URL(window.location.href);
-    url.search = search.startsWith('?') ? search.slice(1) : search;
-    window.location.href = url.toString();
-}
-
-function goToMatch(joined: JoinedMatch) {
-    goTo(
-        `?view=play&player=${encodeURIComponent(joined.playerID)}&match=${encodeURIComponent(joined.matchID)}`
-    );
-}
-
 export const Welcome: React.FC = () => {
+    const navigate = useNavigate();
     const { welcome, options: opt, deckBuilder: db, match: mt } =
         useUiMessages();
     const uiLanguage = usePreferencesOptional()?.uiLanguage ?? 'fr';
     const account = useAccountSession();
+
+    const goToMatch = (joined: JoinedMatch) => {
+        navigate(
+            playPath({ match: joined.matchID, player: joined.playerID })
+        );
+    };
     const logoSrc =
         uiLanguage === 'fr'
             ? 'interface/home_composition/logo_lotr_FR.png'
@@ -482,12 +479,12 @@ export const Welcome: React.FC = () => {
 
     /** Decks du compte seulement. */
     const openMyDecks = () => {
-        goTo('?view=decks');
+        navigate(decksPath());
     };
 
     /** Builder DEV : compte + JSON locaux. */
     const openDevDeckBuilder = () => {
-        goTo('?view=decks&local=1');
+        navigate(decksPath({ local: true }));
     };
 
     /**
@@ -508,7 +505,7 @@ export const Welcome: React.FC = () => {
         setError(null);
         try {
             const matchID = await prepareBotMatch();
-            goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
+            navigate(playPath({ match: matchID, bot: true }));
         } catch (err) {
             console.error(err);
             setError(
@@ -545,9 +542,7 @@ export const Welcome: React.FC = () => {
             const { matchID } = await createDevHotseatMatch(
                 activeDeck || undefined
             );
-            goTo(
-                `?view=play&player=${seat}&match=${encodeURIComponent(matchID)}`
-            );
+            navigate(playPath({ match: matchID, player: seat }));
         } catch (err) {
             console.error(err);
             const message =
@@ -585,7 +580,7 @@ export const Welcome: React.FC = () => {
                 '0': you,
                 '1': botDeck,
             });
-            goTo(`?view=play&bot=1&match=${encodeURIComponent(matchID)}`);
+            navigate(playPath({ match: matchID, bot: true }));
         } catch (err) {
             console.error(err);
             setError(

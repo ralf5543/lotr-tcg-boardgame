@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { updateAccountProfile } from '../../../../account/api';
 import { AccountAuthForm } from '../../../../account/AccountAuthForm';
 import { ContactsPanel } from '../../../../account/ContactsPanel';
@@ -29,6 +30,7 @@ import {
     type SessionAvatarId,
     type SessionProfile,
 } from '../../../../session/playerProfile';
+import { decksPath, homePath } from '../../../../app/paths';
 import { LanguageSelect } from './LanguageSelect';
 import * as S from './styles';
 
@@ -55,18 +57,14 @@ const TAB_IDS: OptionsTabId[] = [
     'account',
 ];
 
-function goToWelcome() {
-    const url = new URL(window.location.href);
-    url.search = '';
-    window.location.href = url.toString();
-}
-
 export const OptionsModal: React.FC<OptionsModalProps> = ({
     onClose,
     showQuitToHome = true,
     initialTab = 'display',
     initialAccountSubView = 'main',
 }) => {
+    const navigate = useNavigate();
+    const goToWelcome = () => navigate(homePath());
     const {
         uiLanguage,
         cardLanguage,
@@ -761,18 +759,7 @@ export const OptionsModal: React.FC<OptionsModalProps> = ({
                                     )}
                                     <S.AccountItem
                                         type="button"
-                                        onClick={() => {
-                                            const url = new URL(
-                                                window.location.href
-                                            );
-                                            url.searchParams.set(
-                                                'view',
-                                                'decks'
-                                            );
-                                            url.searchParams.delete('local');
-                                            window.location.href =
-                                                url.toString();
-                                        }}
+                                        onClick={() => navigate(decksPath())}
                                     >
                                         <S.AccountItemTitle>
                                             {t.options.account.decks}

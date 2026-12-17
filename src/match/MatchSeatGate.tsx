@@ -1,18 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useUiMessages } from '../i18n/ui/useUiMessages';
 import { loadMatchCredentials } from '../session/matchCredentials';
+import { homePath } from '../app/paths';
 import { joinMatchSeat, MatchJoinError } from './joinMatch';
 
 type GateState =
     | { status: 'ready'; credentials: string; playerID: string }
     | { status: 'loading' }
     | { status: 'error'; message: string };
-
-function goHome() {
-    const url = new URL(window.location.href);
-    url.search = '';
-    window.location.href = url.toString();
-}
 
 /**
  * Assure credentials boardgame.io avant de monter le Client SocketIO.
@@ -26,7 +22,9 @@ export const MatchSeatGate: React.FC<{
         playerID: string;
     }) => React.ReactNode;
 }> = ({ matchID, playerID, children }) => {
+    const navigate = useNavigate();
     const { match: t } = useUiMessages();
+    const goHome = () => navigate(homePath());
     const [state, setState] = useState<GateState>(() => {
         const existing = loadMatchCredentials(matchID, playerID);
         return existing

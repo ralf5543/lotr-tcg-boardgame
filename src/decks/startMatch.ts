@@ -96,7 +96,7 @@ export async function createMatchWithSelectedDecks(
 /**
  * DEV playtest : crée une partie SocketIO à 2 humains, decks déjà posés
  * (pas d’antichambre). **Ne joint aucun siège** — MatchSeatGate le fait à
- * l’arrivée sur `?player=0` / `?player=1` (évite le double join qui volait
+ * l’arrivée sur `/play?player=0` / `/play?player=1` (évite le double join qui volait
  * le siège Ombre).
  */
 export async function createDevHotseatMatch(

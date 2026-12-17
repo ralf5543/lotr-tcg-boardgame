@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import {
     changePasswordAccount,
     fetchAuthProviders,
@@ -14,6 +15,10 @@ import {
     type AuthProviders,
 } from './api';
 import { applyAccountToLocalProfile } from './syncLocalProfile';
+import { homePath } from '../app/paths';
+
+/** Sync soft entre plusieurs instances du hook (Welcome + Options). */
+export const ACCOUNT_LOGOUT_EVENT = 'lotr:account-logout';
 
 export type AccountSession = {
     user: AccountUser | null;
@@ -77,6 +82,7 @@ function consumeAuthQuery(): 'ok' | 'error' | null {
 }
 
 export function useAccountSession(): AccountSession {
+    const navigate = useNavigate();
     const [user, setUser] = useState<AccountUser | null>(null);
     const [providers, setProviders] = useState<AuthProviders>({
         google: false,
@@ -101,6 +107,13 @@ export function useAccountSession(): AccountSession {
             if (oauth === 'ok' && me) applyAccountToLocalProfile(me);
         });
     }, [refresh]);
+
+    useEffect(() => {
+        const onLogout = () => setUser(null);
+        window.addEventListener(ACCOUNT_LOGOUT_EVENT, onLogout);
+        return () =>
+            window.removeEventListener(ACCOUNT_LOGOUT_EVENT, onLogout);
+    }, []);
 
     const login = useCallback(
         async (email: string, password: string) => {
@@ -180,12 +193,10 @@ export function useAccountSession(): AccountSession {
     const logout = useCallback(async () => {
         await logoutAccount();
         setUser(null);
-        // Welcome et Options ont chacun leur hook : sans reload, le menu
-        // d’accueil garde encore le bandeau / les boutons « connecté ».
-        const url = new URL(window.location.href);
-        url.search = '';
-        window.location.href = url.toString();
-    }, []);
+        // Welcome et Options ont chacun leur hook : événement + soft nav.
+        window.dispatchEvent(new Event(ACCOUNT_LOGOUT_EVENT));
+        navigate(homePath());
+    }, [navigate]);
 
     return {
         user,

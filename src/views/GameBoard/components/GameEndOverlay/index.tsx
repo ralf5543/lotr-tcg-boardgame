@@ -1,6 +1,8 @@
 import React, { useCallback } from 'react';
+import { useNavigate } from 'react-router';
 import type { GameResult } from '../../../../game/types';
 import { useUiMessages } from '../../../../i18n/ui/useUiMessages';
+import { playPath } from '../../../../app/paths';
 import * as S from './styles';
 
 const MATCH_SYNC_CHANNEL = 'lotr_match_sync';
@@ -17,16 +19,23 @@ export const GameEndOverlay: React.FC<Props> = ({
     onDismiss,
 }) => {
     const ui = useUiMessages();
+    const navigate = useNavigate();
 
     const handleNewGame = useCallback(() => {
         const newMatchId = 'match_' + Date.now();
         const syncChannel = new BroadcastChannel(MATCH_SYNC_CHANNEL);
         syncChannel.postMessage({ type: 'NEW_MATCH', matchId: newMatchId });
         syncChannel.close();
-        const url = new URL(window.location.href);
-        url.searchParams.set('match', newMatchId);
-        window.location.href = url.toString();
-    }, []);
+        const params = new URLSearchParams(window.location.search);
+        const bot = params.get('bot') === '1';
+        const player = params.get('player') || '0';
+        navigate(
+            playPath({
+                match: newMatchId,
+                ...(bot ? { bot: true } : { player }),
+            })
+        );
+    }, [navigate]);
 
     if (result.overlayDismissed) return null;
 

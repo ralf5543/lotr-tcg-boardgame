@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router';
 import type { CardState, SiteCardState } from '../../game/types';
 import type { DeckConfig } from '../../decks/types';
 import { fetchMe } from '../../account/api';
@@ -47,19 +48,7 @@ import * as S from './styles';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import { formatDeckIssue } from '../../i18n/ui/deckValidation';
 import { CustomSelect } from '../../ui/CustomSelect';
-
-function goToBoard(matchId?: string, playerId: string = '0') {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('bot');
-    url.searchParams.set('view', 'play');
-    if (matchId) {
-        url.searchParams.set('match', matchId);
-    } else if (!url.searchParams.has('match')) {
-        url.searchParams.set('match', 'default');
-    }
-    url.searchParams.set('player', playerId);
-    window.location.href = url.toString();
-}
+import { homePath, playPath } from '../../app/paths';
 
 function cloneDraft(d: DeckConfig): DeckConfig {
     return {
@@ -283,6 +272,7 @@ const FILTER_KEYS: CatalogFilterKey[] = [
 ];
 
 export const DeckBuilder: React.FC = () => {
+    const navigate = useNavigate();
     const db = useUiMessages().deckBuilder;
     const uiLanguage = usePreferencesOptional()?.uiLanguage ?? 'fr';
     const makeFilter = (key: CatalogFilterKey, value: string): CatalogFilter => ({
@@ -383,9 +373,16 @@ export const DeckBuilder: React.FC = () => {
         );
         const activeId = pickPlayableDeckId(selectedId, forPick);
         if (activeId) assignDeckToPlayer('0', activeId);
-        const url = new URL(window.location.href);
-        url.search = '';
-        window.location.href = url.toString();
+        navigate(homePath());
+    };
+
+    const goToBoard = (matchId?: string, playerId: string = '0') => {
+        navigate(
+            playPath({
+                match: matchId || 'default',
+                player: playerId,
+            })
+        );
     };
 
     const pickInitial = (

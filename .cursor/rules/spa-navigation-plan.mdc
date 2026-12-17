@@ -1,0 +1,51 @@
+---
+description: Plan navigation SPA — routes Accueil / Decks / Partie
+alwaysApply: true
+---
+
+# Navigation SPA — routes Accueil / Decks / Partie
+
+**Format : Standard (règles modernes).** Voir [`format-standard.mdc`](format-standard.mdc).
+
+## Credo
+
+- Soft-nav (pas de reload) entre Accueil, Decks, Partie.
+- Remount explicite du client de partie quand `match` / `player` / `bot` change.
+- Invitation produit = **code de partie** (pas de deep-link partageable).
+- Garder l’ouverture DEV **2ᵉ onglet Ombre** (`target="_blank"`).
+
+## URLs
+
+| Écran | Chemin |
+| --- | --- |
+| Accueil | `/` |
+| Decks | `/decks` (+ `?local=1` DEV) |
+| Partie | `/play?match=…&player=0\|1` |
+| BOT | `/play?bot=1&match=…` |
+
+Legacy : `/?view=decks|play&…` → redirect `replace` vers le chemin équivalent (`src/app/paths.ts`).
+
+## Implémentation
+
+- Router : `react-router` — [`src/app/router.tsx`](../src/app/router.tsx)
+- Chemins helpers : [`src/app/paths.ts`](../src/app/paths.ts)
+- Shell : [`src/app/AppShell.tsx`](../src/app/AppShell.tsx) (preferences, sync `NEW_MATCH`, redirect legacy `?view=`)
+- Écrans : `src/app/screens/{Welcome,Decks,Play}Screen.tsx`
+- OAuth Google : **vrai** `location.href` vers `/api/…` (hors SPA)
+
+## Hors scope
+
+- Sous-routes Welcome (`/host`, `/join`, auth…)
+- Deep-link invitation produit
+- Transitions visuelles / tablette
+- Modif nginx (déjà `try_files` SPA)
+
+## Checklist playtest
+
+- Accueil → Decks → Accueil : pas de reload, Retour navigateur OK
+- Créer / rejoindre partie → `/play?…` soft
+- BOT depuis Welcome
+- Quitter Options → Accueil ; logout → Accueil à jour
+- DEV : preset + « Ouvrir onglet Ombre »
+- Reset / nouvelle partie + sync 2 onglets
+- Ancien `?view=decks` → `/decks`

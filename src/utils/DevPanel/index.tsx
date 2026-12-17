@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import * as S from './styles';
 import type { BoardProps } from 'boardgame.io/react';
 import type { GameState } from '../../game/types';
@@ -7,6 +8,7 @@ import {
     consumePendingDevPreset,
     peekPendingDevPreset,
 } from '../../game/dev/pendingPreset';
+import { playPath } from '../../app/paths';
 
 export interface DevMoves {
     devSetPhase: (phase: string) => void;
@@ -53,6 +55,7 @@ export const DevPanel: React.FC<DevPanelProps> = ({
     deckCount,
     matchID,
 }) => {
+    const navigate = useNavigate();
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
@@ -89,9 +92,15 @@ export const DevPanel: React.FC<DevPanelProps> = ({
         const syncChannel = new BroadcastChannel(MATCH_SYNC_CHANNEL);
         syncChannel.postMessage({ type: 'NEW_MATCH', matchId: newMatchId });
         syncChannel.close();
-        const url = new URL(window.location.href);
-        url.searchParams.set('match', newMatchId);
-        window.location.href = url.toString();
+        const params = new URLSearchParams(window.location.search);
+        const bot = params.get('bot') === '1';
+        const player = params.get('player') || '0';
+        navigate(
+            playPath({
+                match: newMatchId,
+                ...(bot ? { bot: true } : { player }),
+            })
+        );
     };
 
     return (
@@ -356,7 +365,10 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                             </S.ActionButton>
                         </S.ButtonGroup>
                         <S.SessionLink
-                            href={`?view=play&player=1&match=${currentMatchId}`}
+                            href={playPath({
+                                match: currentMatchId,
+                                player: '1',
+                            })}
                             target="_blank"
                             rel="noreferrer"
                         >

@@ -22,7 +22,7 @@ function canUseSessionStorage(): boolean {
     return typeof sessionStorage !== 'undefined';
 }
 
-/** Avant navigation vers `?bot=1` : decks pour le setup Local (pas de setupData). */
+/** Avant navigation vers `/play?bot=1` : decks pour le setup Local (pas de setupData). */
 export function stashBotMatchDecks(decks: BotMatchDecks): void {
     if (!canUseSessionStorage()) return;
     sessionStorage.setItem(FLAG_KEY, '1');

@@ -11,7 +11,7 @@ Document **vivant** : précisé, modifié, complété au fur et à mesure. **Lis
 
 ## Mode de travail
 
-1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement **jeu sans compte / starters** (inertes decks en attente).
+1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement **Navigation SPA**.
 2. **Cette roadmap** = vision d’ensemble + statut des grands axes.
 3. À la bascule : figer / désactiver le plan courant (`alwaysApply: false`), activer le suivant, mettre à jour le statut ici.
 
@@ -29,9 +29,9 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 | | |
 | --- | --- |
-| **Chantier** | Jeu sans compte / starters (parallèle welcome) |
-| **Plan** | Pas de plan dédié figé — catalogue starters + flux Welcome |
-| **Statut** | En cours — contacts/chat **livrés** ; suite possible : starters, welcome, ou reprise inertes |
+| **Chantier** | Navigation SPA (Accueil / Decks / Partie sans reload) |
+| **Plan** | [`spa-navigation-plan.mdc`](spa-navigation-plan.mdc) |
+| **Statut** | En cours — routes `/`, `/decks`, `/play` ; playtest checklist dans le plan |
 
 ## Grands axes
 
@@ -59,7 +59,7 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Listes restrictives (X-list…)** | **plus tard** | Listes qui restreignent / interdisent des cartes, branchées sur le format et la validation de deck. |
 | **Recherche deck builder multi-langues** | **plus tard** | Chercher titre / texte dans plusieurs langues à la fois (pas seulement la langue cartes courante). |
 | **Musique** | **plus tard** | Pistes + curseurs Options déjà prévus (aujourd’hui grisés). |
-| **Navigation SPA** | **plus tard** | Accueil / decks / partie sans reload (`history` + cycle de vie match). Confort « pro » ; pas prioritaire. Garder l’ouverture DEV 2ᵉ onglet Ombre. |
+| **Navigation SPA** | **en cours** | Routes `/`, `/decks`, `/play` (react-router). Plan : [`spa-navigation-plan.mdc`](spa-navigation-plan.mdc). Garder l’ouverture DEV 2ᵉ onglet Ombre. |
 | **Tablette** | **plus tard** | Jouable au moins sur tablette. Mobile téléphone : hors scope (perdu d’avance pour l’instant). |
 | **Visuel de couverture de deck** | **plus tard** | Choisir une carte du deck comme image représentative (accueil, listes, choix BOT). |
 | **Légal / licence** | **plus tard** | Hors code — clarifier ce qui est encore sous licence (cartes, art, noms…) avant une Beta large. |
@@ -76,7 +76,7 @@ Pas un engagement — idées gardées sous le coude.
 
 ## Rappel — ce qu’il reste (hors polish ponctuel)
 
-1. **En cours** — starters / jeu sans compte ; écran de bienvenue (+ tutoriel) ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
-2. **Ensuite / plus tard** — exceptions par id ; formats + X-list ; recherche multi-langues builder ; musique ; SPA ; tablette ; couverture de deck ; veille légale.
+1. **En cours** — Navigation SPA ; starters / jeu sans compte ; écran de bienvenue (+ tutoriel) ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
+2. **Ensuite / plus tard** — exceptions par id ; formats + X-list ; recherche multi-langues builder ; musique ; tablette ; couverture de deck ; veille légale.
 3. **Toujours** — debug / corrections au fil du playtest réel (pas un axe séparé).
 4. **Futur improbable** — multi >2, détourage, cartes vidéo.
