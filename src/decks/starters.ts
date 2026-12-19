@@ -4,6 +4,10 @@ import starterShadowsEowyn from '../game/decks/starters/starter-shadows-eowyn.js
 import starterShadowsGandalf from '../game/decks/starters/starter-shadows-gandalf.json';
 import starterShadowsLegolas from '../game/decks/starters/starter-shadows-legolas.json';
 import starterShadowsMouthOfSauron from '../game/decks/starters/starter-shadows-mouth-of-sauron.json';
+import {
+    DEFAULT_GAME_FORMAT,
+    normalizeDeckFormat,
+} from './formatRules';
 import type { DeckConfig } from './types';
 
 export const STARTER_SHADOWS_EOWYN_ID = 'starter-shadows-eowyn';
@@ -20,6 +24,7 @@ function cloneStarter(raw: DeckConfig): DeckConfig {
     return {
         ...raw,
         kind: 'starter',
+        format: normalizeDeckFormat(raw.format ?? DEFAULT_GAME_FORMAT),
         startingCompanionIds: [...(raw.startingCompanionIds || [])],
         freePeople: [...(raw.freePeople || [])],
         shadow: [...(raw.shadow || [])],

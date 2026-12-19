@@ -5,13 +5,13 @@ alwaysApply: true
 
 # Feuille de route
 
-**Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
+**Règles de plateau : modernes** (sites 11–18). Voir [`format-standard.mdc`](format-standard.mdc). Formats de deck : [`formats-plan.mdc`](formats-plan.mdc) (pas le format Standard).
 
 Document **vivant** : précisé, modifié, complété au fur et à mesure. **Liste non exhaustive.** L’ordre des axes n’est **pas** figé — on choisit le chantier suivant quand le plan actif est bouclé (ou mis en pause).
 
 ## Mode de travail
 
-1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement **jeu sans compte / starters** (inertes decks en attente).
+1. **Un plan thématique actif** à la fois (détail, credo, étapes) — actuellement **formats de deck** + inertes / starters en parallèle.
 2. **Cette roadmap** = vision d’ensemble + statut des grands axes.
 3. À la bascule : figer / désactiver le plan courant (`alwaysApply: false`), activer le suivant, mettre à jour le statut ici.
 
@@ -29,9 +29,9 @@ Credo transversal (hérités des plans cartes / sites / jetons) : **mieux vaut i
 
 | | |
 | --- | --- |
-| **Chantier** | Jeu sans compte / starters |
-| **Plan** | Pas de plan dédié figé — catalogue starters ; inertes : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc) |
-| **Statut** | En cours — SPA **livrée** ; suite : starters ou reprise inertes |
+| **Chantier** | Formats de deck (légalité + matching) |
+| **Plan** | [`formats-plan.mdc`](formats-plan.mdc) |
+| **Statut** | En cours — listes GEMP + annulation Porteur + 1C296/1C298 ; suite : sites Block |
 
 ## Grands axes
 
@@ -55,8 +55,8 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starters Shadows + Black Rider (Mouth of Sauron ✅, Saruman ✅). Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
 | **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit ». Shadows (Éowyn, Aragorn, Gandalf, Legolas) + Black Rider (Mouth of Sauron, Saruman). Suite : plus de starters, dont certains liés à un format. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
-| **Formats de jeu** | **plus tard** | Au-delà du **Standard** actuel : Movie block, War of the Ring, etc. Choix à la création de partie / deck + validation ; starters éventuellement liés. |
-| **Listes restrictives (X-list…)** | **plus tard** | Listes qui restreignent / interdisent des cartes, branchées sur le format et la validation de deck. |
+| **Formats de jeu** | **en cours** | Expanded (défaut), Open, blocks. Plan : [`formats-plan.mdc`](formats-plan.mdc). Sites Block / règles cartes divergentes = plus tard. |
+| **Listes restrictives (X-list…)** | **fait** | X/R GEMP branchées sur chaque format. |
 | **Recherche deck builder multi-langues** | **plus tard** | Chercher titre / texte dans plusieurs langues à la fois (pas seulement la langue cartes courante). |
 | **Musique** | **plus tard** | Pistes + curseurs Options déjà prévus (aujourd’hui grisés). |
 | **Navigation SPA** | **fait** | Routes `/`, `/decks`, `/play` (react-router), validé en ligne. Plan figé : [`spa-navigation-plan.mdc`](spa-navigation-plan.mdc). |
@@ -76,7 +76,7 @@ Pas un engagement — idées gardées sous le coude.
 
 ## Rappel — ce qu’il reste (hors polish ponctuel)
 
-1. **En cours** — starters / jeu sans compte ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
-2. **Ensuite / plus tard** — exceptions par id ; formats + X-list ; recherche multi-langues builder ; musique ; tablette ; couverture de deck ; veille légale.
+1. **En cours** — formats de deck ; starters / jeu sans compte ; cartes inertes (chemin Beta) ; jeu en ligne déjà en prod.
+2. **Ensuite / plus tard** — sites Block ; exceptions par id ; recherche multi-langues builder ; musique ; tablette ; couverture de deck ; veille légale.
 3. **Toujours** — debug / playtest ; polish Welcome / tutoriel (pas un plan dédié).
 4. **Futur improbable** — multi >2, détourage, cartes vidéo.

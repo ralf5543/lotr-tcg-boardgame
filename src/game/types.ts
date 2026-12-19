@@ -2821,6 +2821,11 @@ export interface GameState {
             string,
             { ready: boolean; deckName?: string }
         >;
+        /**
+         * Format de légalité de la partie (posé depuis le deck hôte).
+         * L’invité doit matcher. Id = GameFormatId.
+         */
+        matchFormat?: string;
         step:
             | 'LOBBY'
             | 'BIDDING'

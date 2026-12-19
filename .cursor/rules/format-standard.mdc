@@ -1,18 +1,20 @@
 ---
-description: Format de jeu — Standard (règles modernes)
+description: Règles de plateau modernes (sites 11–18) — distinct du format de deck « Standard »
 alwaysApply: true
 ---
 
-# Format de jeu
+# Règles de plateau (modernes)
 
-**Ce projet suit les règles modernes du format Standard** (Comprehensive Rules post-Shadows) : pool de cartes large (ensembles récents / presque tout le jeu hors liste X et exceptions), **pas** le Fellowship/Towers Block « sites numérotés films ».
+**Ce projet joue selon les règles modernes post-Shadows** (Comprehensive Rules) : sites **sans numéro imprimé** (sets **11–18**), jouables dans n’importe quel ordre. Ce n’est **pas** le Fellowship/Towers Block « sites numérotés films ».
 
-**Sites** : on utilise des sites **sans numéro imprimé** (sets **11–18** / Shadows et suites), jouables **dans n’importe quel ordre**. Le numéro de site (1–9) et la région (1–3) sont **assignés à la pose** sur le chemin d’aventure.
+**Vocabulaire** : le format de deck **Standard** existe bien (comme Open / Expanded / blocks), mais **on ne l’implémente pas** dans l’appli. Les formats de deck supportés sont dans [`formats-plan.mdc`](formats-plan.mdc). Ce fichier décrit seulement les **règles de plateau** (souvent celles qu’on associe au jeu Expanded / Open moderne).
 
-**Sanctuaire** : ce sont les **emplacements 3 et 6** du chemin (toute carte posée là est un sanctuaire tant qu’elle y reste). Le mot-clé imprimé `SANCTUARY` ne concerne que les sites pré-Shadows.
+**Sites** : numéro de site (1–9) et région (1–3) **assignés à la pose** sur le chemin d’aventure. En v1, **tous** les formats de deck de l’appli utilisent encore ce pool 11–18.
 
-**Crépuscule au déplacement (rappel Standard)** : coût d’ombre du site + 1 par compagnon + **+3 en région 2** ou **+6 en région 3**.
+**Sanctuaire** : **emplacements 3 et 6** du chemin (toute carte posée là est un sanctuaire tant qu’elle y reste). Le mot-clé imprimé `SANCTUARY` ne concerne que les sites pré-Shadows.
+
+**Crépuscule au déplacement** : coût d’ombre du site + 1 par compagnon + **+3 en région 2** ou **+6 en région 3**.
 
 **Terminologie FR** : *skirmish* = **combat** (phase de combat, actions de combat…) — jamais « escarmouche » (calque).
 
-Tout nouveau plan ou règle Cursor doit rappeler ce format **en gras** en tête, pour ne pas retomber dans les conventions Block (sites #1–9 imprimés, sanctuaire = mot-clé uniquement, etc.).
+Tout nouveau plan ou règle Cursor doit rappeler ces **règles de plateau** en tête, pour ne pas retomber dans les conventions Block (sites #1–9 imprimés, sanctuaire = mot-clé uniquement, etc.).

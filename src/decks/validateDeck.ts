@@ -4,13 +4,18 @@ import { getEffectiveKeywords } from '../game/engine/keywords/keywordUtils';
 import type { Ability, CardState, CostSelector } from '../game/types';
 import type { DeckWhereKey } from '../i18n/ui/deckValidation';
 import {
+    getGameFormatLabel,
+    isCardSetLegal,
+    isOnRList,
     isOnXList,
     isStandardSiteSet,
     MAX_COPIES_PER_TITLE,
     MAX_RING_BEARER_COPIES_IN_DECK,
     MAX_SITES_SAME_TWILIGHT,
     MIN_DRAW_DECK_SIZE,
+    normalizeDeckFormat,
     STARTING_FELLOWSHIP_TWILIGHT_CAP,
+    type GameFormatId,
 } from './formatRules';
 import type { DeckConfig, DeckIssue, DeckValidationResult } from './types';
 
@@ -247,7 +252,9 @@ function pushForbiddenCard(
     errors: DeckIssue[],
     id: string,
     card: CardState | undefined,
-    where: DeckWhereKey
+    where: DeckWhereKey,
+    format: GameFormatId,
+    opts?: { checkFormatSet?: boolean }
 ): void {
     if (!card) {
         errors.push(
@@ -260,7 +267,7 @@ function pushForbiddenCard(
         );
         return;
     }
-    if (isOnXList(id)) {
+    if (isOnXList(id, format)) {
         errors.push(
             issue(
                 'X_LIST',
@@ -270,22 +277,44 @@ function pushForbiddenCard(
             )
         );
     }
+    // Sites : pool 11–18 géré à part (SITE_SET), pas le filtre block.
+    if (opts?.checkFormatSet !== false && !isSiteCard(card)) {
+        const set = Number(card.set) || 0;
+        if (!isCardSetLegal(set, format)) {
+            const formatLabel = getGameFormatLabel(format);
+            errors.push(
+                issue(
+                    'FORMAT_SET',
+                    `${cardTitle(card)} (${id}) : set ${set} hors format ${formatLabel} (${where}).`,
+                    'error',
+                    {
+                        title: cardTitle(card),
+                        id,
+                        set,
+                        format: formatLabel,
+                        where,
+                    }
+                )
+            );
+        }
+    }
 }
 
 /**
- * Valide un deck pour le format Standard du projet.
+ * Valide un deck pour son format de légalité (`config.format`, défaut Expanded).
  * `ok` = aucune erreur (les avertissements n’empêchent pas « Jouable »).
  */
 export function validateDeck(config: DeckConfig): DeckValidationResult {
     const errors: DeckIssue[] = [];
     const warnings: DeckIssue[] = [];
+    const format = normalizeDeckFormat(config.format);
 
     if (!config.name?.trim()) {
         errors.push(issue('NAME', 'Le deck doit avoir un nom.'));
     }
 
     const rb = resolveCard(config.ringBearerId);
-    pushForbiddenCard(errors, config.ringBearerId, rb, 'ringBearer');
+    pushForbiddenCard(errors, config.ringBearerId, rb, 'ringBearer', format);
     if (!isLegalRingBearer(rb)) {
         errors.push(
             issue(
@@ -296,7 +325,7 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
     }
 
     const ring = resolveCard(config.oneRingId);
-    pushForbiddenCard(errors, config.oneRingId, ring, 'oneRing');
+    pushForbiddenCard(errors, config.oneRingId, ring, 'oneRing', format);
     if (!isOneRing(ring)) {
         errors.push(
             issue(
@@ -312,7 +341,7 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
     const startingCards: CardState[] = [];
     for (const id of startingIds) {
         const card = resolveCard(id);
-        pushForbiddenCard(errors, id, card, 'starting');
+        pushForbiddenCard(errors, id, card, 'starting', format);
         if (!card) continue;
         if (card.type !== 'COMPANION') {
             errors.push(
@@ -353,7 +382,7 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
 
     for (const id of freePeople) {
         const card = resolveCard(id);
-        pushForbiddenCard(errors, id, card, 'fpDraw');
+        pushForbiddenCard(errors, id, card, 'fpDraw', format);
         if (!card) continue;
         if (isSiteCard(card)) {
             errors.push(
@@ -390,7 +419,7 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
 
     for (const id of shadow) {
         const card = resolveCard(id);
-        pushForbiddenCard(errors, id, card, 'shadowDraw');
+        pushForbiddenCard(errors, id, card, 'shadowDraw', format);
         if (!card) continue;
         if (isSiteCard(card)) {
             errors.push(
@@ -479,6 +508,45 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
         }
     }
 
+    // R-list : au plus 1 exemplaire par id (pioche + départ + porteur + anneau)
+    const idCounts = new Map<string, number>();
+    for (const id of [
+        config.ringBearerId,
+        config.oneRingId,
+        ...startingIds,
+        ...freePeople,
+        ...shadow,
+    ]) {
+        if (!id) continue;
+        const key = id.toLowerCase();
+        idCounts.set(key, (idCounts.get(key) || 0) + 1);
+    }
+    const reportedRList = new Set<string>();
+    for (const [key, count] of idCounts) {
+        if (count <= 1 || reportedRList.has(key)) continue;
+        // Retrouver un id d’origine pour le lookup (casse).
+        const sampleId =
+            [
+                config.ringBearerId,
+                config.oneRingId,
+                ...startingIds,
+                ...freePeople,
+                ...shadow,
+            ].find((id) => id.toLowerCase() === key) || key;
+        if (!isOnRList(sampleId, format)) continue;
+        reportedRList.add(key);
+        const card = resolveCard(sampleId);
+        const title = card ? cardTitle(card) : sampleId;
+        errors.push(
+            issue(
+                'R_LIST',
+                `${title} (${sampleId}) : liste R — 1 exemplaire max (actuellement ${count}).`,
+                'error',
+                { title, id: sampleId, count, max: 1 }
+            )
+        );
+    }
+
     // Sites
     const siteIds = config.siteIds || [];
     if (siteIds.length !== 9) {
@@ -503,7 +571,9 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
         }
         seenSites.add(id.toLowerCase());
         const card = resolveCard(id);
-        pushForbiddenCard(errors, id, card, 'adventure');
+        pushForbiddenCard(errors, id, card, 'adventure', format, {
+            checkFormatSet: false,
+        });
         if (!card) continue;
         if (!isSiteCard(card)) {
             errors.push(

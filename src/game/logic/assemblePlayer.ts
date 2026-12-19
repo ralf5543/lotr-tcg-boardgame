@@ -1,5 +1,7 @@
 import type { CardState, PlayerState, SiteCardState } from '../types';
 import type { DeckConfig } from '../../decks/types';
+import { applyFormatOverridesToPlayerCards } from '../../decks/formatCardOverrides';
+import { normalizeDeckFormat } from '../../decks/formatRules';
 import { buildDeckFromIds } from '../../utils/deckBuilder';
 import { getCardById } from '../cardsData';
 import { defaultAvatarForSeat } from '../../session/playerProfile';
@@ -133,5 +135,9 @@ export function assemblePlayer(
     });
 
     player.deck = random.Shuffle(player.deck);
+    applyFormatOverridesToPlayerCards(
+        player,
+        normalizeDeckFormat(deckConfig.format)
+    );
     return player;
 }

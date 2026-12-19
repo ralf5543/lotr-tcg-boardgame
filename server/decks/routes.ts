@@ -1,4 +1,8 @@
 import Router from '@koa/router';
+import {
+    DEFAULT_GAME_FORMAT,
+    normalizeDeckFormat,
+} from '../../src/decks/formatRules';
 import type { DeckConfig } from '../../src/decks/types';
 import { getDb } from '../db';
 import { readBody, requireUser, type KoaCtx } from '../http';
@@ -22,6 +26,8 @@ function asDeckConfig(raw: unknown): DeckConfig | null {
     return {
         id: typeof d.id === 'string' ? d.id : '',
         name: d.name,
+        kind: d.kind === 'starter' ? 'starter' : undefined,
+        format: normalizeDeckFormat(d.format ?? DEFAULT_GAME_FORMAT),
         ringBearerId: d.ringBearerId,
         oneRingId: d.oneRingId,
         startingCompanionIds: d.startingCompanionIds.map(String),

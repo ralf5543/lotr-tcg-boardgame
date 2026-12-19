@@ -193,6 +193,10 @@ export type UiMessages = {
         needBotDeck: string;
         /** BOT hors connexion : deck du joueur (starters). */
         yourDeckLabel: string;
+        /** Decks adverses / BOT d’un autre format. `{format}` = libellé EN. */
+        formatMismatch: (format: string) => string;
+        /** Aucun deck jouable du même format pour le BOT. */
+        noBotDeckSameFormat: string;
         devTools: string;
         devDeckBuilder: string;
         devBotMatch: string;
@@ -439,6 +443,10 @@ const fr: UiBase = {
             'Créez un compte ou connectez-vous pour jouer avec un deck personnalisé.',
         needBotDeck: 'Choisissez un deck pour le BOT.',
         yourDeckLabel: 'Votre deck :',
+        formatMismatch: (format) =>
+            `Les deux decks doivent être du même format (${format}).`,
+        noBotDeckSameFormat:
+            'Aucun deck jouable du même format pour le BOT.',
         devTools: 'Outils DEV',
         devDeckBuilder: 'Ouvrir le builder',
         devBotMatch: 'Lancer une partie BOT locale',
@@ -681,6 +689,10 @@ const en: UiBase = {
             'Create an account or sign in to play with a custom deck.',
         needBotDeck: 'Choose a deck for the BOT.',
         yourDeckLabel: 'Your deck:',
+        formatMismatch: (format) =>
+            `Both decks must use the same format (${format}).`,
+        noBotDeckSameFormat:
+            'No legal deck of the same format for the BOT.',
         devTools: 'DEV tools',
         devDeckBuilder: 'Open deck builder',
         devBotMatch: 'Start a local BOT match',
@@ -928,6 +940,10 @@ const de: UiBase = {
             'Erstelle ein Konto oder melde dich an, um mit einem eigenen Deck zu spielen.',
         needBotDeck: 'Wähle ein Deck für den BOT.',
         yourDeckLabel: 'Dein Deck:',
+        formatMismatch: (format) =>
+            `Beide Decks müssen dasselbe Format haben (${format}).`,
+        noBotDeckSameFormat:
+            'Kein spielbares Deck desselben Formats für den BOT.',
         devTools: 'DEV-Werkzeuge',
         devDeckBuilder: 'Deck-Builder öffnen',
         devBotMatch: 'Lokales BOT-Spiel starten',
@@ -1175,6 +1191,10 @@ const it: UiBase = {
             'Crea un account o accedi per giocare con un mazzo personalizzato.',
         needBotDeck: 'Scegli un mazzo per il BOT.',
         yourDeckLabel: 'Il tuo mazzo:',
+        formatMismatch: (format) =>
+            `I due mazzi devono avere lo stesso formato (${format}).`,
+        noBotDeckSameFormat:
+            'Nessun mazzo giocabile dello stesso formato per il BOT.',
         devTools: 'Strumenti DEV',
         devDeckBuilder: 'Apri il builder',
         devBotMatch: 'Avvia una partita BOT locale',
@@ -1422,6 +1442,10 @@ const es: UiBase = {
             'Crea una cuenta o inicia sesión para jugar con un mazo personalizado.',
         needBotDeck: 'Elige un mazo para el BOT.',
         yourDeckLabel: 'Tu mazo:',
+        formatMismatch: (format) =>
+            `Los dos mazos deben ser del mismo formato (${format}).`,
+        noBotDeckSameFormat:
+            'Ningún mazo jugable del mismo formato para el BOT.',
         devTools: 'Herramientas DEV',
         devDeckBuilder: 'Abrir el creador de mazos',
         devBotMatch: 'Iniciar una partida BOT local',

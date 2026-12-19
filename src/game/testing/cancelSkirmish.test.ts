@@ -69,6 +69,15 @@ function escapeSkirmishSetup(twilightPool = 0) {
         instanceId: 'dev-merry',
         attachments: [escape],
     });
+    const frodo = createCompanion({
+        id: 'frodo',
+        title: 'Frodo',
+        race: 'HOBBIT',
+        culture: 'SHIRE',
+        vitality: 4,
+        instanceId: 'dev-frodo-rb',
+        keywords: ['RING-BEARER'],
+    });
     const lurtz = createMinion({
         id: 'lurtz',
         instanceId: 'dev-lurtz',
@@ -92,7 +101,7 @@ function escapeSkirmishSetup(twilightPool = 0) {
             battlefield: [lurtz],
             players: {
                 '0': createPlayerState('0', {
-                    fellowshipArea: [merry],
+                    fellowshipArea: [frodo, merry],
                 }),
             },
         },
@@ -202,10 +211,11 @@ describe('CANCEL_SKIRMISH — runtime', () => {
         expect(G.responseWindow).toBeUndefined();
         expect(G.battlefield.map((c) => c.id)).toEqual(['lurtz']);
         expect(G.battlefield[0]?.wounds || 0).toBe(0);
-        expect(
-            G.players['0']?.fellowshipArea[0]?.attachments?.[0]?.wounds || 0
-        ).toBe(0);
-        expect(G.players['0']?.fellowshipArea[0]?.wounds).toBe(2);
+        const merry = G.players['0']?.fellowshipArea.find(
+            (c) => c.instanceId === 'dev-merry'
+        );
+        expect(merry?.attachments?.[0]?.wounds || 0).toBe(0);
+        expect(merry?.wounds).toBe(2);
 
         engine.stop();
     });
@@ -216,7 +226,11 @@ describe('CANCEL_SKIRMISH — runtime', () => {
         engine.moves.activateAbility('4R300', '4R300:0');
 
         let G = engine.getG();
-        expect(G.players['0']?.fellowshipArea[0]?.wounds).toBe(2);
+        expect(
+            G.players['0']?.fellowshipArea.find(
+                (c) => c.instanceId === 'dev-merry'
+            )?.wounds
+        ).toBe(2);
         expect(G.pendingEvent).toEqual({
             type: 'ABOUT_TO_CANCEL_SKIRMISH',
             skirmishId: 'skirmish_dev-merry',
@@ -259,7 +273,11 @@ describe('CANCEL_SKIRMISH — runtime', () => {
         expect(G.pendingEvent).toBeUndefined();
         expect(G.responseWindow).toBeUndefined();
         expect(G.twilightPool).toBe(1);
-        expect(G.players['0']?.fellowshipArea[0]?.wounds).toBe(2);
+        expect(
+            G.players['0']?.fellowshipArea.find(
+                (c) => c.instanceId === 'dev-merry'
+            )?.wounds
+        ).toBe(2);
         expect(G.actionWindow?.isOpen).toBe(true);
         expect(G.actionWindow?.activePlayerId).toBe('1');
 
@@ -323,6 +341,123 @@ describe('CANCEL_SKIRMISH — runtime', () => {
         expect(G.players['0']?.discard.map((c) => c.id)).toEqual(['1C305']);
         expect(G.battlefield.map((c) => c.id)).toEqual(['orc']);
 
+        engine.stop();
+    });
+
+    it('Expanded : n’annule pas un combat impliquant le Porteur', () => {
+        const escape = createCard({
+            id: '4R300',
+            title: 'Escape',
+            type: 'CONDITION',
+            kind: 'FREE_PEOPLE',
+            culture: 'SHIRE',
+            keywords: ['STEALTH'],
+            actionPhases: ['SKIRMISH'],
+            abilities: [ESCAPE_ABILITY],
+        });
+        const frodo = createCompanion({
+            id: 'frodo',
+            title: 'Frodo',
+            race: 'HOBBIT',
+            culture: 'SHIRE',
+            vitality: 4,
+            instanceId: 'dev-frodo',
+            keywords: ['RING-BEARER'],
+            attachments: [escape],
+        });
+        const lurtz = createMinion({
+            id: 'lurtz',
+            instanceId: 'dev-lurtz',
+            strength: 12,
+            vitality: 3,
+        });
+        const window = createSkirmishActionWindow('skirmish_dev-frodo');
+        const engine = createEngineClient({
+            startPhase: 'skirmish',
+            playerID: '0',
+            G: {
+                ...window,
+                twilightPool: 0,
+                skirmishes: [
+                    {
+                        id: 'skirmish_dev-frodo',
+                        companionId: 'dev-frodo',
+                        minionIds: ['dev-lurtz'],
+                    },
+                ],
+                battlefield: [lurtz],
+                players: {
+                    '0': createPlayerState('0', {
+                        fellowshipArea: [frodo],
+                    }),
+                },
+            },
+        });
+
+        engine.moves.activateAbility('4R300', '4R300:0');
+        expect(engine.getG().skirmishes).toHaveLength(1);
+        engine.stop();
+    });
+
+    it('Fellowship Block : peut encore annuler le combat du Porteur', () => {
+        const escape = createCard({
+            id: '4R300',
+            title: 'Escape',
+            type: 'CONDITION',
+            kind: 'FREE_PEOPLE',
+            culture: 'SHIRE',
+            keywords: ['STEALTH'],
+            actionPhases: ['SKIRMISH'],
+            abilities: [ESCAPE_ABILITY],
+        });
+        const frodo = createCompanion({
+            id: 'frodo',
+            title: 'Frodo',
+            race: 'HOBBIT',
+            culture: 'SHIRE',
+            vitality: 4,
+            instanceId: 'dev-frodo',
+            keywords: ['RING-BEARER'],
+            attachments: [escape],
+        });
+        const lurtz = createMinion({
+            id: 'lurtz',
+            instanceId: 'dev-lurtz',
+            strength: 12,
+            vitality: 3,
+        });
+        const window = createSkirmishActionWindow('skirmish_dev-frodo');
+        const engine = createEngineClient({
+            startPhase: 'skirmish',
+            playerID: '0',
+            G: {
+                ...window,
+                twilightPool: 0,
+                setupState: {
+                    bids: { '0': 0, '1': 0 },
+                    mulligans: { '0': false, '1': false },
+                    step: 'COMPLETE',
+                    auctionWinnerId: '0',
+                    matchFormat: 'fellowship_block',
+                },
+                skirmishes: [
+                    {
+                        id: 'skirmish_dev-frodo',
+                        companionId: 'dev-frodo',
+                        minionIds: ['dev-lurtz'],
+                    },
+                ],
+                battlefield: [lurtz],
+                players: {
+                    '0': createPlayerState('0', {
+                        fellowshipArea: [frodo],
+                    }),
+                },
+            },
+        });
+
+        engine.moves.activateAbility('4R300', '4R300:0');
+        expect(engine.getG().skirmishes).toEqual([]);
         engine.stop();
     });
 });

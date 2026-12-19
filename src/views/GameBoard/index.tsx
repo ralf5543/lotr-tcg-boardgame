@@ -5116,6 +5116,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                 <Card
                                     card={hoveredData.card as CardState}
                                     size="lg"
+                                    G={G}
                                     currentSiteIndex={currentSiteIndex}
                                     isFaceDown={
                                         'isOpponent' in hoveredData.card &&

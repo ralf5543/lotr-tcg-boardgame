@@ -4,14 +4,32 @@ export type {
     DeckValidationResult,
     SelectedDecks,
 } from './types';
+export type { GameFormatId, GameFormatDef } from './formatRules';
 export {
     X_LIST,
     STANDARD_SITE_SETS,
     STARTING_FELLOWSHIP_TWILIGHT_CAP,
     MIN_DRAW_DECK_SIZE,
+    MAX_COPIES_PER_TITLE,
+    DEFAULT_GAME_FORMAT,
+    GAME_FORMATS,
+    ALL_CARD_SETS,
     isOnXList,
+    isOnRList,
+    isCardSetLegal,
     isStandardSiteSet,
+    isGameFormatId,
+    normalizeDeckFormat,
+    getGameFormat,
+    getGameFormatLabel,
+    canCancelRingBearerSkirmish,
+    sameDeckFormat,
+    maxCopiesForCardId,
 } from './formatRules';
+export {
+    applyFormatCardOverrides,
+    usesHobbitSkirmishBonusOnly,
+} from './formatCardOverrides';
 export {
     validateDeck,
     isLegalRingBearer,

@@ -26,6 +26,8 @@ export type DeckBuilderMessages = {
     playable: string;
     incomplete: string;
     notPlayable: string;
+    /** Aria / libellé du sélecteur de format (noms de formats EN). */
+    formatLabel: string;
     deckMeta: (fp: number, shadow: number, sites: number) => string;
     stats: (start: number, fp: number, shadow: number, sites: number) => string;
     nextCardTo: string;
@@ -117,6 +119,7 @@ const fr: DeckBuilderMessages = {
     playable: 'Jouable',
     incomplete: 'Incomplet',
     notPlayable: 'Non jouable',
+    formatLabel: 'Format',
     deckMeta: (fp, shadow, sites) =>
         `${fp}/${shadow} · ${sites} sites`,
     stats: (start, fp, shadow, sites) =>
@@ -227,6 +230,7 @@ const en: DeckBuilderMessages = {
     playable: 'Legal',
     incomplete: 'Incomplete',
     notPlayable: 'Not legal',
+    formatLabel: 'Format',
     deckMeta: (fp, shadow, sites) =>
         `${fp}/${shadow} · ${sites} sites`,
     stats: (start, fp, shadow, sites) =>
@@ -334,6 +338,7 @@ const de: DeckBuilderMessages = {
     playable: 'Spielbar',
     incomplete: 'Unvollständig',
     notPlayable: 'Nicht spielbar',
+    formatLabel: 'Format',
     deckMeta: (fp, shadow, sites) =>
         `${fp}/${shadow} · ${sites} Orte`,
     stats: (start, fp, shadow, sites) =>
@@ -443,6 +448,7 @@ const it: DeckBuilderMessages = {
     playable: 'Giocabile',
     incomplete: 'Incompleto',
     notPlayable: 'Non giocabile',
+    formatLabel: 'Format',
     deckMeta: (fp, shadow, sites) =>
         `${fp}/${shadow} · ${sites} siti`,
     stats: (start, fp, shadow, sites) =>
@@ -551,6 +557,7 @@ const es: DeckBuilderMessages = {
     playable: 'Jugable',
     incomplete: 'Incompleto',
     notPlayable: 'No jugable',
+    formatLabel: 'Format',
     deckMeta: (fp, shadow, sites) =>
         `${fp}/${shadow} · ${sites} sitios`,
     stats: (start, fp, shadow, sites) =>

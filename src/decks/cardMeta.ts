@@ -5,7 +5,13 @@ import type { SupportedLanguage } from '../i18n/languages';
 import { getKeywordLabel } from '../i18n/keywords';
 import { DECK_BUILDER_MESSAGES } from '../i18n/ui/deckBuilder';
 import { isLegalRingBearer, isOneRing } from './validateDeck';
-import { isStandardSiteSet } from './formatRules';
+import {
+    isCardSetLegal,
+    isOnXList,
+    isStandardSiteSet,
+    normalizeDeckFormat,
+    type GameFormatId,
+} from './formatRules';
 
 /** Sites JSON : type/kind « SITE » hors union CardType stricte. */
 export function isSiteCard(card: CardState): boolean {
@@ -131,9 +137,18 @@ function matchesCamp(card: CardState, camp: CatalogCamp): boolean {
 export function catalogCards(opts: {
     query: string;
     filters: CatalogFilter[];
+    /** Format de légalité : filtre sets + X-list (sites : toujours 11–18). */
+    format?: GameFormatId | unknown;
 }): CardState[] {
     const q = opts.query.trim().toLowerCase();
+    const format = normalizeDeckFormat(opts.format);
     return CARDS_DATABASE.filter((card) => {
+        if (isOnXList(card.id, format)) return false;
+        if (isSiteCard(card)) {
+            if (!isStandardSiteSet(Number(card.set) || 0)) return false;
+        } else if (!isCardSetLegal(Number(card.set) || 0, format)) {
+            return false;
+        }
         for (const f of opts.filters) {
             if (f.key === 'camp') {
                 if (!matchesCamp(card, f.value as CatalogCamp)) return false;

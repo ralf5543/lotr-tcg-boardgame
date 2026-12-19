@@ -24,6 +24,7 @@ describe('antichambre (LOBBY)', () => {
         );
 
         expect(G.setupState?.step).toBe('LOBBY');
+        expect(G.setupState?.matchFormat).toBe('expanded');
         expect(G.setupState?.loadouts?.['0']?.ready).toBe(true);
         expect(G.setupState?.loadouts?.['1']?.ready).toBe(false);
         expect(G.players['0']?.deck.length).toBeGreaterThan(0);
@@ -61,6 +62,7 @@ describe('antichambre (LOBBY)', () => {
                 setupState: {
                     ...createBiddingSetupState(),
                     step: 'LOBBY',
+                    matchFormat: 'expanded',
                     loadouts: {
                         '0': { ready: true, deckName: 'Host' },
                         '1': { ready: false },
@@ -90,6 +92,7 @@ describe('antichambre (LOBBY)', () => {
                 setupState: {
                     ...createBiddingSetupState(),
                     step: 'LOBBY',
+                    matchFormat: 'expanded',
                     loadouts: {
                         '0': { ready: true, deckName: 'A' },
                         '1': { ready: false },
@@ -102,5 +105,40 @@ describe('antichambre (LOBBY)', () => {
         engine.moves.readyWithLoadout(deck, { name: 'Hôte' });
         expect(engine.getG().setupState?.step).toBe('LOBBY');
         expect(engine.getG().setupState?.loadouts?.['1']?.ready).toBe(false);
+    });
+
+    it('refuse un deck invité d’un autre format', () => {
+        const [, guestDeck] = getSeedDecks();
+        const engine = createEngineClient({
+            startPhase: 'setup',
+            playerID: '1',
+            G: {
+                players: {
+                    '0': createPlayerState('0'),
+                    '1': createPlayerState('1', {
+                        deck: [],
+                        fellowshipArea: [],
+                        sitesDeck: [],
+                    }),
+                },
+                setupState: {
+                    ...createBiddingSetupState(),
+                    step: 'LOBBY',
+                    matchFormat: 'fellowship_block',
+                    loadouts: {
+                        '0': { ready: true, deckName: 'Host' },
+                        '1': { ready: false },
+                    },
+                },
+            },
+        });
+
+        engine.moves.readyWithLoadout(
+            { ...guestDeck, format: 'expanded' },
+            { name: 'Invité' }
+        );
+        const G = engine.getG();
+        expect(G.setupState?.loadouts?.['1']?.ready).toBe(false);
+        expect(G.setupState?.step).toBe('LOBBY');
     });
 });

@@ -4,6 +4,10 @@ import hobbitsIsengard from '../game/decks/deck-1793794343693.json';
 import hobbitsNazgul from '../game/decks/deck-1793993637649.json';
 import rangersMumaks from '../game/decks/deck-1794768991010.json';
 import { decodeDeckCode, encodeDeckCode } from './deckCode';
+import {
+    DEFAULT_GAME_FORMAT,
+    normalizeDeckFormat,
+} from './formatRules';
 import type { DeckConfig, SelectedDecks } from './types';
 
 /** Ancienne clé contenu decks — nettoyée au profit des fichiers JSON. */
@@ -44,6 +48,7 @@ function cloneDeck(raw: DeckConfig, id?: string, name?: string): DeckConfig {
         ...raw,
         id: id ?? raw.id,
         name: name ?? raw.name,
+        format: normalizeDeckFormat(raw.format),
         startingCompanionIds: [...(raw.startingCompanionIds || [])],
         freePeople: [...(raw.freePeople || [])],
         shadow: [...(raw.shadow || [])],
@@ -143,6 +148,7 @@ function emptyDeckStub(name: string): DeckConfig {
     return {
         id: `deck-${Date.now()}`,
         name,
+        format: DEFAULT_GAME_FORMAT,
         ringBearerId: '1C290',
         oneRingId: '4R1',
         startingCompanionIds: [],

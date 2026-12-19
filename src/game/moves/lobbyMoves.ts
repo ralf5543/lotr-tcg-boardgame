@@ -1,3 +1,8 @@
+import {
+    getGameFormatLabel,
+    normalizeDeckFormat,
+    sameDeckFormat,
+} from '../../decks/formatRules';
 import type { DeckConfig } from '../../decks/types';
 import { validateDeck } from '../../decks/validateDeck';
 import { setStatus } from '../../i18n/status';
@@ -39,6 +44,23 @@ export const readyWithLoadout = (
         return 'INVALID_MOVE';
     }
 
+    const requiredFormat = G.setupState.matchFormat;
+    if (
+        requiredFormat &&
+        !sameDeckFormat(deckConfig, requiredFormat)
+    ) {
+        console.warn(
+            '[readyWithLoadout] format mismatch',
+            deckConfig?.name,
+            normalizeDeckFormat(deckConfig.format),
+            '≠',
+            requiredFormat,
+            `(${getGameFormatLabel(requiredFormat)})`
+        );
+        setStatus(G, 'LOBBY_WAITING');
+        return 'INVALID_MOVE';
+    }
+
     const seed: ProfileSeed = {
         name: profile?.name,
         avatar: profile?.avatar,
@@ -56,6 +78,9 @@ export const readyWithLoadout = (
         ready: true,
         deckName: deckConfig.name,
     };
+    if (!G.setupState.matchFormat) {
+        G.setupState.matchFormat = normalizeDeckFormat(deckConfig.format);
+    }
 
     const ready0 = G.setupState.loadouts['0']?.ready;
     const ready1 = G.setupState.loadouts['1']?.ready;

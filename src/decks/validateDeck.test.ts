@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import fumeurs from '../game/decks/fumeurs-gollum-threats.json';
 import gondor from '../game/decks/gondor-uruks.json';
 import type { DeckConfig } from './types';
@@ -10,6 +10,11 @@ import {
 } from './validateDeck';
 import { getCardById } from '../game/cardsData';
 import { getSeedDecks } from './deckStorage';
+import * as formatRules from './formatRules';
+import {
+    isCardSetLegal,
+    normalizeDeckFormat,
+} from './formatRules';
 
 describe('validateDeck', () => {
     it('Gondor / Ourouks : jouable', () => {
@@ -215,5 +220,52 @@ describe('validateDeck', () => {
         expect(pickPlayableDeckId('bad', [okA, bad])).toBe('ok-a');
         expect(pickPlayableDeckId('missing', [okA, bad, okB])).toBe('ok-a');
         expect(pickPlayableDeckId('bad', [bad])).toBe('');
+    });
+
+    it('format absent → Expanded ; Fellowship Block refuse un set hors pool', () => {
+        expect(normalizeDeckFormat(undefined)).toBe('expanded');
+        expect(isCardSetLegal(6, 'fellowship_block')).toBe(false);
+        expect(isCardSetLegal(2, 'fellowship_block')).toBe(true);
+        expect(isCardSetLegal(19, 'expanded')).toBe(true);
+
+        const deck: DeckConfig = {
+            ...(gondor as DeckConfig),
+            id: 'format-set-test',
+            format: 'fellowship_block',
+        };
+        const result = validateDeck(deck);
+        expect(result.errors.some((e) => e.code === 'FORMAT_SET')).toBe(true);
+        expect(result.ok).toBe(false);
+    });
+
+    it('R-list : plus d’un exemplaire → erreur', () => {
+        const spy = vi
+            .spyOn(formatRules, 'isOnRList')
+            .mockImplementation((id) => id.toLowerCase() === '1c106');
+        try {
+            const deck: DeckConfig = {
+                ...(gondor as DeckConfig),
+                id: 'r-list-test',
+                format: 'expanded',
+                freePeople: ['1C106', '1C106', ...Array(28).fill('1C290')],
+            };
+            const result = validateDeck(deck);
+            expect(result.errors.some((e) => e.code === 'R_LIST')).toBe(true);
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
+    it('sites restent 11–18 même en Fellowship Block', () => {
+        const deck: DeckConfig = {
+            ...(gondor as DeckConfig),
+            id: 'sites-format-test',
+            format: 'fellowship_block',
+            // Sites Shadows OK pour SITE_SET ; FORMAT_SET ne s’applique pas aux sites.
+        };
+        const siteErrors = validateDeck(deck).errors.filter(
+            (e) => e.code === 'SITE_SET'
+        );
+        expect(siteErrors).toEqual([]);
     });
 });

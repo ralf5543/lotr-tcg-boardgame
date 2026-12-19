@@ -1,0 +1,52 @@
+---
+description: Formats de deck (Expanded, Open, blocks) — légalité + matching
+alwaysApply: true
+---
+
+# Formats de deck
+
+**Format de plateau : règles modernes** (sites 11–18). Voir [`format-standard.mdc`](format-standard.mdc). Ce plan = **légalité de construction** et **matching**, pas les sites Block.
+
+Vision : [`roadmap.mdc`](roadmap.mdc).
+
+## Credo
+
+- Un deck a **toujours** un `format` (`GameFormatId`) ; défaut **`expanded`**.
+- Noms de formats **EN**, non traduits.
+- X-list = bannie ; R-list = **1** exemplaire max (par id).
+- Sites : **11–18 pour tous** en v1 (chantier Block à part).
+- Affrontement : **même format** seulement (BOT, antichambre).
+
+## Formats
+
+Source des listes / flags : **GEMP** (wiki communautaire). En cas de divergence, GEMP gagne.
+
+| Id | Sets (hors sites) | X | R | Annuler combat Porteur |
+| --- | --- | --- | --- | --- |
+| `expanded` | tous | 23 | 11 | non |
+| `open` | tous | — | 6 | non |
+| `fellowship_block` | 1–3 | — | — | oui |
+| `towers_block` | 4–6 | — | — | oui |
+| `king_block` | 7, 8, 10 | — | 1 (`7U49`) | oui |
+| `war_of_the_ring_block` | 11–13 | — | 2 | non |
+| `hunters_block` | 15, 17, 18 | — | — | non |
+| `movie_block` | 1–10 | 21 | — | non |
+
+Le format de deck **Standard** existe (papier / autres clients) mais **n’est pas dans l’appli** — on ne l’ajoute pas au registre. Seuls Open, Expanded et les blocks ci-dessus.
+
+## Code
+
+- Registre : [`src/decks/formatRules.ts`](../../src/decks/formatRules.ts)
+- Validation : [`src/decks/validateDeck.ts`](../../src/decks/validateDeck.ts) (`FORMAT_SET`, `X_LIST`, `R_LIST`)
+- Builder : dropdown + catalogue filtré
+- Match : `setupState.matchFormat` + `readyWithLoadout` ; Welcome BOT filtre même format
+
+## Règles liées au format (fait)
+
+- Combat du Porteur : annulable seulement si GEMP le permet (`canCancelRingBearerSkirmish`).
+- `1C296` / `1C298` : texte + mécanique papier si annulation Porteur permise ; sinon bonus de force partout (`formatCardOverrides.ts`).
+
+## Suite (hors v1)
+
+1. Sites Block (sets 1–10 numérotés) — chantier dédié + tests.
+2. Encoder le format dans le code `LOTR1.`.

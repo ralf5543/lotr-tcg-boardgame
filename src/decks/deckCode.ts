@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_FORMAT } from './formatRules';
 import type { DeckConfig } from './types';
 
 /**
@@ -219,6 +220,7 @@ function decodeBinary(bytes: Uint8Array): DeckConfig | null {
     return {
         id: `deck-${Date.now()}`,
         name: IMPORTED_DECK_DEFAULT_NAME,
+        format: DEFAULT_GAME_FORMAT,
         ringBearerId,
         oneRingId,
         startingCompanionIds,

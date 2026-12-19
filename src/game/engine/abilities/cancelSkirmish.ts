@@ -7,12 +7,14 @@ import type {
     SkirmishState,
 } from '../../types';
 import { getEffectiveVitality } from '../../../utils/cardStats';
+import { isRingBearerCard } from '../../../utils/cardUtils';
 import { cardMatchesTarget } from '../validations/matchers';
 import {
     findBearer,
     forEachInPlayCard,
 } from './resolveCostTarget';
 import { displayTitle } from '../../../decks/cardMeta';
+import { canCancelRingBearerSkirmish } from '../../../decks/formatRules';
 import { appendJournalNotice } from '../../logic/journal';
 import {
     getEffectiveResistance,
@@ -136,8 +138,15 @@ export function findSkirmishToCancel(
         return null;
     }
     const open = (G.skirmishes || []).filter((s) => !s.resolved);
+    const allowRbCancel = canCancelRingBearerSkirmish(
+        G.setupState?.matchFormat
+    );
     const matches = open.filter((s) => {
         if (!skirmishMatchesInvolving(G, s, source, involving)) return false;
+        if (!allowRbCancel) {
+            const companion = findInPlayById(G, s.companionId);
+            if (companion && isRingBearerCard(companion)) return false;
+        }
         if (
             opts?.requiresMinionStrengthLessThanCompanionResistance &&
             !skirmishHasMinionWeakerThanCompanionResistance(

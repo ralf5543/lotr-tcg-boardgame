@@ -17,6 +17,14 @@ type DeckValidationMessages = {
     oneRing: string;
     unknownCard: (id: string, where: string) => string;
     xList: (title: string, id: string, where: string) => string;
+    formatSet: (
+        title: string,
+        id: string,
+        set: number,
+        format: string,
+        where: string
+    ) => string;
+    rList: (title: string, id: string, count: number) => string;
     startingType: (title: string) => string;
     startingCost: (cost: number, max: number) => string;
     fpSite: (id: string) => string;
@@ -56,6 +64,10 @@ const fr: DeckValidationMessages = {
     unknownCard: (id, where) => `Carte introuvable : ${id} (${where}).`,
     xList: (title, id, where) =>
         `${title} (${id}) est sur la liste X (${where}).`,
+    formatSet: (title, id, set, format, where) =>
+        `${title} (${id}) : set ${set} hors format ${format} (${where}).`,
+    rList: (title, id, count) =>
+        `${title} (${id}) : liste R — 1 exemplaire max (actuellement ${count}).`,
     startingType: (title) =>
         `${title} n’est pas un compagnon (compagnie de départ).`,
     startingCost: (cost, max) =>
@@ -100,6 +112,10 @@ const en: DeckValidationMessages = {
     unknownCard: (id, where) => `Card not found: ${id} (${where}).`,
     xList: (title, id, where) =>
         `${title} (${id}) is on the X-list (${where}).`,
+    formatSet: (title, id, set, format, where) =>
+        `${title} (${id}): set ${set} not legal in ${format} (${where}).`,
+    rList: (title, id, count) =>
+        `${title} (${id}): R-list — max 1 copy (currently ${count}).`,
     startingType: (title) =>
         `${title} is not a companion (starting fellowship).`,
     startingCost: (cost, max) =>
@@ -144,6 +160,10 @@ const de: DeckValidationMessages = {
     unknownCard: (id, where) => `Karte nicht gefunden: ${id} (${where}).`,
     xList: (title, id, where) =>
         `${title} (${id}) steht auf der X-Liste (${where}).`,
+    formatSet: (title, id, set, format, where) =>
+        `${title} (${id}): Set ${set} nicht erlaubt in ${format} (${where}).`,
+    rList: (title, id, count) =>
+        `${title} (${id}): R-Liste — max. 1 Kopie (aktuell ${count}).`,
     startingType: (title) =>
         `${title} ist kein Gefährte (Startgemeinschaft).`,
     startingCost: (cost, max) =>
@@ -188,6 +208,10 @@ const it: DeckValidationMessages = {
     unknownCard: (id, where) => `Carta non trovata: ${id} (${where}).`,
     xList: (title, id, where) =>
         `${title} (${id}) è nella lista X (${where}).`,
+    formatSet: (title, id, set, format, where) =>
+        `${title} (${id}): set ${set} non legale in ${format} (${where}).`,
+    rList: (title, id, count) =>
+        `${title} (${id}): lista R — max 1 copia (attualmente ${count}).`,
     startingType: (title) =>
         `${title} non è un compagno (compagnia iniziale).`,
     startingCost: (cost, max) =>
@@ -232,6 +256,10 @@ const es: DeckValidationMessages = {
     unknownCard: (id, where) => `Carta no encontrada: ${id} (${where}).`,
     xList: (title, id, where) =>
         `${title} (${id}) está en la lista X (${where}).`,
+    formatSet: (title, id, set, format, where) =>
+        `${title} (${id}): set ${set} no legal en ${format} (${where}).`,
+    rList: (title, id, count) =>
+        `${title} (${id}): lista R — máx. 1 ejemplar (ahora ${count}).`,
     startingType: (title) =>
         `${title} no es un compañero (compañía inicial).`,
     startingCost: (cost, max) =>
@@ -299,6 +327,16 @@ export function formatDeckIssue(
             return t.unknownCard(str(p, 'id'), whereLabel);
         case 'X_LIST':
             return t.xList(str(p, 'title'), str(p, 'id'), whereLabel);
+        case 'FORMAT_SET':
+            return t.formatSet(
+                str(p, 'title'),
+                str(p, 'id'),
+                num(p, 'set'),
+                str(p, 'format'),
+                whereLabel
+            );
+        case 'R_LIST':
+            return t.rList(str(p, 'title'), str(p, 'id'), num(p, 'count'));
         case 'STARTING_TYPE':
             return t.startingType(str(p, 'title'));
         case 'STARTING_COST':

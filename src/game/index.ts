@@ -10,6 +10,7 @@ import {
     loadAndValidateDeck,
     type DeckConfig,
 } from '../utils/deckLoader';
+import { normalizeDeckFormat } from '../decks/formatRules';
 import { enumerateBotMoves } from './bot/enumerateBotMoves';
 import {
     peekBotMatchDecks,
@@ -213,9 +214,11 @@ export const setupGame = (
     let players: Record<string, PlayerState>;
     let setupStep: NonNullable<GameState['setupState']>['step'];
     let loadouts: NonNullable<GameState['setupState']>['loadouts'];
+    let matchFormat: string | undefined;
 
     if (antichamber) {
         const hostDeck = setupData?.decks?.['0'] || loadAndValidateDeck('0');
+        matchFormat = normalizeDeckFormat(hostDeck.format);
         players = {
             '0': assemblePlayer('0', hostDeck, profileFor('0'), random),
             '1': createStubPlayer('1', profileFor('1')),
@@ -226,8 +229,10 @@ export const setupGame = (
             '1': { ready: false },
         };
     } else {
+        const deck0 = deckFor('0');
+        matchFormat = normalizeDeckFormat(deck0.format);
         players = {
-            '0': assemblePlayer('0', deckFor('0'), profileFor('0'), random),
+            '0': assemblePlayer('0', deck0, profileFor('0'), random),
             '1': assemblePlayer('1', deckFor('1'), profileFor('1'), random),
         };
         setupStep = 'BIDDING';
@@ -268,6 +273,7 @@ export const setupGame = (
             mulligans: { '0': null, '1': null },
             step: setupStep,
             loadouts,
+            matchFormat,
             auctionWinnerId: undefined,
         },
     };

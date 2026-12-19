@@ -1,4 +1,5 @@
 import type { Ability, CardState, GameState } from '../../types';
+import { applyFormatCardOverrides } from '../../../decks/formatCardOverrides';
 import { abilityMatchesPhase } from './collectAbilities';
 import { applyAbilityEffect } from './applyAbilityEffect';
 import {
@@ -50,18 +51,21 @@ export function findEventAbilityForPhase(
     G?: GameState
 ): Ability | undefined {
     if (card.type !== 'EVENT' || !card.abilities?.length) return undefined;
-    const phaseMatches = card.abilities.filter((ability) =>
-        eventAbilityMatchesPhase(card, ability, rawPhase)
+    const effective = G
+        ? applyFormatCardOverrides(card, G.setupState?.matchFormat)
+        : card;
+    const phaseMatches = (effective.abilities || []).filter((ability) =>
+        eventAbilityMatchesPhase(effective, ability, rawPhase)
     );
     if (!G) return phaseMatches[0];
 
     const restricted = phaseMatches.filter((ability) =>
-        abilityMeetsPlayRestrictions(G, card, ability)
+        abilityMeetsPlayRestrictions(G, effective, ability)
     );
     const fullyPlayable = restricted.find(
         (ability) =>
-            canPayAbilityCost(G, card, ability.cost) &&
-            abilityHasLegalEffectTarget(G, card, ability)
+            canPayAbilityCost(G, effective, ability.cost) &&
+            abilityHasLegalEffectTarget(G, effective, ability)
     );
     return fullyPlayable ?? restricted[0];
 }

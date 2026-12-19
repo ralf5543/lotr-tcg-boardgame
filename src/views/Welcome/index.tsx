@@ -47,6 +47,10 @@ import {
     savePreconDeckId,
 } from '../../decks/starters';
 import {
+    getGameFormatLabel,
+    sameDeckFormat,
+} from '../../decks/formatRules';
+import {
     pickPlayableDeckId,
     validateDeck,
 } from '../../decks/validateDeck';
@@ -298,12 +302,19 @@ export const Welcome: React.FC = () => {
     const activeDeck = decks.find((d) => d.id === activeDeckId);
     const preconDeck = getStarterDeckById(preconDeckId);
     /** Hors connexion : BOT et joueur piochent dans les starters. */
-    const botDeckPool = account.user ? decks : starterDecks;
-    const botDeck =
-        botDeckPool.find((d) => d.id === botDeckId) ||
-        (!account.user ? getStarterDeckById(botDeckId) : undefined);
+    const botDeckPoolRaw = account.user ? decks : starterDecks;
     /** Deck du joueur pour le BOT : compte = actif ; invité = starter préconstruit. */
     const botPlayerDeck = account.user ? activeDeck : preconDeck;
+    /** Même format que le joueur, jouable, pas le même deck. */
+    const botDeckPool = botDeckPoolRaw.filter((deck) => {
+        if (!validateDeck(deck).ok) return false;
+        if (botPlayerDeck && deck.id === botPlayerDeck.id) return false;
+        if (botPlayerDeck && !sameDeckFormat(deck, botPlayerDeck)) {
+            return false;
+        }
+        return true;
+    });
+    const botDeck = botDeckPool.find((d) => d.id === botDeckId);
 
     const requireActiveDeck = (): DeckConfig | null => {
         if (!activeDeck) {
@@ -561,7 +572,17 @@ export const Welcome: React.FC = () => {
         const you = account.user ? requireActiveDeck() : requirePreconDeck();
         if (!you) return;
         if (!botDeck) {
-            setError(welcome.needBotDeck);
+            setError(
+                botDeckPool.length === 0
+                    ? welcome.noBotDeckSameFormat
+                    : welcome.needBotDeck
+            );
+            return;
+        }
+        if (!sameDeckFormat(you, botDeck)) {
+            setError(
+                welcome.formatMismatch(getGameFormatLabel(you.format))
+            );
             return;
         }
         const botCheck = validateDeck(botDeck);
@@ -1089,9 +1110,7 @@ export const Welcome: React.FC = () => {
                             {welcome.botOpponentLabel}
                         </S.ModalTitle>
                         <S.ModalList>
-                            {botDeckPool
-                                .filter((deck) => validateDeck(deck).ok)
-                                .map((deck) => (
+                            {botDeckPool.map((deck) => (
                                 <li key={deck.id}>
                                     <S.ModalListItem
                                         type="button"
@@ -1108,6 +1127,8 @@ export const Welcome: React.FC = () => {
                                         }}
                                     >
                                         {deck.name}
+                                        {' · '}
+                                        {getGameFormatLabel(deck.format)}
                                     </S.ModalListItem>
                                 </li>
                             ))}

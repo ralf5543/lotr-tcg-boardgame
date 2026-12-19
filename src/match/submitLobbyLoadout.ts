@@ -33,7 +33,7 @@ export async function submitLobbyLoadout(
     if (!validation.ok) {
         const detail =
             validation.errors?.[0]?.message ||
-            'Deck invalide pour le format Standard.';
+            'Deck invalide pour ce format.';
         return { ok: false, error: detail };
     }
     readyWithLoadout(deck, sessionProfileForSetup());

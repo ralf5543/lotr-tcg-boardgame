@@ -59,7 +59,7 @@ describe('Hobbit Intuition 1C296', () => {
         ).toBe(true);
     });
 
-    it('findEventAbilityForPhase choisit selon le site', () => {
+    it('findEventAbilityForPhase : Fellowship Block choisit selon le site', () => {
         const event = {
             ...getCardById('1C296')!,
             instanceId: 'intuition',
@@ -69,6 +69,13 @@ describe('Hobbit Intuition 1C296', () => {
             path: Array.from({ length: 9 }, (_, i) =>
                 createSite({ id: `site-${i}`, siteNumber: i + 1 })
             ),
+            setupState: {
+                bids: { '0': 0, '1': 0 },
+                mulligans: { '0': false, '1': false },
+                step: 'COMPLETE',
+                auctionWinnerId: '0',
+                matchFormat: 'fellowship_block',
+            },
         });
         const cancel = findEventAbilityForPhase(event, 'skirmish', atSite1);
         expect(cancel?.requiresAtSiteNumberAtMost).toBe(4);
@@ -86,6 +93,26 @@ describe('Hobbit Intuition 1C296', () => {
         expect(abilityMeetsPlayRestrictions(atSite5, event, cancel!)).toBe(
             false
         );
+    });
+
+    it('Expanded : bonus +3 partout, plus d’annulation', () => {
+        const event = {
+            ...getCardById('1C296')!,
+            instanceId: 'intuition',
+        } as CardState;
+        const atSite1 = createGameState({
+            currentSiteIndex: 0,
+            path: Array.from({ length: 9 }, (_, i) =>
+                createSite({ id: `site-${i}`, siteNumber: i + 1 })
+            ),
+        });
+        const ability = findEventAbilityForPhase(event, 'skirmish', atSite1);
+        expect(ability?.effects?.[0]?.type).toBe('ADD_TEMP_STAT');
+        expect(
+            ability?.effects?.[0] &&
+                ability.effects[0].type === 'ADD_TEMP_STAT' &&
+                ability.effects[0].value
+        ).toBe(3);
     });
 });
 

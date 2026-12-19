@@ -18,7 +18,14 @@ import {
     saveDeck,
     type DeckSource,
 } from '../../decks/deckStorage';
-import { MAX_COPIES_PER_TITLE } from '../../decks/formatRules';
+import { applyFormatCardOverrides } from '../../decks/formatCardOverrides';
+import {
+    GAME_FORMATS,
+    getGameFormatLabel,
+    maxCopiesForCardId,
+    normalizeDeckFormat,
+    type GameFormatId,
+} from '../../decks/formatRules';
 import {
     computeStartingFellowshipTwilight,
     pickPlayableDeckId,
@@ -53,11 +60,26 @@ import { homePath, playPath } from '../../app/paths';
 function cloneDraft(d: DeckConfig): DeckConfig {
     return {
         ...d,
+        format: normalizeDeckFormat(d.format),
         startingCompanionIds: [...d.startingCompanionIds],
         freePeople: [...d.freePeople],
         shadow: [...d.shadow],
         siteIds: [...d.siteIds],
     };
+}
+
+/** Copies d’un id dans pioche + départ (plafond R-list / 4). */
+function countDrawCopies(deck: DeckConfig, id: string): number {
+    return (
+        deck.startingCompanionIds.filter((x) => x === id).length +
+        deck.freePeople.filter((x) => x === id).length +
+        deck.shadow.filter((x) => x === id).length
+    );
+}
+
+function canAddDrawCopy(deck: DeckConfig, id: string): boolean {
+    const max = maxCopiesForCardId(id, deck.format);
+    return countDrawCopies(deck, id) < max;
 }
 
 function toSiteForZoom(card: CardState): SiteCardState {
@@ -86,6 +108,7 @@ function CardLine({
     onRemoveCopy,
     canAddCopy = true,
     suffix,
+    format,
 }: {
     card: CardState;
     count?: number;
@@ -95,6 +118,7 @@ function CardLine({
     onRemoveCopy?: () => void;
     canAddCopy?: boolean;
     suffix?: string;
+    format?: unknown;
 }) {
     const db = useUiMessages().deckBuilder;
     const { setHoveredCard } = useHoverCard();
@@ -187,7 +211,10 @@ function CardLine({
                 else onClick?.();
             }}
             onMouseEnter={() =>
-                setHoveredCard(card, site ? 'landscape' : 'portrait')
+                setHoveredCard(
+                    applyFormatCardOverrides(card, format),
+                    site ? 'landscape' : 'portrait'
+                )
             }
             onMouseLeave={() => {
                 if (!menuOpen) setHoveredCard(null);
@@ -517,9 +544,12 @@ export const DeckBuilder: React.FC = () => {
         });
     }
 
+    const draftFormat = draft
+        ? normalizeDeckFormat(draft.format)
+        : normalizeDeckFormat(undefined);
     const catalog = useMemo(
-        () => catalogCards({ query, filters }),
-        [query, filters]
+        () => catalogCards({ query, filters, format: draftFormat }),
+        [query, filters, draftFormat]
     );
 
     const closeCodeModal = () => {
@@ -776,10 +806,7 @@ export const DeckBuilder: React.FC = () => {
             return;
         }
         if (addTarget === 'startingCompanionIds') {
-            const copies = draft.startingCompanionIds.filter(
-                (x) => x === id
-            ).length;
-            if (copies >= MAX_COPIES_PER_TITLE) return;
+            if (!canAddDrawCopy(draft, id)) return;
             mutate({
                 ...draft,
                 startingCompanionIds: [...draft.startingCompanionIds, id],
@@ -787,13 +814,11 @@ export const DeckBuilder: React.FC = () => {
             return;
         }
         if (addTarget === 'freePeople') {
-            const copies = draft.freePeople.filter((x) => x === id).length;
-            if (copies >= MAX_COPIES_PER_TITLE) return;
+            if (!canAddDrawCopy(draft, id)) return;
             mutate({ ...draft, freePeople: [...draft.freePeople, id] });
             return;
         }
-        const copies = draft.shadow.filter((x) => x === id).length;
-        if (copies >= MAX_COPIES_PER_TITLE) return;
+        if (!canAddDrawCopy(draft, id)) return;
         mutate({ ...draft, shadow: [...draft.shadow, id] });
     };
 
@@ -814,9 +839,8 @@ export const DeckBuilder: React.FC = () => {
     ) => {
         if (key === 'siteIds') {
             if (draft.siteIds.includes(id) || draft.siteIds.length >= 9) return;
-        } else {
-            const copies = draft[key].filter((x) => x === id).length;
-            if (copies >= MAX_COPIES_PER_TITLE) return;
+        } else if (!canAddDrawCopy(draft, id)) {
+            return;
         }
         mutate({ ...draft, [key]: [...draft[key], id] });
     };
@@ -972,6 +996,7 @@ export const DeckBuilder: React.FC = () => {
                             >
                                 <S.DeckName>{d.name}</S.DeckName>
                                 <S.DeckMeta>
+                                    {getGameFormatLabel(live.format)} ·{' '}
                                     {v.ok ? db.playable : db.incomplete} ·{' '}
                                     {db.deckMeta(
                                         live.freePeople.length +
@@ -998,6 +1023,7 @@ export const DeckBuilder: React.FC = () => {
                                     >
                                         <S.DeckName>{d.name}</S.DeckName>
                                         <S.DeckMeta>
+                                            {getGameFormatLabel(live.format)} ·{' '}
                                             {v.ok
                                                 ? db.playable
                                                 : db.incomplete}{' '}
@@ -1025,6 +1051,21 @@ export const DeckBuilder: React.FC = () => {
                         onChange={(e) =>
                             mutate({ ...draft, name: e.target.value })
                         }
+                    />
+                    <CustomSelect
+                        variant="deck"
+                        value={draftFormat}
+                        aria-label={db.formatLabel}
+                        options={GAME_FORMATS.map((f) => ({
+                            value: f.id,
+                            label: f.label,
+                        }))}
+                        onChange={(id) => {
+                            mutate({
+                                ...draft,
+                                format: id as GameFormatId,
+                            });
+                        }}
                     />
                     <S.Badge $ok={Boolean(validation?.ok)}>
                         {validation?.ok ? db.playable : db.notPlayable}
@@ -1086,6 +1127,7 @@ export const DeckBuilder: React.FC = () => {
                             </S.SlotLabel>
                             {rb ? (
                                 <CardLine
+                                    format={draftFormat}
                                     card={rb}
                                     onClick={() =>
                                         chooseAddTarget('ringBearerId')
@@ -1103,6 +1145,7 @@ export const DeckBuilder: React.FC = () => {
                             </S.SlotLabel>
                             {ring ? (
                                 <CardLine
+                                    format={draftFormat}
                                     card={ring}
                                     onClick={() =>
                                         chooseAddTarget('oneRingId')
@@ -1133,11 +1176,12 @@ export const DeckBuilder: React.FC = () => {
                                         : String(unitCost);
                                 return (
                                     <CardLine
+                                        format={draftFormat}
                                         key={id}
                                         card={c}
                                         count={n}
                                         suffix={db.costSuffix(costHint)}
-                                        canAddCopy={n < MAX_COPIES_PER_TITLE}
+                                        canAddCopy={canAddDrawCopy(draft, id)}
                                         onAddCopy={() =>
                                             addCopyToList(
                                                 'startingCompanionIds',
@@ -1177,10 +1221,11 @@ export const DeckBuilder: React.FC = () => {
                                 if (!c) return null;
                                 return (
                                     <CardLine
+                                        format={draftFormat}
                                         key={id}
                                         card={c}
                                         count={n}
-                                        canAddCopy={n < MAX_COPIES_PER_TITLE}
+                                        canAddCopy={canAddDrawCopy(draft, id)}
                                         onAddCopy={() =>
                                             addCopyToList('freePeople', id)
                                         }
@@ -1214,10 +1259,11 @@ export const DeckBuilder: React.FC = () => {
                                 if (!c) return null;
                                 return (
                                     <CardLine
+                                        format={draftFormat}
                                         key={id}
                                         card={c}
                                         count={n}
-                                        canAddCopy={n < MAX_COPIES_PER_TITLE}
+                                        canAddCopy={canAddDrawCopy(draft, id)}
                                         onAddCopy={() =>
                                             addCopyToList('shadow', id)
                                         }
@@ -1251,6 +1297,7 @@ export const DeckBuilder: React.FC = () => {
                                 if (!c) return null;
                                 return (
                                     <CardLine
+                                        format={draftFormat}
                                         key={id}
                                         card={c}
                                         suffix={`· ${c.twilightCost ?? 0}`}
@@ -1323,6 +1370,7 @@ export const DeckBuilder: React.FC = () => {
                 <S.CatalogList>
                     {catalog.slice(0, 250).map((card) => (
                         <CardLine
+                            format={draftFormat}
                             key={card.id}
                             card={card}
                             onClick={() => addCard(card)}

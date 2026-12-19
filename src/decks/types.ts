@@ -1,9 +1,16 @@
+import type { GameFormatId } from './formatRules';
+
 /** Configuration de deck (même forme que les JSON / deckLoader). */
 export interface DeckConfig {
     id: string;
     name: string;
     /** Starters en dur — hors comptes / Mes decks. */
     kind?: 'starter';
+    /**
+     * Format de légalité (Expanded par défaut).
+     * Absent → traité comme `expanded` à la lecture.
+     */
+    format?: GameFormatId;
     ringBearerId: string;
     oneRingId: string;
     startingCompanionIds: string[];

@@ -583,7 +583,8 @@ export const Card: React.FC<CardProps> = ({
 
     const { title, subtitle, gameText, loreText } = getCardText(
         card,
-        currentLang
+        currentLang,
+        G?.setupState?.matchFormat
     );
 
     // 🂠 CAS DE LA CARTE FACE CACHÉE

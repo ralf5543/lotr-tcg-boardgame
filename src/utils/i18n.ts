@@ -1,4 +1,5 @@
 import type { Ability, CardState } from "../game/types";
+import { applyFormatCardOverrides } from "../decks/formatCardOverrides";
 
 export type SupportedLanguage = 'fr' | 'en' | 'de' | 'it' | 'es';
 
@@ -11,16 +12,21 @@ export interface CardLocalizedContent {
 
 export function getCardText(
     card: CardState,
-    lang: SupportedLanguage = 'fr'
+    lang: SupportedLanguage = 'fr',
+    format?: unknown
 ): CardLocalizedContent {
-    const primary = card.i18n?.[lang];
-    const fallback = card.i18n?.['en'];
+    const view =
+        format !== undefined
+            ? applyFormatCardOverrides(card, format)
+            : card;
+    const primary = view.i18n?.[lang];
+    const fallback = view.i18n?.['en'];
 
     return {
-        title: primary?.title || fallback?.title || '',
-        subtitle: primary?.subtitle || fallback?.subtitle,
-        gameText: primary?.gameText || fallback?.gameText,
-        loreText: primary?.loreText || fallback?.loreText,
+        title: primary?.title || fallback?.title || view.title || '',
+        subtitle: primary?.subtitle || fallback?.subtitle || view.subtitle,
+        gameText: primary?.gameText || fallback?.gameText || view.gameText,
+        loreText: primary?.loreText || fallback?.loreText || view.loreText,
     };
 }
 
