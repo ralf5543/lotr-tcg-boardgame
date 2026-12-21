@@ -189,9 +189,8 @@ export const DeckName = styled.div`
     font-weight: 600;
     font-size: 1.35rem;
     line-height: 1.25;
+    min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 `;
 
 export const DeckMeta = styled.div`
@@ -251,6 +250,28 @@ export const NameInput = styled.input`
     color: #f3ead7;
     font: inherit;
     font-size: 1.35rem;
+`;
+
+export const FormatSelect = styled.div`
+    flex: 0 1 300px;
+    width: 300px;
+    min-width: 230px;
+    max-width: 100%;
+`;
+
+export const FormatSelectLabel = styled.span`
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-width: 0;
+    max-width: 100%;
+
+    > span:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 `;
 
 export const Badge = styled.span<{ $ok?: boolean }>`

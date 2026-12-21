@@ -3,7 +3,7 @@ import styled, { css } from 'styled-components';
 
 export type CustomSelectOption<T extends string = string> = {
     value: T;
-    label: string;
+    label: React.ReactNode;
 };
 
 export type CustomSelectVariant = 'options' | 'deck' | 'welcome';
@@ -14,7 +14,7 @@ export interface CustomSelectProps<T extends string = string> {
     options: ReadonlyArray<CustomSelectOption<T>>;
     onChange: (value: T) => void;
     /** Libellé affiché sur le déclencheur (sinon label de l’option active). */
-    displayLabel?: string;
+    displayLabel?: React.ReactNode;
     'aria-label'?: string;
     disabled?: boolean;
     variant?: CustomSelectVariant;
@@ -231,6 +231,8 @@ const Trigger = styled.button<{
 `;
 
 const Value = styled.span`
+    display: inline-flex;
+    align-items: center;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -302,6 +304,8 @@ const OptionBtn = styled.button<{
     $variant: CustomSelectVariant;
 }>`
     appearance: none;
+    display: flex;
+    align-items: center;
     width: 100%;
     text-align: left;
     cursor: pointer;

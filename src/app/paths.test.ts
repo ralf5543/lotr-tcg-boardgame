@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     decksPath,
+    fontGalleryPath,
     homePath,
     legacyViewRedirect,
     parsePlaySearch,
@@ -10,6 +11,7 @@ import {
 describe('app/paths', () => {
     it('build home / decks / play', () => {
         expect(homePath()).toBe('/');
+        expect(fontGalleryPath()).toBe('/dev/fonts');
         expect(decksPath()).toBe('/decks');
         expect(decksPath({ local: true })).toBe('/decks?local=1');
         expect(playPath({ match: 'm1', player: '0' })).toBe(

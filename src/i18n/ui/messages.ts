@@ -202,6 +202,13 @@ export type UiMessages = {
         devBotMatch: string;
         devArtifactPreset: string;
         devCard1C20Preset: string;
+        devFontGallery: string;
+        devFontGalleryBack: string;
+        devFontGallerySymbols: string;
+        devFontGalleryAll: string;
+        devFontGalleryEveryFont: string;
+        devFontGalleryLoading: string;
+        devFontGalleryCopied: string;
     };
     match: {
         connecting: string;
@@ -452,6 +459,13 @@ const fr: UiBase = {
         devBotMatch: 'Lancer une partie BOT locale',
         devArtifactPreset: 'Preset : calques artefacts',
         devCard1C20Preset: 'Preset : 1C20 rendu',
+        devFontGallery: 'Galerie des polices',
+        devFontGalleryBack: 'Retour à l’accueil',
+        devFontGallerySymbols: 'Symboles',
+        devFontGalleryAll: 'Tous les caractères',
+        devFontGalleryEveryFont: 'Toutes les polices',
+        devFontGalleryLoading: 'Chargement des polices…',
+        devFontGalleryCopied: 'Copié :',
     },
     match: {
         connecting: 'Connexion à la partie…',
@@ -698,6 +712,13 @@ const en: UiBase = {
         devBotMatch: 'Start a local BOT match',
         devArtifactPreset: 'Preset: artifact overlays',
         devCard1C20Preset: 'Preset: 1C20 render',
+        devFontGallery: 'Font gallery',
+        devFontGalleryBack: 'Back to home',
+        devFontGallerySymbols: 'Symbols',
+        devFontGalleryAll: 'All characters',
+        devFontGalleryEveryFont: 'All fonts',
+        devFontGalleryLoading: 'Loading fonts…',
+        devFontGalleryCopied: 'Copied:',
     },
     match: {
         connecting: 'Connecting to the match…',
@@ -949,6 +970,13 @@ const de: UiBase = {
         devBotMatch: 'Lokales BOT-Spiel starten',
         devArtifactPreset: 'Preset: Artefakt-Overlays',
         devCard1C20Preset: 'Preset: 1C20 Darstellung',
+        devFontGallery: 'Schriftgalerie',
+        devFontGalleryBack: 'Zurück zur Startseite',
+        devFontGallerySymbols: 'Symbole',
+        devFontGalleryAll: 'Alle Zeichen',
+        devFontGalleryEveryFont: 'Alle Schriften',
+        devFontGalleryLoading: 'Schriften werden geladen…',
+        devFontGalleryCopied: 'Kopiert:',
     },
     match: {
         connecting: 'Verbindung zur Partie…',
@@ -1200,6 +1228,13 @@ const it: UiBase = {
         devBotMatch: 'Avvia una partita BOT locale',
         devArtifactPreset: 'Preset: overlay artefatti',
         devCard1C20Preset: 'Preset: 1C20 resa',
+        devFontGallery: 'Galleria dei font',
+        devFontGalleryBack: 'Torna alla home',
+        devFontGallerySymbols: 'Simboli',
+        devFontGalleryAll: 'Tutti i caratteri',
+        devFontGalleryEveryFont: 'Tutti i font',
+        devFontGalleryLoading: 'Caricamento dei font…',
+        devFontGalleryCopied: 'Copiato:',
     },
     match: {
         connecting: 'Connessione alla partita…',
@@ -1451,6 +1486,13 @@ const es: UiBase = {
         devBotMatch: 'Iniciar una partida BOT local',
         devArtifactPreset: 'Preset: capas de artefactos',
         devCard1C20Preset: 'Preset: 1C20 render',
+        devFontGallery: 'Galería de fuentes',
+        devFontGalleryBack: 'Volver al inicio',
+        devFontGallerySymbols: 'Símbolos',
+        devFontGalleryAll: 'Todos los caracteres',
+        devFontGalleryEveryFont: 'Todas las fuentes',
+        devFontGalleryLoading: 'Cargando fuentes…',
+        devFontGalleryCopied: 'Copiado:',
     },
     match: {
         connecting: 'Conectando a la partida…',

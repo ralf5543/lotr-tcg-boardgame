@@ -2,6 +2,7 @@
   "id": "starter-shadows-mouth-of-sauron",
   "name": "Black Rider - The Mouth of Sauron",
   "kind": "starter",
+  "format": "war_of_the_ring_block",
   "ringBearerId": "11S164",
   "oneRingId": "11S2",
   "startingCompanionIds": [

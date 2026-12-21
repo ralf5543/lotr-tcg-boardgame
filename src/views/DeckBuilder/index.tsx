@@ -55,6 +55,8 @@ import * as S from './styles';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import { formatDeckIssue } from '../../i18n/ui/deckValidation';
 import { CustomSelect } from '../../ui/CustomSelect';
+import { DeckNameWithFormat } from '../../ui/DeckNameWithFormat';
+import { FormatMark } from '../../ui/FormatMark';
 import { homePath, playPath } from '../../app/paths';
 
 function cloneDraft(d: DeckConfig): DeckConfig {
@@ -994,7 +996,12 @@ export const DeckBuilder: React.FC = () => {
                                 $active={d.id === selectedId}
                                 onClick={() => selectDeck(d.id)}
                             >
-                                <S.DeckName>{d.name}</S.DeckName>
+                                <S.DeckName>
+                                    <DeckNameWithFormat
+                                        name={d.name}
+                                        format={live.format}
+                                    />
+                                </S.DeckName>
                                 <S.DeckMeta>
                                     {getGameFormatLabel(live.format)} ·{' '}
                                     {v.ok ? db.playable : db.incomplete} ·{' '}
@@ -1021,7 +1028,12 @@ export const DeckBuilder: React.FC = () => {
                                         $active={d.id === selectedId}
                                         onClick={() => selectDeck(d.id)}
                                     >
-                                        <S.DeckName>{d.name}</S.DeckName>
+                                        <S.DeckName>
+                                            <DeckNameWithFormat
+                                                name={d.name}
+                                                format={live.format}
+                                            />
+                                        </S.DeckName>
                                         <S.DeckMeta>
                                             {getGameFormatLabel(live.format)} ·{' '}
                                             {v.ok
@@ -1052,21 +1064,28 @@ export const DeckBuilder: React.FC = () => {
                             mutate({ ...draft, name: e.target.value })
                         }
                     />
-                    <CustomSelect
-                        variant="deck"
-                        value={draftFormat}
-                        aria-label={db.formatLabel}
-                        options={GAME_FORMATS.map((f) => ({
-                            value: f.id,
-                            label: f.label,
-                        }))}
-                        onChange={(id) => {
-                            mutate({
-                                ...draft,
-                                format: id as GameFormatId,
-                            });
-                        }}
-                    />
+                    <S.FormatSelect>
+                        <CustomSelect
+                            variant="deck"
+                            value={draftFormat}
+                            aria-label={db.formatLabel}
+                            options={GAME_FORMATS.map((f) => ({
+                                value: f.id,
+                                label: (
+                                    <S.FormatSelectLabel>
+                                        <span>{f.label}</span>
+                                        <FormatMark format={f.id} />
+                                    </S.FormatSelectLabel>
+                                ),
+                            }))}
+                            onChange={(id) => {
+                                mutate({
+                                    ...draft,
+                                    format: id as GameFormatId,
+                                });
+                            }}
+                        />
+                    </S.FormatSelect>
                     <S.Badge $ok={Boolean(validation?.ok)}>
                         {validation?.ok ? db.playable : db.notPlayable}
                     </S.Badge>

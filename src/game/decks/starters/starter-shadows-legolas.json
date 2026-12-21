@@ -2,6 +2,7 @@
   "id": "starter-shadows-legolas",
   "name": "Shadows - Legolas",
   "kind": "starter",
+  "format": "war_of_the_ring_block",
   "ringBearerId": "11S164",
   "oneRingId": "11S2",
   "startingCompanionIds": [

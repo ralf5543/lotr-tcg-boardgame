@@ -116,6 +116,10 @@ export const AccountBannerDeck = styled.p`
 
 export const AccountBannerDeckName = styled.span`
     font-family: 'DecipherTitle', Georgia, serif;
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    vertical-align: baseline;
 `;
 
 /**
@@ -665,6 +669,7 @@ export const ChoiceButton = styled.button`
     font-size: 1rem;
     text-align: left;
     cursor: pointer;
+    overflow: hidden;
 
     &:hover:not(:disabled) {
         border-color: rgba(226, 192, 68, 0.55);
@@ -743,6 +748,7 @@ export const ModalListItem = styled.button<{ $active?: boolean }>`
     font-size: 0.95rem;
     text-align: left;
     cursor: pointer;
+    overflow: hidden;
 
     &:hover {
         border-color: rgba(226, 192, 68, 0.55);

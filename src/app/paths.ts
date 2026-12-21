@@ -3,6 +3,7 @@
 export const HOME_PATH = '/';
 export const DECKS_PATH = '/decks';
 export const PLAY_PATH = '/play';
+export const FONT_GALLERY_PATH = '/dev/fonts';
 
 export type PlayTarget = {
     match: string;
@@ -16,6 +17,10 @@ export type DecksTarget = {
 
 export function homePath(): string {
     return HOME_PATH;
+}
+
+export function fontGalleryPath(): string {
+    return FONT_GALLERY_PATH;
 }
 
 export function decksPath(opts?: DecksTarget): string {

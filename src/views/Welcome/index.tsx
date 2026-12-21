@@ -50,6 +50,7 @@ import {
     getGameFormatLabel,
     sameDeckFormat,
 } from '../../decks/formatRules';
+import { DeckNameWithFormat } from '../../ui/DeckNameWithFormat';
 import {
     pickPlayableDeckId,
     validateDeck,
@@ -66,7 +67,7 @@ import {
     normalizeMatchCode,
 } from '../../match/matchCode';
 import { fetchMatchMeta, matchHasGuest } from '../../match/fetchMatch';
-import { decksPath, playPath } from '../../app/paths';
+import { decksPath, fontGalleryPath, playPath } from '../../app/paths';
 import * as DevS from '../../utils/DevPanel/styles';
 import * as S from './styles';
 
@@ -666,7 +667,10 @@ export const Welcome: React.FC = () => {
                                 <>
                                     {activeDeckPre}
                                     <S.AccountBannerDeckName>
-                                        {activeDeck.name}
+                                        <DeckNameWithFormat
+                                            name={activeDeck.name}
+                                            format={activeDeck.format}
+                                        />
                                     </S.AccountBannerDeckName>
                                     {activeDeckPost}
                                 </>
@@ -772,6 +776,14 @@ export const Welcome: React.FC = () => {
                                         {contactsMockOn
                                             ? 'Quitter mock contacts'
                                             : 'Mock contacts / chat'}
+                                    </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        onClick={() => {
+                                            navigate(fontGalleryPath());
+                                        }}
+                                    >
+                                        {welcome.devFontGallery}
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>
@@ -976,7 +988,10 @@ export const Welcome: React.FC = () => {
                             <>
                                 {preconDeckPre}
                                 <S.AccountBannerDeckName>
-                                    {preconDeck.name}
+                                    <DeckNameWithFormat
+                                        name={preconDeck.name}
+                                        format={preconDeck.format}
+                                    />
                                 </S.AccountBannerDeckName>
                                 {preconDeckPost}
                             </>
@@ -1050,7 +1065,14 @@ export const Welcome: React.FC = () => {
                                     setPreconDeckPickerOpen(true);
                                 }}
                             >
-                                {preconDeck?.name || welcome.selectPreconDeck}
+                                {preconDeck ? (
+                                    <DeckNameWithFormat
+                                        name={preconDeck.name}
+                                        format={preconDeck.format}
+                                    />
+                                ) : (
+                                    welcome.selectPreconDeck
+                                )}
                             </S.ChoiceButton>
                         </S.Field>
                     )}
@@ -1064,7 +1086,14 @@ export const Welcome: React.FC = () => {
                                 disabled={busy}
                                 onClick={() => setBotDeckPickerOpen(true)}
                             >
-                                {botDeck?.name || welcome.chooseBotDeck}
+                                {botDeck ? (
+                                    <DeckNameWithFormat
+                                        name={botDeck.name}
+                                        format={botDeck.format}
+                                    />
+                                ) : (
+                                    welcome.chooseBotDeck
+                                )}
                             </S.ChoiceButton>
                         </S.Field>
                     )}
@@ -1126,9 +1155,10 @@ export const Welcome: React.FC = () => {
                                             setBotDeckPickerOpen(false);
                                         }}
                                     >
-                                        {deck.name}
-                                        {' · '}
-                                        {getGameFormatLabel(deck.format)}
+                                        <DeckNameWithFormat
+                                            name={deck.name}
+                                            format={deck.format}
+                                        />
                                     </S.ModalListItem>
                                 </li>
                             ))}
@@ -1169,7 +1199,10 @@ export const Welcome: React.FC = () => {
                                             selectPreconDeck(deck.id);
                                         }}
                                     >
-                                        {deck.name}
+                                        <DeckNameWithFormat
+                                            name={deck.name}
+                                            format={deck.format}
+                                        />
                                     </S.ModalListItem>
                                 </li>
                             ))}
