@@ -4,7 +4,11 @@ import { getCardChrome } from '../i18n/cardChrome';
 import type { SupportedLanguage } from '../i18n/languages';
 import { getKeywordLabel } from '../i18n/keywords';
 import { DECK_BUILDER_MESSAGES } from '../i18n/ui/deckBuilder';
-import { isLegalRingBearer, isOneRing } from './validateDeck';
+import {
+    isLegalRingBearer,
+    isOneRing,
+    isStartingFellowshipCompanion,
+} from './validateDeck';
 import {
     isCardSetLegal,
     isOnXList,
@@ -242,6 +246,32 @@ export function addTargetLabel(target: AddTarget): string {
             return 'Porteur';
         case 'oneRingId':
             return 'Anneau Unique';
+    }
+}
+
+export { isStartingFellowshipCompanion };
+
+/** La carte peut-elle entrer dans la zone d’ajout courante ? */
+export function cardFitsAddTarget(
+    card: CardState | undefined,
+    target: AddTarget
+): boolean {
+    if (!card) return false;
+    switch (target) {
+        case 'ringBearerId':
+            return isLegalRingBearer(card);
+        case 'oneRingId':
+            return isOneRing(card);
+        case 'siteIds':
+            return (
+                isSiteCard(card) && isStandardSiteSet(Number(card.set) || 0)
+            );
+        case 'startingCompanionIds':
+            return isStartingFellowshipCompanion(card);
+        case 'freePeople':
+            return matchesCamp(card, 'FREE_PEOPLE');
+        case 'shadow':
+            return matchesCamp(card, 'SHADOW');
     }
 }
 

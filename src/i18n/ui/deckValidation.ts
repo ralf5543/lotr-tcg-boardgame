@@ -26,6 +26,7 @@ type DeckValidationMessages = {
     ) => string;
     rList: (title: string, id: string, count: number) => string;
     startingType: (title: string) => string;
+    startingFrodo: (title: string) => string;
     startingCost: (cost: number, max: number) => string;
     fpSite: (id: string) => string;
     fpRing: (id: string) => string;
@@ -70,6 +71,8 @@ const fr: DeckValidationMessages = {
         `${title} (${id}) : liste R — 1 exemplaire max (actuellement ${count}).`,
     startingType: (title) =>
         `${title} n’est pas un compagnon (compagnie de départ).`,
+    startingFrodo: (title) =>
+        `${title} ne peut pas être dans la compagnie de départ.`,
     startingCost: (cost, max) =>
         `Coût de la compagnie de départ : ${cost} (max ${max}).`,
     fpSite: (id) => `Site interdit dans la pioche : ${id}.`,
@@ -118,6 +121,8 @@ const en: DeckValidationMessages = {
         `${title} (${id}): R-list — max 1 copy (currently ${count}).`,
     startingType: (title) =>
         `${title} is not a companion (starting fellowship).`,
+    startingFrodo: (title) =>
+        `${title} cannot be in the starting fellowship.`,
     startingCost: (cost, max) =>
         `Starting fellowship cost: ${cost} (max ${max}).`,
     fpSite: (id) => `Site not allowed in the draw deck: ${id}.`,
@@ -166,6 +171,8 @@ const de: DeckValidationMessages = {
         `${title} (${id}): R-Liste — max. 1 Kopie (aktuell ${count}).`,
     startingType: (title) =>
         `${title} ist kein Gefährte (Startgemeinschaft).`,
+    startingFrodo: (title) =>
+        `${title} kann nicht in der Startgemeinschaft sein.`,
     startingCost: (cost, max) =>
         `Kosten der Startgemeinschaft: ${cost} (max. ${max}).`,
     fpSite: (id) => `Ort im Nachziehstapel nicht erlaubt: ${id}.`,
@@ -214,6 +221,8 @@ const it: DeckValidationMessages = {
         `${title} (${id}): lista R — max 1 copia (attualmente ${count}).`,
     startingType: (title) =>
         `${title} non è un compagno (compagnia iniziale).`,
+    startingFrodo: (title) =>
+        `${title} non può essere nella compagnia iniziale.`,
     startingCost: (cost, max) =>
         `Costo della compagnia iniziale: ${cost} (max ${max}).`,
     fpSite: (id) => `Sito non ammesso nel mazzo: ${id}.`,
@@ -262,6 +271,8 @@ const es: DeckValidationMessages = {
         `${title} (${id}): lista R — máx. 1 ejemplar (ahora ${count}).`,
     startingType: (title) =>
         `${title} no es un compañero (compañía inicial).`,
+    startingFrodo: (title) =>
+        `${title} no puede estar en la compañía inicial.`,
     startingCost: (cost, max) =>
         `Coste de la compañía inicial: ${cost} (máx. ${max}).`,
     fpSite: (id) => `Sitio no permitido en el mazo: ${id}.`,
@@ -338,7 +349,9 @@ export function formatDeckIssue(
         case 'R_LIST':
             return t.rList(str(p, 'title'), str(p, 'id'), num(p, 'count'));
         case 'STARTING_TYPE':
-            return t.startingType(str(p, 'title'));
+            return num(p, 'frodo')
+                ? t.startingFrodo(str(p, 'title'))
+                : t.startingType(str(p, 'title'));
         case 'STARTING_COST':
             return t.startingCost(num(p, 'cost'), num(p, 'max'));
         case 'FP_SITE':

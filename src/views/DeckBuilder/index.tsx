@@ -36,6 +36,7 @@ import {
     type CatalogFilter,
     type CatalogFilterKey,
     campForAddTarget,
+    cardFitsAddTarget,
     cardOrThrow,
     catalogCards,
     collectFilterOptions,
@@ -43,6 +44,7 @@ import {
     displaySubtitle,
     displayTitle,
     isSiteCard,
+    isStartingFellowshipCompanion,
     labelForFilterValue,
     CATALOG_CAMP_OPTIONS,
 } from '../../decks/cardMeta';
@@ -489,7 +491,18 @@ export const DeckBuilder: React.FC = () => {
         const camp = campForAddTarget(target);
         setFilters((prev) => {
             const withoutCamp = prev.filter((f) => f.key !== 'camp');
-            return [makeFilter('camp', camp), ...withoutCamp];
+            if (target === 'startingCompanionIds') {
+                const withoutType = withoutCamp.filter((f) => f.key !== 'type');
+                return [
+                    makeFilter('camp', camp),
+                    makeFilter('type', 'COMPANION'),
+                    ...withoutType,
+                ];
+            }
+            const withoutAutoCompanion = withoutCamp.filter(
+                (f) => !(f.key === 'type' && f.value === 'COMPANION')
+            );
+            return [makeFilter('camp', camp), ...withoutAutoCompanion];
         });
     };
 
@@ -549,10 +562,13 @@ export const DeckBuilder: React.FC = () => {
     const draftFormat = draft
         ? normalizeDeckFormat(draft.format)
         : normalizeDeckFormat(undefined);
-    const catalog = useMemo(
-        () => catalogCards({ query, filters, format: draftFormat }),
-        [query, filters, draftFormat]
-    );
+    const catalog = useMemo(() => {
+        const cards = catalogCards({ query, filters, format: draftFormat });
+        if (addTarget === 'startingCompanionIds') {
+            return cards.filter((card) => isStartingFellowshipCompanion(card));
+        }
+        return cards;
+    }, [query, filters, draftFormat, addTarget]);
 
     const closeCodeModal = () => {
         setCodeModal(null);
@@ -793,6 +809,7 @@ export const DeckBuilder: React.FC = () => {
 
     const addCard = (card: CardState) => {
         const id = card.id;
+        if (!cardFitsAddTarget(card, addTarget)) return;
         if (addTarget === 'ringBearerId') {
             mutate({ ...draft, ringBearerId: id });
             return;
@@ -841,7 +858,10 @@ export const DeckBuilder: React.FC = () => {
     ) => {
         if (key === 'siteIds') {
             if (draft.siteIds.includes(id) || draft.siteIds.length >= 9) return;
-        } else if (!canAddDrawCopy(draft, id)) {
+        } else if (
+            !cardFitsAddTarget(cardOrThrow(id), key) ||
+            !canAddDrawCopy(draft, id)
+        ) {
             return;
         }
         mutate({ ...draft, [key]: [...draft[key], id] });
@@ -1200,7 +1220,12 @@ export const DeckBuilder: React.FC = () => {
                                         card={c}
                                         count={n}
                                         suffix={db.costSuffix(costHint)}
-                                        canAddCopy={canAddDrawCopy(draft, id)}
+                                        canAddCopy={
+                                            cardFitsAddTarget(
+                                                c,
+                                                'startingCompanionIds'
+                                            ) && canAddDrawCopy(draft, id)
+                                        }
                                         onAddCopy={() =>
                                             addCopyToList(
                                                 'startingCompanionIds',

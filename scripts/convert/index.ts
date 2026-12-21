@@ -184,9 +184,11 @@ async function convert() {
         const titleVO = (data['Title'] || '').trim();
         const bottomIcon = (data['Bottom Icon'] || '').trim();
         // CSV : parfois Icon_ringbearer (set 9), parfois Icon_Ringbearer (13/17…).
+        // Tout Frodon peut être Porteur, sauf 13R149 (ruling : compagnon seulement).
         const isRingbearer =
-            bottomIcon.toLowerCase() === 'icon_ringbearer' ||
-            titleVO.toLowerCase() === 'frodo';
+            cardId !== '13R149' &&
+            (bottomIcon.toLowerCase() === 'icon_ringbearer' ||
+                titleVO.toLowerCase() === 'frodo');
         const isFemale = FEMALE_TITLES.has(titleVO) ? true : undefined;
         const rawImageCode = (data['Image'] || '').trim();
         const imageUrl = rawImageCode

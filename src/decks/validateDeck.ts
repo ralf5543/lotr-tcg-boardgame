@@ -46,11 +46,33 @@ function resolveCard(id: string): CardState | undefined {
     return getCardById(id);
 }
 
+/** Seul Frodon jouable comme compagnon, jamais comme Porteur. */
+export const FRODO_COMPANION_ONLY_ID = '13R149';
+
+function cardTitleKey(card: CardState): string {
+    return cardTitle(card).toLowerCase();
+}
+
+export function isFrodoCard(card: CardState | undefined): boolean {
+    if (!card) return false;
+    const title = cardTitleKey(card);
+    return title === 'frodo' || title === 'frodon';
+}
+
 export function isLegalRingBearer(card: CardState | undefined): boolean {
     if (!card || card.type !== 'COMPANION') return false;
+    if (card.id === FRODO_COMPANION_ONLY_ID) return false;
     if (card.canBeRingbearer) return true;
-    const title = cardTitle(card).toLowerCase();
-    return title === 'frodo' || title === 'frodon';
+    return isFrodoCard(card);
+}
+
+/** Compagnon de départ : pas un Frodon Porteur (sauf 13R149). */
+export function isStartingFellowshipCompanion(
+    card: CardState | undefined
+): boolean {
+    if (!card || card.type !== 'COMPANION') return false;
+    if (isFrodoCard(card) && card.id !== FRODO_COMPANION_ONLY_ID) return false;
+    return true;
 }
 
 export function isOneRing(card: CardState | undefined): boolean {
@@ -343,13 +365,18 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
         const card = resolveCard(id);
         pushForbiddenCard(errors, id, card, 'starting', format);
         if (!card) continue;
-        if (card.type !== 'COMPANION') {
+        if (!isStartingFellowshipCompanion(card)) {
             errors.push(
                 issue(
                     'STARTING_TYPE',
-                    `${cardTitle(card)} n’est pas un compagnon (compagnie de départ).`,
+                    isFrodoCard(card)
+                        ? `${cardTitle(card)} ne peut pas être dans la compagnie de départ.`
+                        : `${cardTitle(card)} n’est pas un compagnon (compagnie de départ).`,
                     'error',
-                    { title: cardTitle(card) }
+                    {
+                        title: cardTitle(card),
+                        frodo: isFrodoCard(card) ? 1 : 0,
+                    }
                 )
             );
             continue;

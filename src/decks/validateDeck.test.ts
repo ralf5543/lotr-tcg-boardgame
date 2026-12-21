@@ -168,6 +168,36 @@ describe('validateDeck', () => {
         ).toEqual([]);
     });
 
+    it('Frodon hors 13R149 interdit en compagnie de départ', () => {
+        const deck: DeckConfig = {
+            ...(gondor as DeckConfig),
+            id: 'frodo-starting-test',
+            startingCompanionIds: ['11S164'],
+        };
+        expect(
+            validateDeck(deck).errors.some((e) => e.code === 'STARTING_TYPE')
+        ).toBe(true);
+
+        const withFrenzied: DeckConfig = {
+            ...(gondor as DeckConfig),
+            id: 'frodo-frenzied-starting-test',
+            startingCompanionIds: ['13R149'],
+        };
+        expect(
+            validateDeck(withFrenzied).errors.filter(
+                (e) => e.code === 'STARTING_TYPE'
+            )
+        ).toEqual([]);
+
+        expect(
+            validateDeck({
+                ...(gondor as DeckConfig),
+                id: 'frodo-frenzied-bearer-test',
+                ringBearerId: '13R149',
+            }).errors.some((e) => e.code === 'RING_BEARER')
+        ).toBe(true);
+    });
+
     it('sites : set et crépuscule', () => {
         const deck: DeckConfig = {
             ...(gondor as DeckConfig),
