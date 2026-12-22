@@ -1099,6 +1099,9 @@ function formatEffectBit(
     if (effect.type === 'REVEAL_OPPONENT_TOP') {
         return `révéler les ${effect.count} premières cartes de la pioche adverse`;
     }
+    if (effect.type === 'REVEAL_OWN_TOP') {
+        return `révéler les ${effect.count} premières cartes de votre pioche`;
+    }
     if (effect.type === 'PLAY_FROM_HAND') {
         const who = formatTargetPhrase(effect.target);
         const dead = effect.ignoreDeadPile
@@ -1419,10 +1422,40 @@ function formatAbilityLabelFromAst(
         cost = capitalizeLabel(formatEffectBit(effects[0], source));
         effectBits = effects.slice(1);
     }
-    let effectRaw = effectBits
-        .map((effect) => formatEffectBit(effect, source))
-        .filter(Boolean)
-        .join(' et ');
+    // Révéler le dessus puis « si… » : la révélation s’affiche comme coût.
+    let revealFollowEffect = '';
+    if (
+        !cost &&
+        effectBits.length === 1 &&
+        effectBits[0]?.type === 'REVEAL_OWN_TOP' &&
+        (effectBits[0].ifCulture || effectBits[0].thenKeyword)
+    ) {
+        cost = capitalizeLabel(formatEffectBit(effectBits[0], source));
+        const follow = effectBits[0].thenKeyword;
+        const culture = effectBits[0].ifCulture
+            ? String(effectBits[0].ifCulture).toLowerCase()
+            : '';
+        const keyword = follow?.keyword
+            ? String(follow.keyword).toLowerCase()
+            : '';
+        effectBits = [];
+        const followBits: string[] = [];
+        if (culture) {
+            followBits.push(
+                `s'il s'agit d'une carte <symbol>${culture}</symbol>`
+            );
+        }
+        if (keyword) {
+            followBits.push(`devient ${keyword}`);
+        }
+        revealFollowEffect = followBits.join(', ');
+    }
+    let effectRaw =
+        revealFollowEffect ||
+        effectBits
+            .map((effect) => formatEffectBit(effect, source))
+            .filter(Boolean)
+            .join(' et ');
     if (
         typeof ability.requiresAtSiteNumber === 'number' &&
         ability.requiresAtSiteNumber > 0
@@ -1503,6 +1536,25 @@ export function formatAbilityLabelParts(
                 cost = fromText.cost;
                 effect = fromText.effect;
             }
+        }
+    }
+
+    // Révéler puis condition : 1re phrase = coût, le reste = effet (Rúmil…).
+    const revealOwn = (ability.effects || []).find(
+        (item) => item.type === 'REVEAL_OWN_TOP'
+    );
+    if (
+        revealOwn &&
+        (revealOwn.ifCulture || revealOwn.thenKeyword) &&
+        stored
+    ) {
+        const body = stripPhasePrefixFromClause(stored)
+            .replace(/\s+/g, ' ')
+            .trim();
+        const split = body.match(/^(.+?[.!?])\s+(.+)$/);
+        if (split) {
+            cost = capitalizeLabel(split[1].replace(/[.!?]$/, '').trim());
+            effect = split[2].replace(/\.$/, '').trim();
         }
     }
 

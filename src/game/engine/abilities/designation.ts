@@ -892,6 +892,12 @@ export function getEffectDesignationCandidates(
         return [];
     }
 
+    if (
+        (ability.effects || []).some((item) => item.type === 'REVEAL_OWN_TOP')
+    ) {
+        return [];
+    }
+
     const revealTop = (ability.effects || []).find(
         (item) => item.type === 'REVEAL_OPPONENT_TOP'
     );
@@ -1030,6 +1036,7 @@ export function getEffectDesignationCandidates(
             item.type !== 'TAKE_FROM_DISCARD' &&
             item.type !== 'PLACE_FROM_DISCARD_ON_DECK' &&
             item.type !== 'REVEAL_OPPONENT_TOP' &&
+            item.type !== 'REVEAL_OWN_TOP' &&
             // KILL / WOUND|EXERT|EXHAUST SKIRMISHING : combat fixe la cible.
             item.type !== 'KILL' &&
             !(
@@ -1748,6 +1755,13 @@ export function abilityHasLegalEffectTarget(
                     : G.fpPlayerId || '0';
             if (!opponentId) return false;
             const deckLen = G.players[opponentId]?.deck?.length || 0;
+            if (deckLen < 1) return false;
+            continue;
+        }
+        if (effect.type === 'REVEAL_OWN_TOP') {
+            const ownerId = abilityOwnerPlayerId(G, source);
+            if (!ownerId) return false;
+            const deckLen = G.players[ownerId]?.deck?.length || 0;
             if (deckLen < 1) return false;
             continue;
         }

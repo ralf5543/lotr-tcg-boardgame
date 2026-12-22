@@ -236,6 +236,11 @@ const fr: Record<StatusKey, Template> = {
     INITIATIVE_GAINED: 'Les Peuples Libres gagnent l’initiative.',
     INITIATIVE_LOST: 'Les Peuples Libres perdent l’initiative.',
     REVEAL_CONFIRM: 'Cartes révélées : validez pour appliquer menaces / jetons et mélanger.',
+    REVEAL_OWN_CONFIRM:
+        'Cartes révélées du dessus de votre pioche : validez pour continuer.',
+    REVEAL_WAIT_OTHER:
+        'Un joueur a validé. En attente de l’autre joueur…',
+    REVEAL_OWN_VALIDATED: 'Révélation validée. La carte reste sur la pioche.',
     NO_CARDS_REVEALED: 'Aucune carte révélée.',
     REVEAL_VALIDATED_NO_DISCARD: 'Révélation validée sans défausse.',
     REVEALED_CARD_DISCARDED: (p) => `Carte révélée défaussée : ${p.card}.`,
@@ -271,8 +276,10 @@ const fr: Record<StatusKey, Template> = {
             ? `${p.title} : les Peuples Libres doivent choisir une option.`
             : 'Les Peuples Libres doivent choisir une option.',
     REVEAL_MAY_DISCARD: 'Cartes révélées : cliquez-en une pour la défausser, ou validez sans défausser.',
-    REVEAL_OPPONENT_HAND: 'Main adverse révélée : consultez les cartes puis validez.',
-    REVEAL_YOUR_HAND_WAIT: 'Votre main est révélée : l’adversaire consulte…',
+    REVEAL_OPPONENT_HAND:
+        'Cartes révélées : chaque joueur consulte puis valide.',
+    REVEAL_YOUR_HAND_WAIT:
+        'Votre main est révélée : chaque joueur consulte puis valide.',
     SIDE_ROLES: (p) =>
         `${p.fp} joue les Peuples Libres. ${p.shadow} joue l’Ombre.`,
     SHADOW_MUST_CHOOSE_OPTION: 'L’Ombre doit choisir une option.',
@@ -521,6 +528,12 @@ const en: Record<StatusKey, Template> = {
     INITIATIVE_GAINED: 'Free Peoples gain the initiative.',
     INITIATIVE_LOST: 'Free Peoples lose the initiative.',
     REVEAL_CONFIRM: 'Revealed cards: confirm to apply threats / tokens and shuffle.',
+    REVEAL_OWN_CONFIRM:
+        'Cards revealed from the top of your draw deck: confirm to continue.',
+    REVEAL_WAIT_OTHER:
+        'One player confirmed. Waiting for the other player…',
+    REVEAL_OWN_VALIDATED:
+        'Reveal confirmed. The card stays on top of the draw deck.',
     NO_CARDS_REVEALED: 'No cards revealed.',
     REVEAL_VALIDATED_NO_DISCARD: 'Reveal confirmed without discard.',
     REVEALED_CARD_DISCARDED: (p) => `Revealed card discarded: ${p.card}.`,
@@ -556,8 +569,10 @@ const en: Record<StatusKey, Template> = {
             ? `${p.title}: Free Peoples must choose an option.`
             : 'Free Peoples must choose an option.',
     REVEAL_MAY_DISCARD: 'Revealed cards: click one to discard, or confirm without discarding.',
-    REVEAL_OPPONENT_HAND: 'Opponent’s hand revealed: review the cards then confirm.',
-    REVEAL_YOUR_HAND_WAIT: 'Your hand is revealed: the opponent is reviewing…',
+    REVEAL_OPPONENT_HAND:
+        'Cards revealed: each player reviews then confirms.',
+    REVEAL_YOUR_HAND_WAIT:
+        'Your hand is revealed: each player reviews then confirms.',
     SIDE_ROLES: (p) =>
         `${p.fp} plays Free Peoples. ${p.shadow} plays Shadow.`,
     SHADOW_MUST_CHOOSE_OPTION: 'Shadow must choose an option.',
@@ -809,6 +824,12 @@ const de: Record<StatusKey, Template> = {
     INITIATIVE_GAINED: 'Freie Völker erhalten die Initiative.',
     INITIATIVE_LOST: 'Freie Völker verlieren die Initiative.',
     REVEAL_CONFIRM: 'Aufgedeckte Karten: Bestätige, um Bedrohungen / Marker anzuwenden und zu mischen.',
+    REVEAL_OWN_CONFIRM:
+        'Karten von der Oberseite deines Nachziehstapels aufgedeckt: Bestätige zum Fortfahren.',
+    REVEAL_WAIT_OTHER:
+        'Ein Spieler hat bestätigt. Warte auf den anderen Spieler…',
+    REVEAL_OWN_VALIDATED:
+        'Aufdeckung bestätigt. Die Karte bleibt oben auf dem Nachziehstapel.',
     NO_CARDS_REVEALED: 'Keine Karten aufgedeckt.',
     REVEAL_VALIDATED_NO_DISCARD: 'Aufdeckung bestätigt ohne Ablage.',
     REVEALED_CARD_DISCARDED: (p) => `Aufgedeckte Karte abgelegt: ${p.card}.`,
@@ -844,8 +865,10 @@ const de: Record<StatusKey, Template> = {
             ? `${p.title}: Freie Völker müssen eine Option wählen.`
             : 'Freie Völker müssen eine Option wählen.',
     REVEAL_MAY_DISCARD: 'Aufgedeckte Karten: Klicke eine zum Ablegen, oder bestätige ohne Ablage.',
-    REVEAL_OPPONENT_HAND: 'Gegnerische Hand aufgedeckt: Sieh die Karten an und bestätige.',
-    REVEAL_YOUR_HAND_WAIT: 'Deine Hand ist aufgedeckt: der Gegner prüft…',
+    REVEAL_OPPONENT_HAND:
+        'Karten aufgedeckt: jeder Spieler sieht sie an und bestätigt.',
+    REVEAL_YOUR_HAND_WAIT:
+        'Deine Hand ist aufgedeckt: jeder Spieler sieht sie an und bestätigt.',
     SIDE_ROLES: (p) =>
         `${p.fp} spielt die Freien Völker. ${p.shadow} spielt Schatten.`,
     SHADOW_MUST_CHOOSE_OPTION: 'Schatten muss eine Option wählen.',
@@ -1097,6 +1120,12 @@ const it: Record<StatusKey, Template> = {
     INITIATIVE_GAINED: 'I Popoli Liberi ottengono l’iniziativa.',
     INITIATIVE_LOST: 'I Popoli Liberi perdono l’iniziativa.',
     REVEAL_CONFIRM: 'Carte rivelate: conferma per applicare minacce / gettoni e mescolare.',
+    REVEAL_OWN_CONFIRM:
+        'Carte rivelate dalla cima del tuo mazzo: conferma per continuare.',
+    REVEAL_WAIT_OTHER:
+        'Un giocatore ha confermato. In attesa dell’altro giocatore…',
+    REVEAL_OWN_VALIDATED:
+        'Rivelazione confermata. La carta resta in cima al mazzo.',
     NO_CARDS_REVEALED: 'Nessuna carta rivelata.',
     REVEAL_VALIDATED_NO_DISCARD: 'Rivelazione confermata senza scarto.',
     REVEALED_CARD_DISCARDED: (p) => `Carta rivelata scartata: ${p.card}.`,
@@ -1132,8 +1161,10 @@ const it: Record<StatusKey, Template> = {
             ? `${p.title}: i Popoli Liberi devono scegliere un’opzione.`
             : 'I Popoli Liberi devono scegliere un’opzione.',
     REVEAL_MAY_DISCARD: 'Carte rivelate: cliccane una per scartarla, o conferma senza scartare.',
-    REVEAL_OPPONENT_HAND: 'Mano avversaria rivelata: consulta le carte poi conferma.',
-    REVEAL_YOUR_HAND_WAIT: 'La tua mano è rivelata: l’avversario consulta…',
+    REVEAL_OPPONENT_HAND:
+        'Carte rivelate: ogni giocatore consulta poi conferma.',
+    REVEAL_YOUR_HAND_WAIT:
+        'La tua mano è rivelata: ogni giocatore consulta poi conferma.',
     SIDE_ROLES: (p) =>
         `${p.fp} gioca i Popoli Liberi. ${p.shadow} gioca Ombra.`,
     SHADOW_MUST_CHOOSE_OPTION: 'L’Ombra deve scegliere un’opzione.',
@@ -1385,6 +1416,12 @@ const es: Record<StatusKey, Template> = {
     INITIATIVE_GAINED: 'Los Pueblos Libres ganan la iniciativa.',
     INITIATIVE_LOST: 'Los Pueblos Libres pierden la iniciativa.',
     REVEAL_CONFIRM: 'Cartas reveladas: valida para aplicar amenazas / fichas y barajar.',
+    REVEAL_OWN_CONFIRM:
+        'Cartas reveladas de encima de tu mazo: valida para continuar.',
+    REVEAL_WAIT_OTHER:
+        'Un jugador ha validado. Esperando al otro jugador…',
+    REVEAL_OWN_VALIDATED:
+        'Revelación validada. La carta permanece encima del mazo.',
     NO_CARDS_REVEALED: 'Ninguna carta revelada.',
     REVEAL_VALIDATED_NO_DISCARD: 'Revelación validada sin descarte.',
     REVEALED_CARD_DISCARDED: (p) => `Carta revelada descartada: ${p.card}.`,
@@ -1420,8 +1457,10 @@ const es: Record<StatusKey, Template> = {
             ? `${p.title}: los Pueblos Libres deben elegir una opción.`
             : 'Los Pueblos Libres deben elegir una opción.',
     REVEAL_MAY_DISCARD: 'Cartas reveladas: haz clic en una para descartarla, o valida sin descartar.',
-    REVEAL_OPPONENT_HAND: 'Mano rival revelada: consulta las cartas y valida.',
-    REVEAL_YOUR_HAND_WAIT: 'Tu mano está revelada: el rival consulta…',
+    REVEAL_OPPONENT_HAND:
+        'Cartas reveladas: cada jugador consulta y valida.',
+    REVEAL_YOUR_HAND_WAIT:
+        'Tu mano está revelada: cada jugador consulta y valida.',
     SIDE_ROLES: (p) =>
         `${p.fp} juega Pueblos Libres. ${p.shadow} juega Sombra.`,
     SHADOW_MUST_CHOOSE_OPTION: 'La Sombra debe elegir una opción.',

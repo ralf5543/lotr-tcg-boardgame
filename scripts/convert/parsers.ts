@@ -11592,6 +11592,177 @@ function parseWhileBearingAbilities(
 }
 
 /** « damage +1 » / « fierce » seuls — refuse and / each. */
+function parseRevealOwnTopIfCultureAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)?(Maneuver|Skirmish|Fellowship|Shadow|Regroup):?(?:<\/(?:keyword)>)?(?:\*\*)?\s*Reveal the top card of your draw deck\.\s*If it is an?\s+(?:<symbol>([^<]+)<\/symbol>|([\p{L}’'\-]+))\s+card,\s*([\p{Lu}][\p{L}'’\-]*(?:\s+[\p{Lu}][\p{L}'’\-]*)*)\s+is an?\s+((?:<keyword>[^<]*<\/keyword>|\*\*[^*]+\*\*|archer|fierce|muster|defender\s*\+\s*\d+|damage\s*\+\s*\d+)\.?)\s+until the regroup phase\.?/giu;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const phase = match[1].toUpperCase();
+        const filters = parseClassFilters(match[2] || match[3] || '');
+        const culture = filters.find((token) => VALID_CULTURES.has(token));
+        if (!culture) continue;
+        const who = stripAbilityMarkup(match[4]).replace(/\s+/g, ' ').trim();
+        const title = (cardTitle || '').trim();
+        if (!title || who.toLowerCase() !== title.toLowerCase()) continue;
+        const grant = parseWhileKeywordGrant(match[5]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:reveal-own-top`,
+            phases: [phase],
+            cost: [],
+            effects: [
+                {
+                    type: 'REVEAL_OWN_TOP',
+                    count: 1,
+                    keepOnTop: true,
+                    ifCulture: culture,
+                    thenKeyword: {
+                        keyword: grant.keyword,
+                        expiresAtPhase: 'REGROUP',
+                    },
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+function parseWhileNamedAtSiteAndSpotKeywordAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const kwTail =
+        '((?:<keyword>[^<]*</keyword>|\\*\\*[^*]+\\*\\*|archer|fierce|muster|defender\\s*\\+\\s*\\d+|damage\\s*\\+\\s*\\d+)\\.?)';
+    const re = new RegExp(
+        `While ([A-ZÀ-ŸÉ][^,]+?) is at an? ([^,]+?) site and you can spot another ([^,]+?), \\1 is an? ${kwTail}`,
+        'gi'
+    );
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const atName = stripAbilityMarkup(match[1]).replace(/\s+/g, ' ').trim();
+        const title = (cardTitle || '').trim();
+        if (!title || atName.toLowerCase() !== title.toLowerCase()) continue;
+        const siteKw = parseSiteLocationKeyword(match[2]);
+        if (!siteKw) continue;
+        const spotFilters = parseClassFilters(match[3]);
+        if (spotFilters.length === 0) continue;
+        const grant = parseWhileKeywordGrant(match[4]);
+        if (!grant) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-site-and-spot-kw`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                atSiteKeyword: siteKw,
+                spot: [
+                    {
+                        count: 1,
+                        target: [spotFilters],
+                        excludeSource: true,
+                    },
+                ],
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_KEYWORD',
+                    keyword: grant.keyword,
+                    target: 'SELF',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+function parseWhileAtSiteEachOtherYoursResistanceAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While the fellowship is at an? ([^,]+?) site,\s*each of your other ((?:<symbol>[^<]+<\/symbol>\s*)?[\w’'\-]+(?:\s+[\w’'\-]+)*) is resistance\s*([+\-–−]\d+)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        if (!siteKw) continue;
+        const filters = parseClassFilters(match[2]);
+        if (filters.length === 0) continue;
+        const value = parseInt(match[3].replace(/[–−]/g, '-'), 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-at-site-other-yours-res`,
+            phases: [],
+            trigger: { type: 'WHILE', atSiteKeyword: siteKw },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'RESISTANCE',
+                    value,
+                    target: [filters],
+                    excludeSource: true,
+                    yours: true,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+function parseExertSkirmishMinionPerOtherAssignedAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)?Skirmish:?(?:<\/(?:keyword)>)?(?:\*\*)?\s*Exert ([A-ZÀ-ŸÉ][\w'’\-]+(?:\s+[A-ZÀ-ŸÉ][\w'’\-]+)*) to make a minion (?:he|she) is skirmishing strength\s*([+\-–−]\d+)\s+for each other companion assigned to a skirmish\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const who = stripAbilityMarkup(match[1]).replace(/\s+/g, ' ').trim();
+        const title = (cardTitle || '').trim();
+        if (!title || who.toLowerCase() !== title.toLowerCase()) continue;
+        const value = parseInt(match[2].replace(/[–−]/g, '-'), 10);
+        if (!Number.isFinite(value) || value === 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:exert-skirmish-per-assigned`,
+            phases: ['SKIRMISH'],
+            cost: [{ exert: [{ count: 1, target: 'SELF' }] }],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: 'SKIRMISHING',
+                    expiresAtPhase: 'SKIRMISH',
+                    perSpot: {
+                        target: [['COMPANION']],
+                        assignedToSkirmish: true,
+                        excludeSource: true,
+                    },
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
 function parseWhileKeywordGrant(
     raw: string
 ): { keyword: string } | null {
@@ -24401,6 +24572,46 @@ export function parseAbilities(
     );
 
     parseWhileAtSiteKeywordAbilities(text, cardTitle, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parseWhileNamedAtSiteAndSpotKeywordAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
+    parseWhileAtSiteEachOtherYoursResistanceAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parseExertSkirmishMinionPerOtherAssignedAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
+    parseRevealOwnTopIfCultureAbilities(text, cardTitle, cardId).forEach(
         (ability) => {
             abilities.push({
                 ...ability,

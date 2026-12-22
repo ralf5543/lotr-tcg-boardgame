@@ -1444,6 +1444,17 @@ export function getWhileResistanceBonus(
                     const sourceId = source.instanceId || source.id;
                     if ((card.instanceId || card.id) === sourceId) continue;
                 }
+                if (effect.yours) {
+                    const sourceOwner = findInPlayCardOwnerId(G, source);
+                    const cardOwner = findInPlayCardOwnerId(G, card);
+                    if (
+                        !sourceOwner ||
+                        !cardOwner ||
+                        sourceOwner !== cardOwner
+                    ) {
+                        continue;
+                    }
+                }
                 bonus += modifyStatMagnitude(G, source, effect, card);
             }
         }

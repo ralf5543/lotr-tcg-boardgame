@@ -149,8 +149,10 @@ export type ChromeMessages = {
         revealHandMayDiscard: string;
         revealHandView: string;
         revealDeckTop: string;
+        revealOwnDeckTop: string;
         revealHandWait: (name: string) => string;
         revealCardsWait: (name: string) => string;
+        revealWaitOtherConfirm: (name: string) => string;
         threatWoundsAssign: (n: number) => string;
         threatWoundsWait: string;
         siteWoundsAssign: (n: number) => string;
@@ -414,8 +416,12 @@ const fr: ChromeMessages = {
         revealHandView: 'Main révélée. Consultez les cartes puis validez.',
         revealDeckTop:
             'Cartes révélées du dessus de la pioche adverse. Validez pour appliquer les effets.',
+        revealOwnDeckTop:
+            'Cartes révélées du dessus de votre pioche. Validez pour continuer.',
         revealHandWait: (name) => `${name} consulte votre main…`,
         revealCardsWait: (name) => `${name} consulte les cartes révélées…`,
+        revealWaitOtherConfirm: (name) =>
+            `${name} doit encore valider les cartes révélées.`,
         threatWoundsAssign: (n) =>
             `Un compagnon ou un allié est mort. Assignez ${n} blessure(s) à vos compagnons.`,
         threatWoundsWait:
@@ -690,8 +696,12 @@ const en: ChromeMessages = {
         revealHandView: 'Hand revealed. Review the cards then confirm.',
         revealDeckTop:
             'Cards revealed from the top of the opponent’s draw deck. Confirm to apply effects.',
+        revealOwnDeckTop:
+            'Cards revealed from the top of your draw deck. Confirm to continue.',
         revealHandWait: (name) => `${name} is looking at your hand…`,
         revealCardsWait: (name) => `${name} is reviewing the revealed cards…`,
+        revealWaitOtherConfirm: (name) =>
+            `${name} still needs to confirm the revealed cards.`,
         threatWoundsAssign: (n) =>
             `A companion or ally died. Assign ${n} wound(s) to your companions.`,
         threatWoundsWait: 'Free Peoples are assigning threat wounds…',
@@ -964,8 +974,12 @@ const de: ChromeMessages = {
         revealHandView: 'Hand aufgedeckt. Sieh die Karten an und bestätige.',
         revealDeckTop:
             'Karten vom Nachziehstapel des Gegners aufgedeckt. Bestätige, um Effekte anzuwenden.',
+        revealOwnDeckTop:
+            'Karten von der Oberseite deines Nachziehstapels aufgedeckt. Bestätige zum Fortfahren.',
         revealHandWait: (name) => `${name} sieht sich deine Hand an…`,
         revealCardsWait: (name) => `${name} sieht sich die aufgedeckten Karten an…`,
+        revealWaitOtherConfirm: (name) =>
+            `${name} muss die aufgedeckten Karten noch bestätigen.`,
         threatWoundsAssign: (n) =>
             `Ein Gefährte oder Verbündeter ist gestorben. Weise ${n} Wunde(n) zu.`,
         threatWoundsWait: 'Freie Völker weisen Bedrohungswunden zu…',
@@ -1239,8 +1253,12 @@ const it: ChromeMessages = {
         revealHandView: 'Mano rivelata. Consulta le carte poi conferma.',
         revealDeckTop:
             'Carte rivelate dalla cima del mazzo avversario. Conferma per applicare gli effetti.',
+        revealOwnDeckTop:
+            'Carte rivelate dalla cima del tuo mazzo. Conferma per continuare.',
         revealHandWait: (name) => `${name} consulta la tua mano…`,
         revealCardsWait: (name) => `${name} consulta le carte rivelate…`,
+        revealWaitOtherConfirm: (name) =>
+            `${name} deve ancora confermare le carte rivelate.`,
         threatWoundsAssign: (n) =>
             `Un compagno o alleato è morto. Assegna ${n} ferita/e ai tuoi compagni.`,
         threatWoundsWait: 'I Popoli Liberi assegnano le ferite da minaccia…',
@@ -1517,8 +1535,12 @@ const es: ChromeMessages = {
         revealHandView: 'Mano revelada. Consulta las cartas y valida.',
         revealDeckTop:
             'Cartas reveladas de la cima del mazo rival. Valida para aplicar los efectos.',
+        revealOwnDeckTop:
+            'Cartas reveladas de encima de tu mazo. Valida para continuar.',
         revealHandWait: (name) => `${name} consulta tu mano…`,
         revealCardsWait: (name) => `${name} consulta las cartas reveladas…`,
+        revealWaitOtherConfirm: (name) =>
+            `${name} aún debe validar las cartas reveladas.`,
         threatWoundsAssign: (n) =>
             `Un compañero o aliado ha muerto. Asigna ${n} herida(s) a tus compañeros.`,
         threatWoundsWait:

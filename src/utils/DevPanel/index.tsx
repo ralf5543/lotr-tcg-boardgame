@@ -356,6 +356,19 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         </S.ButtonGroup>
                     </S.Section>
 
+                    <S.Section>
+                        <S.Label>Playtest :</S.Label>
+                        <S.ButtonGroup>
+                            <S.ActionButton
+                                onClick={() =>
+                                    moves.devLoadPreset?.('arwen-wave-1')
+                                }
+                            >
+                                Arwen vague 1
+                            </S.ActionButton>
+                        </S.ButtonGroup>
+                    </S.Section>
+
                     {/* Session / debug UI */}
                     <S.Section>
                         <S.Label>Session :</S.Label>

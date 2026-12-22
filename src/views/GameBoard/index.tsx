@@ -50,6 +50,7 @@ import {
 } from '../../utils/cardUtils';
 import { getSanctuaryHealCandidates, SANCTUARY_HEAL_LIMIT } from '../../game/logic/sanctuary';
 import { canPlayCard } from '../../game/engine/canPlayCard';
+import { revealNeedsPlayerConfirm } from '../../game/logic/pendingReveal';
 import {
     abilityNeedsCostDesignation,
     abilityNeedsEffectDesignation,
@@ -2596,24 +2597,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         const iAmViewer =
             (pending.viewerId || pending.playerId) === myId;
         const iAmSubject = subjectId === myId;
+        const iMustConfirm = revealNeedsPlayerConfirm(G, myId);
         const mayDiscardOne =
             zone === 'HAND' &&
             Boolean(pending.aftermath?.mayDiscardOne) &&
             iAmViewer &&
+            iMustConfirm &&
             cards.length > 0;
         if (zone === 'HAND') {
             return {
                 title: iAmSubject
                     ? tg.yourHandRevealed
                     : tg.revealedOpponentHand,
-                subtitle: iAmViewer
+                subtitle: iMustConfirm
                     ? mayDiscardOne
                         ? tg.revealHandMayDiscard
                         : tg.revealHandConsult
-                    : tg.revealHandOpponentWaiting,
+                    : tg.revealWaitOtherConfirm,
                 cards,
                 mayDiscardOne,
-                canDismiss: iAmViewer,
+                canDismiss: iMustConfirm,
                 selectableCardIds: mayDiscardOne
                     ? cards
                           .map((c) => c.instanceId || c.id)
@@ -2623,13 +2626,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         }
         return {
             title: tg.revealedCards,
-            subtitle: tg.revealTopDeck,
+            subtitle: iMustConfirm
+                ? pending.keepOnTop
+                    ? tg.revealOwnTopDeck
+                    : tg.revealTopDeck
+                : tg.revealWaitOtherConfirm,
             cards,
             mayDiscardOne: false,
-            canDismiss: iAmViewer,
+            canDismiss: iMustConfirm,
             selectableCardIds: undefined,
         };
-    }, [G.pendingReveal, G.players, myId, tg]);
+    }, [G, G.pendingReveal, G.players, myId, tg]);
 
     /** Défausse main pour un choix forcé (Pelennor Flat…). */
     const forcedHandDiscardKeyRef = useRef<string | null>(null);
@@ -4737,7 +4744,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                     : undefined
                             }
                             onClose={() => {
-                                // Seul le spectateur (canDismiss) ferme / valide.
+                                // Valider = confirmation de ce joueur ; l’écran reste
+                                // tant que l’autre n’a pas validé.
                                 if (!revealOverlay.canDismiss) return;
                                 moves.confirmPendingRevealMove?.();
                             }}

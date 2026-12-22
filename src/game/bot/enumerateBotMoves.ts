@@ -194,6 +194,16 @@ export function enumerateBotMoves(
     const shadow = shadowPlayerId(G);
 
     // --- Pendings / fenêtres (passer plutôt qu’activer) ---
+    if (
+        G.pendingReveal &&
+        !(G.pendingReveal.confirmedBy || [])
+            .map(String)
+            .includes(String(playerID))
+    ) {
+        moves.push({ move: 'confirmPendingRevealMove', args: [] });
+        return moves;
+    }
+
     if (G.pendingForcedChoice?.playerId === playerID) {
         moves.push({ move: 'resolveForcedChoiceMove', args: [0] });
         if (G.pendingForcedChoice.cancelable) {

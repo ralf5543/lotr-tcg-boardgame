@@ -117863,6 +117863,37 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "12C20:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "FOREST",
+          "spot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "ELF"
+                ]
+              ],
+              "excludeSource": true
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_KEYWORD",
+            "keyword": "ARCHER",
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While Orophin is at a forest site and you can spot another Elf, Orophin is an archer."
+      }
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,
@@ -117963,6 +117994,33 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "12C22:0",
+        "phases": [
+          "MANEUVER"
+        ],
+        "cost": [],
+        "effects": [
+          {
+            "type": "REVEAL_OWN_TOP",
+            "count": 1,
+            "keepOnTop": true,
+            "ifCulture": "ELVEN",
+            "thenKeyword": {
+              "keyword": "ARCHER",
+              "expiresAtPhase": "REGROUP"
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Maneuver: Reveal the top card of your draw deck. If it is an elven card, Rúmil is an archer until the regroup phase.",
+        "textFr": "**Manœuvre :** Révélez la première carte de votre pioche. S'il s'agit d'une carte <symbol>elven</symbol>, Rúmil est un **archer** jusqu'à la phase de ralliement."
+      }
+    ],
+    "actionPhases": [
+      "MANEUVER"
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,
@@ -127299,6 +127357,74 @@
     "isFemale": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "13S9:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "atSiteKeyword": "FOREST"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "RESISTANCE",
+            "value": 1,
+            "target": [
+              [
+                "ELVEN",
+                "COMPANION"
+              ]
+            ],
+            "excludeSource": true,
+            "yours": true
+          }
+        ],
+        "source": "SELF",
+        "text": "While the fellowship is at a forest site, each of your other elven companions is resistance +1."
+      },
+      {
+        "id": "13S9:1",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": -1,
+            "target": "SKIRMISHING",
+            "expiresAtPhase": "SKIRMISH",
+            "perSpot": {
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ],
+              "assignedToSkirmish": true,
+              "excludeSource": true
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Skirmish: Exert Arwen to make a minion she is skirmishing strength –1 for each other companion assigned to a skirmish.",
+        "textFr": "**Combat :**Affaiblissez Arwen pour donner –1 en force à un séide qu'elle combat, et ce pour chaque autre compagnon affecté à un combat."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,

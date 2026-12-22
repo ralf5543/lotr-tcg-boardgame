@@ -58,6 +58,12 @@ export function isBotToAct(
 ): boolean {
     if (G.gameResult) return false;
 
+    if (G.pendingReveal) {
+        return !(G.pendingReveal.confirmedBy || [])
+            .map(String)
+            .includes(String(playerID));
+    }
+
     const named = pendingNamedActor(G);
     if (named != null) return named === playerID;
 

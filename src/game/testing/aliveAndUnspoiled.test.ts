@@ -128,7 +128,11 @@ describe('Alive and Unspoiled 1R120', () => {
         const revealed = G.pendingReveal!.cardIds;
         expect(revealed).toHaveLength(2);
         const pick = revealed[0]!;
+        expect(confirmPendingReveal(G, '0', pick)).toBe(false);
         expect(confirmPendingReveal(G, '1', pick)).toBe(true);
+        expect(G.pendingReveal).toBeDefined();
+        expect(G.players['0']!.hand).toHaveLength(2);
+        expect(confirmPendingReveal(G, '0')).toBe(true);
         expect(G.pendingReveal).toBeUndefined();
         expect(G.players['0']!.hand).toHaveLength(1);
         expect(
@@ -160,6 +164,9 @@ describe('Alive and Unspoiled 1R120', () => {
         expect(payAbilityCost(G, condition, ability.cost)).toBe(true);
         expect(applyAbilityEffect(G, condition, ability)).toBe(true);
         expect(confirmPendingReveal(G, '1')).toBe(true);
+        expect(G.pendingReveal).toBeDefined();
+        expect(confirmPendingReveal(G, '0')).toBe(true);
+        expect(G.pendingReveal).toBeUndefined();
         expect(G.players['0']!.hand).toHaveLength(2);
         expect(G.players['0']!.discard || []).toHaveLength(0);
     });

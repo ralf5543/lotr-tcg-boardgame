@@ -196,8 +196,10 @@ describe('Slippery as Fishes 9R+29', () => {
             G.players['1']!.supportArea?.some((c) => c.instanceId === 'fish')
         ).toBe(true);
 
-        expect(confirmPendingReveal(G, '1')).toBe(false);
         expect(confirmPendingReveal(G, '0')).toBe(true);
+        expect(G.pendingReveal).toBeDefined();
+        expect(G.players['1']!.hand).toHaveLength(2);
+        expect(confirmPendingReveal(G, '1')).toBe(true);
         expect(G.pendingReveal).toBeUndefined();
         expect(G.players['1']!.hand.map((c) => c.instanceId)).toEqual([
             'fp-hand',
@@ -248,6 +250,9 @@ describe('Slippery as Fishes 9R+29', () => {
 
         expect(applyAbilityEffect(G, condition, ability)).toBe(true);
         expect(confirmPendingReveal(G, '0')).toBe(true);
+        expect(G.pendingReveal).toBeDefined();
+        expect(confirmPendingReveal(G, '1')).toBe(true);
+        expect(G.pendingReveal).toBeUndefined();
         expect(G.players['1']!.hand).toHaveLength(1);
         expect(G.players['1']!.deck).toHaveLength(0);
         expect(

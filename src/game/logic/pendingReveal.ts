@@ -31,36 +31,63 @@ function putHandUnderDeck(
     return moved;
 }
 
-/**
- * Après validation UI de `pendingReveal` : menaces / jetons / mélange
- * (pioche) ou sous-pioche + défausse source (main).
- * `discardCardId` : défausse optionnelle d’une carte révélée (Alive and Unspoiled…).
- */
-export function confirmPendingReveal(
+/** Sièges qui doivent valider une révélation. */
+export function revealConfirmSeatIds(G: GameState): string[] {
+    return Object.keys(G.players || {}).map(String);
+}
+
+export function hasConfirmedPendingReveal(
     G: GameState,
-    playerID: string,
-    discardCardId?: string
+    playerID: string
 ): boolean {
     const pending = G.pendingReveal;
     if (!pending) return false;
-    const viewerId = pending.viewerId || pending.playerId;
-    // Seul le joueur qui découvre peut valider / fermer — pas celui qui révèle
-    // (sinon il coupe la consultation adverse).
-    if (viewerId !== playerID) return false;
+    return (pending.confirmedBy || []).map(String).includes(String(playerID));
+}
 
+export function revealNeedsPlayerConfirm(
+    G: GameState,
+    playerID: string
+): boolean {
+    return (
+        Boolean(G.pendingReveal) &&
+        Boolean(G.players[String(playerID)]) &&
+        !hasConfirmedPendingReveal(G, playerID)
+    );
+}
+
+function allSeatsConfirmed(G: GameState): boolean {
+    const pending = G.pendingReveal;
+    if (!pending) return false;
+    const confirmed = new Set((pending.confirmedBy || []).map(String));
+    return revealConfirmSeatIds(G).every((id) => confirmed.has(id));
+}
+
+function resolvePendingReveal(G: GameState): boolean {
+    const pending = G.pendingReveal;
+    if (!pending) return false;
+
+    const viewerId = pending.viewerId || pending.playerId;
     const zone = pending.zone || 'DECK_TOP';
     const subjectId = pending.subjectPlayerId || pending.opponentId;
+    const discardCardId = pending.chosenDiscardId;
 
     if (zone === 'HAND') {
         const aftermath = pending.aftermath;
         if (discardCardId) {
-            if (!aftermath?.mayDiscardOne) return false;
-            if (!pending.cardIds.includes(discardCardId)) return false;
+            if (!aftermath?.mayDiscardOne) {
+                G.pendingReveal = undefined;
+                return false;
+            }
+            if (!pending.cardIds.includes(discardCardId)) {
+                G.pendingReveal = undefined;
+                return false;
+            }
             if (!discardCardsFromHand(G, subjectId, [discardCardId])) {
+                G.pendingReveal = undefined;
                 return false;
             }
             const discarded = findTargetCard(G, discardCardId) as CardState | null;
-            // La carte est déjà en défausse ; retrouver le nom via la pile.
             const inDiscard = (G.players[subjectId]?.discard || []).find(
                 (c) => c.instanceId === discardCardId || c.id === discardCardId
             );
@@ -122,6 +149,31 @@ export function confirmPendingReveal(
         )
         .filter(Boolean);
 
+    if (pending.keepOnTop) {
+        const follow = pending.thenIfCulture;
+        if (follow) {
+            const hit = revealed.some(
+                (card) => card && card.culture === follow.culture
+            );
+            if (hit) {
+                const source = findTargetCard(
+                    G,
+                    pending.sourceInstanceId
+                ) as CardState | null;
+                if (source) {
+                    if (!source.tempKeywords) source.tempKeywords = [];
+                    source.tempKeywords.push({
+                        keyword: follow.keyword,
+                        expiresAtPhase: follow.expiresAtPhase,
+                    });
+                }
+            }
+        }
+        setStatus(G, 'REVEAL_OWN_VALIDATED');
+        G.pendingReveal = undefined;
+        return true;
+    }
+
     let shadowCount = 0;
     let fpCount = 0;
     for (const card of revealed) {
@@ -166,4 +218,39 @@ export function confirmPendingReveal(
     });
     G.pendingReveal = undefined;
     return true;
+}
+
+/**
+ * Un joueur valide la révélation. L’overlay et les effets différés
+ * n’attendent que les deux confirmations.
+ * `discardCardId` : défausse optionnelle (Alive and Unspoiled…) —
+ * seul le spectateur d’origine, appliquée après les deux validations.
+ */
+export function confirmPendingReveal(
+    G: GameState,
+    playerID: string,
+    discardCardId?: string
+): boolean {
+    const pending = G.pendingReveal;
+    if (!pending) return false;
+    const pid = String(playerID);
+    if (!G.players[pid]) return false;
+    if (hasConfirmedPendingReveal(G, pid)) return false;
+
+    const viewerId = String(pending.viewerId || pending.playerId);
+    if (discardCardId) {
+        if (pid !== viewerId) return false;
+        if (!pending.aftermath?.mayDiscardOne) return false;
+        if (!pending.cardIds.includes(discardCardId)) return false;
+        pending.chosenDiscardId = discardCardId;
+    }
+
+    pending.confirmedBy = [...(pending.confirmedBy || []), pid];
+
+    if (!allSeatsConfirmed(G)) {
+        setStatus(G, 'REVEAL_WAIT_OTHER');
+        return true;
+    }
+
+    return resolvePendingReveal(G);
 }

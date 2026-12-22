@@ -14,7 +14,13 @@ export const clonePresetCard = (
     if (!card) {
         throw new Error(`[DEV] Carte introuvable pour le preset : ${id}`);
     }
-    return { ...card, instanceId: instanceId || `dev-${id}` };
+    return {
+        ...card,
+        instanceId: instanceId || `dev-${id}`,
+        keywords: [...(card.keywords || [])],
+        abilities: card.abilities ? [...card.abilities] : [],
+        attachments: [],
+    };
 };
 
 export const clonePresetSite = (
@@ -49,6 +55,7 @@ export const resetBoardForPreset = (G: GameState): void => {
     if (!fpPlayer) return;
 
     G.twilightPool = 0;
+    G.gameResult = undefined;
     fpPlayer.burdens = 0;
     fpPlayer.threats = 0;
     G.tempModifiers = [];
@@ -140,6 +147,38 @@ export const applyDevPreset = (
 
     // Un seul preset de playtest à la fois — les vagues validées sont retirées.
     switch (presetType) {
+        case 'arwen-wave-1': {
+            resetBoardForPreset(G);
+            setupDevPath(G, 0, ['11S251', '13S189', '11S231']);
+            const frodo = {
+                ...clonePresetCard('11S164', 'dev-frodo'),
+                keywords: [
+                    ...(getCardById('11S164')?.keywords || []),
+                    'RING-BEARER',
+                    'RING-BOUND',
+                ],
+                attachments: [clonePresetCard('11S2', 'dev-ring')],
+            };
+            const arwen = clonePresetCard('13S9', 'dev-arwen');
+            const rumil = clonePresetCard('12C22', 'dev-rumil');
+            const orophin = clonePresetCard('12C20', 'dev-orophin');
+            const lurker = clonePresetCard('12C95', 'dev-lurker');
+            const goblins = clonePresetCard('12C102', 'dev-goblins');
+            const runner = clonePresetCard('13S114', 'dev-runner');
+            fpPlayer.fellowshipArea = [frodo, arwen, rumil, orophin];
+            shadowPlayer.battlefield = [lurker, goblins, runner];
+            G.battlefield = [lurker, goblins, runner];
+            fpPlayer.deck = [
+                clonePresetCard('12C16', 'dev-elven-top'),
+                clonePresetCard('11C19', 'dev-elven-2'),
+            ];
+            G.twilightPool = 4;
+            setRawStatus(
+                G,
+                '[DEV] Arwen vague 1 — forêt. Manœuvre : Rúmil révèle le dessus (carte Elfique → archer). Orophin archer si un autre Elfe. Combat : Arwen forêt = autres Elfes +1 résist. ; assigner au moins Arwen + un autre compagnon, puis affaiblir Arwen → séide −1 par autre compagnon assigné.'
+            );
+            return { startPhase: 'maneuver' };
+        }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);
             return { startPhase: 'startOfFellowship' };

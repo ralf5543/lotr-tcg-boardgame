@@ -785,6 +785,17 @@ export const Welcome: React.FC = () => {
                                     >
                                         {welcome.devFontGallery}
                                     </DevS.ActionButton>
+                                    <DevS.ActionButton
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            void launchDevPresetMatch(
+                                                'arwen-wave-1'
+                                            );
+                                        }}
+                                    >
+                                        Arwen vague 1
+                                    </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>
                             {error && panel === 'menu' ? (

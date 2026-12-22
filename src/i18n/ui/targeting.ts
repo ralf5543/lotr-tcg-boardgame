@@ -60,7 +60,9 @@ export type TargetingMessages = {
     revealHandMayDiscard: string;
     revealHandConsult: string;
     revealHandOpponentWaiting: string;
+    revealWaitOtherConfirm: string;
     revealTopDeck: string;
+    revealOwnTopDeck: string;
     discardPileTitle: string;
     drawDeckTitle: string;
     deadPileTitle: string;
@@ -162,8 +164,12 @@ const fr: TargetingMessages = {
         'Cliquez une carte pour la défausser, ou validez sans défausser dans le toaster.',
     revealHandConsult: 'Consultez les cartes puis validez dans le toaster.',
     revealHandOpponentWaiting: 'L’adversaire consulte votre main…',
+    revealWaitOtherConfirm:
+        'Vous avez validé. En attente de l’autre joueur…',
     revealTopDeck:
         'Cartes du dessus de la pioche adverse. Validez dans le toaster pour appliquer menaces / jetons et mélanger.',
+    revealOwnTopDeck:
+        'Cartes du dessus de votre pioche. Validez dans le toaster pour continuer.',
     discardPileTitle: 'Défausse',
     drawDeckTitle: 'Pioche',
     deadPileTitle: 'Pile de mort',
@@ -262,8 +268,12 @@ const en: TargetingMessages = {
         'Click a card to discard it, or confirm without discarding in the toaster.',
     revealHandConsult: 'Review the cards, then confirm in the toaster.',
     revealHandOpponentWaiting: 'Your opponent is reviewing your hand…',
+    revealWaitOtherConfirm:
+        'You confirmed. Waiting for the other player…',
     revealTopDeck:
         'Top cards of the opponent’s draw deck. Confirm in the toaster to apply threats / tokens and shuffle.',
+    revealOwnTopDeck:
+        'Top cards of your draw deck. Confirm in the toaster to continue.',
     discardPileTitle: 'Discard pile',
     drawDeckTitle: 'Draw deck',
     deadPileTitle: 'Dead pile',
@@ -367,8 +377,12 @@ const de: TargetingMessages = {
         'Klicke eine Karte zum Ablegen, oder bestätige ohne Ablegen im Toaster.',
     revealHandConsult: 'Sieh die Karten an und bestätige im Toaster.',
     revealHandOpponentWaiting: 'Dein Gegner sieht deine Hand an…',
+    revealWaitOtherConfirm:
+        'Du hast bestätigt. Warte auf den anderen Spieler…',
     revealTopDeck:
         'Oberste Karten des gegnerischen Nachziehstapels. Bestätige im Toaster, um Bedrohungen / Marker anzuwenden und zu mischen.',
+    revealOwnTopDeck:
+        'Oberste Karten deines Nachziehstapels. Bestätige im Toaster zum Fortfahren.',
     discardPileTitle: 'Ablagestapel',
     drawDeckTitle: 'Nachziehstapel',
     deadPileTitle: 'Friedhof',
@@ -470,8 +484,12 @@ const it: TargetingMessages = {
         'Clicca una carta per scartarla, o conferma senza scartare nel toaster.',
     revealHandConsult: 'Consulta le carte, poi conferma nel toaster.',
     revealHandOpponentWaiting: 'L’avversario consulta la tua mano…',
+    revealWaitOtherConfirm:
+        'Hai confermato. In attesa dell’altro giocatore…',
     revealTopDeck:
         'Carte in cima al mazzo avversario. Conferma nel toaster per applicare minacce / gettoni e mescolare.',
+    revealOwnTopDeck:
+        'Carte in cima al tuo mazzo. Conferma nel toaster per continuare.',
     discardPileTitle: 'Scarti',
     drawDeckTitle: 'Mazzo',
     deadPileTitle: 'Pila dei morti',
@@ -572,8 +590,12 @@ const es: TargetingMessages = {
         'Haz clic en una carta para descartarla, o valida sin descartar en el toaster.',
     revealHandConsult: 'Consulta las cartas y valida en el toaster.',
     revealHandOpponentWaiting: 'El rival consulta tu mano…',
+    revealWaitOtherConfirm:
+        'Has validado. Esperando al otro jugador…',
     revealTopDeck:
         'Cartas de encima del mazo rival. Valida en el toaster para aplicar amenazas / fichas y barajar.',
+    revealOwnTopDeck:
+        'Cartas de encima de tu mazo. Valida en el toaster para continuar.',
     discardPileTitle: 'Descarte',
     drawDeckTitle: 'Mazo',
     deadPileTitle: 'Cementerio',

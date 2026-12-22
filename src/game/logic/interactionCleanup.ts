@@ -28,9 +28,6 @@ function activeDecisionOwnerId(G: GameState): string | null {
         // When-played optionnel : le propriétaire décide ; l’autre attend.
         return String(G.pendingWhenPlayed.playerId);
     }
-    if (G.pendingReveal?.playerId != null) {
-        return String(G.pendingReveal.viewerId || G.pendingReveal.playerId);
-    }
     if (G.responseWindow?.isOpen && G.responseWindow.activePlayerId != null) {
         return String(G.responseWindow.activePlayerId);
     }
@@ -61,6 +58,11 @@ export function mandatoryPromptBlocksActor(
         return 'En attente d’une décision adverse.';
     }
 
+    // Révélation : les deux joueurs valident ; aucune autre action.
+    if (G.pendingReveal) {
+        return 'Validez d’abord les cartes révélées.';
+    }
+
     const ownerId = activeDecisionOwnerId(G);
     if (!ownerId) return null;
 
@@ -78,9 +80,6 @@ export function mandatoryPromptBlocksActor(
         }
         if (G.pendingSiteCharacterWounds) {
             return 'Assignez d’abord les blessures du site.';
-        }
-        if (G.pendingReveal) {
-            return 'Résolvez d’abord la révélation en cours.';
         }
         // When-played / réponse optionnelle / choix annulable : on laisse
         // dismissOwnOptionalPromptsAsPass gérer si le joueur agit ailleurs.

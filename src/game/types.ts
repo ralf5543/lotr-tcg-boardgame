@@ -415,6 +415,10 @@ export type AbilityEffect =
               minResistance?: number;
               /** Plafond du bonus (Trust Me… limit +3). */
               limit?: number;
+              /** « assigned to a skirmish ». */
+              assignedToSkirmish?: boolean;
+              /** « for each other … » : exclure la source. */
+              excludeSource?: boolean;
           };
           /**
            * Bonus = value × sites du chemin avec ce terrain
@@ -532,6 +536,8 @@ export type AbilityEffect =
           };
           /** « each other companion » : exclure la source des bénéficiaires. */
           excludeSource?: boolean;
+          /** « your … » : seulement les cartes du propriétaire de la source. */
+          yours?: boolean;
           /**
            * Bonus = value × max(0, vitalité effective − seuil)
            * (Everyone Knows : +1 for each vitality over 3).
@@ -958,6 +964,21 @@ export type AbilityEffect =
               type: 'PLACE_CULTURE_TOKEN';
               culture: CardCulture;
               onConditionWithToken: true;
+          };
+      }
+    | {
+          /**
+           * Révèle le dessus de VOTRE pioche (Rúmil…).
+           * `keepOnTop` : la carte reste en place (pas de mélange).
+           */
+          type: 'REVEAL_OWN_TOP';
+          count: number;
+          keepOnTop?: boolean;
+          /** Si la carte révélée a cette culture, mot-clé sur la source. */
+          ifCulture?: CardCulture;
+          thenKeyword?: {
+              keyword: CardKeyword;
+              expiresAtPhase: AbilityEffectExpiry;
           };
       }
     | {
@@ -2780,7 +2801,7 @@ export interface GameState {
      */
     pendingReveal?: {
         zone: 'DECK_TOP' | 'HAND';
-        /** Qui voit et doit valider. */
+        /** Spectateur d’origine (qui découvre / peut défausser). Les deux joueurs valident. */
         viewerId: string;
         /** Propriétaire des cartes révélées. */
         subjectPlayerId: string;
@@ -2805,12 +2826,24 @@ export interface GameState {
             culture: CardCulture;
             onConditionWithToken: true;
         };
+        /** Laisser les cartes révélées sur la pioche (Rúmil…). */
+        keepOnTop?: boolean;
+        /** Si une carte révélée a cette culture, mot-clé temporaire sur la source. */
+        thenIfCulture?: {
+            culture: CardCulture;
+            keyword: CardKeyword;
+            expiresAtPhase: AbilityEffectExpiry;
+        };
         /** Effets après validation (révélation de main). */
         aftermath?: {
             putHandUnderDeck?: 'SHADOW' | 'FREE_PEOPLE';
             discardSource?: boolean;
             mayDiscardOne?: boolean;
         };
+        /** Joueurs qui ont déjà validé la consultation. */
+        confirmedBy?: string[];
+        /** Défausse choisie, appliquée après les deux validations. */
+        chosenDiscardId?: string;
     };
     setupState?: {
         bids: Record<string, number | null>;

@@ -1125,6 +1125,41 @@ export function applyAbilityEffect(
             continue;
         }
 
+        if (effect.type === 'REVEAL_OWN_TOP') {
+            const ownerId = abilityOwnerPlayerId(G, source);
+            if (!ownerId) return false;
+            const deck = G.players[ownerId]?.deck;
+            if (!deck?.length) return false;
+            const n = Math.min(effect.count || 0, deck.length);
+            if (n <= 0) return false;
+            const revealed = deck.slice(0, n);
+            const sourceId = source.instanceId || source.id;
+            if (!sourceId) return false;
+            G.pendingReveal = {
+                zone: 'DECK_TOP',
+                viewerId: ownerId,
+                subjectPlayerId: ownerId,
+                playerId: ownerId,
+                opponentId: ownerId,
+                sourceInstanceId: sourceId,
+                abilityId: ability.id,
+                cardIds: revealed.map((c) => c.instanceId || c.id),
+                keepOnTop: Boolean(effect.keepOnTop),
+                ...(effect.ifCulture && effect.thenKeyword
+                    ? {
+                          thenIfCulture: {
+                              culture: effect.ifCulture,
+                              keyword: effect.thenKeyword.keyword,
+                              expiresAtPhase:
+                                  effect.thenKeyword.expiresAtPhase,
+                          },
+                      }
+                    : {}),
+            };
+            setStatus(G, 'REVEAL_OWN_CONFIRM');
+            continue;
+        }
+
         if (effect.type === 'REVEAL_HAND') {
             const ownerId = abilityOwnerPlayerId(G, source);
             if (!ownerId) return false;
@@ -1189,9 +1224,7 @@ export function applyAbilityEffect(
                     : {}),
             };
             const mayDiscard = Boolean(effect.aftermath?.mayDiscardOne);
-            if (viewerId !== ownerId) {
-                setStatus(G, 'REVEAL_YOUR_HAND_WAIT');
-            } else if (mayDiscard) {
+            if (mayDiscard) {
                 setStatus(G, 'REVEAL_MAY_DISCARD');
             } else {
                 setStatus(G, 'REVEAL_OPPONENT_HAND');
@@ -2466,15 +2499,42 @@ function applyOneEffect(
                     )
                 );
             }
+            if (effect.perSpot.assignedToSkirmish) {
+                const assignedIds = new Set(
+                    (G.skirmishes || [])
+                        .map((s) => s.companionId)
+                        .filter((id): id is string => Boolean(id))
+                );
+                spotted = spotted.filter((card) => {
+                    const id = card.instanceId || card.id;
+                    return (
+                        assignedIds.has(id) ||
+                        (card.id ? assignedIds.has(card.id) : false) ||
+                        (card.instanceId
+                            ? assignedIds.has(card.instanceId)
+                            : false)
+                    );
+                });
+            }
+            if (effect.perSpot.excludeSource) {
+                const sourceId = source.instanceId || source.id;
+                spotted = spotted.filter(
+                    (card) =>
+                        (card.instanceId || card.id) !== sourceId &&
+                        card.id !== sourceId
+                );
+            }
             const n = spotted.length;
             value = value * n;
             if (
                 typeof effect.perSpot.limit === 'number' &&
                 effect.perSpot.limit > 0
             ) {
-                value = Math.min(value, effect.perSpot.limit);
+                // Plafond seulement pour les bonus positifs.
+                if (value > 0) value = Math.min(value, effect.perSpot.limit);
             }
-            if (value <= 0) return false;
+            // −1 × 0 = 0 : l’effet reste légal (Arwen sans autre assigné).
+            if (value === 0) return true;
         }
         if (effect.perSpotSiteKeyword) {
             const n = countSitesWithKeyword(

@@ -35,6 +35,7 @@ import {
     otherPlayerId,
     playerDisplayName,
 } from '../../../../game/logic/playerName';
+import { revealNeedsPlayerConfirm } from '../../../../game/logic/pendingReveal';
 import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
 import { submitLobbyLoadout } from '../../../../match/submitLobbyLoadout';
 import { findUniqueCardByTargetId } from '../../../../game/engine/abilities/designation';
@@ -318,7 +319,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
     const actingPlayerId = isSetupPhase
         ? currentPlayerId
         : isRevealActive
-          ? G.pendingReveal!.viewerId || G.pendingReveal!.playerId
+          ? revealNeedsPlayerConfirm(G, currentPlayerId)
+            ? currentPlayerId
+            : opponentPlayerId
         : isResponseWindowActive
           ? G.responseWindow!.activePlayerId
           : isForcedChoiceActive
@@ -999,10 +1002,14 @@ export const GameControls: React.FC<GameControlsProps> = ({
         const revealViewer =
             G.pendingReveal.viewerId || G.pendingReveal.playerId;
         const revealZone = G.pendingReveal.zone || 'DECK_TOP';
-        if (isMyTurnToAct && revealViewer === currentPlayerId) {
-            const mayDiscard = Boolean(
-                G.pendingReveal?.aftermath?.mayDiscardOne
-            );
+        const iMustConfirmReveal = revealNeedsPlayerConfirm(
+            G,
+            currentPlayerId
+        );
+        if (iMustConfirmReveal) {
+            const mayDiscard =
+                Boolean(G.pendingReveal?.aftermath?.mayDiscardOne) &&
+                revealViewer === currentPlayerId;
             toastConfig = {
                 show: true,
                 title: c.toast.reveal,
@@ -1011,11 +1018,9 @@ export const GameControls: React.FC<GameControlsProps> = ({
                         ? mayDiscard
                             ? c.toast.revealHandMayDiscard
                             : c.toast.revealHandView
-                        : formatStoredStatus(
-                              uiLanguage,
-                              G.statusNotice,
-                              G.statusMessage
-                          ) || c.toast.revealDeckTop,
+                        : G.pendingReveal.keepOnTop
+                          ? c.toast.revealOwnDeckTop
+                          : c.toast.revealDeckTop,
                 showPassButton: false,
                 type: 'STANDARD',
             };
@@ -1023,10 +1028,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
             toastConfig = {
                 show: true,
                 title: c.toast.reveal,
-                body:
-                    revealZone === 'HAND'
-                        ? named(c.toast.revealHandWait)
-                        : named(c.toast.revealCardsWait),
+                body: named(c.toast.revealWaitOtherConfirm),
                 showPassButton: false,
                 type: 'STANDARD',
             };
@@ -2061,17 +2063,17 @@ export const GameControls: React.FC<GameControlsProps> = ({
                             )}
 
                         {G.pendingReveal &&
-                            isMyTurnToAct &&
-                            (G.pendingReveal.viewerId ||
-                                G.pendingReveal.playerId) ===
-                                currentPlayerId && (
+                            revealNeedsPlayerConfirm(G, currentPlayerId) && (
                                 <S.ActionButton
                                     style={{ marginTop: '12px', width: '100%' }}
                                     onClick={() => {
                                         moves.confirmPendingRevealMove?.();
                                     }}
                                 >
-                                    {G.pendingReveal.aftermath?.mayDiscardOne
+                                    {G.pendingReveal.aftermath?.mayDiscardOne &&
+                                    (G.pendingReveal.viewerId ||
+                                        G.pendingReveal.playerId) ===
+                                        currentPlayerId
                                         ? c.toast.validateWithoutDiscard
                                         : c.toast.validateReveal}
                                 </S.ActionButton>
