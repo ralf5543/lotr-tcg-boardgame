@@ -699,7 +699,7 @@ export const ModalBackdrop = styled.div`
 
 export const ModalCard = styled.div`
     width: min(420px, 100%);
-    max-height: min(70vh, 520px);
+    max-height: min(70vh, 420px);
     display: flex;
     flex-direction: column;
     gap: 12px;
