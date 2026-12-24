@@ -43,9 +43,9 @@ export function getStarterDecks(): DeckConfig[] {
         cloneStarter(starterShadowsAragorn as DeckConfig),
         cloneStarter(starterShadowsGandalf as DeckConfig),
         cloneStarter(starterShadowsLegolas as DeckConfig),
-        cloneStarter(starterBloodlinesArwen as DeckConfig),
         cloneStarter(starterShadowsMouthOfSauron as DeckConfig),
         cloneStarter(starterBlackRiderSaruman as DeckConfig),
+        cloneStarter(starterBloodlinesArwen as DeckConfig),
     ];
 }
 
