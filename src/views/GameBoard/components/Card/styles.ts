@@ -531,7 +531,7 @@ export const CardContainer = styled.div<CardContainerProps>`
                 ${isNotCharacter(props.$type) &&
                 css`
                     margin-block-start: 0px;
-                    inset: 78px 330px 230px 22px;
+                    inset: 85px 330px 230px 22px;
                 `}
             }
 
