@@ -150,6 +150,8 @@ export type ChromeMessages = {
         revealHandView: string;
         revealDeckTop: string;
         revealOwnDeckTop: string;
+        revealOrderBottom: string;
+        revealChooseBonus: string;
         revealHandWait: (name: string) => string;
         revealCardsWait: (name: string) => string;
         revealWaitOtherConfirm: (name: string) => string;
@@ -418,6 +420,9 @@ const fr: ChromeMessages = {
             'Cartes révélées du dessus de la pioche adverse. Validez pour appliquer les effets.',
         revealOwnDeckTop:
             'Cartes révélées du dessus de votre pioche. Validez pour continuer.',
+        revealOrderBottom:
+            'Cliquez les cartes dans l’ordre où elles iront sous votre pioche.',
+        revealChooseBonus: 'Désignez un Elfe pour le bonus de force.',
         revealHandWait: (name) => `${name} consulte votre main…`,
         revealCardsWait: (name) => `${name} consulte les cartes révélées…`,
         revealWaitOtherConfirm: (name) =>
@@ -698,6 +703,9 @@ const en: ChromeMessages = {
             'Cards revealed from the top of the opponent’s draw deck. Confirm to apply effects.',
         revealOwnDeckTop:
             'Cards revealed from the top of your draw deck. Confirm to continue.',
+        revealOrderBottom:
+            'Click the cards in the order they will go on the bottom of your draw deck.',
+        revealChooseBonus: 'Choose an Elf to receive the strength bonus.',
         revealHandWait: (name) => `${name} is looking at your hand…`,
         revealCardsWait: (name) => `${name} is reviewing the revealed cards…`,
         revealWaitOtherConfirm: (name) =>
@@ -976,6 +984,9 @@ const de: ChromeMessages = {
             'Karten vom Nachziehstapel des Gegners aufgedeckt. Bestätige, um Effekte anzuwenden.',
         revealOwnDeckTop:
             'Karten von der Oberseite deines Nachziehstapels aufgedeckt. Bestätige zum Fortfahren.',
+        revealOrderBottom:
+            'Klicke die Karten in der Reihenfolge, in der sie unter deinen Nachziehstapel kommen.',
+        revealChooseBonus: 'Wähle einen Elben für den Stärkebonus.',
         revealHandWait: (name) => `${name} sieht sich deine Hand an…`,
         revealCardsWait: (name) => `${name} sieht sich die aufgedeckten Karten an…`,
         revealWaitOtherConfirm: (name) =>
@@ -1255,6 +1266,9 @@ const it: ChromeMessages = {
             'Carte rivelate dalla cima del mazzo avversario. Conferma per applicare gli effetti.',
         revealOwnDeckTop:
             'Carte rivelate dalla cima del tuo mazzo. Conferma per continuare.',
+        revealOrderBottom:
+            'Clicca le carte nell’ordine in cui andranno in fondo al tuo mazzo.',
+        revealChooseBonus: 'Scegli un Elfo per il bonus di forza.',
         revealHandWait: (name) => `${name} consulta la tua mano…`,
         revealCardsWait: (name) => `${name} consulta le carte rivelate…`,
         revealWaitOtherConfirm: (name) =>
@@ -1537,6 +1551,9 @@ const es: ChromeMessages = {
             'Cartas reveladas de la cima del mazo rival. Valida para aplicar los efectos.',
         revealOwnDeckTop:
             'Cartas reveladas de encima de tu mazo. Valida para continuar.',
+        revealOrderBottom:
+            'Haz clic en las cartas en el orden en que irán debajo de tu mazo.',
+        revealChooseBonus: 'Elige un Elfo para el bonus de fuerza.',
         revealHandWait: (name) => `${name} consulta tu mano…`,
         revealCardsWait: (name) => `${name} consulta las cartas reveladas…`,
         revealWaitOtherConfirm: (name) =>

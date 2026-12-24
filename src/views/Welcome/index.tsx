@@ -28,13 +28,11 @@ import {
 import { usePreferencesOptional } from '../../contexts/PreferencesContext';
 import { useUiMessages } from '../../i18n/ui/useUiMessages';
 import {
-    createDevHotseatMatch,
     createMatchWithSelectedDecks,
     MatchCreateError,
     prepareGuestLoadout,
 } from '../../decks/startMatch';
 import { prepareBotMatch } from '../../decks/startBotMatch';
-import { stashPendingDevPreset } from '../../game/dev/pendingPreset';
 import {
     assignDeckToPlayer,
     getSelectedDeckIds,
@@ -527,47 +525,6 @@ export const Welcome: React.FC = () => {
         }
     };
 
-    /**
-     * DEV playtest : partie SocketIO 2 humains (pas de BOT).
-     * Onglet Ombre via le lien du panneau DEV.
-     */
-    const launchDevPresetMatch = async (
-        preset: string,
-        /** Siège d’atterrissage (Ombre = 1 pour presets main Ombre). */
-        seat: '0' | '1' = '0'
-    ) => {
-        if (busy) return;
-        if (activeDeck) {
-            const deckCheck = validateDeck(activeDeck);
-            if (!deckCheck.ok) {
-                setError(
-                    deckCheck.errors[0]?.message || db.errors.startMatch
-                );
-                return;
-            }
-            assignDeckToPlayer('0', activeDeck.id);
-        }
-        setBusy(true);
-        setError(null);
-        try {
-            stashPendingDevPreset(preset);
-            const { matchID } = await createDevHotseatMatch(
-                activeDeck || undefined
-            );
-            navigate(playPath({ match: matchID, player: seat }));
-        } catch (err) {
-            console.error(err);
-            const message =
-                err instanceof MatchCreateError && err.code === 'SERVER_FULL'
-                    ? db.errors.serverFull
-                    : err instanceof Error
-                      ? err.message
-                      : db.errors.startMatch;
-            setError(message);
-            setBusy(false);
-        }
-    };
-
     const launchBotMatch = async () => {
         if (busy) return;
         const you = account.user ? requireActiveDeck() : requirePreconDeck();
@@ -784,17 +741,6 @@ export const Welcome: React.FC = () => {
                                         }}
                                     >
                                         {welcome.devFontGallery}
-                                    </DevS.ActionButton>
-                                    <DevS.ActionButton
-                                        type="button"
-                                        disabled={busy}
-                                        onClick={() => {
-                                            void launchDevPresetMatch(
-                                                'arwen-wave-6'
-                                            );
-                                        }}
-                                    >
-                                        Arwen vague 6
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>

@@ -10,7 +10,11 @@ import {
     resolveSkirmish,
 } from '../logic/skirmish';
 import { reconcileActiveSkirmishAfterLeave } from '../logic/skirmishVacated';
-import { confirmPendingReveal } from '../logic/pendingReveal';
+import {
+    chooseRevealBonusTarget,
+    chooseRevealBottomOrder,
+    confirmPendingReveal,
+} from '../logic/pendingReveal';
 import { hasActionableStartOfPhaseCards } from '../logic/hasActionableStartOfPhaseCards';
 import { tryExitStartOfRegroup } from '../logic/startOfRegroupExit';
 import { drawCardsForPlayer } from '../../utils/drawCards';
@@ -1385,6 +1389,24 @@ export const confirmPendingRevealMove = (
     }
 };
 
+export const orderRevealToBottomMove = (
+    { G, playerID }: LotrMoveContext,
+    cardId: string
+) => {
+    if (!chooseRevealBottomOrder(G, playerID ?? '0', cardId)) {
+        return 'INVALID_MOVE';
+    }
+};
+
+export const chooseRevealBonusTargetMove = (
+    { G, playerID }: LotrMoveContext,
+    cardId: string
+) => {
+    if (!chooseRevealBonusTarget(G, playerID ?? '0', cardId)) {
+        return 'INVALID_MOVE';
+    }
+};
+
 export const drawCard = (
     { G, ctx, playerID }: LotrMoveContext,
     count: number = 1
@@ -1610,5 +1632,7 @@ export const commonMoves = {
     resolveForcedChoiceMove,
     cancelForcedChoiceMove,
     confirmPendingRevealMove,
+    orderRevealToBottomMove,
+    chooseRevealBonusTargetMove,
     ...(process.env.NODE_ENV !== 'production' ? devMoves : {}),
 };

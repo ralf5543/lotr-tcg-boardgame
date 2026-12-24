@@ -194,6 +194,43 @@ export function enumerateBotMoves(
     const shadow = shadowPlayerId(G);
 
     // --- Pendings / fenêtres (passer plutôt qu’activer) ---
+    if (G.pendingReveal?.choosingBonusTarget) {
+        const viewerId = String(
+            G.pendingReveal.viewerId || G.pendingReveal.playerId
+        );
+        if (viewerId === String(playerID)) {
+            const elf = Object.values(G.players)
+                .flatMap((p) => p?.fellowshipArea || [])
+                .find((c) => c && !c.isDead && c.race === 'ELF');
+            const id = elf?.instanceId || elf?.id;
+            if (id) {
+                moves.push({
+                    move: 'chooseRevealBonusTargetMove',
+                    args: [id],
+                });
+            }
+        }
+        return moves;
+    }
+
+    if (G.pendingReveal?.ordering) {
+        const viewerId = String(
+            G.pendingReveal.viewerId || G.pendingReveal.playerId
+        );
+        if (viewerId === String(playerID)) {
+            const remaining = (G.pendingReveal.cardIds || []).filter(
+                (id) => !(G.pendingReveal?.orderIds || []).includes(id)
+            );
+            if (remaining[0]) {
+                moves.push({
+                    move: 'orderRevealToBottomMove',
+                    args: [remaining[0]],
+                });
+            }
+        }
+        return moves;
+    }
+
     if (
         G.pendingReveal &&
         !(G.pendingReveal.confirmedBy || [])

@@ -1023,6 +1023,19 @@ export type AbilityEffect =
       }
     | {
           /**
+           * Révèle le dessus de VOTRE pioche jusqu’à une carte du `untilKind`
+           * (Concertation…). Puis bonus de force × cartes révélées, et pose
+           * sous la pioche dans l’ordre choisi.
+           */
+          type: 'REVEAL_OWN_UNTIL';
+          untilKind: 'SHADOW' | 'FREE_PEOPLE';
+          target: AbilityTargetRef;
+          strengthPerCard: number;
+          expiresAtPhase: AbilityEffectExpiry;
+          placeBottomAnyOrder?: boolean;
+      }
+    | {
+          /**
            * Révèle une main (grille + validation UI), puis effets différés.
            * Slippery as Fishes… ; Alive and Unspoiled…
            */
@@ -2933,6 +2946,22 @@ export interface GameState {
         confirmedBy?: string[];
         /** Défausse choisie, appliquée après les deux validations. */
         chosenDiscardId?: string;
+        /** Concertation : bonus après désignation, pose sous la pioche. */
+        thenAddTempStat?: {
+            targetId?: string;
+            target: AbilityTargetRef;
+            valuePerCard: number;
+            expiresAtPhase: AbilityEffectExpiry;
+            sourceTitle?: string;
+            sourceCardId?: string;
+            abilityId?: string;
+        };
+        placeBottomAnyOrder?: boolean;
+        /** Après validation : désigner l’Elfe du bonus (pas le spot). */
+        choosingBonusTarget?: boolean;
+        /** Après validation : le spectateur ordonne les cartes sous la pioche. */
+        ordering?: boolean;
+        orderIds?: string[];
     };
     setupState?: {
         bids: Record<string, number | null>;

@@ -943,7 +943,11 @@ export function getEffectDesignationCandidates(
     }
 
     if (
-        (ability.effects || []).some((item) => item.type === 'REVEAL_OWN_TOP')
+        (ability.effects || []).some(
+            (item) =>
+                item.type === 'REVEAL_OWN_TOP' ||
+                item.type === 'REVEAL_OWN_UNTIL'
+        )
     ) {
         return [];
     }
@@ -1845,6 +1849,12 @@ export function abilityHasLegalEffectTarget(
             if (!ownerId) return false;
             const deckLen = G.players[ownerId]?.deck?.length || 0;
             if (deckLen < 1) return false;
+            continue;
+        }
+        if (effect.type === 'REVEAL_OWN_UNTIL') {
+            if (candidatesForEffect(G, source, ability, effect).length < 1) {
+                return false;
+            }
             continue;
         }
         if (effect.type === 'PLAY_FROM_STACK') {

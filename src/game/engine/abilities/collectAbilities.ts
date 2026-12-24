@@ -1102,6 +1102,9 @@ function formatEffectBit(
     if (effect.type === 'REVEAL_OWN_TOP') {
         return `révéler les ${effect.count} premières cartes de votre pioche`;
     }
+    if (effect.type === 'REVEAL_OWN_UNTIL') {
+        return `révéler jusqu’à une carte Ombre, puis force +${effect.strengthPerCard} par carte révélée`;
+    }
     if (effect.type === 'PLAY_FROM_HAND') {
         const who = formatTargetPhrase(effect.target);
         const dead = effect.ignoreDeadPile

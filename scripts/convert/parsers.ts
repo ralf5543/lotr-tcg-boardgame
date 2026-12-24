@@ -5148,6 +5148,70 @@ function parseRevealOpponentTopAbilities(
 }
 
 /**
+ * Spot X to reveal until a Shadow card, then +N strength per card revealed,
+ * then place revealed cards on the bottom in any order (Attunement…).
+ */
+function parseRevealOwnUntilShadowAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const plain = stripAbilityMarkup(text).replace(/\s+/g, ' ').trim();
+    const match = plain.match(
+        /^Spot\s+([\s\S]+?)\s+to reveal cards from the top of your draw deck until you reveal a Shadow card\.\s*Make\s+([\s\S]+?)\s+strength \+(\d+) for each card revealed\.\s*Place the revealed cards in any order on the bottom of your draw deck\.?$/i
+    );
+    if (!match) return found;
+    if (/\b(and|or)\b/i.test(match[1])) return found;
+    const spotSubject = parseExertSubject(match[1].trim(), cardTitle, text);
+    if (
+        !spotSubject ||
+        spotSubject.target === 'SELF' ||
+        spotSubject.target === 'BEARER'
+    ) {
+        return found;
+    }
+    const makeSubject = parseExertSubject(match[2].trim(), cardTitle, text);
+    if (
+        !makeSubject ||
+        makeSubject.target === 'SELF' ||
+        makeSubject.target === 'BEARER'
+    ) {
+        return found;
+    }
+    const per = parseInt(match[3], 10);
+    if (!Number.isFinite(per) || per <= 0) return found;
+
+    found.push({
+        id: `${cardId || 'ability'}:0:reveal-own-until-shadow`,
+        phases: [],
+        cost: [
+            {
+                spot: [
+                    {
+                        count: spotSubject.count,
+                        target: spotSubject.target,
+                    },
+                ],
+            },
+        ],
+        effects: [
+            {
+                type: 'REVEAL_OWN_UNTIL',
+                untilKind: 'SHADOW',
+                target: makeSubject.target,
+                strengthPerCard: per,
+                expiresAtPhase: 'SKIRMISH',
+                placeBottomAnyOrder: true,
+            },
+        ],
+        source: 'SELF',
+        text: stripAbilityMarkup(match[0]),
+    });
+    return found;
+}
+
+/**
  * X is strength +N for each minion stacked on a [culture] possession.
  * (Shelob Eater of Light…)
  */
@@ -26362,6 +26426,14 @@ export function parseAbilities(
                 id: `${cardId || 'ability'}:${abilities.length}`,
             });
         });
+        parseRevealOwnUntilShadowAbilities(text, cardTitle, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
     }
 
     abilities.forEach(attachWinsRemoveBurdenFollowUp);

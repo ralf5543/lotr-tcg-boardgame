@@ -117938,6 +117938,42 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "12C16:0",
+        "phases": [],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ELF"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "REVEAL_OWN_UNTIL",
+            "untilKind": "SHADOW",
+            "target": [
+              [
+                "ELF"
+              ]
+            ],
+            "strengthPerCard": 2,
+            "expiresAtPhase": "SKIRMISH",
+            "placeBottomAnyOrder": true
+          }
+        ],
+        "source": "SELF",
+        "text": "Spot an Elf to reveal cards from the top of your draw deck until you reveal a Shadow card. Make an Elf strength +2 for each card revealed. Place the revealed cards in any order on the bottom of your draw deck."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],

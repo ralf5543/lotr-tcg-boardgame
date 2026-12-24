@@ -1030,7 +1030,29 @@ export const GameControls: React.FC<GameControlsProps> = ({
             G,
             currentPlayerId
         );
-        if (iMustConfirmReveal) {
+        if (G.pendingReveal.choosingBonusTarget) {
+            toastConfig = {
+                show: true,
+                title: c.toast.reveal,
+                body:
+                    revealViewer === currentPlayerId
+                        ? c.toast.revealChooseBonus
+                        : named(c.toast.revealWaitOtherConfirm),
+                showPassButton: false,
+                type: 'STANDARD',
+            };
+        } else if (G.pendingReveal.ordering) {
+            toastConfig = {
+                show: true,
+                title: c.toast.reveal,
+                body:
+                    revealViewer === currentPlayerId
+                        ? c.toast.revealOrderBottom
+                        : named(c.toast.revealWaitOtherConfirm),
+                showPassButton: false,
+                type: 'STANDARD',
+            };
+        } else if (iMustConfirmReveal) {
             const mayDiscard =
                 Boolean(G.pendingReveal?.aftermath?.mayDiscardOne) &&
                 revealViewer === currentPlayerId;
@@ -2087,6 +2109,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
                             )}
 
                         {G.pendingReveal &&
+                            !G.pendingReveal.ordering &&
                             revealNeedsPlayerConfirm(G, currentPlayerId) && (
                                 <S.ActionButton
                                     style={{ marginTop: '12px', width: '100%' }}

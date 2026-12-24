@@ -135,7 +135,6 @@ describe('Starter Shadows Arwen — vague 6', () => {
         expect(getCardById('13S114')?.abilities?.length).toBe(2);
         expect(getCardById('1C179')?.abilities?.length).toBeGreaterThan(0);
         expect(getCardById('11C129')?.abilities?.length).toBeGreaterThan(0);
-        expect(getCardById('12C16')?.abilities?.length || 0).toBe(0);
     });
 
     it('Vautours Gobelins : arme Orque de la défausse sur un Orque', () => {

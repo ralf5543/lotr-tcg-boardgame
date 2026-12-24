@@ -28,6 +28,10 @@ export interface CardZoneOverlayProps {
     onSelectCard?: (cardId: string) => void;
     /** Portal hors du plateau (pile empilée) : couvre tout le viewport. */
     viewportFixed?: boolean;
+    /** Afficher chaque exemplaire (ordre sous la pioche). */
+    ungrouped?: boolean;
+    /** Numéro d’ordre déjà choisi (1 = premier sous le reste de la pioche). */
+    orderIndexById?: Record<string, number>;
     /**
      * false = consultation forcée (révélation : le sujet attend que
      * l’adversaire valide). Pas de croix / Échap / clic fond.
@@ -57,6 +61,8 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
     onSelectCard,
     viewportFixed = false,
     dismissible = true,
+    ungrouped = false,
+    orderIndexById,
 }) => {
     const ui = useUiMessages();
     const resolvedEmpty = emptyMessage ?? ui.chrome.overlay.emptyPile;
@@ -101,7 +107,9 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
             return <S.EmptyState>{resolvedEmpty}</S.EmptyState>;
         }
 
-        const grouped = groupCardsForDisplay(sectionCards);
+        const grouped = ungrouped
+            ? sectionCards.map((card) => ({ card, count: 1 }))
+            : groupCardsForDisplay(sectionCards);
         return (
             <S.Grid>
                 {grouped.map(({ card, count }) => {
@@ -117,6 +125,9 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
                     const pickable =
                         isPickMode && isSelectable(pickCard, selectable);
                     const dimmed = Boolean(isPickMode && selectable && !pickable);
+                    const orderN =
+                        orderIndexById?.[pickCard.instanceId || ''] ||
+                        orderIndexById?.[pickCard.id || ''];
 
                     return (
                         <S.GridCell
@@ -133,7 +144,11 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
                                 );
                             }}
                         >
-                            {count > 1 && (
+                            {orderN ? (
+                                <S.CountBadge aria-label={`${orderN}`}>
+                                    {orderN}
+                                </S.CountBadge>
+                            ) : count > 1 ? (
                                 <S.CountBadge
                                     aria-label={ui.chrome.overlay.copies(
                                         count
@@ -141,7 +156,7 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
                                 >
                                     ×{count}
                                 </S.CountBadge>
-                            )}
+                            ) : null}
                             <Card
                                 card={pickCard}
                                 size="md"

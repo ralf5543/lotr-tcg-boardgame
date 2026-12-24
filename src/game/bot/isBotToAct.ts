@@ -59,6 +59,12 @@ export function isBotToAct(
     if (G.gameResult) return false;
 
     if (G.pendingReveal) {
+        if (G.pendingReveal.ordering || G.pendingReveal.choosingBonusTarget) {
+            return (
+                String(G.pendingReveal.viewerId || G.pendingReveal.playerId) ===
+                String(playerID)
+            );
+        }
         return !(G.pendingReveal.confirmedBy || [])
             .map(String)
             .includes(String(playerID));

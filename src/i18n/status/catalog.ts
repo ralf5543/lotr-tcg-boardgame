@@ -241,6 +241,10 @@ const fr: Record<StatusKey, Template> = {
     REVEAL_WAIT_OTHER:
         'Un joueur a validé. En attente de l’autre joueur…',
     REVEAL_OWN_VALIDATED: 'Révélation validée. La carte reste sur la pioche.',
+    REVEAL_ORDER_BOTTOM:
+        'Replacez les cartes révélées sous votre pioche, dans l’ordre de votre choix.',
+    REVEAL_CHOOSE_BONUS:
+        'Désignez un Elfe pour le bonus de force.',
     NO_CARDS_REVEALED: 'Aucune carte révélée.',
     REVEAL_VALIDATED_NO_DISCARD: 'Révélation validée sans défausse.',
     REVEALED_CARD_DISCARDED: (p) => `Carte révélée défaussée : ${p.card}.`,
@@ -534,6 +538,9 @@ const en: Record<StatusKey, Template> = {
         'One player confirmed. Waiting for the other player…',
     REVEAL_OWN_VALIDATED:
         'Reveal confirmed. The card stays on top of the draw deck.',
+    REVEAL_ORDER_BOTTOM:
+        'Place the revealed cards on the bottom of your draw deck, in any order.',
+    REVEAL_CHOOSE_BONUS: 'Choose an Elf to receive the strength bonus.',
     NO_CARDS_REVEALED: 'No cards revealed.',
     REVEAL_VALIDATED_NO_DISCARD: 'Reveal confirmed without discard.',
     REVEALED_CARD_DISCARDED: (p) => `Revealed card discarded: ${p.card}.`,
@@ -830,6 +837,10 @@ const de: Record<StatusKey, Template> = {
         'Ein Spieler hat bestätigt. Warte auf den anderen Spieler…',
     REVEAL_OWN_VALIDATED:
         'Aufdeckung bestätigt. Die Karte bleibt oben auf dem Nachziehstapel.',
+    REVEAL_ORDER_BOTTOM:
+        'Lege die aufgedeckten Karten in beliebiger Reihenfolge unter deinen Nachziehstapel.',
+    REVEAL_CHOOSE_BONUS:
+        'Wähle einen Elben für den Stärkebonus.',
     NO_CARDS_REVEALED: 'Keine Karten aufgedeckt.',
     REVEAL_VALIDATED_NO_DISCARD: 'Aufdeckung bestätigt ohne Ablage.',
     REVEALED_CARD_DISCARDED: (p) => `Aufgedeckte Karte abgelegt: ${p.card}.`,
@@ -1126,6 +1137,10 @@ const it: Record<StatusKey, Template> = {
         'Un giocatore ha confermato. In attesa dell’altro giocatore…',
     REVEAL_OWN_VALIDATED:
         'Rivelazione confermata. La carta resta in cima al mazzo.',
+    REVEAL_ORDER_BOTTOM:
+        'Metti le carte rivelate in fondo al tuo mazzo, nell’ordine che preferisci.',
+    REVEAL_CHOOSE_BONUS:
+        'Scegli un Elfo per il bonus di forza.',
     NO_CARDS_REVEALED: 'Nessuna carta rivelata.',
     REVEAL_VALIDATED_NO_DISCARD: 'Rivelazione confermata senza scarto.',
     REVEALED_CARD_DISCARDED: (p) => `Carta rivelata scartata: ${p.card}.`,
@@ -1422,6 +1437,10 @@ const es: Record<StatusKey, Template> = {
         'Un jugador ha validado. Esperando al otro jugador…',
     REVEAL_OWN_VALIDATED:
         'Revelación validada. La carta permanece encima del mazo.',
+    REVEAL_ORDER_BOTTOM:
+        'Coloca las cartas reveladas debajo de tu mazo, en el orden que quieras.',
+    REVEAL_CHOOSE_BONUS:
+        'Elige un Elfo para el bonus de fuerza.',
     NO_CARDS_REVEALED: 'Ninguna carta revelada.',
     REVEAL_VALIDATED_NO_DISCARD: 'Revelación validada sin descarte.',
     REVEALED_CARD_DISCARDED: (p) => `Carta revelada descartada: ${p.card}.`,

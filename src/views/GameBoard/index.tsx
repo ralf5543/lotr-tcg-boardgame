@@ -50,7 +50,11 @@ import {
 } from '../../utils/cardUtils';
 import { getSanctuaryHealCandidates, SANCTUARY_HEAL_LIMIT } from '../../game/logic/sanctuary';
 import { canPlayCard } from '../../game/engine/canPlayCard';
-import { revealNeedsPlayerConfirm } from '../../game/logic/pendingReveal';
+import {
+    remainingRevealOrderIds,
+    revealBonusTargetCandidates,
+    revealNeedsPlayerConfirm,
+} from '../../game/logic/pendingReveal';
 import {
     abilityNeedsCostDesignation,
     abilityNeedsEffectDesignation,
@@ -204,6 +208,9 @@ export interface GameBoardProps extends BoardProps<GameState> {
             assignThreatWound?: (cardId: string) => void;
             assignSiteCharacterWound?: (cardId: string) => void;
             cancelForcedChoiceMove?: () => void;
+            confirmPendingRevealMove?: (discardCardId?: string) => void;
+            orderRevealToBottomMove?: (cardId: string) => void;
+            chooseRevealBonusTargetMove?: (cardId: string) => void;
         };
 }
 
@@ -2590,10 +2597,43 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         moves.cancelPendingPlay?.();
     }, [moves]);
 
+    /** Concertation : après révélation, halo sur l’Elfe du bonus. */
+    useEffect(() => {
+        const pending = G.pendingReveal;
+        if (!pending?.choosingBonusTarget) return;
+        if (String(pending.viewerId || pending.playerId) !== String(myId)) {
+            return;
+        }
+        if (isTargetingActive) return;
+        const candidates = revealBonusTargetCandidates(G);
+        if (candidates.length === 0) return;
+        startTargeting({
+            kind: 'DESIGNATION',
+            targetableCardIds: candidates.flatMap(cardTargetIds),
+            message: ui.chrome.toast.revealChooseBonus,
+            onSelectTarget: (cardId) => {
+                stopTargeting();
+                setHoveredCard(null);
+                moves.chooseRevealBonusTargetMove?.(cardId);
+            },
+        });
+    }, [
+        G.pendingReveal,
+        G,
+        myId,
+        isTargetingActive,
+        startTargeting,
+        stopTargeting,
+        setHoveredCard,
+        moves,
+        ui.chrome.toast.revealChooseBonus,
+    ]);
+
     /** Révélation (Hidden Knowledge / main…) : grille, validation via toaster. */
     const revealOverlay = useMemo(() => {
         const pending = G.pendingReveal;
         if (!pending) return null;
+        if (pending.choosingBonusTarget) return null;
         const zone = pending.zone || 'DECK_TOP';
         const subjectId = pending.subjectPlayerId || pending.opponentId;
         const subject = G.players[subjectId];
@@ -2608,6 +2648,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             (pending.viewerId || pending.playerId) === myId;
         const iAmSubject = subjectId === myId;
         const iMustConfirm = revealNeedsPlayerConfirm(G, myId);
+        const ordering = Boolean(pending.ordering);
+        const iMustOrder =
+            ordering && (pending.viewerId || pending.playerId) === myId;
+        const remainingOrder = remainingRevealOrderIds(G);
+        const orderIndexById: Record<string, number> = {};
+        (pending.orderIds || []).forEach((id, index) => {
+            orderIndexById[id] = index + 1;
+        });
         const mayDiscardOne =
             zone === 'HAND' &&
             Boolean(pending.aftermath?.mayDiscardOne) &&
@@ -2632,21 +2680,35 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           .map((c) => c.instanceId || c.id)
                           .filter(Boolean)
                     : undefined,
+                ungrouped: false,
+                orderIndexById: undefined,
+                onSelectCard: undefined,
             };
         }
         return {
             title: tg.revealedCards,
-            subtitle: iMustConfirm
-                ? pending.keepOnTop
-                    ? tg.revealOwnTopDeck
-                    : tg.revealTopDeck
-                : tg.revealWaitOtherConfirm,
+            subtitle: ordering
+                ? iMustOrder
+                    ? tg.revealOrderBottom
+                    : tg.revealWaitOtherConfirm
+                : iMustConfirm
+                  ? pending.keepOnTop
+                      ? tg.revealOwnTopDeck
+                      : tg.revealTopDeck
+                  : tg.revealWaitOtherConfirm,
             cards,
             mayDiscardOne: false,
             canDismiss: iMustConfirm,
-            selectableCardIds: undefined,
+            selectableCardIds: iMustOrder ? remainingOrder : undefined,
+            ungrouped: ordering,
+            orderIndexById: ordering ? orderIndexById : undefined,
+            onSelectCard: iMustOrder
+                ? (cardId: string) => {
+                      moves.orderRevealToBottomMove?.(cardId);
+                  }
+                : undefined,
         };
-    }, [G, G.pendingReveal, G.players, myId, tg]);
+    }, [G, G.pendingReveal, G.players, myId, tg, moves]);
 
     /** Défausse main pour un choix forcé (Pelennor Flat…). */
     const forcedHandDiscardKeyRef = useRef<string | null>(null);
@@ -4775,14 +4837,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             selectableCardIds={
                                 revealOverlay.selectableCardIds
                             }
+                            ungrouped={revealOverlay.ungrouped}
+                            orderIndexById={revealOverlay.orderIndexById}
                             onSelectCard={
-                                revealOverlay.mayDiscardOne
-                                    ? (cardId) => {
-                                          moves.confirmPendingRevealMove?.(
-                                              cardId
-                                          );
-                                      }
-                                    : undefined
+                                revealOverlay.onSelectCard
+                                    ? revealOverlay.onSelectCard
+                                    : revealOverlay.mayDiscardOne
+                                      ? (cardId) => {
+                                            moves.confirmPendingRevealMove?.(
+                                                cardId
+                                            );
+                                        }
+                                      : undefined
                             }
                             onClose={() => {
                                 // Valider = confirmation de ce joueur ; l’écran reste

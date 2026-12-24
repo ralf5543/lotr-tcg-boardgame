@@ -1180,6 +1180,48 @@ export function applyAbilityEffect(
             continue;
         }
 
+        if (effect.type === 'REVEAL_OWN_UNTIL') {
+            const ownerId = abilityOwnerPlayerId(G, source);
+            if (!ownerId) return false;
+            const player = G.players[ownerId];
+            if (!player) return false;
+            if (!player.deck) player.deck = [];
+            const revealed: CardState[] = [];
+            for (const card of player.deck) {
+                if (!card) continue;
+                revealed.push(card);
+                if (card.kind === effect.untilKind) break;
+            }
+            const sourceId = source.instanceId || source.id;
+            if (!sourceId) return false;
+            if (revealed.length === 0) {
+                continue;
+            }
+            G.pendingReveal = {
+                zone: 'DECK_TOP',
+                viewerId: ownerId,
+                subjectPlayerId: ownerId,
+                playerId: ownerId,
+                opponentId: ownerId,
+                sourceInstanceId: sourceId,
+                abilityId: ability.id,
+                cardIds: revealed.map((c) => c.instanceId || c.id),
+                keepOnTop: true,
+                thenAddTempStat: {
+                    target: effect.target,
+                    valuePerCard: effect.strengthPerCard,
+                    expiresAtPhase: effect.expiresAtPhase,
+                    sourceTitle:
+                        source.i18n?.fr?.title || source.title,
+                    sourceCardId: sourceId,
+                    abilityId: ability.id,
+                },
+                placeBottomAnyOrder: Boolean(effect.placeBottomAnyOrder),
+            };
+            setStatus(G, 'REVEAL_OWN_CONFIRM');
+            continue;
+        }
+
         if (effect.type === 'REVEAL_HAND') {
             const ownerId = abilityOwnerPlayerId(G, source);
             if (!ownerId) return false;

@@ -63,6 +63,7 @@ export type TargetingMessages = {
     revealWaitOtherConfirm: string;
     revealTopDeck: string;
     revealOwnTopDeck: string;
+    revealOrderBottom: string;
     discardPileTitle: string;
     drawDeckTitle: string;
     deadPileTitle: string;
@@ -170,6 +171,8 @@ const fr: TargetingMessages = {
         'Cartes du dessus de la pioche adverse. Validez dans le toaster pour appliquer menaces / jetons et mélanger.',
     revealOwnTopDeck:
         'Cartes du dessus de votre pioche. Validez dans le toaster pour continuer.',
+    revealOrderBottom:
+        'Cliquez les cartes dans l’ordre où elles iront sous la pioche. La première cliquée sera juste sous le reste de la pioche.',
     discardPileTitle: 'Défausse',
     drawDeckTitle: 'Pioche',
     deadPileTitle: 'Pile de mort',
@@ -274,6 +277,8 @@ const en: TargetingMessages = {
         'Top cards of the opponent’s draw deck. Confirm in the toaster to apply threats / tokens and shuffle.',
     revealOwnTopDeck:
         'Top cards of your draw deck. Confirm in the toaster to continue.',
+    revealOrderBottom:
+        'Click the cards in the order they will go on the bottom of your draw deck. The first click goes just under the remaining deck.',
     discardPileTitle: 'Discard pile',
     drawDeckTitle: 'Draw deck',
     deadPileTitle: 'Dead pile',
@@ -383,6 +388,8 @@ const de: TargetingMessages = {
         'Oberste Karten des gegnerischen Nachziehstapels. Bestätige im Toaster, um Bedrohungen / Marker anzuwenden und zu mischen.',
     revealOwnTopDeck:
         'Oberste Karten deines Nachziehstapels. Bestätige im Toaster zum Fortfahren.',
+    revealOrderBottom:
+        'Klicke die Karten in der Reihenfolge, in der sie unter den Nachziehstapel kommen. Der erste Klick liegt direkt unter dem Rest des Stapels.',
     discardPileTitle: 'Ablagestapel',
     drawDeckTitle: 'Nachziehstapel',
     deadPileTitle: 'Friedhof',
@@ -490,6 +497,8 @@ const it: TargetingMessages = {
         'Carte in cima al mazzo avversario. Conferma nel toaster per applicare minacce / gettoni e mescolare.',
     revealOwnTopDeck:
         'Carte in cima al tuo mazzo. Conferma nel toaster per continuare.',
+    revealOrderBottom:
+        'Clicca le carte nell’ordine in cui andranno in fondo al mazzo. Il primo clic finisce subito sotto il resto del mazzo.',
     discardPileTitle: 'Scarti',
     drawDeckTitle: 'Mazzo',
     deadPileTitle: 'Pila dei morti',
@@ -596,6 +605,8 @@ const es: TargetingMessages = {
         'Cartas de encima del mazo rival. Valida en el toaster para aplicar amenazas / fichas y barajar.',
     revealOwnTopDeck:
         'Cartas de encima de tu mazo. Valida en el toaster para continuar.',
+    revealOrderBottom:
+        'Haz clic en las cartas en el orden en que irán debajo del mazo. El primer clic queda justo debajo del resto del mazo.',
     discardPileTitle: 'Descarte',
     drawDeckTitle: 'Mazo',
     deadPileTitle: 'Cementerio',
