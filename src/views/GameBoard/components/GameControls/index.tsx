@@ -139,6 +139,11 @@ interface GameControlsProps {
      * pendant désignation / pioche.
      */
     siteStartChoiceLocked?: boolean;
+    /**
+     * Après « Activer » d’un when-played : masquer Activer / Passer
+     * pendant la grille pioche/défausse ou la désignation d’hôte.
+     */
+    whenPlayedChoiceLocked?: boolean;
     moves: {
         submitBid?: (amount: number) => void;
         chooseFirstPlayer?: (wantToBeFirst: boolean) => void;
@@ -184,6 +189,7 @@ export const GameControls: React.FC<GameControlsProps> = ({
     playerID,
     awaitingSite,
     siteStartChoiceLocked = false,
+    whenPlayedChoiceLocked = false,
     moves,
     G,
 }) => {
@@ -926,7 +932,25 @@ export const GameControls: React.FC<GameControlsProps> = ({
             showPassButton: false,
             type: 'RESPONSE',
         };
-    } else if (isWhenPlayedChoiceActive && isMyTurnToAct) {
+    } else if (
+        isWhenPlayedChoiceActive &&
+        isMyTurnToAct &&
+        whenPlayedChoiceLocked &&
+        !isTargetingActive
+    ) {
+        // Grille ouverte : la modal porte la consigne, plus de toaster.
+        toastConfig = {
+            show: false,
+            title: '',
+            body: '',
+            showPassButton: false,
+            type: 'STANDARD',
+        };
+    } else if (
+        isWhenPlayedChoiceActive &&
+        isMyTurnToAct &&
+        !whenPlayedChoiceLocked
+    ) {
         const whenPlayedSource = G.pendingWhenPlayed
             ? (findTargetCard(
                   G,

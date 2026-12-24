@@ -52,7 +52,7 @@ Statuts : `en cours` · `à faire` · `plus tard` · `fait` · `pause`
 | **Visuel artefacts** | **fait** | Calques culture artefact validés (commit antérieur). |
 | **Écran de bienvenue** | polish continu | Design / tutoriel (Ralf) + retouches au fil de l’eau — **pas** un plan Cursor. |
 | **Jeu en ligne** | **en cours** | Phase 1–2 **faites** (prod). Phase 3 comptes **livrée** (ops Resend). Invitation = **code de partie** (pas de deep-link partageable produit). MAJ = `npm run deploy:prod` (nginx intouché). Plans : [`online-play-plan.mdc`](online-play-plan.mdc), [`accounts-plan.mdc`](accounts-plan.mdc) (figés). |
-| **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starter Shadows - Arwen (vague 1) ; précédents Shadows + Black Rider (Mouth of Sauron ✅, Saruman ✅). Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
+| **Cartes inertes** | **en cours** | **Gros du morceau** vers la Beta. Starter Shadows - Arwen (vague 6) ; précédents Shadows + Black Rider (Mouth of Sauron ✅, Saruman ✅). Plan : [`inert-cards-decks-plan.mdc`](inert-cards-decks-plan.mdc). |
 | **Jeu sans compte / starters** | **en cours** | Catalogue en dur + « Jouer avec un deck préconstruit ». Shadows (Éowyn, Aragorn, Gandalf, Legolas, Arwen) + Black Rider (Mouth of Sauron, Saruman) — tous en **War of the Ring Block** (un seul format, pas de double flag Expanded). Suite : plus de starters, dont certains liés à un format. |
 | **Exceptions de cartes** | à faire | Cartes trop spécifiques — handlers par id, en dernier. Liste : [`card-exceptions.mdc`](card-exceptions.mdc). |
 | **Formats de jeu** | **en cours** | Expanded (défaut), Open, blocks. Plan : [`formats-plan.mdc`](formats-plan.mdc). Sites Block / règles cartes divergentes = plus tard. |

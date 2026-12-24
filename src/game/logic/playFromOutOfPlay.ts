@@ -168,13 +168,28 @@ export function playPhaseForAbility(
  * Candidats jouables depuis pioche ou défausse (filtre + coût + unicité + toPlay).
  * `attachHost` : si fourni, valide comme attachement sur cet hôte.
  */
+/** Hôtes légaux pour jouer `attachment` (filtre d’hôte optionnel). */
+export function findPlayFromAttachmentHosts(
+    G: GameState,
+    ownerId: string,
+    attachment: CardState,
+    phase = 'shadow',
+    hostFilter?: string[][] | null
+): CardState[] {
+    const hosts = findLegalAttachmentHosts(G, ownerId, attachment, phase);
+    if (!hostFilter || hostFilter.length === 0) return hosts;
+    return hosts.filter((host) => cardMatchesTarget(host, hostFilter));
+}
+
 export function getDeckOrDiscardPlayCandidates(
     G: GameState,
     ownerId: string,
     filter: string[][],
     phase = 'shadow',
     attachHost?: CardState | null,
-    from: PlayFromSource = 'DECK_OR_DISCARD'
+    from: PlayFromSource = 'DECK_OR_DISCARD',
+    hostFilter?: string[][] | null,
+    twilightReduce = 0
 ): CardState[] {
     const player = G.players[ownerId];
     if (!player) return [];
@@ -188,19 +203,37 @@ export function getDeckOrDiscardPlayCandidates(
     const hostId = attachHost
         ? attachHost.instanceId || attachHost.id
         : undefined;
+    const fpId = G.fpPlayerId || '0';
+    const twilightPool = G.twilightPool || 0;
 
     return pool.filter((card) => {
         if (requiresAttachmentTarget(card) && !attachHost) {
-            return findLegalAttachmentHosts(G, ownerId, card, phase).length >= 1;
+            if (
+                findPlayFromAttachmentHosts(
+                    G,
+                    ownerId,
+                    card,
+                    phase,
+                    hostFilter
+                ).length < 1
+            ) {
+                return false;
+            }
+        } else {
+            const check = canPlayCard(
+                card,
+                { G, ctx: { phase }, playerID: ownerId },
+                hostId,
+                attachHost || undefined,
+                { ignorePhase: true, ignoreTwilightPool: true }
+            );
+            if (!check.valid) return false;
         }
-        const check = canPlayCard(
-            card,
-            { G, ctx: { phase }, playerID: ownerId },
-            hostId,
-            attachHost || undefined,
-            { ignorePhase: true, ignoreTwilightPool: true }
-        );
-        return check.valid;
+        // Ombre : le coût crépuscule doit être payable (comme la main).
+        if (ownerId !== fpId) {
+            return shadowPlayCost(G, card, twilightReduce) <= twilightPool;
+        }
+        return true;
     });
 }
 
@@ -422,7 +455,8 @@ export function playCardFromDeckOrDiscard(
     phase = 'shadow',
     attachHost?: CardState | null,
     from: PlayFromSource = 'DECK_OR_DISCARD',
-    twilightReduce = 0
+    twilightReduce = 0,
+    hostFilter?: string[][] | null
 ): CardState | null {
     const found = findInDeckOrDiscard(G, ownerId, cardId);
     if (!found) return null;
@@ -437,8 +471,17 @@ export function playCardFromDeckOrDiscard(
     const isFP = ownerId === fpId;
 
     let host = attachHost || null;
+    if (host && hostFilter && hostFilter.length > 0) {
+        if (!cardMatchesTarget(host, hostFilter)) return null;
+    }
     if (requiresAttachmentTarget(card) && !host) {
-        const hosts = findLegalAttachmentHosts(G, ownerId, card, phase);
+        const hosts = findPlayFromAttachmentHosts(
+            G,
+            ownerId,
+            card,
+            phase,
+            hostFilter
+        );
         if (hosts.length === 1) {
             host = hosts[0] || null;
         } else if (hosts.length === 0) {

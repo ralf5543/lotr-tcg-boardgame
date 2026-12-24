@@ -220,6 +220,8 @@ export const confirmHandRefill = ({ G, events, playerID }: LotrMoveContext) => {
 
     G.battlefield = [];
     G.twilightPool = 0;
+    G.endedTurnPlayerId = fpPlayerId;
+    G.movesAtTurnEnd = G.movesThisTurn || 0;
     G.movesThisTurn = 0;
     G.forceChooseMoveAgain = false;
     G.preventMoveAgain = false;

@@ -102,6 +102,7 @@ import {
 import { getCardsStackedOnHost } from '../../game/logic/cardStack';
 import {
     findLegalAttachmentHosts,
+    findPlayFromAttachmentHosts,
     getDeckOrDiscardBrowsePool,
     getDeckOrDiscardPlayCandidates,
     getDeckSearchToDiscardCandidates,
@@ -237,26 +238,6 @@ const DesignationOverlay: React.FC<{ G: GameState; myId: string }> = ({
             )}
         </S.DesignationOverlay>
     );
-};
-
-/** Échap ouvre les options seulement si rien d’autre ne consomme la touche. */
-const OpenOptionsOnEscape: React.FC<{
-    blocked: boolean;
-    onOpen: () => void;
-}> = ({ blocked, onOpen }) => {
-    const { dragged } = useDrag();
-
-    useEffect(() => {
-        if (blocked || dragged) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return;
-            onOpen();
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [blocked, dragged, onOpen]);
-
-    return null;
 };
 
 const PendingPlayOnDrag: React.FC<{
@@ -1535,6 +1516,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 const playPhase = playPhaseForAbility(G, myId, ability);
                 const attachHost =
                     playEffect.attachTo === 'SELF' ? source : null;
+                const hostFilter = Array.isArray(playEffect.attachTo)
+                    ? playEffect.attachTo
+                    : null;
                 const openDeckPick = (costIds?: string | string[]) => {
                     const selectable = getDeckOrDiscardPlayCandidates(
                         G,
@@ -1542,7 +1526,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         playEffect.target,
                         playPhase,
                         attachHost,
-                        from
+                        from,
+                        hostFilter,
+                        playEffect.twilightReduce || 0
                     );
                     if (selectable.length === 0) {
                         siteStartBridgeRef.current = false;
@@ -1838,7 +1824,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     playFromZone.target,
                     'shadow',
                     null,
-                    playFromZone.from || 'DECK_OR_DISCARD'
+                    playFromZone.from || 'DECK_OR_DISCARD',
+                    Array.isArray(playFromZone.attachTo)
+                        ? playFromZone.attachTo
+                        : null,
+                    playFromZone.twilightReduce || 0
                 );
                 if (candidates.length === 0) return;
                 const from = playFromZone.from || 'DECK_OR_DISCARD';
@@ -1850,9 +1840,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         from === 'DECK' ? [] : myZones?.discard || [],
                     title:
                         from === 'DISCARD'
-                            ? tg.yourDiscard
-                            : tg.deckOrDiscardTitle,
-                    subtitle: tg.chooseCardToPlay,
+                            ? tg.discardPileTitle
+                            : from === 'DECK'
+                              ? tg.drawDeckTitle
+                              : tg.deckOrDiscardTitle,
+                    subtitle:
+                        from === 'DISCARD'
+                            ? tg.choosePlayableDiscard
+                            : from === 'DECK'
+                              ? tg.choosePlayableDeck
+                              : tg.choosePlayableDeckOrDiscardFull,
                 });
                 return;
             }
@@ -2225,6 +2222,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 moves.resolveWhenPlayedChoice?.(true);
                 return;
             }
+            if (pending.assignedCompanionId) {
+                moves.resolveWhenPlayedChoice?.(
+                    true,
+                    undefined,
+                    pending.assignedCompanionId
+                );
+                return;
+            }
             const source = findTargetCard(
                 G,
                 pending.sourceInstanceId
@@ -2320,6 +2325,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             selectable.flatMap(cardTargetIds),
                         deck: pool.deck,
                         discard: [],
+                        title: tg.drawDeckTitle,
+                        subtitle: tg.choosePlayableDeck,
                     });
                     return;
                 }
@@ -2353,6 +2360,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 }
                 const attachHost =
                     effect.attachTo === 'SELF' ? source : null;
+                const hostFilter = Array.isArray(effect.attachTo)
+                    ? effect.attachTo
+                    : null;
                 const from = effect.from || 'DECK_OR_DISCARD';
                 const selectable = getDeckOrDiscardPlayCandidates(
                     G,
@@ -2360,12 +2370,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     effect.target,
                     'shadow',
                     attachHost,
-                    from
+                    from,
+                    hostFilter,
+                    effect.twilightReduce || 0
                 );
-                if (selectable.length === 0) {
-                    moves.resolveWhenPlayedChoice?.(false);
-                    return;
-                }
                 const pool = getDeckOrDiscardBrowsePool(G, myId);
                 setDeckDiscardPick({
                     whenPlayed: true,
@@ -2377,11 +2385,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             ? tg.drawDeckTitle
                             : from === 'DISCARD'
                               ? tg.discardPileTitle
-                              : undefined,
+                              : tg.deckOrDiscardTitle,
                     subtitle:
                         from === 'DECK'
-                            ? tg.choosePlayablePossessionDeck
-                            : undefined,
+                            ? tg.choosePlayableDeck
+                            : from === 'DISCARD'
+                              ? tg.choosePlayableDiscard
+                              : tg.choosePlayableDeckOrDiscardFull,
                 });
                 return;
             }
@@ -3254,7 +3264,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         G,
                         myId,
                         effect.target,
-                        ctx.phase || 'shadow'
+                        ctx.phase || 'shadow',
+                        null,
+                        effect.from || 'DECK_OR_DISCARD',
+                        Array.isArray(effect.attachTo)
+                            ? effect.attachTo
+                            : null,
+                        effect.twilightReduce || 0
                     );
                     if (selectable.length === 0) {
                         console.warn(
@@ -3267,11 +3283,24 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         index,
                         tg.browseDeckDiscardPlayable
                     );
+                    const eventFrom = effect.from || 'DECK_OR_DISCARD';
                     setDeckDiscardPick({
                         handIndex: index,
                         selectableCardIds: selectable.flatMap(cardTargetIds),
-                        deck: pool.deck,
-                        discard: pool.discard,
+                        deck: eventFrom === 'DISCARD' ? [] : pool.deck,
+                        discard: eventFrom === 'DECK' ? [] : pool.discard,
+                        title:
+                            eventFrom === 'DECK'
+                                ? tg.drawDeckTitle
+                                : eventFrom === 'DISCARD'
+                                  ? tg.discardPileTitle
+                                  : tg.deckOrDiscardTitle,
+                        subtitle:
+                            eventFrom === 'DECK'
+                                ? tg.choosePlayableDeck
+                                : eventFrom === 'DISCARD'
+                                  ? tg.choosePlayableDiscard
+                                  : tg.choosePlayableDeckOrDiscardFull,
                     });
                     return;
                 }
@@ -4386,21 +4415,49 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 moves.cancelForcedChoiceMove?.();
                 return;
             }
-            if (
-                targetingKind !== 'DESIGNATION' &&
-                targetingKind !== 'HAND_DISCARD' &&
-                targetingKind !== 'HAND_PICK' &&
-                targetingKind !== 'SITE_REPLACE' &&
-                targetingKind !== 'SITE_REPLACE_PATH' &&
-                targetingKind !== 'SITE_ATTACH' &&
-                targetingKind !== 'SITE_STACK' &&
-                targetingKind !== 'STACK_PLAY' &&
-                !isMine
-            ) {
+            // Grille pioche / défausse : même annulation que la croix.
+            if (deckDiscardPick) {
+                if (deckDiscardPick.whenPlayed) {
+                    setDeckDiscardPick(null);
+                    moves.resolveWhenPlayedChoice?.(false);
+                    return;
+                }
+                if (deckDiscardPick.activate) {
+                    setDeckDiscardPick(null);
+                    siteStartBridgeRef.current = false;
+                    setSiteStartFlowActive(false);
+                    return;
+                }
+                closeDeckDiscardPick();
                 return;
             }
-            stopTargeting();
+            if (stackOverlay) {
+                setStackOverlay(null);
+                stopTargeting();
+                return;
+            }
+            if (openOutOfPlayZone) {
+                setOpenOutOfPlayZone(null);
+                return;
+            }
+            const targetingCancel =
+                targetingKind === 'DESIGNATION' ||
+                targetingKind === 'HAND_DISCARD' ||
+                targetingKind === 'HAND_PICK' ||
+                targetingKind === 'SITE_REPLACE' ||
+                targetingKind === 'SITE_REPLACE_PATH' ||
+                targetingKind === 'SITE_ATTACH' ||
+                targetingKind === 'SITE_STACK' ||
+                targetingKind === 'STACK_PLAY';
+            if (targetingCancel) stopTargeting();
             if (isMine) moves.cancelPendingPlay?.();
+            // Toaster « vous pouvez » (when played…) : Échap = Passer.
+            if (
+                G.pendingWhenPlayed &&
+                String(G.pendingWhenPlayed.playerId) === String(myId)
+            ) {
+                moves.resolveWhenPlayedChoice?.(false);
+            }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
@@ -4410,29 +4467,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         stopTargeting,
         G.pendingPlay,
         G.pendingForcedChoice,
+        G.pendingWhenPlayed,
         myId,
         moves,
+        deckDiscardPick,
+        stackOverlay,
+        openOutOfPlayZone,
+        closeDeckDiscardPick,
     ]);
-
-    const escapeBusyForOptions =
-        optionsOpen ||
-        Boolean(openOutOfPlayZone) ||
-        Boolean(deckDiscardPick) ||
-        Boolean(stackOverlay) ||
-        Boolean(revealOverlay) ||
-        Boolean(
-            G.pendingForcedChoice?.cancelable &&
-                G.pendingForcedChoice.playerId === myId
-        ) ||
-        Boolean(G.pendingPlay?.playerId === myId) ||
-        targetingKind === 'DESIGNATION' ||
-        targetingKind === 'HAND_DISCARD' ||
-        targetingKind === 'HAND_PICK' ||
-        targetingKind === 'SITE_REPLACE' ||
-        targetingKind === 'SITE_REPLACE_PATH' ||
-        targetingKind === 'SITE_ATTACH' ||
-        targetingKind === 'SITE_STACK' ||
-        targetingKind === 'STACK_PLAY';
 
     // Détermination de l'onglet prioritaire selon le state du jeu
     const getRequestedTab = (): 'hand' | 'sites' | null => {
@@ -4508,10 +4550,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             >
                 <DragProvider>
                     <S.BoardContainer $faction={currentFaction}>
-                    <OpenOptionsOnEscape
-                        blocked={escapeBusyForOptions}
-                        onOpen={() => setOptionsOpen(true)}
-                    />
                     <PendingPlayOnDrag
                         G={G}
                         myId={myId}
@@ -4563,6 +4601,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                         awaitingSite={G.awaitingSiteSelection ?? false}
                         siteStartChoiceLocked={
                             siteStartFlowActive || Boolean(deckDiscardPick)
+                        }
+                        whenPlayedChoiceLocked={
+                            Boolean(deckDiscardPick) || isTargetingActive
                         }
                         moves={{
                             ...moves,
@@ -4758,7 +4799,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             }
                             subtitle={
                                 deckDiscardPick.subtitle ||
-                                tg.choosePlayableDeckOrDiscard
+                                (deckDiscardPick.deck.length > 0 &&
+                                deckDiscardPick.discard.length > 0
+                                    ? tg.choosePlayableDeckOrDiscardFull
+                                    : deckDiscardPick.discard.length > 0
+                                      ? tg.choosePlayableDiscard
+                                      : deckDiscardPick.deck.length > 0
+                                        ? tg.choosePlayableDeck
+                                        : tg.choosePlayableDeckOrDiscardFull)
                             }
                             sections={[
                                 ...(deckDiscardPick.deck.length > 0
@@ -4814,6 +4862,66 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                     return;
                                 }
                                 if (whenPlayed) {
+                                    const pending = G.pendingWhenPlayed;
+                                    const source = pending
+                                        ? (findTargetCard(
+                                              G,
+                                              pending.sourceInstanceId
+                                          ) as CardState | null)
+                                        : null;
+                                    const ability = findPendingWhenPlayedAbility(
+                                        source,
+                                        pending
+                                    );
+                                    const playEffect = ability
+                                        ? abilityPlayFromDeckOrDiscardEffect(
+                                              ability
+                                          )
+                                        : null;
+                                    const picked = poolCards.find(
+                                        (c) =>
+                                            c &&
+                                            (c.instanceId === cardId ||
+                                                c.id === cardId)
+                                    );
+                                    if (
+                                        playEffect &&
+                                        Array.isArray(playEffect.attachTo) &&
+                                        picked &&
+                                        requiresAttachmentTarget(picked)
+                                    ) {
+                                        const hosts =
+                                            findPlayFromAttachmentHosts(
+                                                G,
+                                                myId,
+                                                picked,
+                                                ctx.phase || 'shadow',
+                                                playEffect.attachTo
+                                            );
+                                        if (hosts.length === 0) {
+                                            moves.resolveWhenPlayedChoice?.(
+                                                false
+                                            );
+                                            return;
+                                        }
+                                        startTargeting({
+                                            kind: 'DESIGNATION',
+                                            targetableCardIds:
+                                                hosts.flatMap(cardTargetIds),
+                                            pendingCard: picked,
+                                            message: tg.chooseBearer,
+                                            onSelectTarget: (hostId) => {
+                                                stopTargeting();
+                                                moves.resolveWhenPlayedChoice?.(
+                                                    true,
+                                                    undefined,
+                                                    [cardId, hostId]
+                                                );
+                                                audioService.play('CARD_PLAY');
+                                            },
+                                        });
+                                        return;
+                                    }
                                     moves.resolveWhenPlayedChoice?.(
                                         true,
                                         undefined,
@@ -4889,11 +4997,30 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                                             });
                                             return;
                                         }
-                                        const hosts = findLegalAttachmentHosts(
+                                        const sourceCard = findTargetCard(
+                                            G,
+                                            activate.sourceInstanceId
+                                        ) as CardState | null;
+                                        const hostAbility =
+                                            sourceCard?.abilities?.find(
+                                                (ab) =>
+                                                    ab.id === activate.abilityId
+                                            );
+                                        const playFrom =
+                                            hostAbility
+                                                ? abilityPlayFromDeckOrDiscardEffect(
+                                                      hostAbility
+                                                  )
+                                                : null;
+                                        const hosts = findPlayFromAttachmentHosts(
                                             G,
                                             myId,
                                             picked,
-                                            ctx.phase || 'fellowship'
+                                            ctx.phase || 'fellowship',
+                                            playFrom &&
+                                                Array.isArray(playFrom.attachTo)
+                                                ? playFrom.attachTo
+                                                : null
                                         );
                                         if (hosts.length === 0) return;
                                         // Monture / possession : toujours désigner

@@ -61,7 +61,9 @@ export const CardZoneOverlay: React.FC<CardZoneOverlayProps> = ({
     const ui = useUiMessages();
     const resolvedEmpty = emptyMessage ?? ui.chrome.overlay.emptyPile;
     const selectable = useMemo(() => {
-        if (!selectableCardIds?.length) return null;
+        // `undefined` = consultation. Tableau (même vide) = choix : rien de
+        // sélectionnable si aucune carte n’est jouable.
+        if (selectableCardIds == null) return null;
         return new Set(selectableCardIds.filter(Boolean));
     }, [selectableCardIds]);
 

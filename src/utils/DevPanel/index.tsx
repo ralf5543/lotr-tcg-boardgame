@@ -361,10 +361,10 @@ export const DevPanel: React.FC<DevPanelProps> = ({
                         <S.ButtonGroup>
                             <S.ActionButton
                                 onClick={() =>
-                                    moves.devLoadPreset?.('arwen-wave-1')
+                                    moves.devLoadPreset?.('arwen-wave-6')
                                 }
                             >
-                                Arwen vague 1
+                                Arwen vague 6
                             </S.ActionButton>
                         </S.ButtonGroup>
                     </S.Section>

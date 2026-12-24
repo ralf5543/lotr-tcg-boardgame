@@ -3,8 +3,10 @@ import {
     countSitesControlledBy,
     getCurrentSite,
     getCurrentSiteIndex,
+    getFellowshipNextSite,
     isAtSiteWithKeyword,
     isCardStackedOnControlledSite,
+    siteHasKeyword,
 } from '../../logic/sites';
 import { playerHasInitiative } from '../../logic/initiative';
 import { abilityOwnerPlayerId } from './payAbilityCost';
@@ -142,6 +144,12 @@ export function abilityMeetsPlayRestrictions(
             const n = getCurrentSiteNumber(G);
             if (n === 3 || n === 6) return false;
         } else if (isAtSiteWithKeyword(G, kw)) {
+            return false;
+        }
+    }
+    if (ability.requiresNextSiteKeyword) {
+        const kw = ability.requiresNextSiteKeyword as CardKeyword;
+        if (!siteHasKeyword(getFellowshipNextSite(G), kw, G)) {
             return false;
         }
     }

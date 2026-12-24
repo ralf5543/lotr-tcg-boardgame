@@ -46,6 +46,15 @@ function whileConditionHoldsForLimit(
     ) {
         return false;
     }
+    if (trigger.anotherCompanionAssignedToSkirmish) {
+        const sourceId = source.instanceId || source.id;
+        const otherAssigned = (G.skirmishes || []).some((skirmish) => {
+            const companionId = skirmish.companionId;
+            if (!companionId) return false;
+            return companionId !== sourceId && companionId !== source.id;
+        });
+        if (!otherAssigned) return false;
+    }
     for (const req of trigger.spot || []) {
         const count = req.count || 1;
         if (resolveCostTarget(G, source, req.target).length < count) {

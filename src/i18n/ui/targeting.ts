@@ -78,7 +78,7 @@ const fr: TargetingMessages = {
     chooseCardToPlay: 'Choisissez la carte à jouer.',
     chooseCardToPlayHand: 'Choisissez la carte à jouer dans votre main.',
     choosePlayableDeckOrDiscard:
-        'Choisissez une carte jouable dans la pioche ou la défausse',
+        'Choisissez une carte jouable dans votre pioche ou votre défausse.',
     choosePlayableDiscard: 'Choisissez une carte jouable dans votre défausse.',
     choosePlayableDeck: 'Choisissez une carte jouable dans votre pioche.',
     choosePlayableDeckOrDiscardFull:
@@ -188,7 +188,7 @@ const en: TargetingMessages = {
     chooseCardToPlay: 'Choose the card to play.',
     chooseCardToPlayHand: 'Choose the card to play from your hand.',
     choosePlayableDeckOrDiscard:
-        'Choose a playable card from the draw deck or discard pile',
+        'Choose a playable card from your draw deck or discard pile.',
     choosePlayableDiscard: 'Choose a playable card from your discard pile.',
     choosePlayableDeck: 'Choose a playable card from your draw deck.',
     choosePlayableDeckOrDiscardFull:
@@ -292,7 +292,7 @@ const de: TargetingMessages = {
     chooseCardToPlay: 'Wähle die zu spielende Karte.',
     chooseCardToPlayHand: 'Wähle die Karte aus deiner Hand zum Spielen.',
     choosePlayableDeckOrDiscard:
-        'Wähle eine spielbare Karte aus Nachzieh- oder Ablagestapel',
+        'Wähle eine spielbare Karte aus deinem Nachzieh- oder Ablagestapel.',
     choosePlayableDiscard: 'Wähle eine spielbare Karte aus deinem Ablagestapel.',
     choosePlayableDeck: 'Wähle eine spielbare Karte aus deinem Nachziehstapel.',
     choosePlayableDeckOrDiscardFull:
@@ -401,7 +401,7 @@ const it: TargetingMessages = {
     chooseCardToPlay: 'Scegli la carta da giocare.',
     chooseCardToPlayHand: 'Scegli la carta da giocare dalla tua mano.',
     choosePlayableDeckOrDiscard:
-        'Scegli una carta giocabile dal mazzo o dagli scarti',
+        'Scegli una carta giocabile dal tuo mazzo o dai tuoi scarti.',
     choosePlayableDiscard: 'Scegli una carta giocabile dai tuoi scarti.',
     choosePlayableDeck: 'Scegli una carta giocabile dal tuo mazzo.',
     choosePlayableDeckOrDiscardFull:
@@ -508,7 +508,7 @@ const es: TargetingMessages = {
     chooseCardToPlay: 'Elige la carta que jugar.',
     chooseCardToPlayHand: 'Elige la carta que jugar de tu mano.',
     choosePlayableDeckOrDiscard:
-        'Elige una carta jugable del mazo o del descarte',
+        'Elige una carta jugable de tu mazo o de tu descarte.',
     choosePlayableDiscard: 'Elige una carta jugable de tu descarte.',
     choosePlayableDeck: 'Elige una carta jugable de tu mazo.',
     choosePlayableDeckOrDiscardFull:

@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starter Shadows - Arwen (vague 1 en playtest) ; précédents Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron, Saruman).
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starter Shadows - Arwen (vague 6 en playtest) ; précédents Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron, Saruman).
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -206,18 +206,68 @@ OK déjà / hors décompte : `11S164`, `11S2`, `11U16`, `11S166` (porteur seule)
 
 ### Inventaire inertes restantes (hors sites)
 
-`13S20`, `13C23`, `12C16`, `13C14`, `13C12`, `13C25`, `12C95`, `12U97`, `12C102`, `13S109`, `13S114`, `13S118`, `12C96`, `11C140`, `13C121`, `11C128`.
+`12C16`.
 
-### Vague 1 (playtest)
+### Vague 1 ✅
 
 | Id | Titre | Manque |
 | --- | --- | --- |
-| `13S9` | Arwen | Forêt : autres compagnons Elfiques +1 résist. ; Combat : affaiblir → séide −1 par autre compagnon assigné |
-| `12C22` | Rúmil | Manœuvre : révéler le dessus (reste en place) ; Elfique → archer jusqu’au ralliement |
-| `12C20` | Orophin | Forêt + un autre Elfe → archer |
+| `13S9` | Arwen | ✅ Forêt : autres compagnons Elfiques +1 résist. ; Combat : affaiblir → séide −1 par autre compagnon assigné |
+| `12C22` | Rúmil | ✅ Manœuvre : révéler le dessus (reste en place) ; Elfique → archer jusqu’au ralliement |
+| `12C20` | Orophin | ✅ Forêt + un autre Elfe → archer |
 
-Preset : `arwen-wave-1` (atterrit en Manœuvre).
+Preset retiré après validation.
+
+### Vague 2 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `13S20` | Lórien Protector | ✅ Autre compagnon assigné → après la 1ʳᵉ blessure, plus aucune autre dans le combat |
+| `13C14` | Final Shot | ✅ Elfe +2 (ou +5 si la compagnie s’est déplacée plus d’une fois) |
+| `11C140` | Strength in Shadows | ✅ Orque +2 (ou +4 si embusqué) |
+
+Preset retiré après validation.
+
+### Vague 3 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `13C23` | Shrouded Elf | ✅ Événement joué pendant son combat → affaiblir pour le remettre sur la pioche |
+| `13C12` | City of the Trees | ✅ Fin de tour : défausse si ≤1 déplacement ; début de combat Elfe vs séide blessé → piocher |
+| `13C25` | Standing Tall | ✅ Défausse → séide vs Elfe −1 par affirmation vraie (résist. ≥4, blessé, archer Elfe, forêt) |
+
+Preset retiré après validation.
+
+### Vague 4 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C96` | Orc Spear | ✅ When played sur séide crépuscule ≥4 → +2 crépuscule |
+| `12U97` | Orc Strategist | ✅ Manœuvre : un séide Orque embusqué perd Embusqué jusqu’au ralliement |
+| `13S118` | Picket Denizen | ✅ Réponse : autre séide Orque sur le point d’être blessé → affaiblir pour empêcher |
+
+Preset retiré après validation.
+
+### Vague 5 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C95` | Orc Skulker | ✅ WHILE : événements de combat que vous jouez, crépuscule −1 |
+| `13S109` | Howling Orc | ✅ Réponse : séide Orque tué en combat → +2 jusqu’au ralliement |
+| `13C121` | Whatever Means | ✅ Orque +2, ou retirer 2 points-fardeau et +6 |
+
+Preset retiré après validation.
+
+### Vague 6 (playtest)
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `12C102` | Scavenging Goblins | When played : peut jouer une arme Orque de la défausse sur un Orque |
+| `11C128` | Mordor Scimitar | When assigned : peut affaiblir le compagnon |
+| `13S114` | Orc Plains Runner | Ralliement : défausse (ou affaiblir si prochain site souterrain) + désigner un autre Orque → le reprendre en main |
+
+Preset : `arwen-wave-6` (atterrit en phase d’Ombre).
 
 ## Suite
 
-Vague 1 Shadows - Arwen en playtest → vagues suivantes du même starter.
+Vague 6 Shadows - Arwen en playtest → dernière carte du starter : `12C16` Attunement.

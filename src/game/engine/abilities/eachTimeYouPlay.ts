@@ -11,6 +11,25 @@ import { findBearer } from './resolveCostTarget';
 import { getCurrentSite } from '../../logic/sites';
 import { abilityNeedsEffectDesignation } from './designation';
 import { abilityOwnerPlayerId } from './payAbilityCost';
+import { skirmishMatchesInvolving } from './cancelSkirmish';
+
+function youPlaySkirmishOk(
+    G: GameState,
+    source: CardState,
+    trigger: Extract<NonNullable<Ability['trigger']>, { type: 'YOU_PLAY' }>,
+    phase?: string
+): boolean {
+    const involving = trigger.duringSkirmishInvolving;
+    if (!involving) return true;
+    const phaseKey = (phase || '').toLowerCase();
+    if (phaseKey && phaseKey !== 'skirmish' && phaseKey !== 'startofskirmish') {
+        return false;
+    }
+    const skirmishId = G.activeSkirmishId;
+    const skirmish = (G.skirmishes || []).find((s) => s.id === skirmishId);
+    if (!skirmish) return false;
+    return skirmishMatchesInvolving(G, skirmish, source, involving);
+}
 
 export function isYouPlayAbility(ability: Ability): boolean {
     return ability.trigger?.type === 'YOU_PLAY';
@@ -70,6 +89,9 @@ export function resolveEachTimeYouPlay(
             if (!trigger || trigger.type !== 'YOU_PLAY') continue;
             if (!trigger.anyCamp && source.kind !== playedKind) continue;
             if (!cardMatchesTarget(playedCard, trigger.played)) continue;
+            if (!youPlaySkirmishOk(G, source, trigger, options?.phase)) {
+                continue;
+            }
             if (!canPayAbilityCost(G, source, ability.cost)) continue;
 
             const actingId =
@@ -124,6 +146,9 @@ export function maybeOfferInPlayYouPlayResponse(
             if (!trigger || trigger.type !== 'YOU_PLAY') continue;
             if (!trigger.anyCamp && source.kind !== playedCard.kind) continue;
             if (!cardMatchesTarget(playedCard, trigger.played)) continue;
+            if (!youPlaySkirmishOk(G, source, trigger, options?.phase)) {
+                continue;
+            }
             if (trigger.onCompanion) {
                 const bearer = findBearer(G, playedCard);
                 if (!bearer || bearer.type !== 'COMPANION') continue;
@@ -219,6 +244,8 @@ export function afterCardPlayed(
     card: CardState,
     options?: { playerId?: string; phase?: string; skipWhenPlayed?: boolean }
 ): void {
+    const playedId = card.instanceId || card.id;
+    if (playedId) G.lastPlayedCardId = playedId;
     const phase = (options?.phase || '').toLowerCase();
     if (
         (phase === 'shadow' || phase === 'startofshadow') &&

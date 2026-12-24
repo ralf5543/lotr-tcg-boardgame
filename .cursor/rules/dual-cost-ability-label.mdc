@@ -22,7 +22,7 @@ Quand le parseur **scinde** une clause papier « coût A **ou** coût B pour eff
 
 ## Implémentation
 
-- `formatAbilityLabelParts` : si le coût extrait de `textFr` contient `\sou\s` **et** le modèle AST a déjà un coût → **garder le coût AST**, conserver l’effet papier.
+- `formatAbilityLabelParts` : si le coût extrait de `textFr` contient ` ou ` **ou** `(ou ` **et** le modèle AST a déjà un coût → **garder le coût AST**, conserver l’effet papier.
 - `formatCostLabel` : option **spot seule** (pas d’exert / défausse / jetons…) → libellé « Désigner … » (comme les pipes). Spot en condition amont d’un autre coût → toujours masqué.
 
 ## Exemples

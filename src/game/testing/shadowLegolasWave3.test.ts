@@ -34,7 +34,7 @@ describe('Starter Shadow Legolas vague 3 — parsers', () => {
                     ],
                 }),
                 expect.objectContaining({
-                    trigger: { type: 'END_OF_TURN' },
+                    trigger: { type: 'END_OF_TURN', yourTurn: true },
                     effects: [
                         { type: 'DISCARD', count: 1, target: 'SELF' },
                     ],

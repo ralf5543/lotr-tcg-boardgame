@@ -29,6 +29,16 @@ export function getCurrentSite(G: GameState): SiteCardState | null {
     return site ?? null;
 }
 
+/**
+ * Prochain site de la Compagnie s’il est déjà posé sur le chemin
+ * (sinon inconnu : en règles modernes le site suivant n’est posé qu’au déplacement).
+ */
+export function getFellowshipNextSite(G: GameState): SiteCardState | null {
+    const index = getCurrentSiteIndex(G);
+    const site = G.path?.[index + 1];
+    return site ?? null;
+}
+
 /** Évite la re-entrée whileConditionHolds → isAtSiteWithKeyword → ici. */
 let grantSiteKeywordGuard = false;
 

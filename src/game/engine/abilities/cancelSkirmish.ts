@@ -95,6 +95,54 @@ export function skirmishMatchesInvolving(
     );
 }
 
+/** Début de combat : involving + éventuellement un second participant blessé. */
+export function skirmishMatchesStartTrigger(
+    G: GameState,
+    skirmish: SkirmishState,
+    source: CardState,
+    trigger: {
+        involving: AbilityTargetRef;
+        alsoInvolving?: AbilityTargetRef;
+        alsoInvolvingWounded?: boolean;
+    }
+): boolean {
+    if (!skirmishMatchesInvolving(G, skirmish, source, trigger.involving)) {
+        return false;
+    }
+    if (trigger.alsoInvolving) {
+        if (
+            !skirmishMatchesInvolving(
+                G,
+                skirmish,
+                source,
+                trigger.alsoInvolving
+            )
+        ) {
+            return false;
+        }
+    }
+    if (trigger.alsoInvolvingWounded) {
+        const minionIds =
+            skirmish.minionIds ||
+            (skirmish.minionId ? [skirmish.minionId] : []);
+        const wounded = minionIds.some((minionId) => {
+            const minion = findInPlayById(G, minionId);
+            if (!minion || minion.isDead) return false;
+            if ((minion.wounds || 0) <= 0) return false;
+            if (
+                trigger.alsoInvolving &&
+                Array.isArray(trigger.alsoInvolving) &&
+                !cardMatchesTarget(minion, trigger.alsoInvolving)
+            ) {
+                return false;
+            }
+            return true;
+        });
+        if (!wounded) return false;
+    }
+    return true;
+}
+
 function skirmishHasMinionWeakerThanCompanionResistance(
     G: GameState,
     skirmish: SkirmishState,

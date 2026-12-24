@@ -282,6 +282,7 @@ export function abilityMatchesTrigger(
             targetOk = cardMatchesTarget(dead, target);
         }
         if (!targetOk) return false;
+        if (ability.trigger.inSkirmish && !event.skirmishId) return false;
 
         const involving = ability.trigger.involving;
         if (involving) {
@@ -412,6 +413,12 @@ export function abilityMatchesTrigger(
     }
     if (Array.isArray(target)) {
         if (!cardMatchesTarget(wounded, target)) return false;
+        if (
+            ability.trigger.excludeSource &&
+            matchCard(wounded, source.instanceId || source.id)
+        ) {
+            return false;
+        }
         if (typeof ability.trigger.minResistance === 'number') {
             const burdens =
                 G.players[G.fpPlayerId || '0']?.burdens || 0;

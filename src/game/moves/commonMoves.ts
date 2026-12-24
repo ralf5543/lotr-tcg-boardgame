@@ -33,7 +33,10 @@ import {
 } from '../engine/abilities/playEventAbility';
 import { yieldPriorityAfterAction } from '../engine/actionWindow';
 import { findTargetCard } from '../../utils/cardUtils';
-import { beginMinionAssignment } from '../logic/assignment';
+import {
+    beginMinionAssignment,
+    checkAssignmentProgress,
+} from '../logic/assignment';
 import {
     announceInitiativeIfChanged,
     freePeoplesHasInitiative,
@@ -992,7 +995,7 @@ export const preventPendingEffect = ({ G, playerID }: LotrMoveContext) => {
 };
 
 export const resolveWhenPlayedChoice = (
-    { G, playerID }: LotrMoveContext,
+    { G, ctx, events, playerID }: LotrMoveContext,
     accept: boolean,
     discardedHandIds?: string[],
     chosenTargetId?: string | string[]
@@ -1022,6 +1025,12 @@ export const resolveWhenPlayedChoice = (
     }
 
     flushPendingActionYield(G);
+    if (
+        (ctx.phase === 'assignment' || G.assignmentStep) &&
+        !G.pendingWhenPlayed
+    ) {
+        checkAssignmentProgress(G, ctx, events);
+    }
     // Bilbo (début de combat) : rouvrir la fenêtre après le toaster —
     // openSkirmishActionWindow refuse un combat déjà vidé / résolu.
     if (

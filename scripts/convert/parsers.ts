@@ -183,6 +183,7 @@ const FR_PHASE_LABEL_TO_PHASE: Record<string, string> = {
     affectationt: 'ASSIGNMENT',
     regroup: 'REGROUP',
     regroupement: 'REGROUP',
+    ralliement: 'REGROUP',
     response: 'RESPONSE',
     réponse: 'RESPONSE',
     reponse: 'RESPONSE',
@@ -217,7 +218,7 @@ export function extractFrPhaseClauses(gameText?: string): FrPhaseClause[] {
 
     // Phase non gras en début de ligne : « Combat : … »
     const lineRe =
-        /(?:^|\n)\s*(Combat|Skirmish|Manœuvre|Manoeuvre|Maneuver|Compagnie|Communauté|Fellowship|Archerie|Archery|Affectationt?|Assignment|Regroupement|Regroup|Réponse|Response|Ombre|Shadow)\s*:/gi;
+        /(?:^|\n)\s*(Combat|Skirmish|Manœuvre|Manoeuvre|Maneuver|Compagnie|Communauté|Fellowship|Archerie|Archery|Affectationt?|Assignment|Ralliement|Regroupement|Regroup|Réponse|Response|Ombre|Shadow)\s*:/gi;
     while ((match = lineRe.exec(plain)) !== null) {
         const key = match[1]
             .trim()
@@ -245,7 +246,7 @@ export function extractFrPhaseClauses(gameText?: string): FrPhaseClause[] {
             const afterLabel = text
                 .replace(/^\*\*[^*]+?\s*:?\*\*\s*:?\s*/i, '')
                 .replace(
-                    /^(?:Combat|Skirmish|Manœuvre|Manoeuvre|Maneuver|Compagnie|Communauté|Fellowship|Archerie|Archery|Affectationt?|Assignment|Regroupement|Regroup|Réponse|Response|Ombre|Shadow)\s*:?\s*/i,
+                    /^(?:Combat|Skirmish|Manœuvre|Manoeuvre|Maneuver|Compagnie|Communauté|Fellowship|Archerie|Archery|Affectationt?|Assignment|Ralliement|Regroupement|Regroup|Réponse|Response|Ombre|Shadow)\s*:?\s*/i,
                     ''
                 )
                 .trim();
@@ -312,7 +313,7 @@ function looksLikeEnglishAbilityClause(clause: string): boolean {
     if (/\bpour\b/i.test(body)) return false;
     // Phase FR explicite → garder la clause.
     if (
-        /\b(ombre|compagnie|communauté|manœuvre|manoeuvre|archerie|affectation|regroupement|réponse|combat)\b/i.test(
+        /\b(ombre|compagnie|communauté|manœuvre|manoeuvre|archerie|affectation|regroupement|ralliement|réponse|combat)\b/i.test(
             body
         )
     ) {
@@ -1765,6 +1766,59 @@ function parseOrAtSiteBonus(effectText: string): {
     return { base: multi[1].trim(), value, keywords };
 }
 
+/**
+ * « … strength +N (or +M if the fellowship has moved more than once this turn) »
+ * (Final Shot…).
+ */
+function parseOrMovedMoreThanOnceBonus(effectText: string): {
+    base: string;
+    value: number;
+} | null {
+    const match = effectText
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(
+            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+if the fellowship has moved more than once this turn\s*\)\s*\.?$/i
+        );
+    if (!match) return null;
+    if (/\b(and|damage|discard|wound|fierce|initiative)\b/i.test(match[0])) {
+        return null;
+    }
+    const value = parseInt(match[2], 10);
+    if (!Number.isFinite(value) || value === 0) return null;
+    return { base: match[1].trim(), value };
+}
+
+/**
+ * « … strength +N (or +M if it is a lurker) » (Strength in Shadows…).
+ */
+function parseOrTargetKeywordBonus(effectText: string): {
+    base: string;
+    value: number;
+    keyword: string;
+} | null {
+    const match = effectText
+        .replace(/<\/?keyword>/gi, '')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .match(
+            /^([\s\S]+?)\s*\(\s*or\s+\+(\d+)\s+if (?:he or she|he|she|it) is an?\s+([\w-]+)\s*\)\s*\.?$/i
+        );
+    if (!match) return null;
+    if (/\b(and|damage|discard|wound|fierce|initiative|skirmishing)\b/i.test(match[0])) {
+        return null;
+    }
+    const value = parseInt(match[2], 10);
+    if (!Number.isFinite(value) || value === 0) return null;
+    const filters = parseClassFilters(match[3]);
+    const keyword = filters.find((token) => token === token.toUpperCase());
+    if (!keyword) return null;
+    return { base: match[1].trim(), value, keyword };
+}
+
 /** « … strength +N (or +M if you can spot an exhausted companion) » (Furor…) */
 function parseOrSpotBonus(effectText: string): {
     base: string;
@@ -1880,6 +1934,29 @@ function parseMakeTargetAndEffects(
         spotBonus
             ? null
             : parseOrAtSiteBonus(effectText);
+    const movedBonus =
+        andDamageRes ||
+        bearing ||
+        initiative ||
+        resistance ||
+        skirmishing ||
+        fewerHand ||
+        spotBonus ||
+        atSiteBonus
+            ? null
+            : parseOrMovedMoreThanOnceBonus(effectText);
+    const keywordBonus =
+        andDamageRes ||
+        bearing ||
+        initiative ||
+        resistance ||
+        skirmishing ||
+        fewerHand ||
+        spotBonus ||
+        atSiteBonus ||
+        movedBonus
+            ? null
+            : parseOrTargetKeywordBonus(effectText);
     const textToParse =
         andDamageRes?.base ??
         bearing?.base ??
@@ -1889,6 +1966,8 @@ function parseMakeTargetAndEffects(
         fewerHand?.base ??
         spotBonus?.base ??
         atSiteBonus?.base ??
+        movedBonus?.base ??
+        keywordBonus?.base ??
         effectText;
     if (bearing && bearing.value <= 0) return undefined;
     if (initiative && initiative.value <= 0) return undefined;
@@ -1897,6 +1976,8 @@ function parseMakeTargetAndEffects(
     if (fewerHand && fewerHand.value <= 0) return undefined;
     if (spotBonus && spotBonus.value <= 0) return undefined;
     if (atSiteBonus && atSiteBonus.value <= 0) return undefined;
+    if (movedBonus && movedBonus.value <= 0) return undefined;
+    if (keywordBonus && keywordBonus.value <= 0) return undefined;
 
     const effectPlain = textToParse
         .replace(/him or her/gi, 'him')
@@ -2134,6 +2215,48 @@ function parseMakeTargetAndEffects(
                       >['keywords'],
                       value: atSiteBonus.value,
                   };
+    }
+
+    if (movedBonus) {
+        const statEffects = parsed.effects.filter(
+            (effect) => effect.type === 'ADD_TEMP_STAT'
+        );
+        if (statEffects.length !== 1 || parsed.effects.length !== 1) {
+            return undefined;
+        }
+        const statEffect = statEffects[0];
+        if (
+            !statEffect ||
+            statEffect.type !== 'ADD_TEMP_STAT' ||
+            movedBonus.value <= statEffect.value
+        ) {
+            return undefined;
+        }
+        (statEffect as AddTempStatEffect).valueIfFellowshipMovedMoreThanOnce =
+            movedBonus.value;
+    }
+
+    if (keywordBonus) {
+        const statEffects = parsed.effects.filter(
+            (effect) => effect.type === 'ADD_TEMP_STAT'
+        );
+        if (statEffects.length !== 1 || parsed.effects.length !== 1) {
+            return undefined;
+        }
+        const statEffect = statEffects[0];
+        if (
+            !statEffect ||
+            statEffect.type !== 'ADD_TEMP_STAT' ||
+            keywordBonus.value <= statEffect.value
+        ) {
+            return undefined;
+        }
+        (statEffect as AddTempStatEffect).valueIfTargetKeyword = {
+            keyword: keywordBonus.keyword as NonNullable<
+                AddTempStatEffect['valueIfTargetKeyword']
+            >['keyword'],
+            value: keywordBonus.value,
+        };
     }
 
     if (andDamageRes) {
@@ -2716,7 +2839,11 @@ function parseWinsSkirmishResponse(
 function parseWoundTriggerTarget(
     raw: string
 ):
-    | { target: 'SELF' | 'BEARER' | string[][]; minResistance?: number }
+    | {
+          target: 'SELF' | 'BEARER' | string[][];
+          minResistance?: number;
+          excludeSource?: boolean;
+      }
     | null {
     const cleaned = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (/^bearer$/i.test(cleaned)) return { target: 'BEARER' };
@@ -2734,12 +2861,17 @@ function parseWoundTriggerTarget(
         minResistance = n;
     }
 
-    const withoutArticle = classRaw.replace(/^(a|an|the)\s+/i, '');
+    const another = classRaw.match(/^another\s+(.+)$/i);
+    const withoutArticle = (another ? another[1] : classRaw).replace(
+        /^(a|an|the)\s+/i,
+        ''
+    );
     const filters = parseClassFilters(withoutArticle);
     if (filters.length === 0) return null;
     return {
         target: [filters],
         ...(minResistance != null ? { minResistance } : {}),
+        ...(another ? { excludeSource: true } : {}),
     };
 }
 
@@ -6803,6 +6935,54 @@ function parseWhileSpotWoundLimitAbilities(
 }
 
 /**
+ * « While another companion is assigned to a skirmish, during each skirmish,
+ * prevent all wounds to this companion after the first wound. »
+ * (Lórien Protector…)
+ */
+function parseWhileAnotherAssignedWoundLimitAbilities(
+    text: string,
+    cardTitle?: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /While another companion is assigned to a skirmish,\s*during each skirmish,\s*prevent all wounds to (this companion|[A-ZÀ-ŸÉ][\w'’\-]+(?:\s+[A-ZÀ-ŸÉ][\w'’\-]+)*) after the first wound\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const whoRaw = stripAbilityMarkup(match[1]).replace(/\s+/g, ' ').trim();
+        let who: 'SELF' | string[][] | null = null;
+        if (/^this companion$/i.test(whoRaw)) {
+            who = 'SELF';
+        } else {
+            const title = (cardTitle || '').trim();
+            if (title && whoRaw.toLowerCase() === title.toLowerCase()) {
+                who = 'SELF';
+            }
+        }
+        if (!who) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:while-assigned-wound-limit`,
+            phases: [],
+            trigger: {
+                type: 'WHILE',
+                anotherCompanionAssignedToSkirmish: true,
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'LIMIT_WOUNDS_IN_SKIRMISH',
+                    max: 1,
+                    target: who,
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * While no opponent controls a site, [bearer|self] is strength ±N.
  */
 function parseWhileNoOpponentControlsStrengthAbilities(
@@ -7419,9 +7599,328 @@ function parseDiscardSelfAtEndOfTurnAbilities(
         found.push({
             id: `${cardId || 'ability'}:${found.length}:discard-end-of-turn`,
             phases: [],
-            trigger: { type: 'END_OF_TURN' },
+            trigger: {
+                type: 'END_OF_TURN',
+                yourTurn: /your turn/i.test(match[0]),
+            },
             cost: [],
             effects: [{ type: 'DISCARD', count: 1, target: 'SELF' }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+function parseTrueConditionClause(
+    raw: string
+): Record<string, unknown> | null {
+    const plain = raw
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/[.;]+$/g, '');
+    if (!plain) return null;
+
+    const skirmishRes = plain.match(
+        /^(?:it|he|she|he or she) is skirmishing a companion who has resistance (\d+) or more$/i
+    );
+    if (skirmishRes) {
+        return {
+            kind: 'skirmishingCompanionMinResistance',
+            min: parseInt(skirmishRes[1], 10),
+        };
+    }
+    if (/^(?:it|he|she|he or she) is wounded$/i.test(plain)) {
+        return { kind: 'targetWounded' };
+    }
+    const spot = plain.match(/^you can spot (?:a|an) (.+)$/i);
+    if (spot) {
+        const filters = parseClassFilters(spot[1]);
+        if (filters.length === 0) return null;
+        return { kind: 'spot', target: [filters] };
+    }
+    const fellowshipSite = plain.match(
+        /^the fellowship is at an? (.+) site$/i
+    );
+    if (fellowshipSite) {
+        const filters = parseClassFilters(fellowshipSite[1]);
+        const keyword = filters.find((token) => token === token.toUpperCase());
+        if (!keyword) return null;
+        return { kind: 'fellowshipAtSiteKeyword', keyword };
+    }
+    const targetRes = plain.match(
+        /^(?:it|he|she|he or she) has resistance (\d+) or more$/i
+    );
+    if (targetRes) {
+        return {
+            kind: 'targetMinResistance',
+            min: parseInt(targetRes[1], 10),
+        };
+    }
+    const atSite = plain.match(
+        /^(?:it|he|she|he or she) is at an? (.+) site$/i
+    );
+    if (atSite) {
+        const parts = atSite[1].split(/\s+or\s+/i);
+        const keywords: string[] = [];
+        for (const part of parts) {
+            const filters = parseClassFilters(part);
+            const keyword = filters.find(
+                (token) => token === token.toUpperCase()
+            );
+            if (!keyword) return null;
+            keywords.push(keyword);
+        }
+        if (keywords.length === 0) return null;
+        return { kind: 'targetAtSiteKeyword', keywords };
+    }
+    const bearing = plain.match(
+        /^(?:it|he|she|he or she) is bearing (?:a|an) (.+)$/i
+    );
+    if (bearing) {
+        const filters = parseClassFilters(bearing[1]);
+        if (filters.length === 0) return null;
+        return { kind: 'targetBearing', attachment: [filters] };
+    }
+    const skirmishMatch = plain.match(
+        /^(?:it|he|she|he or she) is skirmishing an? (.+)$/i
+    );
+    if (skirmishMatch) {
+        const filters = parseClassFilters(skirmishMatch[1]);
+        if (filters.length === 0) return null;
+        return { kind: 'skirmishingMatch', match: [filters] };
+    }
+    if (
+        /^(?:it|he|she|he or she) is in a fierce skirmish$/i.test(plain)
+    ) {
+        return { kind: 'fierceSkirmish' };
+    }
+    return null;
+}
+
+/**
+ * « Discard this … to make X strength ±N for each of the following that is true: … »
+ * (Standing Tall et jumeaux).
+ */
+function parseDiscardSelfMakePerTrueConditionAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)?(Fellowship|Shadow|Maneuver|Archery|Assignment|Skirmish|Regroup):?\s*(?:<\/(?:keyword)>)?(?:\*\*)?\s*Discard this(?:\s+(?:condition|possession|card))?(?:\s+from play)?\s+to make\s+(?:a|an)\s+([\s\S]+?)\s+strength\s*([+–−-])(\d+)\s+for each of the following that is true:\s*([\s\S]+?)\.?$/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const phase = match[1].toUpperCase();
+        const subject = match[2].trim();
+        const sign = match[3] === '+' ? 1 : -1;
+        const unit = parseInt(match[4], 10);
+        if (!Number.isFinite(unit) || unit <= 0) continue;
+
+        const skirmishWithMatch = subject.match(
+            /^minion skirmishing an?\s+(.+)$/i
+        );
+        let target: string[][];
+        let skirmishingWith: string[][] | undefined;
+        if (skirmishWithMatch) {
+            const withFilters = parseClassFilters(skirmishWithMatch[1]);
+            if (withFilters.length === 0) continue;
+            target = [['MINION']];
+            skirmishingWith = [withFilters];
+        } else {
+            const filters = parseClassFilters(subject);
+            if (filters.length === 0) continue;
+            target = [filters];
+        }
+
+        const clauses = match[5]
+            .split(/\s*;\s*/)
+            .map((part) => part.trim())
+            .filter(Boolean);
+        if (clauses.length === 0) continue;
+        const conditions: Record<string, unknown>[] = [];
+        let failed = false;
+        for (const clause of clauses) {
+            const parsed = parseTrueConditionClause(clause);
+            if (!parsed) {
+                failed = true;
+                break;
+            }
+            conditions.push(parsed);
+        }
+        if (failed || conditions.length === 0) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:discard-make-per-true`,
+            phases: [phase],
+            cost: [
+                {
+                    discardFromPlay: [{ count: 1, target: 'SELF' }],
+                },
+            ],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value: sign * unit,
+                    target,
+                    expiresAtPhase: phase === 'SKIRMISH' ? 'SKIRMISH' : 'REGROUP',
+                    perTrueConditions: conditions,
+                    ...(skirmishingWith ? { skirmishingWith } : {}),
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * « At the end of your turn, discard this from play if the fellowship did not
+ * move more than once this turn. »
+ */
+function parseDiscardSelfIfFellowshipMovedAtMostOnceAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /At the end of your turn,\s*discard this(?:\s+(?:condition|possession|card))?(?:\s+from play)?\s+if the fellowship did not move more than once this turn\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:end-turn-moved-once`,
+            phases: [],
+            trigger: {
+                type: 'END_OF_TURN',
+                yourTurn: true,
+                ifFellowshipMovedAtMostOnce: true,
+            },
+            cost: [],
+            effects: [{ type: 'DISCARD', count: 1, target: 'SELF' }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * « At the start of each skirmish involving an Elf and a wounded minion,
+ * you may draw a card. »
+ */
+function parseStartOfSkirmishInvolvingAndWoundedDrawAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /At the start of each skirmish involving an?\s+([\s\S]+?)\s+and a wounded minion,\s*you may draw (a card|\d+ cards?)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const involving = parseClassFilters(match[1]);
+        if (involving.length === 0) continue;
+        const countToken = match[2].trim().toLowerCase();
+        const count =
+            countToken === 'a card' ? 1 : parseInt(countToken, 10);
+        if (!Number.isFinite(count) || count <= 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:start-skirmish-draw`,
+            phases: [],
+            optional: true,
+            trigger: {
+                type: 'START_OF_SKIRMISH',
+                involving: [involving],
+                alsoInvolving: [['MINION']],
+                alsoInvolvingWounded: true,
+            },
+            cost: [],
+            effects: [{ type: 'DRAW', count }],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * « Maneuver: Make an [orc] lurker minion lose lurker until the regroup phase. »
+ * (Orc Strategist…)
+ */
+function parseManeuverLoseLurkerAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)?(Maneuver):?\s*(?:<\/(?:keyword)>)?(?:\*\*)?\s*Make\s+(?:a|an)\s+([\s\S]+?)\s+minion lose\s+(?:\*\*|<keyword>)?lurker(?:\*\*|<\/keyword>)?\s+until the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const filters = parseClassFilters(`${match[2]} minion`);
+        if (filters.length === 0) continue;
+        if (!filters.includes('LURKER')) filters.push('LURKER');
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:maneuver-lose-lurker`,
+            phases: ['MANEUVER'],
+            cost: [
+                {
+                    spot: [
+                        {
+                            count: 1,
+                            target: [filters],
+                            mode: 'DESIGNATION',
+                        },
+                    ],
+                },
+            ],
+            effects: [
+                {
+                    type: 'SUPPRESS_KEYWORD',
+                    keyword: 'LURKER',
+                    target: 'COST_TARGET',
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * « Response: If you play an event during a skirmish involving this companion,
+ * exert this companion to place that event on top of your draw deck. »
+ */
+function parseResponsePlayEventPlaceOnDeckAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)Response:?(?:\s*<\/(?:keyword)>)?(?:\*\*)?\s*If you play an event during a skirmish involving this companion,\s*exert this companion to place that event on top of your draw deck\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:resp-event-on-deck`,
+            phases: ['RESPONSE'],
+            optional: true,
+            trigger: {
+                type: 'YOU_PLAY',
+                played: [['EVENT']],
+                duringSkirmishInvolving: 'SELF',
+            },
+            cost: [{ exert: [{ count: 1, target: 'SELF' }] }],
+            effects: [
+                {
+                    type: 'PLACE_FROM_DISCARD_ON_DECK',
+                    position: 'TOP',
+                    target: [['EVENT']],
+                    lastPlayed: true,
+                },
+            ],
             source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         });
@@ -9601,6 +10100,50 @@ function parseCompanionKilledHealAbilities(
 }
 
 /**
+ * Each time a [classe] is killed in a skirmish, you may make this
+ * minion/companion strength +N until the regroup phase. (Howling Orc…)
+ * `inSkirmish` : les morts d’archerie ne déclenchent pas.
+ */
+function parseKilledInSkirmishMakeSelfStrengthAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time an?\s+([\s\S]+?)\s+is killed in a skirmish,\s*you may make this (?:minion|companion) strength \+(\d+) until the regroup phase\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const filters = parseClassFilters(match[1].trim());
+        if (filters.length === 0) continue;
+        const value = parseInt(match[2], 10);
+        if (!Number.isFinite(value) || value <= 0) continue;
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:dies-skirmish-str`,
+            phases: ['RESPONSE'],
+            optional: true,
+            trigger: {
+                type: 'CHARACTER_DIES',
+                target: [filters],
+                inSkirmish: true,
+            },
+            cost: [],
+            effects: [
+                {
+                    type: 'ADD_TEMP_STAT',
+                    stat: 'STRENGTH',
+                    value,
+                    target: 'SELF',
+                    expiresAtPhase: 'REGROUP',
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * Unferth : Each time the Free Peoples player assigns a companion or ally
  * to an [culture] Man, that companion or ally must exert.
  */
@@ -9681,6 +10224,108 @@ function parseWhenAssignedToExhaustedCompanionFierceAbilities(
 }
 
 /**
+ * Each time this minion / bearer is assigned to skirmish a companion
+ * (who has resistance N or less), (you may) exert that companion.
+ * (Mountain Orc, Mordor Scimitar…)
+ */
+/**
+ * Regroup: Discard this minion from play (or exert this minion if the
+ * fellowship’s next site is an underground site) and spot another X
+ * to return that minion to your hand. (Orc Plains Runner…)
+ */
+function parseRegroupDiscardOrExertIfNextSiteReturnAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /(?:\*\*|<(?:keyword)>)?Regroup:?\s*(?:<\/(?:keyword)>)?(?:\*\*)?\s*Discard this minion from play \(or exert this minion if the fellowship[''\u2019]s next site is an? (\w+) site\) and spot another ([\s\S]+?) to return that minion to your hand\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const siteKw = parseSiteLocationKeyword(match[1]);
+        const filters = parseClassFilters(match[2].trim());
+        if (!siteKw || filters.length === 0) continue;
+        const spot = {
+            count: 1,
+            target: [filters],
+            mode: 'DESIGNATION' as const,
+            excludeSource: true,
+        };
+        const effect = {
+            type: 'RETURN_TO_HAND',
+            target: 'COST_TARGET',
+        };
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:regroup-discard-spot-return`,
+            phases: ['REGROUP'],
+            cost: [
+                {
+                    discardFromPlay: [{ count: 1, target: 'SELF' }],
+                    spot: [spot],
+                },
+            ],
+            effects: [effect],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:regroup-exert-spot-return`,
+            phases: ['REGROUP'],
+            requiresNextSiteKeyword: siteKw,
+            cost: [
+                {
+                    exert: [{ count: 1, target: 'SELF' }],
+                    spot: [spot],
+                },
+            ],
+            effects: [effect],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+function parseWhenAssignedExertCompanionAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each time (?:this minion|bearer) is assigned to skirmish a companion(?: who has resistance (\d+) or less)?, (you may )?exert that companion\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const maxRes = match[1] ? parseInt(match[1], 10) : undefined;
+        if (match[1] && (!Number.isFinite(maxRes) || (maxRes as number) < 0)) {
+            continue;
+        }
+        const optional = Boolean(match[2]);
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-assigned-exert-companion`,
+            phases: [],
+            trigger: {
+                type: 'WHEN_ASSIGNED',
+                ...(typeof maxRes === 'number'
+                    ? { companionMaxResistance: maxRes }
+                    : {}),
+            },
+            ...(optional ? { optional: true } : {}),
+            cost: [],
+            effects: [
+                {
+                    type: 'EXERT',
+                    count: 1,
+                    target: 'SKIRMISHING',
+                },
+            ],
+            source: /bearer/i.test(match[0]) ? 'ATTACHMENT' : 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
  * Each time this minion is assigned to a skirmish, if it is not at a plains
  * site, remove twilightN or discard this minion. (Wrathful Hillman…)
  */
@@ -9729,6 +10374,51 @@ function parseWhenAssignedNotAtSiteRemoveTwilightOrDiscardAbilities(
                             ],
                         },
                     ],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * When you play this minion, you may play an [orc] weapon from your discard
+ * pile on your [orc] Orc. (Scavenging Goblins…)
+ * Aussi : play a [culture] possession from discard on your [filtre].
+ */
+function parseWhenPlayedPlayFromDiscardOnHostAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /When you play this(?:\s+(?:minion|companion|possession|condition|ally))?, you may play (?:a|an)\s+([\s\S]+?)\s+from your discard pile on your\s+([\s\S]+?)\.?\s*$/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const playedFilters = parseClassFilters(match[1].trim());
+        const hostFilters = parseClassFilters(match[2].trim());
+        if (playedFilters.length === 0 || hostFilters.length === 0) continue;
+        if (
+            /\b(and|or|each|may)\b/i.test(
+                stripAbilityMarkup(`${match[1]} ${match[2]}`)
+            )
+        ) {
+            continue;
+        }
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:when-played-play-discard-on-host`,
+            phases: [],
+            trigger: { type: 'WHEN_PLAYED' },
+            optional: true,
+            cost: [],
+            effects: [
+                {
+                    type: 'PLAY_FROM_DECK_OR_DISCARD',
+                    from: 'DISCARD',
+                    target: [playedFilters],
+                    attachTo: [hostFilters],
                 },
             ],
             source: 'SELF',
@@ -12058,6 +12748,47 @@ function parseTwilightCostOfYourEventsAbilities(
 
         found.push({
             id: `${cardId || 'ability'}:${found.length}:twilight-your-events`,
+            phases: [],
+            trigger: { type: 'WHILE' },
+            cost: [],
+            effects: [
+                {
+                    type: 'MODIFY_STAT',
+                    stat: 'TWILIGHT_COST',
+                    value: -amount,
+                    target: [filters],
+                },
+            ],
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        });
+    }
+    return found;
+}
+
+/**
+ * Each [phase] event you play is twilight cost –N.
+ * (Orc Skulker…) — passif WHILE sur les événements de cette phase
+ * joués par le propriétaire de la source.
+ */
+function parseEachPhaseEventTwilightCostAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const found: Record<string, unknown>[] = [];
+    const re =
+        /Each\s+(fellowship|shadow|maneuver|archery|assignment|skirmish|regroup)\s+event you play is twilight cost\s*[–\-−](\d+)\.?/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const amount = parseInt(match[2], 10);
+        if (!Number.isFinite(amount) || amount <= 0) continue;
+        const phase = match[1].toUpperCase();
+        const filters = parseClassFilters(`${phase} event`);
+        if (filters.length === 0) continue;
+        if (!filters.includes('EVENT') || !filters.includes(phase)) continue;
+
+        found.push({
+            id: `${cardId || 'ability'}:${found.length}:phase-event-twilight`,
             phases: [],
             trigger: { type: 'WHILE' },
             cost: [],
@@ -16302,30 +17033,34 @@ function parseWhenPlayedAbilities(
 
     // « When you play this possession on a minion that has a twilight cost of
     // 4 or more, draw a card. » (Weapon of Opportunity…)
+    // « … add twilight2. » (Orc Spear…)
     const hostTwilightDrawRe =
-        /When you play this(?:\s+(?:possession|condition|artifact|follower))?\s+on a minion that has a twilight cost of\s+(\d+)\s+or more,\s*draw (a card|\d+ cards?)\./gi;
+        /When you play this(?:\s+(?:possession|condition|artifact|follower))?\s+on a minion that has a twilight cost of\s+(\d+)\s+or more,\s*(?:draw (a card|\d+ cards?)|add\s*<symbol>twilight(\d+)<\/symbol>)\./gi;
     while ((match = hostTwilightDrawRe.exec(text)) !== null) {
         const minTwilight = parseInt(match[1], 10);
-        const countToken = match[2].trim().toLowerCase();
-        const count =
-            countToken === 'a card' ? 1 : parseInt(countToken, 10);
-        if (
-            !Number.isFinite(minTwilight) ||
-            minTwilight < 0 ||
-            !Number.isFinite(count) ||
-            count <= 0
-        ) {
-            continue;
+        if (!Number.isFinite(minTwilight) || minTwilight < 0) continue;
+
+        let effects: Record<string, unknown>[];
+        if (match[3]) {
+            const add = parseInt(match[3], 10);
+            if (!Number.isFinite(add) || add <= 0) continue;
+            effects = [{ type: 'ADD_TWILIGHT', count: add }];
+        } else {
+            const countToken = (match[2] || '').trim().toLowerCase();
+            const count =
+                countToken === 'a card' ? 1 : parseInt(countToken, 10);
+            if (!Number.isFinite(count) || count <= 0) continue;
+            effects = [{ type: 'DRAW', count }];
         }
         found.push({
-            id: `${cardId || 'ability'}:${found.length}:when-played-host-twilight-draw`,
+            id: `${cardId || 'ability'}:${found.length}:when-played-host-twilight`,
             phases: [],
             trigger: {
                 type: 'WHEN_PLAYED',
                 hostMinTwilightCost: minTwilight,
             },
             cost: [],
-            effects: [{ type: 'DRAW', count }],
+            effects,
             source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         });
@@ -18289,7 +19024,9 @@ function parseStandaloneMakeInitiativeAbilities(
                 e.valueIfSkirmishing != null ||
                 e.valueIfFewerCardsInHand != null ||
                 e.valueIfSpot != null ||
-                e.valueIfAtSiteKeyword != null
+                e.valueIfAtSiteKeyword != null ||
+                e.valueIfFellowshipMovedMoreThanOnce != null ||
+                e.valueIfTargetKeyword != null
             );
         })
     ) {
@@ -18306,6 +19043,80 @@ function parseStandaloneMakeInitiativeAbilities(
                     ? { ...effect, target: parsedMake.target }
                     : effect
             ),
+            source: 'SELF',
+            text: stripAbilityMarkup(match[0]),
+        },
+    ];
+}
+
+/**
+ * « Make a [classe] strength +N (or +M if you remove K burdens). »
+ * (Whatever Means…) — choix +N, ou retirer K fardeaux et +M.
+ */
+function parseStandaloneMakeOrRemoveBurdensAbilities(
+    text: string,
+    cardId?: string
+): Record<string, unknown>[] {
+    const working = text
+        .replace(/<(symbol|keyword)>(.*?)<\/\1>/gi, '$2')
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/\*\*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const match = working.match(
+        /^Make\s+((?:a|an)\s+.+?)\s+strength\s+\+(\d+)\s+\(\s*or\s+\+(\d+)\s+if you remove\s+(\d+)\s+burdens?\s*\)\.?$/i
+    );
+    if (!match) return [];
+    const filters = [...new Set(parseClassFilters(match[1].trim()))];
+    if (filters.length === 0) return [];
+    const base = parseInt(match[2], 10);
+    const bonus = parseInt(match[3], 10);
+    const burdens = parseInt(match[4], 10);
+    if (
+        !Number.isFinite(base) ||
+        !Number.isFinite(bonus) ||
+        !Number.isFinite(burdens) ||
+        base <= 0 ||
+        bonus <= 0 ||
+        burdens <= 0
+    ) {
+        return [];
+    }
+
+    const buff = (value: number) => ({
+        type: 'ADD_TEMP_STAT' as const,
+        stat: 'STRENGTH' as const,
+        value,
+        target: [filters],
+        expiresAtPhase: 'SKIRMISH' as const,
+    });
+
+    return [
+        {
+            id: `${cardId || 'ability'}:0:make-or-burdens`,
+            phases: [],
+            cost: [],
+            effects: [
+                {
+                    type: 'CHOOSE_ONE',
+                    title: 'CHOIX',
+                    options: [
+                        {
+                            label: `Force +${base}`,
+                            effects: [buff(base)],
+                        },
+                        {
+                            label: `Retirer ${burdens} point${
+                                burdens > 1 ? 's' : ''
+                            }-fardeau et force +${bonus}`,
+                            effects: [
+                                { type: 'REMOVE_BURDENS', count: burdens },
+                                buff(bonus),
+                            ],
+                        },
+                    ],
+                },
+            ],
             source: 'SELF',
             text: stripAbilityMarkup(match[0]),
         },
@@ -19186,6 +19997,9 @@ export function parseAbilities(
                         ...(inSkirmish ? { inSkirmish: true } : {}),
                         ...(triggerParsed.minResistance != null
                             ? { minResistance: triggerParsed.minResistance }
+                            : {}),
+                        ...(triggerParsed.excludeSource
+                            ? { excludeSource: true }
                             : {}),
                     },
                     cost: [cost],
@@ -23672,6 +24486,45 @@ export function parseAbilities(
         }
     );
 
+    parseDiscardSelfMakePerTrueConditionAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseDiscardSelfIfFellowshipMovedAtMostOnceAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseStartOfSkirmishInvolvingAndWoundedDrawAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseResponsePlayEventPlaceOnDeckAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+    parseManeuverLoseLurkerAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+
     parseForEachStrengthAbilities(text, cardTitle, cardId).forEach(
         (ability) => {
             abilities.push({
@@ -23777,8 +24630,34 @@ export function parseAbilities(
             });
         }
     );
+    parseKilledInSkirmishMakeSelfStrengthAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
 
     parseWhenAssignedToExhaustedCompanionFierceAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parseWhenAssignedExertCompanionAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
+    parseRegroupDiscardOrExertIfNextSiteReturnAbilities(text, cardId).forEach(
         (ability) => {
             abilities.push({
                 ...ability,
@@ -24343,6 +25222,15 @@ export function parseAbilities(
         });
     });
 
+    parseWhenPlayedPlayFromDiscardOnHostAbilities(text, cardId).forEach(
+        (ability) => {
+            abilities.push({
+                ...ability,
+                id: `${cardId || 'ability'}:${abilities.length}`,
+            });
+        }
+    );
+
     parseStrengthPerMinionStackedOnCulturePossessionAbilities(
         text,
         cardTitle,
@@ -24411,6 +25299,17 @@ export function parseAbilities(
             });
         }
     );
+
+    parseWhileAnotherAssignedWoundLimitAbilities(
+        text,
+        cardTitle,
+        cardId
+    ).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
 
     parseWhileSpotTwilightCostAbilities(text, cardTitle, cardId).forEach(
         (ability) => {
@@ -24637,6 +25536,12 @@ export function parseAbilities(
     });
 
     parseTwilightCostOfYourEventsAbilities(text, cardId).forEach((ability) => {
+        abilities.push({
+            ...ability,
+            id: `${cardId || 'ability'}:${abilities.length}`,
+        });
+    });
+    parseEachPhaseEventTwilightCostAbilities(text, cardId).forEach((ability) => {
         abilities.push({
             ...ability,
             id: `${cardId || 'ability'}:${abilities.length}`,
@@ -25279,6 +26184,14 @@ export function parseAbilities(
             }
         );
         parseStandaloneMakeInitiativeAbilities(text, cardId).forEach(
+            (ability) => {
+                abilities.push({
+                    ...ability,
+                    id: `${cardId || 'ability'}:${abilities.length}`,
+                });
+            }
+        );
+        parseStandaloneMakeOrRemoveBurdensAbilities(text, cardId).forEach(
             (ability) => {
                 abilities.push({
                     ...ability,

@@ -225,6 +225,9 @@ export const checkAssignmentProgress = (
 ) => {
     const fpId = G.fpPlayerId || '0';
 
+    // Cimeterre… : toaster optionnel avant de clôturer l’affectation.
+    if (G.pendingWhenPlayed) return;
+
     const unassignedMinions = getUnassignedMinions(G);
     const companions = G.players[fpId]?.fellowshipArea || [];
 

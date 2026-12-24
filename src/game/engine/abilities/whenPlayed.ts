@@ -27,10 +27,7 @@ import {
 } from '../../logic/sites';
 import { findBearer } from './resolveCostTarget';
 import { abilityNeedsEffectDesignation } from './designation';
-import {
-    getDeckOrDiscardPlayCandidates,
-    getDeckSearchToDiscardCandidates,
-} from '../../logic/playFromOutOfPlay';
+import { getDeckSearchToDiscardCandidates } from '../../logic/playFromOutOfPlay';
 
 export function isWhenPlayedAbility(ability: Ability): boolean {
     return ability.trigger?.type === 'WHEN_PLAYED';
@@ -99,21 +96,8 @@ function canFulfillWhenPlayedEffects(
         (item) => item.type === 'PLAY_FROM_DECK_OR_DISCARD'
     );
     if (playFromDeck && playFromDeck.type === 'PLAY_FROM_DECK_OR_DISCARD') {
-        const ownerId = abilityOwnerPlayerId(G, card);
-        if (!ownerId) return false;
-        const attachHost =
-            playFromDeck.attachTo === 'SELF' ? card : null;
-        // Aucun candidat : inerte — on laisse jouer la carte, toaster n’apparaît pas.
-        return (
-            getDeckOrDiscardPlayCandidates(
-                G,
-                ownerId,
-                playFromDeck.target,
-                'shadow',
-                attachHost,
-                playFromDeck.from || 'DECK_OR_DISCARD'
-            ).length > 0
-        );
+        // Toujours proposer l’effet optionnel. Jouable ou non : filtre dans la modal.
+        return true;
     }
 
     const searchToDiscard = (ability.effects || []).find(
@@ -193,7 +177,7 @@ function applyWhenPlayedAbility(
     ability: Ability,
     phase?: string,
     discardedHandIds?: string[],
-    chosenTargetId?: string
+    chosenTargetId?: string | string[]
 ): boolean {
     const prepared = abilityForPhase(ability, phase);
     if (!canPayAbilityCost(G, card, prepared.cost)) return false;
@@ -359,7 +343,7 @@ export function acceptPendingWhenPlayed(
         ability,
         pending.phase,
         discardedHandIds,
-        Array.isArray(chosenTargetId) ? chosenTargetId[0] : chosenTargetId
+        chosenTargetId ?? pending.assignedCompanionId
     );
     if (!applied) return false;
     G.pendingWhenPlayed = undefined;

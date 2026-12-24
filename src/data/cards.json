@@ -18183,7 +18183,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert a ranger companion to discard a minion."
+        "text": "REGROUP: Exert a ranger companion to discard a minion.",
+        "textFr": "**Ralliement :** Affaiblissez un compagnon rôdeur pour défausser un séide."
       }
     ],
     "phases": [
@@ -18435,7 +18436,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert a ranger companion to wound every minion."
+        "text": "REGROUP: Exert a ranger companion to wound every minion.",
+        "textFr": "**Ralliement :** Affaiblissez un compagnon rôdeur pour blesser tous les séides."
       }
     ],
     "phases": [
@@ -19718,7 +19720,8 @@
         "id": "1C134:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -19799,7 +19802,8 @@
         "id": "1U135:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -20008,7 +20012,8 @@
         "id": "1C138:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -20126,7 +20131,8 @@
         "id": "1R140:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -22241,6 +22247,36 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "1C179:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLAY_FROM_DECK_OR_DISCARD",
+            "from": "DISCARD",
+            "target": [
+              [
+                "WEAPON"
+              ]
+            ],
+            "attachTo": [
+              [
+                "MORIA",
+                "ORC"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this minion, you may play a weapon from your discard pile on your moria Orc."
+      }
+    ],
     "culture": "MORIA",
     "race": "ORC",
     "twilightCost": 3,
@@ -32619,7 +32655,8 @@
         "id": "2U48:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -36288,7 +36325,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert a Dwarf ally to heal a Dwarf companion."
+        "text": "REGROUP: Exert a Dwarf ally to heal a Dwarf companion.",
+        "textFr": "**Ralliement :** Affaiblissez un allié Nain pour guérir un compagnon Nain."
       }
     ],
     "actionPhases": [
@@ -36630,7 +36668,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Calaglin to wound a minion."
+        "text": "REGROUP: Exert Calaglin to wound a minion.",
+        "textFr": "**Ralliement :** Affaiblissez Calaglin pour blesser un séide."
       }
     ],
     "actionPhases": [
@@ -36806,7 +36845,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Elrond twice to heal a companion."
+        "text": "REGROUP: Exert Elrond twice to heal a companion.",
+        "textFr": "**Ralliement :** Affaiblissez Elrond deux fois pour guérir un compagnon."
       }
     ],
     "actionPhases": [
@@ -43870,7 +43910,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Spot 2 dunland Men and discard this condition to make the Free Peoples player choose to move again this turn (if the move limit allows)."
+        "text": "REGROUP: Spot 2 dunland Men and discard this condition to make the Free Peoples player choose to move again this turn (if the move limit allows).",
+        "textFr": "**Ralliement :** Désignez 2 Hommes <symbol>dunland</symbol> et défaussez cette situation pour obliger le joueur des Peuples Libres à se déplacer à nouveau ce tour-ci (si la limite de déplacement le permet)."
       }
     ],
     "actionPhases": [
@@ -48582,7 +48623,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard this and exert a Ring-bound Man to liberate a site."
+        "text": "REGROUP: Discard this and exert a Ring-bound Man to liberate a site.",
+        "textFr": "**Ralliement :** Défaussez cette situation et affaiblissez un Homme associé à l’Anneau pour libérer un site."
       }
     ],
     "actionPhases": [
@@ -51523,7 +51565,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Stack this minion on a site you control."
+        "text": "REGROUP: Stack this minion on a site you control.",
+        "textFr": "**Ralliement :** Empilez ce séide sur un site que vous contrôlez."
       },
       {
         "id": "4C180:1",
@@ -52536,7 +52579,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Stack this minion on a site you control."
+        "text": "REGROUP: Stack this minion on a site you control.",
+        "textFr": "**Ralliement :** Empilez ce séide sur un site que vous contrôlez."
       },
       {
         "id": "4R199:1",
@@ -52677,7 +52721,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Stack this minion on a site you control."
+        "text": "REGROUP: Stack this minion on a site you control.",
+        "textFr": "**Ralliement :** Empilez ce séide sur un site que vous contrôlez."
       },
       {
         "id": "4U201:1",
@@ -53489,7 +53534,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Desert Lancers twice to take control of a site"
+        "text": "REGROUP: Exert Desert Lancers twice to take control of a site",
+        "textFr": "**Ralliement :** Affaiblissez les Lanciers du Désert deux fois pour prendre le contrôle d’un site."
       }
     ],
     "actionPhases": [
@@ -54784,7 +54830,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Regiment of Haradrim twice to take control of a site"
+        "text": "REGROUP: Exert Regiment of Haradrim twice to take control of a site",
+        "textFr": "**Ralliement :** Affaiblissez le Régiment de Haradrim deux fois pour prendre le contrôle d’un site."
       }
     ],
     "actionPhases": [
@@ -57519,7 +57566,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Spot a rohan ally and exert Théoden to liberate a site."
+        "text": "REGROUP: Spot a rohan ally and exert Théoden to liberate a site.",
+        "textFr": "**Ralliement :** Désignez un allié <symbol>rohan</symbol> et affaiblissez Théoden pour libérer un site."
       }
     ],
     "actionPhases": [
@@ -60269,7 +60317,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard Gollum to exert a companion or ally."
+        "text": "REGROUP: Discard Gollum to exert a companion or ally.",
+        "textFr": "**Ralliement :** Défaussez Gollum pour affaiblir un compagnon ou un allié."
       }
     ],
     "actionPhases": [
@@ -64191,7 +64240,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Spot a sauron condition and exert this minion to take control of a site."
+        "text": "REGROUP: Spot a sauron condition and exert this minion to take control of a site.",
+        "textFr": "**Ralliement :** Désigner une situation <symbol>sauron</symbol> et affaiblissez ce séide pour prendre le contrôle d’un site."
       }
     ],
     "actionPhases": [
@@ -66429,7 +66479,8 @@
         "id": "6R26:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -69111,7 +69162,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Exert Sharku to add twilight1."
+        "text": "Regroup: Exert Sharku to add twilight1.",
+        "textFr": "**Ralliement :** Affaiblissez Sharkou pour ajouter <symbol>twilight1</symbol>."
       }
     ],
     "actionPhases": [
@@ -69895,7 +69947,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert a Nazgûl to place a wraith token on this card."
+        "text": "REGROUP: Exert a Nazgûl to place a wraith token on this card.",
+        "textFr": "**Ralliement :** Affaiblissez un Nazgûl pour déposer un jeton <symbol>wraith</symbol> ici."
       }
     ],
     "actionPhases": [
@@ -71516,7 +71569,8 @@
         "id": "6R123:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -74369,7 +74423,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Discard this condition to return Gollum to his owner’s hand."
+        "text": "Regroup: Discard this condition to return Gollum to his owner’s hand.",
+        "textFr": "**Ralliement :** Défaussez cette situation pour renvoyer Gollum dans la main de son propriétaire."
       }
     ],
     "actionPhases": [
@@ -74879,7 +74934,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard Sméagol to remove 2 threats."
+        "text": "REGROUP: Discard Sméagol to remove 2 threats.",
+        "textFr": "**Ralliement :** Défaussez Sméagol pour retirer 2 menaces."
       }
     ],
     "actionPhases": [
@@ -75079,7 +75135,8 @@
         "id": "7R69:0",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": false
         },
         "cost": [],
         "effects": [
@@ -76501,7 +76558,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard this condition to place a gondor fortification from your discard pile on top of your draw deck."
+        "text": "REGROUP: Discard this condition to place a gondor fortification from your discard pile on top of your draw deck.",
+        "textFr": "**Ralliement :** Défaussez cette situation pour replacer une fortification <symbol>gondor</symbol> de votre pile de défausse sur votre pioche."
       },
       {
         "id": "7R95:1",
@@ -77763,7 +77821,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard 2 cards from hand to exhaust a minion"
+        "text": "REGROUP: Discard 2 cards from hand to exhaust a minion",
+        "textFr": "**Ralliement :** Défaussez 2 cartes de votre main pour épuiser un séide."
       }
     ],
     "actionPhases": [
@@ -84944,7 +85003,7 @@
         ],
         "source": "SELF",
         "text": "SKIRMISH: Remove a threat to make Army of Udûn strength +1.",
-        "textFr": "**Combat :** Retirez une menace pour donner +1 en force à Armée d'Udûn. **Ralliement :** Défaussez Armée d'Udûn et X autres Orques <symbol>sauron</symbol> pour ajouter X menaces."
+        "textFr": "**Combat :** Retirez une menace pour donner +1 en force à Armée d'Udûn."
       }
     ],
     "actionPhases": [
@@ -85349,7 +85408,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard 2 cards from hand to stack a sauron Orc on a site you control."
+        "text": "REGROUP: Discard 2 cards from hand to stack a sauron Orc on a site you control.",
+        "textFr": "**Ralliement :** Défaussez 2 cartes de votre main pour empiler un Orque <symbol>sauron</symbol> sur un site que vous contrôlez (ou défaussez 1 carte de votre main si cet Orque est un assiégeant)."
       }
     ],
     "actionPhases": [
@@ -87741,7 +87801,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard a besieger to take control of a site. Discard this condition."
+        "text": "REGROUP: Discard a besieger to take control of a site. Discard this condition.",
+        "textFr": "**Ralliement :** Défaussez un assiégeant pour prendre le contrôle d'un site. Défaussez cette situation."
       },
       {
         "id": "7R316:1",
@@ -88304,7 +88365,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Aragorn twice to remove 3 threats."
+        "text": "REGROUP: Exert Aragorn twice to remove 3 threats.",
+        "textFr": "**Ralliement :** Affaiblissez Aragorn deux fois pour retirer 3 menaces."
       },
       {
         "id": "7P364:1",
@@ -89614,7 +89676,7 @@
         ],
         "source": "SELF",
         "text": "SKIRMISH: Add a number of threats equal to the total vitality of the minions Sméagol is skirmishing to discard Sméagol.",
-        "textFr": "**Combat :** Ajoutez un nombre de menaces égal à la vitalité totale des séides que combat Sméagol pour défausser Sméagol. **Ralliement :** Défaussez Sméagol pour prendre en main un séide <symbol>gollum</symbol> de votre pile de défausse."
+        "textFr": "**Combat :** Ajoutez un nombre de menaces égal à la vitalité totale des séides que combat Sméagol pour défausser Sméagol."
       },
       {
         "id": "8R27:1",
@@ -89643,7 +89705,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard Sméagol to take a gollum minion from your discard pile into hand."
+        "text": "REGROUP: Discard Sméagol to take a gollum minion from your discard pile into hand.",
+        "textFr": "**Ralliement :** Défaussez Sméagol pour prendre en main un séide <symbol>gollum</symbol> de votre pile de défausse."
       }
     ],
     "actionPhases": [
@@ -89798,7 +89861,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: If there are fewer than 3 cards stacked here, spot your Orc or gollum minion to stack that minion here."
+        "text": "REGROUP: If there are fewer than 3 cards stacked here, spot your Orc or gollum minion to stack that minion here.",
+        "textFr": "**Ralliement :** Si moins de 3 cartes sont empilées ici, désignez votre Orque ou votre séide <symbol>gollum</symbol> pour empiler ce séide ici."
       },
       {
         "id": "8C30:1",
@@ -90530,7 +90594,8 @@
         ],
         "limitPerPhase": 1,
         "source": "SELF",
-        "text": "Regroup: Exert a gondor Man to play a gondor fortification from your discard pile (limit 1)."
+        "text": "Regroup: Exert a gondor Man to play a gondor fortification from your discard pile (limit 1).",
+        "textFr": "**Ralliement :** Affaiblissez un Homme <symbol>gondor</symbol> pour jouer une fortification <symbol>gondor</symbol> de votre pile de défausse (limite de 1)."
       }
     ],
     "actionPhases": [
@@ -93340,7 +93405,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert this minion twice to take control of a site"
+        "text": "REGROUP: Exert this minion twice to take control of a site",
+        "textFr": "**Ralliement :** Affaiblissez ce séide deux fois pour prendre le contrôle d'un site."
       }
     ],
     "actionPhases": [
@@ -93426,7 +93492,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Remove a threat to stack your sauron minion on a site you control."
+        "text": "REGROUP: Remove a threat to stack your sauron minion on a site you control.",
+        "textFr": "**Ralliement :** Retirez une menace pour empiler votre séide <symbol>sauron</symbol> sur un site que vous contrôlez."
       },
       {
         "id": "8U107:1",
@@ -93541,7 +93608,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Troll of Gorgoroth to stack a besieger on a site you control."
+        "text": "REGROUP: Exert Troll of Gorgoroth to stack a besieger on a site you control.",
+        "textFr": "**Ralliement :** Affaiblissez le Troll de Gorgoroth pour empiler votre assiégeant sur un site que vous contrôlez."
       }
     ],
     "actionPhases": [
@@ -95530,8 +95598,7 @@
           }
         ],
         "source": "SELF",
-        "text": "Fellowship or Regroup: Play a Wizard (even if another copy of that Wizard is in your dead pile)",
-        "textFr": "**Compagnie** ou **Ralliement :** Jouez un Magicien (même si un autre exemplaire de ce Magicien est dans votre cimetière)."
+        "text": "Fellowship or Regroup: Play a Wizard (even if another copy of that Wizard is in your dead pile)"
       }
     ],
     "actionPhases": [
@@ -95605,7 +95672,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert Gollum twice to wound the Ring-bearer."
+        "text": "REGROUP: Exert Gollum twice to wound the Ring-bearer.",
+        "textFr": "**Ralliement :** Affaiblissez Gollum deux fois pour blesser le Porteur de l'Anneau."
       },
       {
         "id": "9R+28:1",
@@ -95714,7 +95782,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Spot Gollum to reveal your hand. Place all Shadow cards revealed beneath your draw deck. Discard this condition."
+        "text": "REGROUP: Spot Gollum to reveal your hand. Place all Shadow cards revealed beneath your draw deck. Discard this condition.",
+        "textFr": "**Ralliement :** Désignez Gollum pour révéler votre main. Placez toutes les cartes de l'Ombre révélées sous votre pioche. Défaussez cette situation."
       }
     ],
     "actionPhases": [
@@ -95960,7 +96029,7 @@
         ],
         "source": "SELF",
         "text": "FELLOWSHIP: Play an artifact on Elendil to make the move limit +1 for this turn.",
-        "textFr": "**Compagnie :** Jouez un artefact sur Elendil pour donner +1 à la limite de déplacement pour ce tour. **Ralliement :**Défaussez un artefact <symbol>gondor</symbol> pour libérer un site."
+        "textFr": "**Compagnie :** Jouez un artefact sur Elendil pour donner +1 à la limite de déplacement pour ce tour."
       },
       {
         "id": "9R+32:1",
@@ -95989,7 +96058,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard a gondor artifact to liberate a site."
+        "text": "REGROUP: Discard a gondor artifact to liberate a site.",
+        "textFr": "**Ralliement :**Défaussez un artefact <symbol>gondor</symbol> pour libérer un site."
       }
     ],
     "actionPhases": [
@@ -96506,7 +96576,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Add a threat or discard this artifact to remove twilight2 or draw a card"
+        "text": "Regroup: Add a threat or discard this artifact to remove twilight2 or draw a card",
+        "textFr": "**Ralliement :** Ajoutez une menace ou défaussez cet artefact pour retirer <symbol>twilight2</symbol> ou tirer une carte."
       },
       {
         "id": "9R38:1",
@@ -96551,7 +96622,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Add a threat or discard this artifact to remove twilight2 or draw a card"
+        "text": "Regroup: Add a threat or discard this artifact to remove twilight2 or draw a card",
+        "textFr": "**Ralliement :** Ajoutez une menace ou défaussez cet artefact pour retirer <symbol>twilight2</symbol> ou tirer une carte."
       }
     ],
     "actionPhases": [
@@ -101645,7 +101717,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Stack this minion on a site you control."
+        "text": "REGROUP: Stack this minion on a site you control.",
+        "textFr": "**Ralliement :** Empilez ce séide sur un site que vous contrôlez."
       }
     ],
     "actionPhases": [
@@ -103383,7 +103456,8 @@
         "id": "11C5:1",
         "phases": [],
         "trigger": {
-          "type": "END_OF_TURN"
+          "type": "END_OF_TURN",
+          "yourTurn": true
         },
         "cost": [],
         "effects": [
@@ -104767,7 +104841,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Stack a spell from hand here."
+        "text": "REGROUP: Stack a spell from hand here.",
+        "textFr": "**Ralliement :** Empilez un sort de votre main sur cette carte."
       }
     ],
     "actionPhases": [
@@ -110524,6 +110599,26 @@
         "MINION"
       ]
     ],
+    "abilities": [
+      {
+        "id": "11C128:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_ASSIGNED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "EXERT",
+            "count": 1,
+            "target": "SKIRMISHING"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Each time bearer is assigned to skirmish a companion, you may exert that companion."
+      }
+    ],
     "culture": "ORC",
     "twilightCost": 2,
     "strength": 3,
@@ -110563,6 +110658,26 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "11C129:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_ASSIGNED",
+          "companionMaxResistance": 5
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "EXERT",
+            "count": 1,
+            "target": "SKIRMISHING"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time this minion is assigned to skirmish a companion who has resistance 5 or less, exert that companion."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 3,
@@ -111153,6 +111268,33 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "11C140:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "ORC",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfTargetKeyword": {
+              "keyword": "LURKER",
+              "value": 4
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an orc minion strength +2 (or +4 if it is a lurker)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -117379,6 +117521,73 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "12C8:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "DWARF"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perTrueConditions": [
+              {
+                "kind": "targetAtSiteKeyword",
+                "keywords": [
+                  "MOUNTAIN",
+                  "UNDERGROUND"
+                ]
+              },
+              {
+                "kind": "targetMinResistance",
+                "min": 3
+              },
+              {
+                "kind": "targetBearing",
+                "attachment": [
+                  [
+                    "POSSESSION"
+                  ]
+                ]
+              },
+              {
+                "kind": "skirmishingMatch",
+                "match": [
+                  [
+                    "FIERCE",
+                    "MINION"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Skirmish: Discard this condition to make a Dwarf strength +1 for each of the following that is true: he is at a mountain or underground site; he has resistance 3 or more; he is bearing a possession; he is skirmishing a fierce minion.",
+        "textFr": "**Combat :** Défaussez cette situation pour donner +1 en force à un Nain pour chacune des affirmations suivantes qui s'avère vraie : il se trouve à un site de montagne ou un site souterrain ; sa résistance est de 3 ou plus ; il détient une possession ; il combat un séide acharné."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "DWARVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_12_008.jpg",
@@ -118875,7 +119084,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard this condition to replace the fellowship’s current site with a site from your adventure deck."
+        "text": "REGROUP: Discard this condition to replace the fellowship’s current site with a site from your adventure deck.",
+        "textFr": "**Ralliement :** Défaussez cette situation pour remplacer le site actuel de la compagnie par un site de votre paquet d'aventure."
       }
     ],
     "actionPhases": [
@@ -119421,6 +119631,73 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "12C52:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "GONDOR",
+                "MAN"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perTrueConditions": [
+              {
+                "kind": "targetAtSiteKeyword",
+                "keywords": [
+                  "BATTLEGROUND"
+                ]
+              },
+              {
+                "kind": "targetMinResistance",
+                "min": 4
+              },
+              {
+                "kind": "targetBearing",
+                "attachment": [
+                  [
+                    "HAND-WEAPON"
+                  ]
+                ]
+              },
+              {
+                "kind": "skirmishingMatch",
+                "match": [
+                  [
+                    "ROAMING",
+                    "MINION"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Skirmish: Discard this condition to make a gondor Man strength +1 for each of the following that is true: he or she is at a battleground site; he or she has resistance 4 or more; he or she is bearing a hand weapon; he or she is skirmishing a roaming minion.",
+        "textFr": "**Combat :** Défaussez cette situation pour donner +1 en force à un Homme <symbol>gondor</symbol> pour chacune des affirmations suivantes qui s'avère vraie : il se trouve à un champ de bataille ; sa résistance est de 4 ou plus ; il détient une arme de mêlée ; il combat un séide errant."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "GONDOR",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_12_052.jpg",
@@ -121339,6 +121616,31 @@
     "keywords": [
       "LURKER"
     ],
+    "abilities": [
+      {
+        "id": "12C95:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "SKIRMISH",
+                "EVENT"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Each skirmish event you play is twilight cost –1."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 2,
@@ -121388,6 +121690,25 @@
         "MINION"
       ]
     ],
+    "abilities": [
+      {
+        "id": "12C96:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED",
+          "hostMinTwilightCost": 4
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TWILIGHT",
+            "count": 2
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession on a minion that has a twilight cost of 4 or more, add twilight2."
+      }
+    ],
     "culture": "ORC",
     "twilightCost": 1,
     "strength": 2,
@@ -121429,6 +121750,45 @@
     "type": "MINION",
     "keywords": [
       "LURKER"
+    ],
+    "abilities": [
+      {
+        "id": "12U97:0",
+        "phases": [
+          "MANEUVER"
+        ],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ORC",
+                    "LURKER",
+                    "MINION"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "SUPPRESS_KEYWORD",
+            "keyword": "LURKER",
+            "target": "COST_TARGET",
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "Maneuver: Make an orc lurker minion lose lurker until the regroup phase.",
+        "textFr": "**Manœuvre :** Faites perdre \"embusqué\" à un séide embusqué <symbol>orc</symbol> jusqu'à la phase de ralliement."
+      }
+    ],
+    "actionPhases": [
+      "MANEUVER"
     ],
     "culture": "ORC",
     "race": "ORC",
@@ -121639,6 +121999,37 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "12C102:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLAY_FROM_DECK_OR_DISCARD",
+            "from": "DISCARD",
+            "target": [
+              [
+                "ORC",
+                "WEAPON"
+              ]
+            ],
+            "attachTo": [
+              [
+                "ORC",
+                "ORC"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this minion, you may play an orc weapon from your discard pile on your orc Orc."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 3,
@@ -127589,6 +127980,55 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13C12:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN",
+          "yourTurn": true,
+          "ifFellowshipMovedAtMostOnce": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "At the end of your turn, discard this from play if the fellowship did not move more than once this turn."
+      },
+      {
+        "id": "13C12:1",
+        "phases": [],
+        "optional": true,
+        "trigger": {
+          "type": "START_OF_SKIRMISH",
+          "involving": [
+            [
+              "ELF"
+            ]
+          ],
+          "alsoInvolving": [
+            [
+              "MINION"
+            ]
+          ],
+          "alsoInvolvingWounded": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DRAW",
+            "count": 1
+          }
+        ],
+        "source": "SELF",
+        "text": "At the start of each skirmish involving an Elf and a wounded minion, you may draw a card."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_012.jpg",
@@ -127666,6 +128106,30 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "13C14:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "ELVEN",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfFellowshipMovedMoreThanOnce": 5
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an elven companion strength +2 (or +5 if the fellowship has moved more than once this turn)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -127941,6 +128405,26 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "13S20:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "anotherCompanionAssignedToSkirmish": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "LIMIT_WOUNDS_IN_SKIRMISH",
+            "max": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "While another companion is assigned to a skirmish, during each skirmish, prevent all wounds to this companion after the first wound."
+      }
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,
@@ -128072,6 +128556,49 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "13C23:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "trigger": {
+          "type": "YOU_PLAY",
+          "played": [
+            [
+              "EVENT"
+            ]
+          ],
+          "duringSkirmishInvolving": "SELF"
+        },
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PLACE_FROM_DISCARD_ON_DECK",
+            "position": "TOP",
+            "target": [
+              [
+                "EVENT"
+              ]
+            ],
+            "lastPlayed": true
+          }
+        ],
+        "source": "SELF",
+        "text": "Response: If you play an event during a skirmish involving this companion, exert this companion to place that event on top of your draw deck.",
+        "textFr": "**Réponse :** Si vous jouez un événement durant un combat qui implique ce compagnon, affaiblissez ce compagnon pour replacer cet événement sur votre pioche."
+      }
+    ],
     "culture": "ELVEN",
     "race": "ELF",
     "twilightCost": 2,
@@ -128156,6 +128683,70 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13C25:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": -1,
+            "target": [
+              [
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perTrueConditions": [
+              {
+                "kind": "skirmishingCompanionMinResistance",
+                "min": 4
+              },
+              {
+                "kind": "targetWounded"
+              },
+              {
+                "kind": "spot",
+                "target": [
+                  [
+                    "ELF",
+                    "ARCHER"
+                  ]
+                ]
+              },
+              {
+                "kind": "fellowshipAtSiteKeyword",
+                "keyword": "FOREST"
+              }
+            ],
+            "skirmishingWith": [
+              [
+                "ELF"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Skirmish: Discard this condition from play to make a minion skirmishing an Elf strength –1 for each of the following that is true: it is skirmishing a companion who has resistance 4 or more; it is wounded; you can spot an Elf archer; the fellowship is at a forest site.",
+        "textFr": "**Combat :** Défaussez cette situation du jeu pour donner –1 en force à un séide qui combat un Elfe pour chacune des affirmations suivantes qui s'avère vraie : il combat un compagnon de résistance 4 ou plus ; il est blessé ; vous pouvez désigner un archer Elfe ; la compagnie se trouve à un site de forêt."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_025.jpg",
@@ -128236,6 +128827,27 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13U27:0",
+        "phases": [],
+        "trigger": {
+          "type": "END_OF_TURN",
+          "yourTurn": true,
+          "ifFellowshipMovedAtMostOnce": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "At the end of your turn, discard this from play if the fellowship did not move more than once this turn."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_13_027.jpg",
@@ -132273,6 +132885,37 @@
     "keywords": [
       "LURKER"
     ],
+    "abilities": [
+      {
+        "id": "13S109:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "optional": true,
+        "trigger": {
+          "type": "CHARACTER_DIES",
+          "target": [
+            [
+              "ORC",
+              "MINION"
+            ]
+          ],
+          "inSkirmish": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": "SELF",
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time an orc minion is killed in a skirmish, you may make this minion strength +2 until the regroup phase."
+      }
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 3,
@@ -132344,7 +132987,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Exert this minion to play an orc Troll from your discard pile."
+        "text": "Regroup: Exert this minion to play an orc Troll from your discard pile.",
+        "textFr": "**Ralliement :** Affaiblissez ce séide pour jouer un Troll <symbol>orc</symbol> de votre pile de défausse."
       }
     ],
     "actionPhases": [
@@ -132475,6 +133119,88 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "13S114:0",
+        "phases": [
+          "REGROUP"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ],
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ORC",
+                    "MINION"
+                  ]
+                ],
+                "mode": "DESIGNATION",
+                "excludeSource": true
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "RETURN_TO_HAND",
+            "target": "COST_TARGET"
+          }
+        ],
+        "source": "SELF",
+        "text": "Regroup: Discard this minion from play (or exert this minion if the fellowship’s next site is an underground site) and spot another orc minion to return that minion to your hand.",
+        "textFr": "**Ralliement :** Défaussez ce séide du jeu (ou affaiblissez ce séide si le prochain site de la compagnie est un souterrain) et désignez un autre séide <symbol>orc</symbol> pour reprendre ce séide en main."
+      },
+      {
+        "id": "13S114:1",
+        "phases": [
+          "REGROUP"
+        ],
+        "requiresNextSiteKeyword": "UNDERGROUND",
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ],
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "ORC",
+                    "MINION"
+                  ]
+                ],
+                "mode": "DESIGNATION",
+                "excludeSource": true
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "RETURN_TO_HAND",
+            "target": "COST_TARGET"
+          }
+        ],
+        "source": "SELF",
+        "text": "Regroup: Discard this minion from play (or exert this minion if the fellowship’s next site is an underground site) and spot another orc minion to return that minion to your hand.",
+        "textFr": "**Ralliement :** Défaussez ce séide du jeu (ou affaiblissez ce séide si le prochain site de la compagnie est un souterrain) et désignez un autre séide <symbol>orc</symbol> pour reprendre ce séide en main."
+      }
+    ],
+    "actionPhases": [
+      "REGROUP"
+    ],
     "culture": "ORC",
     "race": "ORC",
     "twilightCost": 2,
@@ -132680,6 +133406,42 @@
     "type": "MINION",
     "keywords": [
       "LURKER"
+    ],
+    "abilities": [
+      {
+        "id": "13S118:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "ABOUT_TO_WOUND",
+          "target": [
+            [
+              "ORC",
+              "MINION"
+            ]
+          ],
+          "excludeSource": true
+        },
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "PREVENT_WOUND"
+          }
+        ],
+        "source": "SELF",
+        "text": "RESPONSE: If another orc minion is about to take a wound, exert this minion to prevent that wound",
+        "textFr": "**Réponse :** Si un autre séide <symbol>orc</symbol> est sur le point d'être blessé, affaiblissez ce séide pour empêcher cela."
+      }
     ],
     "culture": "ORC",
     "race": "ORC",
@@ -132887,6 +133649,59 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "13C121:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "CHOOSE_ONE",
+            "title": "CHOIX",
+            "options": [
+              {
+                "label": "Force +2",
+                "effects": [
+                  {
+                    "type": "ADD_TEMP_STAT",
+                    "stat": "STRENGTH",
+                    "value": 2,
+                    "target": [
+                      [
+                        "ORC"
+                      ]
+                    ],
+                    "expiresAtPhase": "SKIRMISH"
+                  }
+                ]
+              },
+              {
+                "label": "Retirer 2 points-fardeau et force +6",
+                "effects": [
+                  {
+                    "type": "REMOVE_BURDENS",
+                    "count": 2
+                  },
+                  {
+                    "type": "ADD_TEMP_STAT",
+                    "stat": "STRENGTH",
+                    "value": 6,
+                    "target": [
+                      [
+                        "ORC"
+                      ]
+                    ],
+                    "expiresAtPhase": "SKIRMISH"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Make an orc Orc strength +2 (or +6 if you remove 2 burdens)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -138423,7 +139238,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert 2 hunter companions to draw a card"
+        "text": "REGROUP: Exert 2 hunter companions to draw a card",
+        "textFr": "**Ralliement :** Affaiblissez 2 compagnons chasseurs pour piocher une carte."
       }
     ],
     "actionPhases": [
@@ -145184,7 +146000,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard this to liberate a site (or two sites if bearer is mounted)."
+        "text": "REGROUP: Discard this to liberate a site (or two sites if bearer is mounted).",
+        "textFr": "**Ralliement :** Défaussez cette carte pour libérer un site (ou deux sites si le détenteur détient une monture)."
       },
       {
         "id": "15R141:1",
@@ -149511,7 +150328,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard another pipeweed from play to discard a condition. Discard this condition"
+        "text": "REGROUP: Discard another pipeweed from play to discard a condition. Discard this condition",
+        "textFr": "**Ralliement :** Défaussez une autre herbe à pipe du jeu pour défausser une situation. Défaussez cette situation."
       },
       {
         "id": "17U21:1",
@@ -150270,7 +151088,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert a ranger to reinforce a gondor token."
+        "text": "REGROUP: Exert a ranger to reinforce a gondor token.",
+        "textFr": "**Ralliement :** Affaiblissez un rôdeur pour renforcer un jeton <symbol>gondor</symbol>."
       },
       {
         "id": "17S35:1",
@@ -154128,7 +154947,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard a pipeweed from play to remove a threat."
+        "text": "REGROUP: Discard a pipeweed from play to remove a threat.",
+        "textFr": "**Ralliement :** Défaussez une Herbe à Pipe du jeu pour retirer une menace."
       },
       {
         "id": "17U108:1",
@@ -154162,7 +154982,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Discard a pipeweed from play to discard a minion."
+        "text": "REGROUP: Discard a pipeweed from play to discard a minion.",
+        "textFr": "**Ralliement :** Défaussez une Herbe à Pipe du jeu pour défausser un séide."
       }
     ],
     "actionPhases": [
@@ -159078,7 +159899,8 @@
           }
         ],
         "source": "SELF",
-        "text": "REGROUP: Exert a ranger to reinforce a gondor token."
+        "text": "REGROUP: Exert a ranger to reinforce a gondor token.",
+        "textFr": "**Ralliement :** Affaiblissez un rôdeur pour renforcer un jeton <symbol>gondor</symbol>."
       },
       {
         "id": "18U58:1",
@@ -159641,7 +160463,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Exert Gríma to add twilight2."
+        "text": "Regroup: Exert Gríma to add twilight2.",
+        "textFr": "**Ralliement :** Affaiblissez Grima pour ajouter <symbol>twilight2</symbol>."
       }
     ],
     "actionPhases": [
@@ -160498,7 +161321,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Remove twilight2 to play an orc minion from your discard pile."
+        "text": "Regroup: Remove twilight2 to play an orc minion from your discard pile.",
+        "textFr": "**Ralliement :** Retirez <symbol>twilight2</symbol> pour jouer un séide <symbol>orc</symbol> de votre pile de défausse."
       }
     ],
     "actionPhases": [
@@ -161984,7 +162808,8 @@
           }
         ],
         "source": "ATTACHMENT",
-        "text": "REGROUP: Exert bearer to remove a threat."
+        "text": "REGROUP: Exert bearer to remove a threat.",
+        "textFr": "**Ralliement :** Affaiblissez le détenteur pour retirer une menace."
       }
     ],
     "actionPhases": [

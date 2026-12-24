@@ -97,6 +97,7 @@ import {
     canAttachToCharacter,
 } from '../canPlayCard';
 import { cardMatchesTarget } from '../validations/matchers';
+import { cardIsSkirmishingWith } from './trueConditions';
 import { getKeywordValue } from '../keywords/keywordUtils';
 import { getCalculatedStrength } from '../../logic/stats/statCalculator';
 
@@ -352,6 +353,12 @@ function candidatesForEffect(
     }
     if (effect.type === 'HEAL') {
         return matches.filter(isHealableCard);
+    }
+    if (effect.type === 'ADD_TEMP_STAT' && effect.skirmishingWith) {
+        const filter = effect.skirmishingWith;
+        matches = matches.filter((card) =>
+            cardIsSkirmishingWith(G, card, filter)
+        );
     }
     if (effect.type === 'REPLACE_IN_SKIRMISH') {
         const sourceId = source.instanceId || source.id;
@@ -673,7 +680,14 @@ export function getCostDesignationCandidates(
                 actingPlayerId
             ).filter((card) => {
                 if (card.isDead) return false;
-                if ((card.instanceId || card.id) === sourceId) return false;
+                // « another … » seulement — « an orc lurker minion » peut
+                // désigner la source si elle matche (Stratège Orque).
+                if (
+                    spotReq.excludeSource &&
+                    (card.instanceId || card.id) === sourceId
+                ) {
+                    return false;
+                }
                 if (
                     card.cannotBeAssignedToSkirmish &&
                     !card.suppressCharacterPlayRestrictionsUntil
@@ -738,6 +752,42 @@ export function getCostDesignationCandidates(
     return [];
 }
 
+/** Effets de premier niveau + ceux nichés dans un CHOOSE_ONE. */
+function flattenAbilityEffectsForDesignation(
+    ability: Ability
+): Ability['effects'] {
+    const out: Ability['effects'] = [];
+    for (const item of ability.effects || []) {
+        if (item.type === 'CHOOSE_ONE') {
+            for (const option of item.options) {
+                out.push(...option.effects);
+            }
+            continue;
+        }
+        out.push(item);
+    }
+    return out;
+}
+
+function chooseOneOptionRemoveBurdensLegal(
+    G: GameState,
+    source: CardState,
+    ability: Ability,
+    optionEffects: Ability['effects']
+): boolean {
+    const fpId = G.fpPlayerId || '0';
+    const burdens = G.players[fpId]?.burdens || 0;
+    for (const optEffect of optionEffects) {
+        if (optEffect.type !== 'REMOVE_BURDENS') continue;
+        if (areBurdenRemovalsForbidden(G)) return false;
+        const need = optEffect.countFromSpot
+            ? countFromSpotCost(G, source, ability)
+            : optEffect.count || 0;
+        if (burdens < need) return false;
+    }
+    return true;
+}
+
 export function getEffectDesignationCandidates(
     G: GameState,
     source: CardState,
@@ -746,7 +796,7 @@ export function getEffectDesignationCandidates(
     actingPlayerId?: string
 ): CardState[] {
     // Effet porté par la cible du coût : pas de 2ᵉ désignation.
-    const targeted = (ability.effects || []).filter(
+    const targeted = flattenAbilityEffectsForDesignation(ability).filter(
         (item) => 'target' in item && item.target != null
     );
     if (
@@ -1028,7 +1078,7 @@ export function getEffectDesignationCandidates(
     // on applique tout d’un coup.
     // HEAL onePerCulture : désignation (1 compagnon blessé par culture).
     // DISCARD / EXERT chooser FREE_PEOPLE : pending dédié (pas de halo Ombre).
-    const effect = (ability.effects || []).find(
+    const effect = flattenAbilityEffectsForDesignation(ability).find(
         (item) =>
             item.type !== 'DISCARD_ALL' &&
             item.type !== 'PLAY_FROM_DECK_OR_DISCARD' &&
@@ -1441,6 +1491,25 @@ export function abilityHasLegalEffectTarget(
                         ).filter(isHealableCard);
                         if (targets.length === 0) return false;
                     }
+                    if (
+                        optEffect.type === 'ADD_TEMP_STAT' &&
+                        Array.isArray(optEffect.target) &&
+                        !optEffect.all &&
+                        candidatesForEffect(G, source, ability, optEffect)
+                            .length < 1
+                    ) {
+                        return false;
+                    }
+                }
+                if (
+                    !chooseOneOptionRemoveBurdensLegal(
+                        G,
+                        source,
+                        ability,
+                        option.effects
+                    )
+                ) {
+                    return false;
                 }
                 return true;
             });
@@ -1711,6 +1780,9 @@ export function abilityHasLegalEffectTarget(
             if (!ownerId) return false;
             const attachHost =
                 effect.attachTo === 'SELF' ? source : null;
+            const hostFilter = Array.isArray(effect.attachTo)
+                ? effect.attachTo
+                : null;
             const playPhase = playPhaseForAbility(G, ownerId, ability);
             if (
                 getDeckOrDiscardPlayCandidates(
@@ -1719,7 +1791,9 @@ export function abilityHasLegalEffectTarget(
                     effect.target,
                     playPhase,
                     attachHost,
-                    effect.from || 'DECK_OR_DISCARD'
+                    effect.from || 'DECK_OR_DISCARD',
+                    hostFilter,
+                    effect.twilightReduce || 0
                 ).length < 1
             ) {
                 return false;
@@ -1740,9 +1814,17 @@ export function abilityHasLegalEffectTarget(
             const ownerId = abilityOwnerPlayerId(G, source);
             if (!ownerId) return false;
             const discard = G.players[ownerId]?.discard || [];
-            const hits = discard.filter(
-                (card) => card && cardMatchesTarget(card, effect.target)
-            );
+            const hits = discard.filter((card) => {
+                if (!card || !cardMatchesTarget(card, effect.target)) {
+                    return false;
+                }
+                if (!effect.lastPlayed) return true;
+                const lastId = G.lastPlayedCardId;
+                return (
+                    Boolean(lastId) &&
+                    (card.instanceId === lastId || card.id === lastId)
+                );
+            });
             if (hits.length < 1) return false;
             continue;
         }

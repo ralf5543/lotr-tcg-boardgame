@@ -63,6 +63,7 @@ import {
     getEffectiveResistance,
     matchesResistanceFilter,
 } from '../../../utils/cardStats';
+import { getKeywordValue } from '../keywords/keywordUtils';
 import { applyHeal } from '../../../utils/applyHeal';
 import { applyExert } from '../../../utils/applyExert';
 import { getEffectiveVitality } from '../../../utils/cardStats';
@@ -115,6 +116,10 @@ import { afterCardPlayed } from './eachTimeYouPlay';
 import { enforceWhileSelfDiscards } from './enforceWhileDiscard';
 import { applyEventAbility } from './playEventAbility';
 import type { CardKeyword } from '../../types';
+import {
+    cardIsSkirmishingWith,
+    countTrueConditions,
+} from './trueConditions';
 
 export function abilityReplaceSiteEffect(
     ability: Ability
@@ -864,14 +869,26 @@ export function applyAbilityEffect(
                     (findTargetCard(G, chosenIds[1]) as CardState | null) ||
                     null;
             }
+            const hostFilter = Array.isArray(effect.attachTo)
+                ? effect.attachTo
+                : null;
+            if (
+                attachHost &&
+                hostFilter &&
+                !cardMatchesTarget(attachHost, hostFilter)
+            ) {
+                return false;
+            }
             const from = effect.from || 'DECK_OR_DISCARD';
             const candidates = getDeckOrDiscardPlayCandidates(
                 G,
                 ownerId,
                 effect.target,
                 playPhase,
-                effect.attachTo === 'SELF' ? source : null,
-                from
+                effect.attachTo === 'SELF' ? source : attachHost,
+                from,
+                hostFilter,
+                effect.twilightReduce || 0
             );
             const candidate = candidates.find(
                 (c) => c.instanceId === cardId || c.id === cardId
@@ -955,7 +972,8 @@ export function applyAbilityEffect(
                 playPhase,
                 attachHost,
                 from,
-                effect.twilightReduce || 0
+                effect.twilightReduce || 0,
+                hostFilter
             );
             if (!played) return false;
             afterCardPlayed(G, played, {
@@ -990,7 +1008,9 @@ export function applyAbilityEffect(
             if (!ownerId) return false;
             const player = G.players[ownerId];
             if (!player?.discard) return false;
-            const cardId = chosenIds[0];
+            const cardId = effect.lastPlayed
+                ? G.lastPlayedCardId
+                : chosenIds[0];
             if (!cardId) return false;
             const idx = player.discard.findIndex(
                 (c) =>
@@ -1543,6 +1563,28 @@ export function applyAbilityEffect(
                             : optEffect.count || 0;
                         if ((G.twilightPool || 0) < need) return false;
                     }
+                    if (optEffect.type === 'REMOVE_BURDENS') {
+                        if (areBurdenRemovalsForbidden(G)) return false;
+                        const need = optEffect.countFromSpot
+                            ? countFromSpotCost(G, source, ability)
+                            : optEffect.count || 0;
+                        const fpId = G.fpPlayerId || '0';
+                        if ((G.players[fpId]?.burdens || 0) < need) {
+                            return false;
+                        }
+                    }
+                    if (
+                        optEffect.type === 'ADD_TEMP_STAT' &&
+                        Array.isArray(optEffect.target) &&
+                        !optEffect.all
+                    ) {
+                        const targets = resolveCostTarget(
+                            G,
+                            source,
+                            optEffect.target
+                        ).filter((card) => card && !card.isDead);
+                        if (targets.length === 0) return false;
+                    }
                 }
                 return true;
             });
@@ -1586,6 +1628,7 @@ export function applyAbilityEffect(
                 }
             }
 
+            const storedTarget = chosenIds[0];
             G.pendingForcedChoice = {
                 playerId: chooserId,
                 sourceInstanceId: sourceId,
@@ -1599,6 +1642,9 @@ export function applyAbilityEffect(
                     label: o.label,
                     effects: o.effects,
                 })),
+                ...(storedTarget
+                    ? { effectChosenTargetId: storedTarget }
+                    : {}),
             };
             if (effect.message) {
                 setRawStatus(G, effect.message);
@@ -1641,6 +1687,10 @@ export function applyAbilityEffect(
                 ) as CardState | null;
             } else if (effect.target === 'SELF') {
                 target = source;
+            } else if (effect.target === 'COST_TARGET') {
+                const costPick = costIds[0] || chosenIds[0];
+                if (!costPick) return false;
+                target = findTargetCard(G, costPick) as CardState | null;
             } else {
                 const pick = chosenIds[0];
                 target = resolveAbilityTarget(
@@ -2582,6 +2632,37 @@ function applyOneEffect(
             if (siteKws.some((kw) => isAtSiteWithKeyword(G, kw))) {
                 value = effect.valueIfAtSiteKeyword.value;
             }
+        }
+        if (
+            effect.valueIfFellowshipMovedMoreThanOnce != null &&
+            (G.movesThisTurn || 0) > 1
+        ) {
+            value = effect.valueIfFellowshipMovedMoreThanOnce;
+        }
+        if (effect.valueIfTargetKeyword) {
+            if (
+                getKeywordValue(
+                    target,
+                    effect.valueIfTargetKeyword.keyword,
+                    G
+                ) >= 0
+            ) {
+                value = effect.valueIfTargetKeyword.value;
+            }
+        }
+        if (effect.skirmishingWith) {
+            if (!cardIsSkirmishingWith(G, target, effect.skirmishingWith)) {
+                return false;
+            }
+        }
+        if (effect.perTrueConditions) {
+            const n = countTrueConditions(
+                G,
+                source,
+                target,
+                effect.perTrueConditions
+            );
+            value = effect.value * n;
         }
         if (effect.perCardsInHand) {
             const ownerId = abilityOwnerPlayerId(G, source);

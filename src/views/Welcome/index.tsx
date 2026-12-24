@@ -790,11 +790,11 @@ export const Welcome: React.FC = () => {
                                         disabled={busy}
                                         onClick={() => {
                                             void launchDevPresetMatch(
-                                                'arwen-wave-1'
+                                                'arwen-wave-6'
                                             );
                                         }}
                                     >
-                                        Arwen vague 1
+                                        Arwen vague 6
                                     </DevS.ActionButton>
                                 </DevS.ButtonGroup>
                             </DevS.Section>

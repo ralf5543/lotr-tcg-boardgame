@@ -67,6 +67,18 @@ export type CardKeyword =
     | 'WARG-RIDER'
     | 'WEATHER';
 
+/** « for each of the following that is true » (Standing Tall…). */
+export type TrueCondition =
+    | { kind: 'skirmishingCompanionMinResistance'; min: number }
+    | { kind: 'targetWounded' }
+    | { kind: 'spot'; target: string[][] }
+    | { kind: 'fellowshipAtSiteKeyword'; keyword: CardKeyword }
+    | { kind: 'targetMinResistance'; min: number }
+    | { kind: 'targetAtSiteKeyword'; keywords: CardKeyword[] }
+    | { kind: 'targetBearing'; attachment: string[][] }
+    | { kind: 'skirmishingMatch'; match: string[][] }
+    | { kind: 'fierceSkirmish' };
+
 export type CardSignet = 'ARAGORN' | 'FRODO' | 'GANDALF' | 'THEODEN';
 
 export type CardType =
@@ -408,6 +420,18 @@ export type AbilityEffect =
               keywords?: CardKeyword[];
               value: number;
           };
+          /**
+           * Si la compagnie s’est déplacée plus d’une fois ce tour
+           * (Dernier Trait : +5).
+           */
+          valueIfFellowshipMovedMoreThanOnce?: number;
+          /**
+           * Si la cible a ce mot-clé (Force dans les Ténèbres : +4 si embusqué).
+           */
+          valueIfTargetKeyword?: {
+              keyword: CardKeyword;
+              value: number;
+          };
           /** Bonus = value × cartes spotées (Pippin's Sword…). */
           perSpot?: {
               target: string[][];
@@ -454,6 +478,16 @@ export type AbilityEffect =
               match?: string[][];
               limit?: number;
           };
+          /**
+           * « strength ±N for each of the following that is true »
+           * (Standing Tall…).
+           */
+          perTrueConditions?: TrueCondition[];
+          /**
+           * Cible seulement si elle escarmouche une carte matchant ce filtre
+           * (Standing Tall : séide qui combat un Elfe).
+           */
+          skirmishingWith?: string[][];
       }
     | {
           /** Modificateur passif (While…) — pas d’expiration de phase. */
@@ -881,7 +915,11 @@ export type AbilityEffect =
            */
           type: 'PLAY_FROM_DECK_OR_DISCARD';
           target: string[][];
-          attachTo?: 'SELF';
+          /**
+           * `'SELF'` : attache sur la source (Gandalf Returned…).
+           * Filtre : attache sur un hôte désigné (Vautours Gobelins…).
+           */
+          attachTo?: 'SELF' | string[][];
           from?: 'DECK' | 'DISCARD' | 'DECK_OR_DISCARD' | 'DEAD_PILE';
           /**
            * Coût crépuscule = coût effectif − twilightReduce (min 0).
@@ -924,6 +962,8 @@ export type AbilityEffect =
           type: 'PLACE_FROM_DISCARD_ON_DECK';
           position: 'TOP' | 'SHUFFLE';
           target: string[][];
+          /** Elfe Voilé : la carte qu’on vient de jouer, sans désignation. */
+          lastPlayed?: boolean;
       }
     | {
           /**
@@ -1560,6 +1600,8 @@ export type AbilityTrigger =
           inSkirmish?: boolean;
           /** « who has resistance N or more » (Hrothlac…). */
           minResistance?: number;
+          /** « another … » — pas la source elle-même (Milice du Piquet). */
+          excludeSource?: boolean;
       }
     | {
           /**
@@ -1673,6 +1715,8 @@ export type AbilityTrigger =
           type: 'WHEN_ASSIGNED';
           by?: 'FREE_PEOPLE' | 'SHADOW';
           toExhaustedCompanion?: boolean;
+          /** « resistance 5 or less » (Mountain Orc…). */
+          companionMaxResistance?: number;
       }
     | {
           /**
@@ -1691,6 +1735,9 @@ export type AbilityTrigger =
           type: 'START_OF_SKIRMISH';
           involving: AbilityTargetRef;
           whileRingBearer?: boolean;
+          /** « involving an Elf and a wounded minion » — second participant. */
+          alsoInvolving?: AbilityTargetRef;
+          alsoInvolvingWounded?: boolean;
       }
     | {
           /**
@@ -1705,6 +1752,13 @@ export type AbilityTrigger =
            * Appliqué à l’entrée de `startOfFellowship` (tourour suivant).
            */
           type: 'END_OF_TURN';
+          /** « at the end of your turn » — seulement le joueur qui vient de jouer. */
+          yourTurn?: boolean;
+          /**
+           * Cité des Arbres : ne s’applique que si la compagnie ne s’est
+           * pas déplacée plus d’une fois.
+           */
+          ifFellowshipMovedAtMostOnce?: boolean;
       }
     | {
           /** Each time you play a [classe]… (la carte jouée matche `played`). */
@@ -1720,6 +1774,11 @@ export type AbilityTrigger =
            * (Rush of Steeds : condition Ombre jouée).
            */
           anyCamp?: boolean;
+          /**
+           * « during a skirmish involving this companion »
+           * (Elfe Voilé).
+           */
+          duringSkirmishInvolving?: AbilityTargetRef;
       }
     | {
           /**
@@ -1841,10 +1900,17 @@ export type AbilityTrigger =
            * Hill of Sight : 3 minions OU 6 companions.
            */
           spotAny?: CostSelector[];
+          /**
+           * « While another companion is assigned to a skirmish »
+           * (Protecteur de la Lórien).
+           */
+          anotherCompanionAssignedToSkirmish?: boolean;
       }
     | {
           type: 'CHARACTER_DIES';
           target: AbilityTargetRef;
+          /** « … killed in a skirmish » — mort hors combat (archerie…) exclue. */
+          inSkirmish?: boolean;
           /** « … killed in a skirmish involving a Nazgûl » */
           involving?: AbilityTargetRef;
       }
@@ -1957,6 +2023,11 @@ export interface Ability {
      * portant ce terrain (Incognito : hors dwelling…).
      */
     requiresNotAtSiteKeyword?: CardKeyword;
+    /**
+     * Capacité utilisable seulement si le prochain site de la Compagnie
+     * porte ce terrain (Coureur des Plaines Orque…).
+     */
+    requiresNextSiteKeyword?: CardKeyword;
     /**
      * Attachement : activable seulement si le porteur a l’un de ces titres
      * (Sting : Bilbo ou Frodo…).
@@ -2475,6 +2546,14 @@ export interface GameState {
     currentSite?: number;
     movesThisTurn?: number;
     /**
+     * Snapshot fin de tour (avant reset) — Cité des Arbres.
+     * `endedTurnPlayerId` = joueur FP dont le tour vient de s’achever.
+     */
+    movesAtTurnEnd?: number;
+    endedTurnPlayerId?: string;
+    /** Dernière carte jouée (événement Elfe Voilé…). */
+    lastPlayedCardId?: string;
+    /**
      * Effet « choose to move again » (No Retreat…) : en FP_DECISION,
      * le joueur FP ne peut pas terminer le tour tant que moves < 2.
      */
@@ -2610,6 +2689,11 @@ export interface GameState {
         syntheticAbility?: Ability;
         /** Carte dont le gametext fournit la clause du toaster. */
         clauseCardId?: string;
+        /**
+         * Compagnon venant d’être affecté (Cimeterre du Mordor…) :
+         * cible figée de l’effet, pas une désignation libre.
+         */
+        assignedCompanionId?: string;
     };
     /**
      * YOU_PLAY qui nécessitent une désignation pendant qu’un autre
@@ -2754,6 +2838,11 @@ export interface GameState {
         needsHandDiscardFilters?: string[][];
         /** Option choisie en attente de N cibles à affaiblir (désignation plateau). */
         needsExertTargets?: number;
+        /**
+         * Cible d’effet déjà désignée avant le CHOOSE_ONE
+         * (Make an Orc… dans les options).
+         */
+        effectChosenTargetId?: string;
         /**
          * Joueur qui a activé la capacité (pas forcément le chooser).
          * Après résolution : lui cède la priorité.

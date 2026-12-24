@@ -7055,7 +7055,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Exert your Gollum or your Sméagol to play the fellowship's next site."
+        "text": "Regroup: Exert your Gollum or your Sméagol to play the fellowship's next site.",
+        "textFr": "**Ralliement :** Affaiblissez votre Gollum ou votre Sméagol pour jouer le prochain site de la compagnie."
       }
     ],
     "actionPhases": [
@@ -10242,7 +10243,8 @@
           }
         ],
         "source": "SELF",
-        "text": "Regroup: Exert your minion and remove a threat to make the Free Peoples player discard one of his or her conditions."
+        "text": "Regroup: Exert your minion and remove a threat to make the Free Peoples player discard one of his or her conditions.",
+        "textFr": "**Ralliement :** Affaiblissez votre séide et retirez une menace pour obliger le joueur des Peuples Libres à défausser une de ses situations."
       }
     ],
     "actionPhases": [

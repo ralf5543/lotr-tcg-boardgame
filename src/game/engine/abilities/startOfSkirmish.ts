@@ -11,7 +11,10 @@ import {
     forEachInPlayCard,
     resolveCostTarget,
 } from './resolveCostTarget';
-import { skirmishMatchesInvolving } from './cancelSkirmish';
+import {
+    skirmishMatchesInvolving,
+    skirmishMatchesStartTrigger,
+} from './cancelSkirmish';
 import { isRingBearerCard } from '../../../utils/cardUtils';
 import { getEffectiveVitality } from '../../../utils/cardStats';
 import { findForcedChoiceSource } from './startOfManeuver';
@@ -67,11 +70,11 @@ export function applyStartOfSkirmishTriggers(
         for (const { source, ability } of collectCardAbilities(card)) {
             if (ability.trigger?.type !== 'START_OF_SKIRMISH') continue;
             if (
-                !skirmishMatchesInvolving(
+                !skirmishMatchesStartTrigger(
                     G,
                     skirmish,
                     source,
-                    ability.trigger.involving
+                    ability.trigger
                 )
             ) {
                 continue;
@@ -257,7 +260,9 @@ export function resolveForcedChoice(
             G,
             source,
             synthetic,
-            exertTargetIds,
+            exertTargetIds && exertTargetIds.length > 0
+                ? exertTargetIds
+                : pending.effectChosenTargetId,
             discardedHandIds
         )
     ) {

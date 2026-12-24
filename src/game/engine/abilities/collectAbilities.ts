@@ -1281,6 +1281,14 @@ function formatCostLabel(ability: Ability, source: CardState): string {
         const tokens = Array.isArray(spot.target) ? spot.target.flat() : [];
         if (tokens.includes('PIPE')) {
             parts.push('Désigner X pipes');
+        } else if (
+            spot.mode === 'DESIGNATION' &&
+            Array.isArray(spot.target) &&
+            (option?.exert?.length || option?.discardFromPlay?.length)
+        ) {
+            parts.push(
+                `Désigner ${formatCostWho(spot.target, source, true)}`
+            );
         }
     }
     if (option?.addTwilight && option.addTwilight > 0) {
@@ -1526,7 +1534,7 @@ export function formatAbilityLabelParts(
         if (fromText.effect && (hasPour || !fromAst.cost)) {
             // Coûts alternatifs collés dans le papier (« X ou Y pour … »)
             // alors que chaque ability n’en a qu’un → séparer via l’AST.
-            if (/\sou\s/i.test(fromText.cost)) {
+            if (/(?:\s|\()ou\s/i.test(fromText.cost)) {
                 const spotCost = capitalizeLabel(
                     formatSpotDesignationCostLabel(ability, source)
                 );

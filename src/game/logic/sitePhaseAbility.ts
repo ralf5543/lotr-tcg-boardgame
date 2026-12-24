@@ -140,7 +140,9 @@ export function isSitePhaseAbilityEligible(
                     effect.target,
                     'shadow',
                     null,
-                    from
+                    from,
+                    null,
+                    effect.twilightReduce || 0
                 ).length === 0
             ) {
                 return false;

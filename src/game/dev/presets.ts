@@ -147,9 +147,9 @@ export const applyDevPreset = (
 
     // Un seul preset de playtest à la fois — les vagues validées sont retirées.
     switch (presetType) {
-        case 'arwen-wave-1': {
+        case 'arwen-wave-6': {
             resetBoardForPreset(G);
-            setupDevPath(G, 0, ['11S251', '13S189', '11S231']);
+            setupDevPath(G, 0, ['11S251', '13S186', '13S189']);
             const frodo = {
                 ...clonePresetCard('11S164', 'dev-frodo'),
                 keywords: [
@@ -161,23 +161,20 @@ export const applyDevPreset = (
             };
             const arwen = clonePresetCard('13S9', 'dev-arwen');
             const rumil = clonePresetCard('12C22', 'dev-rumil');
-            const orophin = clonePresetCard('12C20', 'dev-orophin');
-            const lurker = clonePresetCard('12C95', 'dev-lurker');
-            const goblins = clonePresetCard('12C102', 'dev-goblins');
             const runner = clonePresetCard('13S114', 'dev-runner');
-            fpPlayer.fellowshipArea = [frodo, arwen, rumil, orophin];
-            shadowPlayer.battlefield = [lurker, goblins, runner];
-            G.battlefield = [lurker, goblins, runner];
-            fpPlayer.deck = [
-                clonePresetCard('12C16', 'dev-elven-top'),
-                clonePresetCard('11C19', 'dev-elven-2'),
-            ];
-            G.twilightPool = 4;
+            runner.attachments = [clonePresetCard('11C128', 'dev-scimitar')];
+            const skulker = clonePresetCard('12C95', 'dev-skulker');
+            fpPlayer.fellowshipArea = [frodo, arwen, rumil];
+            shadowPlayer.battlefield = [runner, skulker];
+            G.battlefield = [runner, skulker];
+            shadowPlayer.hand = [clonePresetCard('12C102', 'dev-goblins')];
+            shadowPlayer.discard = [clonePresetCard('12C96', 'dev-spear')];
+            G.twilightPool = 5;
             setRawStatus(
                 G,
-                '[DEV] Arwen vague 1 — forêt. Manœuvre : Rúmil révèle le dessus (carte Elfique → archer). Orophin archer si un autre Elfe. Combat : Arwen forêt = autres Elfes +1 résist. ; assigner au moins Arwen + un autre compagnon, puis affaiblir Arwen → séide −1 par autre compagnon assigné.'
+                '[DEV] Arwen vague 6 — Ombre (siège 1). Jouez les Vautours Gobelins : vous pouvez poser la Lance Orque de la défausse sur un Orque. Affectez le Coureur des Plaines (Cimeterre) à un compagnon : vous pouvez l’affaiblir. Au ralliement, le Coureur peut défausser ou, le prochain site étant un souterrain, s’affaiblir, puis désigner l’autre Orque pour le reprendre en main.'
             );
-            return { startPhase: 'maneuver' };
+            return { startPhase: 'shadow' };
         }
         default:
             setRawStatus(G, `[DEV] Aucun preset actif (« ${presetType} »).`);

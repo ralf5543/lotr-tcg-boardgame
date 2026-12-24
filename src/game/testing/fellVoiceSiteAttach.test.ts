@@ -38,6 +38,7 @@ describe('Fell Voice — climat sur site depuis la défausse', () => {
             ownerId: '1',
         });
         const G = createGameState({
+            twilightPool: 2,
             players: {
                 '0': createPlayerState('0'),
                 '1': createPlayerState('1', { discard: [snows] }),
