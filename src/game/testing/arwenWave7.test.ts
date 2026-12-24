@@ -33,7 +33,7 @@ function fromId(id: string, instanceId: string): CardState {
     } as CardState;
 }
 
-describe('Starter Shadows Arwen — vague 7', () => {
+describe('Starter Bloodlines Arwen — vague 7', () => {
     it('parse 12C16 Concertation', () => {
         expect(parseAbilities(ATTUNEMENT_TEXT, 'Attunement', '12C16')).toEqual([
             expect.objectContaining({

@@ -22,7 +22,7 @@ const RUMIL_TEXT =
 const OROPHIN_TEXT =
     'While Orophin is at a forest site and you can spot another Elf, Orophin is an **archer.**';
 
-describe('Starter Shadows Arwen — vague 1', () => {
+describe('Starter Bloodlines Arwen — vague 1', () => {
     it('parse 13S9 / 12C22 / 12C20', () => {
         expect(parseAbilities(ARWEN_TEXT, 'Arwen', '13S9')).toEqual(
             expect.arrayContaining([

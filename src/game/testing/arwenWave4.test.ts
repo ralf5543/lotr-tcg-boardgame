@@ -23,7 +23,7 @@ const STRATEGIST_TEXT =
 const PICKET_TEXT =
     '<keyword>Lurker.</keyword> <i>(Skirmishes involving lurker minions must be resolved after any others.)</i><br><keyword>Response:</keyword> If another <symbol>orc</symbol> minion is about to take a wound, exert this minion to prevent that.';
 
-describe('Starter Shadows Arwen — vague 4', () => {
+describe('Starter Bloodlines Arwen — vague 4', () => {
     it('parse 12C96 / 12U97 / 13S118', () => {
         expect(parseAbilities(SPEAR_TEXT, 'Orc Spear', '12C96')).toEqual(
             expect.arrayContaining([

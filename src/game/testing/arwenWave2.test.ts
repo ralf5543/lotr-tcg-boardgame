@@ -19,7 +19,7 @@ const FINAL_SHOT_TEXT =
 const STRENGTH_TEXT =
     'Make an <symbol>orc</symbol> minion strength +2 (or +4 if it is a lurker).';
 
-describe('Starter Shadows Arwen — vague 2', () => {
+describe('Starter Bloodlines Arwen — vague 2', () => {
     it('parse 13S20 / 13C14 / 11C140', () => {
         expect(parseAbilities(LORIEN_TEXT, 'Lórien Protector', '13S20')).toEqual(
             expect.arrayContaining([

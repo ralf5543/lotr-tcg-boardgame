@@ -23,7 +23,7 @@ const CITY_TEXT =
 const STANDING_TEXT =
     '<keyword>Skirmish:</keyword> Discard this condition from play to make a minion skirmishing an Elf strength –1 for each of the following that is true: it is skirmishing a companion who has resistance 4 or more; it is wounded; you can spot an Elf archer; the fellowship is at a forest site.';
 
-describe('Starter Shadows Arwen — vague 3', () => {
+describe('Starter Bloodlines Arwen — vague 3', () => {
     it('parse 13C23 / 13C12 / 13C25', () => {
         expect(parseAbilities(SHROUDED_TEXT, 'Shrouded Elf', '13C23')).toEqual(
             expect.arrayContaining([

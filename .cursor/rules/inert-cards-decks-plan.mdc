@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starter Shadows - Arwen bouclé ; précédents Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron, Saruman). En attente du deck suivant.
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starter Bloodlines - Arwen bouclé ; précédents Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Bloodlines (Arwen) + Black Rider (Mouth of Sauron, Saruman). En attente du deck suivant.
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -194,9 +194,9 @@ Fix global : la suite « If X wins this skirmish, you may remove a burden » pro
 
 Preset retiré après validation.
 
-## Deck précédent (Shadows - Arwen) ✅
+## Deck précédent (Bloodlines - Arwen) ✅
 
-Starter en dur : `starter-shadows-arwen` (`src/game/decks/starters/starter-shadows-arwen.json`).
+Starter en dur : `starter-bloodlines-arwen` (`src/game/decks/starters/starter-bloodlines-arwen.json`).
 
 Code : `LOTR1.BjExUzE2NAQxMVMyAAIEMTNTOQUxMkMyMgANBDEzUzkBBTEzUzIwAgUxMkMyMAEFMTNDMjMCBTExVTE2BAYxMVMxNjYCBTEyQzE2BAUxMUMxOQIFMTNDMTQEBjEyUzEyNQIFMTFDMjcBBTEzQzEyAQUxM0MyNQIADAYxMUMxMzYDBTEyQzk1BAUxMlU5NwMGMTJDMTAyAwYxM1MxMDkCBjEzUzExNAMGMTNTMTE4AgUxMkM5NgMGMTFDMTQwAgYxM0MxMTkCBjEzQzEyMQIGMTFDMTI4AQAJBjEzUzE4NgYxM1MxODkGMTJVMTkxBjExUzIzMQYxMVMyNTEGMTFTMjYzBjExUzI0OAYxMVMyMzYGMTFTMjM5`
 
@@ -278,4 +278,4 @@ Preset retiré après validation.
 
 ## Suite
 
-Starter Shadows - Arwen bouclé. En attente du deck suivant.
+Starter Bloodlines - Arwen bouclé. En attente du deck suivant.

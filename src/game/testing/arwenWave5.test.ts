@@ -29,7 +29,7 @@ const HOWLING_TEXT =
 const WHATEVER_TEXT =
     'Make an <symbol>orc</symbol> Orc strength +2 (or +6 if you remove 2 burdens).';
 
-describe('Starter Shadows Arwen — vague 5', () => {
+describe('Starter Bloodlines Arwen — vague 5', () => {
     it('parse 12C95 / 13S109 / 13C121', () => {
         expect(parseAbilities(SKULKER_TEXT, 'Orc Skulker', '12C95')).toEqual(
             expect.arrayContaining([

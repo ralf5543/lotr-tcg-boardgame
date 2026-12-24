@@ -44,7 +44,7 @@ function fromId(id: string, instanceId: string): CardState {
     } as CardState;
 }
 
-describe('Starter Shadows Arwen — vague 6', () => {
+describe('Starter Bloodlines Arwen — vague 6', () => {
     it('parse 12C102 / 11C128 / 13S114 et jumeaux', () => {
         expect(parseAbilities(GOBLINS_TEXT, 'Scavenging Goblins', '12C102')).toEqual(
             [
