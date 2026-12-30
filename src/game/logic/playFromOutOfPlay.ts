@@ -7,7 +7,10 @@ import {
     requiresAttachmentTarget,
 } from '../engine/canPlayCard';
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
-import { getWhileTwilightCostModifier } from './stats/mechanics/whileModifier';
+import {
+    getWhileRoamingPenaltyModifier,
+    getWhileTwilightCostModifier,
+} from './stats/mechanics/whileModifier';
 import { getCurrentSiteIndex, placeCardIntoDiscardPile } from './sites';
 import { applyAutomaticToPlayCosts } from './applyToPlayCosts';
 import {
@@ -268,7 +271,8 @@ function shadowPlayCost(G: GameState, card: CardState, twilightReduce = 0): numb
     const cost = getEffectiveTwilightCost(
         card,
         getCurrentSiteIndex(G),
-        getWhileTwilightCostModifier(G, card)
+        getWhileTwilightCostModifier(G, card),
+        getWhileRoamingPenaltyModifier(G, card)
     );
     return Math.max(0, cost - (twilightReduce || 0));
 }

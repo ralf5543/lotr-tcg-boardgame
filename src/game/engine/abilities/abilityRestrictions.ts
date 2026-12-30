@@ -36,6 +36,8 @@ export function isAssignedToSkirmish(
     const id = card.instanceId || card.id;
     if (!id) return false;
     return (G.skirmishes || []).some((skirmish) => {
+        // Combat déjà résolu : le personnage n’est plus affecté.
+        if (skirmish.resolved) return false;
         if (skirmish.companionId === id) return true;
         if (skirmish.minionIds?.some((mid) => mid === id)) return true;
         if (skirmish.minionId === id) return true;

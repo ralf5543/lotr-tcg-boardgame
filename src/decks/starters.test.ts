@@ -13,6 +13,7 @@ describe('starters', () => {
             'Black Rider - The Mouth of Sauron',
             'Black Rider - Saruman',
             'Bloodlines - Arwen',
+            'Bloodlines - Boromir',
         ]);
         for (const deck of decks) {
             expect(deck.format).toBe('war_of_the_ring_block');

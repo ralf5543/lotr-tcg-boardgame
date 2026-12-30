@@ -22,14 +22,21 @@ export const isMinionRoaming = (card: CardState, currentSiteIndex: number): bool
     return siteNumber > currentSiteNumber;
 };
 
-/** Coût de base + errance. Passer `twilightModifier` pour les passifs While (Olog…). */
+/**
+ * Coût de base + errance.
+ * `twilightModifier` : passifs While (Olog…).
+ * `roamingPenaltyModifier` : « roaming penalty … is −N » (plancher 0).
+ */
 export const getEffectiveTwilightCost = (
     card: CardState,
     currentSiteIndex: number,
-    twilightModifier = 0
+    twilightModifier = 0,
+    roamingPenaltyModifier = 0
 ): number => {
     const baseCost = Number(card.twilightCost) || 0;
     const isRoaming = isMinionRoaming(card, currentSiteIndex);
-    const cost = (isRoaming ? baseCost + 2 : baseCost) + twilightModifier;
-    return Math.max(0, cost);
+    const roamingPenalty = isRoaming
+        ? Math.max(0, 2 + roamingPenaltyModifier)
+        : 0;
+    return Math.max(0, baseCost + roamingPenalty + twilightModifier);
 };

@@ -14,13 +14,18 @@ export const clonePresetCard = (
     if (!card) {
         throw new Error(`[DEV] Carte introuvable pour le preset : ${id}`);
     }
-    return {
+    const cloned: CardState = {
         ...card,
         instanceId: instanceId || `dev-${id}`,
         keywords: [...(card.keywords || [])],
         abilities: card.abilities ? [...card.abilities] : [],
         attachments: [],
     };
+    // Jamais d’état de partie hérité (jetons, blessures…) depuis le catalogue.
+    delete cloned.cultureTokens;
+    delete cloned.isActionable;
+    cloned.wounds = 0;
+    return cloned;
 };
 
 export const clonePresetSite = (
@@ -59,6 +64,7 @@ export const resetBoardForPreset = (G: GameState): void => {
     fpPlayer.burdens = 0;
     fpPlayer.threats = 0;
     G.tempModifiers = [];
+    G.tempSkirmishActionBans = undefined;
     G.battlefield = [];
     G.skirmishes = [];
     G.activeSkirmishId = undefined;
@@ -137,14 +143,6 @@ export const applyDevPreset = (
     G: GameState,
     presetType: DevPresetType
 ): DevPresetLoad => {
-    const fpId = G.fpPlayerId || '0';
-    const shadowId = fpId === '0' ? '1' : '0';
-    const fpPlayer = G.players[fpId];
-    const shadowPlayer = G.players[shadowId];
-    if (!fpPlayer || !shadowPlayer) {
-        return { startPhase: 'startOfFellowship' };
-    }
-
     // Un seul preset de playtest à la fois — les vagues validées sont retirées.
     switch (presetType) {
         default:

@@ -14,6 +14,7 @@ import {
 } from './skirmishWoundLimit';
 import {
     cardCannotTakeWoundsWhile,
+    getWhileRoamingPenaltyModifier,
     whileConditionHolds,
 } from './stats/mechanics/whileModifier';
 
@@ -658,7 +659,8 @@ export function playStackedMinion(
     const baseCost = getEffectiveTwilightCost(
         card,
         currentSiteIndex,
-        twilightModifier
+        twilightModifier,
+        getWhileRoamingPenaltyModifier(G, card)
     );
     const cost = Math.max(0, baseCost - (twilightReduce || 0));
     if ((G.twilightPool || 0) < cost) return null;

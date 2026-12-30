@@ -3,7 +3,10 @@ import { cardMatchesTarget } from '../engine/validations/matchers';
 import { canPlayCard } from '../engine/canPlayCard';
 import { findInPlayCardOwnerId } from './cultureTokens';
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
-import { getWhileTwilightCostModifier } from './stats/mechanics/whileModifier';
+import {
+    getWhileRoamingPenaltyModifier,
+    getWhileTwilightCostModifier,
+} from './stats/mechanics/whileModifier';
 import {
     addCardToPlayerHand,
     withFpHandChange,
@@ -137,7 +140,8 @@ export function playStackedMinionFromCard(
     const cost = getEffectiveTwilightCost(
         card,
         getCurrentSiteIndex(G),
-        getWhileTwilightCostModifier(G, card)
+        getWhileTwilightCostModifier(G, card),
+        getWhileRoamingPenaltyModifier(G, card)
     );
     if ((G.twilightPool || 0) < cost) return null;
 

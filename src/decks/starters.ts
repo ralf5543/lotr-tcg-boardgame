@@ -1,6 +1,7 @@
 import starterBlackRiderSaruman from '../game/decks/starters/starter-black-rider-saruman.json';
 import starterShadowsAragorn from '../game/decks/starters/starter-shadows-aragorn.json';
 import starterBloodlinesArwen from '../game/decks/starters/starter-bloodlines-arwen.json';
+import starterBloodlinesBoromir from '../game/decks/starters/starter-bloodlines-boromir.json';
 import starterShadowsEowyn from '../game/decks/starters/starter-shadows-eowyn.json';
 import starterShadowsGandalf from '../game/decks/starters/starter-shadows-gandalf.json';
 import starterShadowsLegolas from '../game/decks/starters/starter-shadows-legolas.json';
@@ -16,6 +17,7 @@ export const STARTER_SHADOWS_ARAGORN_ID = 'starter-shadows-aragorn';
 export const STARTER_SHADOWS_GANDALF_ID = 'starter-shadows-gandalf';
 export const STARTER_SHADOWS_LEGOLAS_ID = 'starter-shadows-legolas';
 export const STARTER_BLOODLINES_ARWEN_ID = 'starter-bloodlines-arwen';
+export const STARTER_BLOODLINES_BOROMIR_ID = 'starter-bloodlines-boromir';
 /** Ancien id, encore possible en session après le renommage Shadows → Bloodlines. */
 const STARTER_SHADOWS_ARWEN_ID_LEGACY = 'starter-shadows-arwen';
 export const STARTER_SHADOWS_MOUTH_OF_SAURON_ID =
@@ -46,6 +48,7 @@ export function getStarterDecks(): DeckConfig[] {
         cloneStarter(starterShadowsMouthOfSauron as DeckConfig),
         cloneStarter(starterBlackRiderSaruman as DeckConfig),
         cloneStarter(starterBloodlinesArwen as DeckConfig),
+        cloneStarter(starterBloodlinesBoromir as DeckConfig),
     ];
 }
 

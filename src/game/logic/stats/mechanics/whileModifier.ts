@@ -37,6 +37,7 @@ import {
     getEffectiveVitality,
     matchesResistanceFilter,
 } from '../../../../utils/cardStats';
+import { isMinionRoaming } from '../../../../utils/roamingDetection';
 
 /**
  * Évite la récursion : calculer la force d’un compagnon pour
@@ -105,19 +106,10 @@ function countPerSpot(
         );
     }
     if (perSpot.assignedToSkirmish) {
-        const assignedIds = new Set(
-            (G.skirmishes || [])
-                .map((s) => s.companionId)
-                .filter((id): id is string => Boolean(id))
-        );
-        cards = cards.filter((card) => {
-            const id = card.instanceId || card.id;
-            return (
-                assignedIds.has(id) ||
-                (card.id ? assignedIds.has(card.id) : false) ||
-                (card.instanceId ? assignedIds.has(card.instanceId) : false)
-            );
-        });
+        cards = cards.filter((card) => isCardAssignedToSkirmish(G, card));
+    }
+    if (perSpot.notAssignedToSkirmish) {
+        cards = cards.filter((card) => !isCardAssignedToSkirmish(G, card));
     }
     if (perSpot.excludeSource) {
         const sourceId = source.instanceId || source.id;
@@ -498,6 +490,7 @@ export function whileConditionHolds(
     if (trigger.anotherCompanionAssignedToSkirmish) {
         const sourceId = source.instanceId || source.id;
         const otherAssigned = (G.skirmishes || []).some((skirmish) => {
+            if (skirmish.resolved) return false;
             const companionId = skirmish.companionId;
             if (!companionId) return false;
             return companionId !== sourceId && companionId !== source.id;
@@ -1358,6 +1351,7 @@ export function getWhileTwilightCostModifier(
             if (effect.type !== 'MODIFY_STAT') continue;
             if (effect.stat !== 'TWILIGHT_COST') continue;
             if (effect.target !== 'SELF') continue;
+            if (effect.onlyIfRoaming) continue;
             mod += modifyStatMagnitude(G, card, effect);
         }
     }
@@ -1375,6 +1369,7 @@ export function getWhileTwilightCostModifier(
             for (const effect of ability.effects || []) {
                 if (effect.type !== 'MODIFY_STAT') continue;
                 if (effect.stat !== 'TWILIGHT_COST') continue;
+                if (effect.onlyIfRoaming) continue;
                 if (!Array.isArray(effect.target)) continue;
                 if (!cardMatchesTarget(card, effect.target)) continue;
                 if (effect.playedOn === 'SELF') {
@@ -1395,6 +1390,7 @@ export function getWhileTwilightCostModifier(
             for (const effect of ability.effects || []) {
                 if (effect.type !== 'MODIFY_STAT') continue;
                 if (effect.stat !== 'TWILIGHT_COST') continue;
+                if (effect.onlyIfRoaming) continue;
                 if (!Array.isArray(effect.target)) continue;
                 if (!cardMatchesTarget(card, effect.target)) continue;
                 if (effect.playedOn === 'SELF') continue;
@@ -1404,6 +1400,60 @@ export function getWhileTwilightCostModifier(
                 ) {
                     continue;
                 }
+                mod += modifyStatMagnitude(
+                    G,
+                    currentSite as CardState,
+                    effect
+                );
+            }
+        }
+    }
+
+    return mod;
+}
+
+/**
+ * Réduction de pénalité d’errance (Éclaireurs Orques, Rues de Bree…).
+ * Somme des « roaming penalty … is −N » applicables ; 0 si le séide n’erre pas.
+ */
+export function getWhileRoamingPenaltyModifier(
+    G: GameState,
+    card: CardState
+): number {
+    if (!isMinionRoaming(card, getCurrentSiteIndex(G))) return 0;
+
+    let mod = 0;
+    const cardOwnerId = cardOwnerFromKind(G, card);
+    forEachInPlayCard(G, (source) => {
+        if (source.isDead) return;
+        if (cardOwnerId) {
+            const sourceOwner = findInPlayCardOwnerId(G, source);
+            if (sourceOwner !== cardOwnerId) return;
+        }
+        for (const ability of source.abilities || []) {
+            if (ability.trigger?.type !== 'WHILE') continue;
+            if (!whileConditionHolds(G, source, ability)) continue;
+            for (const effect of ability.effects || []) {
+                if (effect.type !== 'MODIFY_STAT') continue;
+                if (effect.stat !== 'TWILIGHT_COST') continue;
+                if (!effect.onlyIfRoaming) continue;
+                if (!Array.isArray(effect.target)) continue;
+                if (!cardMatchesTarget(card, effect.target)) continue;
+                mod += modifyStatMagnitude(G, source, effect);
+            }
+        }
+    });
+
+    const currentSite = getCurrentSite(G);
+    if (currentSite) {
+        for (const ability of currentSite.abilities || []) {
+            if (ability.trigger?.type !== 'WHILE') continue;
+            for (const effect of ability.effects || []) {
+                if (effect.type !== 'MODIFY_STAT') continue;
+                if (effect.stat !== 'TWILIGHT_COST') continue;
+                if (!effect.onlyIfRoaming) continue;
+                if (!Array.isArray(effect.target)) continue;
+                if (!cardMatchesTarget(card, effect.target)) continue;
                 mod += modifyStatMagnitude(
                     G,
                     currentSite as CardState,
@@ -1567,8 +1617,8 @@ function isCardAssignedToSkirmish(G: GameState, card: CardState): boolean {
     if (!id) return false;
     return (G.skirmishes || []).some(
         (sk) =>
-            sk.companionId === id ||
-            (sk.minionIds || []).includes(id)
+            !sk.resolved &&
+            (sk.companionId === id || (sk.minionIds || []).includes(id))
     );
 }
 

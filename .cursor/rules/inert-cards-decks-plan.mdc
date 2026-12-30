@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Cartes inertes — via decks, puis pool
 
-> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starter Bloodlines - Arwen bouclé ; précédents Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron, Saruman) + Bloodlines (Arwen). En attente du deck suivant.
+> Vision : [`.cursor/rules/roadmap.mdc`](roadmap.mdc). Phase decks active — starter Bloodlines - Boromir ✅ ; précédents Shadows (Éowyn / Aragorn / Gandalf / Legolas) + Black Rider (Mouth of Sauron, Saruman) + Bloodlines (Arwen). Suite : prochain deck / starter fourni par Ralf.
 
 **Format : Standard (règles modernes).** Voir `.cursor/rules/format-standard.mdc`.
 
@@ -276,6 +276,62 @@ Preset retiré après validation.
 
 Preset retiré après validation.
 
+## Deck précédent (Bloodlines - Boromir) ✅
+
+Starter en dur : `starter-bloodlines-boromir` (`src/game/decks/starters/starter-bloodlines-boromir.json`).
+
+Code : `LOTR1.BjExUzE2NAQxMVMyAAIFMTNTNjIGMTFDMTY4AAwFMTNTNjIBBjExQzE2OAEGMTJTMTMzAQUxM0M3NwQFMTFVNTUBBTExVTU5BAYxMVMxNjYEBjEyUzEyNQIFMTNDNjkDBTEzUzc0AwUxMkM0NAIFMTNDNzMCAAoFMTFDNzIDBTExQzc2AwUxMUM5OAQFMTJDNjEDBTEzUzg1AwYxM1MxMDADBjEzQzEwMgMFMTNTOTkEBTExQzgzAgUxM0M4MgIACQYxM1MxOTEGMTNTMTkyBjExVTIyNwYxMVMyNjEGMTFTMjYwBjExUzI2NQYxMVMyNDUGMTFTMjUwBjEyUzE5MA`
+
+Porteur `11S164` Frodo · Anneau `11S2` · Départ `13S62` Boromir + `11C168` Merry.
+
+OK déjà / hors décompte : `11S164`, `11S2`, `11C168`, `12S133`, `11S166` (porteur seule), `11U55`, `11U59`, `12S125`, `11C72`, `11C76`, `12C61`, `11C83`. Sites 11–18 déjà OK.
+
+Inertes traitées (hors sites) : `13S62`, `13C77`, `13C69`, `13S74`, `12C44`, `13C73`, `11C98`, `13S85`, `13S100`, `13C102`, `13S99`, `13C82`.
+
+### Inventaire inertes restantes (hors sites)
+
+Aucune — starter bouclé.
+
+### Vague 1 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `13S62` | Boromir | ✅ −1 résist. / séide embusqué ; Combat : affaiblir → +1 force / possession |
+| `13C77` | Tradesman From Lebennin | ✅ Début Compagnie : +2 crépuscule pour renforcer un jeton Gondor |
+| `13C69` | Heirs of Gondor | ✅ Pose : jeton Gondor ; Combat : défausser ou retirer jeton → +2 à un Gondor armé de mêlée |
+
+Preset retiré après validation.
+
+### Vague 2 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `13S74` | Rally the Company | ✅ Compagnon Gondor +2 (ou +4 si résist. ≥ 6) |
+| `12C44` | Concealment | ✅ Homme Gondor +1 ; s’il combat un itinérant, l’adversaire ne peut plus utiliser de capacités spéciales |
+| `13C73` | Kingsfoil | ✅ Compagnie : défausser → soigner ; si compagnon de la Comté, peut défausser une situation qu’il porte |
+
+Preset retiré après validation.
+
+### Vague 3 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `11C98` | Rampaging Easterling | ✅ Autre séide Hommes gagne un combat → +3 jusqu’au ralliement |
+| `13S85` | Cruel Dunlending | ✅ Combat, non assigné : s’affaiblir → un autre séide Hommes acharné |
+| `13S100` | Vicious Dunlending | ✅ Combat, non assigné : s’affaiblir → un autre séide Hommes Damage +1 |
+
+Preset retiré après validation.
+
+### Vague 4 ✅
+
+| Id | Titre | Manque |
+| --- | --- | --- |
+| `13C102` | Worn Battleaxe | ✅ While jeton de culture : +1 force / compagnon assigné à un combat |
+| `13S99` | Stragglers | ✅ Pose jeton Hommes OK ; Combat défausser ou retirer jeton → +2 × séides Hommes non assignés |
+| `13C82` | Bring Down the Wall | ✅ Désigner un compagnon → séide Hommes +1 / blessure sur ce compagnon |
+
+Preset retiré après validation.
+
 ## Suite
 
-Starter Bloodlines - Arwen bouclé. En attente du deck suivant.
+Starter Bloodlines - Boromir bouclé. Prochain deck / starter quand Ralf en fournit un.

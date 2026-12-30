@@ -231,12 +231,19 @@ export const devMoves = {
      * Phase d’atterrissage = celle renvoyée par le preset (défaut Compagnie).
      */
     devLoadPreset: (
-        { G, events }: LotrPhaseContext,
+        { G, ctx, events }: LotrPhaseContext,
         presetType: DevPresetType
     ) => {
         resetPhaseMachine(G);
-        const { startPhase } = applyDevPreset(G, presetType);
-        events?.setPhase?.(startPhase);
+        let { startPhase } = applyDevPreset(G, presetType);
+        // setPhase vers la phase déjà active : ctx.phase passe à null et
+        // onEnd combat vide les skirmishes. Passer est alors refusé
+        // (« player not active »).
+        if (ctx.phase !== startPhase) {
+            events?.setPhase?.(startPhase);
+            // onEnd / onBegin de la phase quittée peuvent avoir vidé le terrain.
+            ({ startPhase } = applyDevPreset(G, presetType));
+        }
         if (startPhase === 'startOfFellowship' && !G.sanctuaryHeal) {
             onStartOfFellowshipBegin(G, events);
         }

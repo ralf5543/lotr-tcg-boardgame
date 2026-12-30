@@ -5628,7 +5628,20 @@ describe('parseAbilities — culture tokens', () => {
                 'Heirs of Gondor',
                 '13C69'
             )
-        ).toBeUndefined();
+        ).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    phases: ['SKIRMISH'],
+                    effects: [
+                        expect.objectContaining({
+                            type: 'ADD_TEMP_STAT',
+                            value: 2,
+                            bearing: [['HAND-WEAPON']],
+                        }),
+                    ],
+                }),
+            ])
+        );
 
         const houses = parseAbilities(
             '<keyword>Fellowship:</keyword> Add <symbol>twilight2</symbol> and either discard this condition or remove a <symbol>gondor</symbol> token from here to heal a <symbol>gondor</symbol> Man.',

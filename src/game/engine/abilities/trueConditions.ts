@@ -5,6 +5,28 @@ export type { TrueCondition };
 import { isAtSiteWithKeyword } from '../../logic/sites';
 import { cardMatchesTarget } from '../validations/matchers';
 import { resolveCostTarget } from './resolveCostTarget';
+import { isMinionRoaming } from '../../../utils/roamingDetection';
+
+function opponentMatchesFilter(
+    G: GameState,
+    opp: CardState,
+    filter: string[][]
+): boolean {
+    const fpId = G.fpPlayerId || '0';
+    const siteIndex =
+        G.players[fpId]?.currentSiteIndex ?? G.currentSiteIndex ?? 0;
+    return filter.some((group) => {
+        const needsRoaming = group.some(
+            (token) => String(token).toUpperCase() === 'ROAMING'
+        );
+        const rest = group.filter(
+            (token) => String(token).toUpperCase() !== 'ROAMING'
+        );
+        if (rest.length > 0 && !cardMatchesTarget(opp, [rest])) return false;
+        if (needsRoaming && !isMinionRoaming(opp, siteIndex)) return false;
+        return rest.length > 0 || needsRoaming;
+    });
+}
 
 function skirmishOpponents(G: GameState, card: CardState): CardState[] {
     const id = card.instanceId || card.id;
@@ -76,7 +98,7 @@ function conditionHolds(
             );
         case 'skirmishingMatch':
             return skirmishOpponents(G, target).some((opp) =>
-                cardMatchesTarget(opp, condition.match)
+                opponentMatchesFilter(G, opp, condition.match)
             );
         case 'fierceSkirmish':
             return Boolean(G.isFierceAssignment);
@@ -104,6 +126,6 @@ export function cardIsSkirmishingWith(
     const id = card.instanceId || card.id;
     if (!id) return false;
     return skirmishOpponents(G, card).some((opp) =>
-        cardMatchesTarget(opp, filter)
+        opponentMatchesFilter(G, opp, filter)
     );
 }

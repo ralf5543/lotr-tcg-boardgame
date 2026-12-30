@@ -350,13 +350,15 @@ export function isLurkerSkirmish(
  */
 export function canSelectSkirmish(G: GameState, skirmishId: string): boolean {
     const skirmish = (G.skirmishes || []).find((s) => s.id === skirmishId);
-    if (!skirmish) return false;
+    if (!skirmish || skirmish.resolved) return false;
 
     const targetIsLurker = isLurkerSkirmish(G, skirmish);
     if (!targetIsLurker) return true;
 
-    // S'il s'agit d'un Lurker, on vérifie s'il existe au moins une escarmouche NON-Lurker dans la liste
-    const hasNonLurker = G.skirmishes.some((s) => !isLurkerSkirmish(G, s));
+    // S'il s'agit d'un Lurker, on vérifie s'il existe au moins une escarmouche NON-Lurker encore ouverte
+    const hasNonLurker = G.skirmishes.some(
+        (s) => !s.resolved && !isLurkerSkirmish(G, s)
+    );
 
     // Si une escarmouche non-Lurker existe encore, la sélection est interdite
     return !hasNonLurker;

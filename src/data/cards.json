@@ -7964,6 +7964,30 @@
         "id": "4R176:1",
         "phases": [],
         "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -2,
+            "target": [
+              [
+                "ISENGARD",
+                "TRACKER"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each isengard tracker you play is -2."
+      },
+      {
+        "id": "4R176:2",
+        "phases": [],
+        "trigger": {
           "type": "WHILE",
           "spot": [
             {
@@ -10479,6 +10503,33 @@
     "type": "COMPANION",
     "keywords": [
       "RING-BOUND"
+    ],
+    "abilities": [
+      {
+        "id": "13R156:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "RESISTANCE",
+            "value": 1,
+            "target": "SELF",
+            "perSpot": {
+              "target": [
+                [
+                  "HOBBIT"
+                ]
+              ]
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": ". Sam is resistance +1 for each Hobbit you can spot."
+      }
     ],
     "culture": "SHIRE",
     "race": "HOBBIT",
@@ -26624,6 +26675,32 @@
     "keywords": [
       "TRACKER"
     ],
+    "abilities": [
+      {
+        "id": "1C261:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "SAURON",
+                "MINION"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each sauron minion you play is -1."
+      }
+    ],
     "culture": "SAURON",
     "race": "ORC",
     "twilightCost": 1,
@@ -26668,6 +26745,32 @@
     "type": "MINION",
     "keywords": [
       "TRACKER"
+    ],
+    "abilities": [
+      {
+        "id": "1U262:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "SAURON",
+                "MINION"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each sauron minion you play is -1."
+      }
     ],
     "culture": "SAURON",
     "race": "ORC",
@@ -27086,6 +27189,30 @@
         "source": "SELF",
         "text": "SKIRMISH: Exert this minion to wound a character it is skirmishing.",
         "textFr": "**Combat :** Affaiblissez ce séide pour blesser un personnage qu’il combat."
+      },
+      {
+        "id": "1U270:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "SAURON",
+                "MINION"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each sauron minion you play is -1."
       }
     ],
     "actionPhases": [
@@ -32584,6 +32711,32 @@
       "TRACKER",
       "DAMAGE +1"
     ],
+    "abilities": [
+      {
+        "id": "2C47:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "ISENGARD",
+                "MINION"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each isengard minion you play is -1."
+      }
+    ],
     "culture": "ISENGARD",
     "race": "URUK-HAI",
     "twilightCost": 3,
@@ -33456,6 +33609,32 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "2C64:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "MORIA",
+                "ORC"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each moria Orc you play is -1."
+      }
+    ],
     "culture": "MORIA",
     "race": "ORC",
     "twilightCost": 1,
@@ -34720,6 +34899,32 @@
     "type": "MINION",
     "keywords": [
       "TRACKER"
+    ],
+    "abilities": [
+      {
+        "id": "2C89:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "SAURON",
+                "MINION"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each sauron minion you play is -1."
+      }
     ],
     "culture": "SAURON",
     "race": "ORC",
@@ -90865,6 +91070,27 @@
     "kind": "SHADOW",
     "type": "POSSESSION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "8C50:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "RAIDER",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession, you may add a raider token here."
+      }
+    ],
     "culture": "RAIDER",
     "twilightCost": 2,
     "imageUrl": "/cards_visuals/o_08_050.jpg",
@@ -91188,6 +91414,27 @@
     "kind": "SHADOW",
     "type": "POSSESSION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "8U59:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "RAIDER",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession, you may add a raider token here."
+      }
+    ],
     "culture": "RAIDER",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_08_059.jpg",
@@ -95212,6 +95459,26 @@
         ]
       }
     ],
+    "abilities": [
+      {
+        "id": "9R22:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "ELVEN",
+            "count": 2,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession, add 2 elven tokens here."
+      }
+    ],
     "culture": "ELVEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_09_022.jpg",
@@ -96397,6 +96664,39 @@
             ]
           }
         ]
+      }
+    ],
+    "abilities": [
+      {
+        "id": "9R36:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "RESISTANCE",
+            "value": 1,
+            "target": [
+              [
+                "RING-BEARER"
+              ]
+            ],
+            "perSpot": {
+              "target": [
+                [
+                  "GONDOR",
+                  "ARTIFACT"
+                ]
+              ],
+              "limit": 3
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": ". The Ring-bearer is resistance +1 for each gondor artifact you can spot (limit +3)."
       }
     ],
     "culture": "GONDOR",
@@ -109030,6 +109330,36 @@
     "keywords": [
       "LURKER"
     ],
+    "abilities": [
+      {
+        "id": "11C98:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "WINS_SKIRMISH",
+          "winner": [
+            [
+              "MEN",
+              "MINION"
+            ]
+          ],
+          "excludeSource": true
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 3,
+            "target": "SELF",
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "SELF",
+        "text": "Each time another men minion wins a skirmish, make this minion strength +3 until the regroup phase."
+      }
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 2,
@@ -119321,6 +119651,41 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "12C44:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "GONDOR",
+                "MAN"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH"
+          },
+          {
+            "type": "FORBID_SKIRMISH_ACTIONS",
+            "who": "OPPONENT",
+            "events": false,
+            "specialAbilities": true,
+            "onlyIfTargetSkirmishing": [
+              [
+                "ROAMING",
+                "MINION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a gondor Man strength +1. If he or she is skirmishing a roaming minion, your opponents cannot use special abilities"
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -129014,6 +129379,26 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13C30:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "GANDALF",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this, add a gandalf token here."
+      }
+    ],
     "culture": "GANDALF",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_030.jpg",
@@ -130527,6 +130912,66 @@
     "isUnique": true,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "13S62:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": "SELF",
+            "expiresAtPhase": "SKIRMISH",
+            "perBornePossessions": true
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Exert Boromir to make him strength +1 for each possession he bears.",
+        "textFr": "**Combat :** Affaiblissez Boromir pour lui donner +1 en force pour chaque possession qu'il détient."
+      },
+      {
+        "id": "13S62:1",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "RESISTANCE",
+            "value": -1,
+            "target": "SELF",
+            "perSpot": {
+              "target": [
+                [
+                  "LURKER",
+                  "MINION"
+                ]
+              ]
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Boromir is resistance –1 for each lurker minion you can spot."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "GONDOR",
     "race": "MAN",
     "twilightCost": 3,
@@ -130963,6 +131408,104 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13C69:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "GONDOR",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "bearing": [
+              [
+                "HAND-WEAPON"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make a gondor companion bearing a hand weapon strength +2.",
+        "textFr": "**Combat :** Défaussez cette carte du jeu ou retirez un jeton de cette carte pour donner +2 en force à un compagnon <symbol>gondor</symbol> qui détient une arme de mêlée."
+      },
+      {
+        "id": "13C69:1",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeCultureTokens": {
+              "culture": "ANY",
+              "count": 1,
+              "from": "SELF"
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "GONDOR",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "bearing": [
+              [
+                "HAND-WEAPON"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove 1 culture token from here to make a gondor companion bearing a hand weapon strength +2.",
+        "textFr": "**Combat :** Défaussez cette carte du jeu ou retirez un jeton de cette carte pour donner +2 en force à un compagnon <symbol>gondor</symbol> qui détient une arme de mêlée."
+      },
+      {
+        "id": "13C69:2",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "GONDOR",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this, add a gondor token here."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "GONDOR",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_069.jpg",
@@ -131162,6 +131705,58 @@
         "MAN"
       ]
     ],
+    "abilities": [
+      {
+        "id": "13C73:0",
+        "phases": [
+          "FELLOWSHIP"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "HEAL",
+            "count": 1,
+            "target": [
+              [
+                "COMPANION"
+              ]
+            ]
+          },
+          {
+            "type": "DISCARD",
+            "count": 1,
+            "target": [
+              [
+                "CONDITION"
+              ]
+            ],
+            "optional": true,
+            "borneBy": "LAST_TARGET",
+            "onlyIfLastTarget": [
+              [
+                "SHIRE",
+                "COMPANION"
+              ]
+            ]
+          }
+        ],
+        "source": "SELF",
+        "text": "FELLOWSHIP: Discard this possession from play to heal a companion and, if that companion is a shire companion, you may discard a condition he or she bears.",
+        "textFr": "**Compagnie :** Défaussez cette possession du jeu pour guérir un compagnon et, si ce compagnon est un compagnon <symbol>shire</symbol>, vous pouvez défausser une situation qu'il détient."
+      }
+    ],
+    "actionPhases": [
+      "FELLOWSHIP"
+    ],
     "culture": "GONDOR",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_073.jpg",
@@ -131200,6 +131795,33 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "13S74:0",
+        "phases": [],
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "GONDOR",
+                "COMPANION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "valueIfResistance": {
+              "min": 6,
+              "value": 4
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "Make a gondor companion strength +2 (or +4 if that companion has resistance 6 or more)."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -131314,6 +131936,32 @@
     "isUnique": false,
     "kind": "FREE_PEOPLE",
     "type": "COMPANION",
+    "abilities": [
+      {
+        "id": "13C77:0",
+        "phases": [
+          "START_OF_FELLOWSHIP"
+        ],
+        "optional": true,
+        "cost": [
+          {
+            "addTwilight": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "REINFORCE_CULTURE_TOKEN",
+            "culture": "GONDOR",
+            "count": 1
+          }
+        ],
+        "source": "SELF",
+        "text": "At the start of each fellowship phase, you may add twilight2 to reinforce a gondor token."
+      }
+    ],
+    "actionPhases": [
+      "START_OF_FELLOWSHIP"
+    ],
     "culture": "GONDOR",
     "race": "MAN",
     "twilightCost": 2,
@@ -131565,6 +132213,44 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "EVENT",
+    "abilities": [
+      {
+        "id": "13C82:0",
+        "phases": [],
+        "cost": [
+          {
+            "spot": [
+              {
+                "count": 1,
+                "target": [
+                  [
+                    "COMPANION"
+                  ]
+                ],
+                "mode": "DESIGNATION"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perWoundsOnCostTarget": true
+          }
+        ],
+        "source": "SELF",
+        "text": "Spot a companion to make a men minion strength +1 for each wound on that companion."
+      }
+    ],
     "phases": [
       "SKIRMISH"
     ],
@@ -131720,6 +132406,45 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "13S85:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "FIERCE",
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "REGROUP",
+            "excludeSource": true
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Exert him to make another men minion fierce until the regroup phase.",
+        "requiresUnassigned": true,
+        "textFr": "**Combat :** Si ce séide n'est pas affecté à un combat, vous pouvez l'affaiblir pour rendre un autre séide <symbol>men</symbol> **acharné** jusqu'à la phase de ralliement."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -132199,6 +132924,35 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13U95:0",
+        "phases": [
+          "RESPONSE"
+        ],
+        "trigger": {
+          "type": "WINS_SKIRMISH",
+          "winner": [
+            [
+              "MEN",
+              "MINION"
+            ]
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": "BEARER",
+            "expiresAtPhase": "REGROUP"
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "Each time a men minion wins a skirmish, make bearer strength +1 until the regroup phase."
+      }
+    ],
     "culture": "MEN",
     "twilightCost": 0,
     "imageUrl": "/cards_visuals/o_13_095.jpg",
@@ -132232,6 +132986,46 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "13C96:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spot": [
+            {
+              "count": 1,
+              "target": [
+                [
+                  "MEN",
+                  "MINION"
+                ]
+              ],
+              "excludeSource": true
+            }
+          ]
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": "SELF",
+            "perSpot": {
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ],
+              "assignedToSkirmish": true
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "While you can spot another men minion, this minion is strength +2 for each companion assigned to a skirmish."
+      }
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -132378,6 +133172,112 @@
     "kind": "SHADOW",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13S99:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "discardFromPlay": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perSpot": {
+              "target": [
+                [
+                  "MEN",
+                  "MINION"
+                ]
+              ],
+              "notAssignedToSkirmish": true
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Discard this to make a men minion strength +2 for each men minion not assigned to a skirmish.",
+        "textFr": "**Combat :**Défaussez cette carte du jeu ou retirez un jeton de cette carte pour donner +2 en force à un séide <symbol>men</symbol> pour chaque séide <symbol>men</symbol> qui n'est pas affecté à un combat."
+      },
+      {
+        "id": "13S99:1",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "removeCultureTokens": {
+              "culture": "ANY",
+              "count": 1,
+              "from": "SELF"
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_STAT",
+            "stat": "STRENGTH",
+            "value": 2,
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "perSpot": {
+              "target": [
+                [
+                  "MEN",
+                  "MINION"
+                ]
+              ],
+              "notAssignedToSkirmish": true
+            }
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Remove 1 culture token from here to make a men minion strength +2 for each men minion not assigned to a skirmish.",
+        "textFr": "**Combat :**Défaussez cette carte du jeu ou retirez un jeton de cette carte pour donner +2 en force à un séide <symbol>men</symbol> pour chaque séide <symbol>men</symbol> qui n'est pas affecté à un combat."
+      },
+      {
+        "id": "13S99:2",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "MEN",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this, add a men token here."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "MEN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_099.jpg",
@@ -132416,6 +133316,45 @@
     "isUnique": false,
     "kind": "SHADOW",
     "type": "MINION",
+    "abilities": [
+      {
+        "id": "13S100:0",
+        "phases": [
+          "SKIRMISH"
+        ],
+        "cost": [
+          {
+            "exert": [
+              {
+                "count": 1,
+                "target": "SELF"
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "ADD_TEMP_KEYWORD",
+            "keyword": "DAMAGE +1",
+            "target": [
+              [
+                "MEN",
+                "MINION"
+              ]
+            ],
+            "expiresAtPhase": "SKIRMISH",
+            "excludeSource": true
+          }
+        ],
+        "source": "SELF",
+        "text": "SKIRMISH: Exert him to make another men minion Damage +1..",
+        "requiresUnassigned": true,
+        "textFr": "**Combat :** Si ce séide n'est pas affecté à un combat, vous pouvez l'affaiblir pour donner des **dégâts +1** à un autre séide <symbol>men</symbol>."
+      }
+    ],
+    "actionPhases": [
+      "SKIRMISH"
+    ],
     "culture": "MEN",
     "race": "MAN",
     "twilightCost": 3,
@@ -132521,6 +133460,38 @@
         "MEN",
         "MINION"
       ]
+    ],
+    "abilities": [
+      {
+        "id": "13C102:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE",
+          "spotCultureTokens": {
+            "culture": "ANY",
+            "count": 1
+          }
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "STRENGTH",
+            "value": 1,
+            "target": "BEARER",
+            "perSpot": {
+              "target": [
+                [
+                  "COMPANION"
+                ]
+              ],
+              "assignedToSkirmish": true
+            }
+          }
+        ],
+        "source": "ATTACHMENT",
+        "text": "While you can spot a culture token, bearer is strength +1 for each companion assigned to a skirmish."
+      }
     ],
     "culture": "MEN",
     "twilightCost": 1,
@@ -134064,6 +135035,26 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13C127:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "ROHAN",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this, add a rohan token here."
+      }
+    ],
     "culture": "ROHAN",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_127.jpg",
@@ -135002,6 +135993,26 @@
     "kind": "FREE_PEOPLE",
     "type": "CONDITION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "13C147:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "SHIRE",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this, add a shire token here."
+      }
+    ],
     "culture": "SHIRE",
     "twilightCost": 1,
     "imageUrl": "/cards_visuals/o_13_147.jpg",
@@ -149391,6 +150402,27 @@
         ]
       }
     ],
+    "abilities": [
+      {
+        "id": "17R2:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "DWARVEN",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this condition, you may add a dwarven token here."
+      }
+    ],
     "culture": "DWARVEN",
     "twilightCost": 4,
     "imageUrl": "/cards_visuals/o_17_002.png",
@@ -156070,6 +157102,32 @@
       "DAMAGE +1",
       "HUNTER 2"
     ],
+    "abilities": [
+      {
+        "id": "17C130:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -1,
+            "target": [
+              [
+                "URUK-HAI",
+                "MINION"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each urukhai minion you play is -1."
+      }
+    ],
     "culture": "URUK-HAI",
     "race": "URUK-HAI",
     "twilightCost": 2,
@@ -160438,6 +161496,27 @@
     "kind": "SHADOW",
     "type": "POSSESSION",
     "subtype": "SUPPORT-AREA",
+    "abilities": [
+      {
+        "id": "18R66:0",
+        "phases": [],
+        "trigger": {
+          "type": "WHEN_PLAYED"
+        },
+        "optional": true,
+        "cost": [],
+        "effects": [
+          {
+            "type": "PLACE_CULTURE_TOKEN",
+            "culture": "MEN",
+            "count": 1,
+            "target": "SELF"
+          }
+        ],
+        "source": "SELF",
+        "text": "When you play this possession, you may add a men token here."
+      }
+    ],
     "culture": "MEN",
     "twilightCost": 3,
     "imageUrl": "/cards_visuals/o_18_066.png",

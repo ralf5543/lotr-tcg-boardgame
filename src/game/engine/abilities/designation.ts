@@ -52,6 +52,7 @@ import {
 } from '../../logic/sites';
 import { getEffectiveTwilightCost } from '../../../utils/roamingDetection';
 import {
+    getWhileRoamingPenaltyModifier,
     getWhileTwilightCostModifier,
     isWeaponAttachment,
     isWeaponStrengthSuppressed,
@@ -213,6 +214,21 @@ function candidatesForEffect(
     if (effect.target === 'WINNER') {
         return uniqueCards(resolveWinnerTargets(G, source, ability));
     }
+    // Kingsfoil : situations portées par la source (suite optionnelle).
+    if (
+        effect.type === 'DISCARD' &&
+        effect.borneBy === 'SOURCE' &&
+        Array.isArray(effect.target)
+    ) {
+        return uniqueCards(
+            (source.attachments || []).filter(
+                (att) =>
+                    att &&
+                    !att.isDead &&
+                    cardMatchesTarget(att, effect.target as string[][])
+            )
+        );
+    }
     // Cantëa : armes portées par les adversaires d’escarmouche.
     if (
         effect.type === 'DISCARD' &&
@@ -249,6 +265,13 @@ function candidatesForEffect(
                 burdens,
                 { minResistance: minRes },
                 G
+            )
+        );
+    }
+    if (effect.type === 'ADD_TEMP_STAT' && effect.bearing?.length) {
+        matches = matches.filter((card) =>
+            (card.attachments || []).some(
+                (att) => att && cardMatchesTarget(att, effect.bearing!)
             )
         );
     }
@@ -295,7 +318,8 @@ function candidatesForEffect(
                 getEffectiveTwilightCost(
                     card,
                     siteIndex,
-                    getWhileTwilightCostModifier(G, card)
+                    getWhileTwilightCostModifier(G, card),
+                    getWhileRoamingPenaltyModifier(G, card)
                 ) - reduce
             );
             return (G.twilightPool || 0) >= cost;
@@ -1104,6 +1128,7 @@ export function getEffectDesignationCandidates(
             !(item.type === 'WOUND' && item.all) &&
             !(item.type === 'ADD_TEMP_STAT' && item.all) &&
             !(item.type === 'DISCARD' && item.chooser === 'FREE_PEOPLE') &&
+            !(item.type === 'DISCARD' && item.borneBy === 'LAST_TARGET') &&
             !(item.type === 'EXERT' && item.chooser === 'FREE_PEOPLE') &&
             'target' in item &&
             (Array.isArray(item.target) || item.target === 'SKIRMISHING')
@@ -1875,7 +1900,8 @@ export function abilityHasLegalEffectTarget(
                 getEffectiveTwilightCost(
                     source,
                     getCurrentSiteIndex(G),
-                    getWhileTwilightCostModifier(G, source)
+                    getWhileTwilightCostModifier(G, source),
+                    getWhileRoamingPenaltyModifier(G, source)
                 ) - reduce
             );
             if ((G.twilightPool || 0) < cost) return false;
@@ -2017,6 +2043,15 @@ export function abilityHasLegalEffectTarget(
             continue;
         }
         if (effect.type === 'ADD_TEMP_STAT' && effect.all) {
+            continue;
+        }
+        if (
+            effect.type === 'DISCARD' &&
+            (effect.optional || effect.borneBy === 'LAST_TARGET')
+        ) {
+            continue;
+        }
+        if (effect.type === 'FORBID_SKIRMISH_ACTIONS') {
             continue;
         }
         if (!('target' in effect)) continue;

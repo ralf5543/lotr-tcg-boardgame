@@ -82,6 +82,10 @@ export function cardMatchesCriterion(
         return c.type === 'COMPANION' || c.type === 'ALLY';
     }
 
+    if (critUpper === 'RING-BEARER') {
+        return isRingBearerCard(c);
+    }
+
     // « exhausted » : 1 vitalité restante (CR), pas mort.
     if (critUpper === 'EXHAUSTED') {
         if (c.isDead) return false;

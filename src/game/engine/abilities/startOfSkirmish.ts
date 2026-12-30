@@ -18,6 +18,7 @@ import {
 import { isRingBearerCard } from '../../../utils/cardUtils';
 import { getEffectiveVitality } from '../../../utils/cardStats';
 import { findForcedChoiceSource } from './startOfManeuver';
+import { recordAbilityUseThisPhase } from '../../logic/abilityPhaseUses';
 import { abilityHasLegalEffectTarget } from './designation';
 import { pauseActionYieldForResponses } from '../responseWindow';
 import { addCardToPlayerHand } from '../../logic/initiative';
@@ -229,8 +230,9 @@ export function resolveForcedChoice(
         }
     }
 
-    if (pending.unpaidCost && pending.unpaidCost.length > 0) {
+    if (pending.unpaidCost) {
         if (
+            pending.unpaidCost.length > 0 &&
             !payAbilityCost(
                 G,
                 source,
@@ -243,6 +245,7 @@ export function resolveForcedChoice(
         ) {
             return false;
         }
+        if (ability) recordAbilityUseThisPhase(G, source, ability);
     }
 
     const synthetic: Ability = {

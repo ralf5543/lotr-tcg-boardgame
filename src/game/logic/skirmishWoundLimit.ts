@@ -49,6 +49,7 @@ function whileConditionHoldsForLimit(
     if (trigger.anotherCompanionAssignedToSkirmish) {
         const sourceId = source.instanceId || source.id;
         const otherAssigned = (G.skirmishes || []).some((skirmish) => {
+            if (skirmish.resolved) return false;
             const companionId = skirmish.companionId;
             if (!companionId) return false;
             return companionId !== sourceId && companionId !== source.id;

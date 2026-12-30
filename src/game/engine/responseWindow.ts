@@ -46,7 +46,10 @@ import {
 } from '../../utils/cardStats';
 import { applyExert } from '../../utils/applyExert';
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
-import { getWhileTwilightCostModifier } from '../logic/stats/mechanics/whileModifier';
+import {
+    getWhileRoamingPenaltyModifier,
+    getWhileTwilightCostModifier,
+} from '../logic/stats/mechanics/whileModifier';
 import {
     canCardTakeWound,
     getCurrentSiteIndex,
@@ -781,7 +784,8 @@ function twilightPayableForEvent(
     const cost = getEffectiveTwilightCost(
         card,
         getCurrentSiteIndex(G),
-        getWhileTwilightCostModifier(G, card)
+        getWhileTwilightCostModifier(G, card),
+        getWhileRoamingPenaltyModifier(G, card)
     );
     return (G.twilightPool || 0) >= cost;
 }
@@ -1172,12 +1176,22 @@ export function tryOpenWinsSkirmish(G: GameState): 'APPLIED' | 'WAITING' {
     const pending = G.pendingWinsSkirmish;
     if (!pending || pending.winnerIds.length === 0) return 'APPLIED';
 
-    G.pendingWinsSkirmish = undefined;
+    // « Each time X wins » : un vainqueur à la fois (deux séides
+    // dans le même combat = deux déclenchements).
+    const [currentWinnerId, ...remainingWinnerIds] = pending.winnerIds;
+    if (!currentWinnerId) {
+        G.pendingWinsSkirmish = undefined;
+        return 'APPLIED';
+    }
+    G.pendingWinsSkirmish =
+        remainingWinnerIds.length > 0
+            ? { ...pending, winnerIds: remainingWinnerIds }
+            : undefined;
     // Hope is Kindled… : toaster en file derrière la fenêtre de réponses.
     offerWinFollowUps(G, pending.winnerIds, pending.skirmishId);
     G.pendingEvent = {
         type: 'WINS_SKIRMISH',
-        winnerIds: pending.winnerIds,
+        winnerIds: [currentWinnerId],
         skirmishId: pending.skirmishId,
         ...(pending.byOverwhelm ? { byOverwhelm: true } : {}),
     };
@@ -1190,6 +1204,9 @@ export function tryOpenWinsSkirmish(G: GameState): 'APPLIED' | 'WAITING' {
         G.responseWindow = undefined;
         // KILL pendant la victoire (Mûmak…) → réponses « meurt » puis anim.
         if (tryOpenCharacterDies(G) === 'WAITING') return 'WAITING';
+        if (G.pendingWinsSkirmish?.winnerIds.length) {
+            return tryOpenWinsSkirmish(G);
+        }
         return 'APPLIED';
     }
 

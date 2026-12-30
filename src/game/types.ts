@@ -362,6 +362,13 @@ export type AbilityEffect =
           excludeSource?: boolean;
           /** Plafond cumulé des bonus de cette capacité (ex. limit +5). */
           limit?: number;
+          /** Exige un attachement matchant (Héritiers du Gondor : arme de mêlée). */
+          bearing?: string[][];
+          /**
+           * Bonus = value × possessions portées par la cible
+           * (Boromir : +1 par possession qu’il détient).
+           */
+          perBornePossessions?: boolean;
           /** Si tu as l’initiative, utiliser cette valeur à la place de `value`. */
           valueIfInitiative?: number;
           /**
@@ -386,6 +393,11 @@ export type AbilityEffect =
            * escarmouchant la cible (Rally Cry…).
            */
           perWoundOnSkirmishing?: boolean;
+          /**
+           * Bonus = value × blessures sur la cible du coût spot
+           * (Bring Down the Wall : +1 par blessure sur le compagnon désigné).
+           */
+          perWoundsOnCostTarget?: boolean;
           /**
            * Si la cible a résistance effective ≥ `min`, utiliser `value`
            * (Pledge of Loyalty : +3 si résistance 4+).
@@ -441,6 +453,8 @@ export type AbilityEffect =
               limit?: number;
               /** « assigned to a skirmish ». */
               assignedToSkirmish?: boolean;
+              /** « not assigned to a skirmish ». */
+              notAssignedToSkirmish?: boolean;
               /** « for each other … » : exclure la source. */
               excludeSource?: boolean;
           };
@@ -620,6 +634,11 @@ export type AbilityEffect =
            */
           playedOn?: 'SELF';
           /**
+           * Pénalité d’errance seulement (Éclaireurs Orques…) :
+           * ne s’applique pas au coût de base d’un séide non errant.
+           */
+          onlyIfRoaming?: boolean;
+          /**
            * N’applique le malus/bonus que si le bénéficiaire escarmouche
            * un adversaire matchant (Frenzied Orc : skirmishing an orc).
            */
@@ -697,6 +716,11 @@ export type AbilityEffect =
           specialAbilities?: boolean;
           /** Uniquement pendant un combat impliquant la source (Faramir). */
           involvingSource?: boolean;
+          /**
+           * Concealment : n’interdit que si la cible désignée combat
+           * un adversaire matchant (séide errant…).
+           */
+          onlyIfTargetSkirmishing?: string[][];
       }
     | {
           /** Streets of Bree : les suivants ne peuvent pas être transférés. */
@@ -1118,7 +1142,14 @@ export type AbilityEffect =
            * Cantëa : arme **portée** par un personnage que la source
            * escarmouche (filtre sur l’hôte, pas sur la zone).
            */
-          borneBy?: 'SKIRMISHING';
+          borneBy?: 'SKIRMISHING' | 'LAST_TARGET' | 'SOURCE';
+          /**
+           * Kingsfoil : n’appliquer que si la cible de l’effet précédent
+           * matche (ex. compagnon de la Comté).
+           */
+          onlyIfLastTarget?: string[][];
+          /** « you may » : toaster, pas une défausse forcée. */
+          optional?: boolean;
           /** « … (except the Ring-bearer) » */
           excludeRingBearer?: boolean;
           /**
@@ -1690,6 +1721,8 @@ export type AbilityTrigger =
           byOverwhelm?: boolean;
           /** « While you can spot N threats… » (Mûmak Commander). */
           spotThreats?: number;
+          /** « another … » — pas la source elle-même (Saccageur Oriental). */
+          excludeSource?: boolean;
       }
     | {
           type: 'LOSES_SKIRMISH';
@@ -2546,6 +2579,18 @@ export interface GameState {
     gameResult?: GameResult;
     currentSiteIndex?: number;
     tempModifiers?: StatModifier[];
+    /**
+     * Interdiction temporaire d’actions de combat (Concealment…)
+     * jusqu’à la fin du combat actif.
+     */
+    tempSkirmishActionBans?: {
+        who: 'OPPONENT' | 'ALL' | 'FREE_PEOPLE' | 'SHADOW';
+        ownerId: string;
+        events?: boolean;
+        specialAbilities?: boolean;
+        skirmishId?: string;
+        expiresAtPhase: 'SKIRMISH';
+    }[];
     /**
      * Bonus / malus de limite de déplacement temporaires
      * (Elendil : +1 jusqu’à fin de tour).

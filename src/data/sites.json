@@ -457,6 +457,31 @@
     "isUnique": false,
     "kind": "SITE",
     "type": "SITE",
+    "abilities": [
+      {
+        "id": "1U328:0:site-roaming-penalty",
+        "phases": [],
+        "trigger": {
+          "type": "WHILE"
+        },
+        "cost": [],
+        "effects": [
+          {
+            "type": "MODIFY_STAT",
+            "stat": "TWILIGHT_COST",
+            "value": -2,
+            "target": [
+              [
+                "NAZGÛL"
+              ]
+            ],
+            "onlyIfRoaming": true
+          }
+        ],
+        "source": "SELF",
+        "text": "The roaming penalty for each Nazgûl you play to Bree Streets is -2."
+      }
+    ],
     "twilightCost": 1,
     "siteNumber": 2,
     "siteArrow": "Left",

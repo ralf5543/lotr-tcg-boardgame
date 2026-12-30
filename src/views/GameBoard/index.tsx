@@ -1142,6 +1142,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             );
             return;
         }
+        // Renforcer : sans carte déjà porteuse du jeton, l’action est illégale.
+        if (
+            (ability.effects || []).some(
+                (effect) => effect.type === 'REINFORCE_CULTURE_TOKEN'
+            ) &&
+            getEffectDesignationCandidates(G, source, ability, myId).length ===
+                0
+        ) {
+            return;
+        }
         const needsCost = abilityNeedsCostDesignation(
             G,
             source,

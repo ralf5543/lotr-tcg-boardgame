@@ -178,12 +178,26 @@ export function applyEventAbility(
                     ability,
                     costIds
                 );
-                return applyAbilityEffect(G, card, ability, effectId);
+                return applyAbilityEffect(
+                    G,
+                    card,
+                    ability,
+                    effectId,
+                    discardedHandIds,
+                    costIds
+                );
             }
             const sharedId = ids[0];
             if (!sharedId) return false;
             if (!pay(sharedId)) return false;
-            return applyAbilityEffect(G, card, ability, sharedId);
+            return applyAbilityEffect(
+                G,
+                card,
+                ability,
+                sharedId,
+                discardedHandIds,
+                sharedId
+            );
         }
         // Coût ×N distincts + effet : [cost1…costN, effectId]
         const effectTargetId = ids[costNeed];
@@ -196,7 +210,14 @@ export function applyEventAbility(
             return false;
         }
         if (!pay(costArg, effectTargetId)) return false;
-        return applyAbilityEffect(G, card, ability, effectTargetId);
+        return applyAbilityEffect(
+            G,
+            card,
+            ability,
+            effectTargetId,
+            discardedHandIds,
+            costArg
+        );
     }
 
     // Multi-défausse : au plus le compte imprimé ; le détail (autant que

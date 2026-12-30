@@ -109,6 +109,20 @@ export function isSkirmishActionForbidden(
     if (site && scanSourceAbilities(G, site, actingPlayerId, kind)) {
         return true;
     }
+
+    for (const ban of G.tempSkirmishActionBans || []) {
+        if (!effectForbidsKind(ban, kind)) continue;
+        if (ban.skirmishId && ban.skirmishId !== G.activeSkirmishId) {
+            continue;
+        }
+        if (ban.who === 'ALL') return true;
+        const fpId = G.fpPlayerId || '0';
+        if (ban.who === 'FREE_PEOPLE' && actingPlayerId === fpId) return true;
+        if (ban.who === 'SHADOW' && actingPlayerId !== fpId) return true;
+        if (ban.who === 'OPPONENT' && actingPlayerId !== ban.ownerId) {
+            return true;
+        }
+    }
     return false;
 }
 

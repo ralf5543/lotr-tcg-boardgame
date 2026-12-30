@@ -25,6 +25,7 @@ import {
     requestDiscardFromPlay,
     tryOpenExertResponse,
     tryOpenHealResponse,
+    pauseActionYieldForResponses,
 } from '../responseWindow';
 import { cardMatchesTarget } from '../validations/matchers';
 import { drawCardsForPlayer } from '../../../utils/drawCards';
@@ -111,6 +112,7 @@ import {
     shufflePlayerDeck,
 } from '../../logic/playFromOutOfPlay';
 import { getWhileTwilightCostModifier } from '../../logic/stats/mechanics/whileModifier';
+import { isAssignedToSkirmish } from './abilityRestrictions';
 import { isSiteReplaceForbidden } from '../../logic/siteReplaceRestrictions';
 import { afterCardPlayed } from './eachTimeYouPlay';
 import { enforceWhileSelfDiscards } from './enforceWhileDiscard';
@@ -2130,7 +2132,7 @@ export function applyAbilityEffect(
             );
             if (matches.length === 0) return false;
             for (const card of matches) {
-                if (!applyOneEffect(G, source, ability, effect, card)) {
+                if (!applyOneEffect(G, source, ability, effect, card, costIds[0])) {
                     return false;
                 }
             }
@@ -2157,7 +2159,7 @@ export function applyAbilityEffect(
                 }
             );
             for (const card of matches) {
-                if (!applyOneEffect(G, source, ability, effect, card)) {
+                if (!applyOneEffect(G, source, ability, effect, card, costIds[0])) {
                     return false;
                 }
             }
@@ -2213,7 +2215,7 @@ export function applyAbilityEffect(
                   ? matches[0]
                   : null;
             if (!target) return false;
-            if (!applyOneEffect(G, source, ability, effect, target)) {
+            if (!applyOneEffect(G, source, ability, effect, target, costIds[0])) {
                 return false;
             }
             continue;
@@ -2242,7 +2244,7 @@ export function applyAbilityEffect(
                             card.instanceId === id || card.id === id
                     ) || null;
                 if (!target) return false;
-                if (!applyOneEffect(G, source, ability, effect, target)) {
+                if (!applyOneEffect(G, source, ability, effect, target, costIds[0])) {
                     return false;
                 }
             }
@@ -2269,7 +2271,7 @@ export function applyAbilityEffect(
                             card.instanceId === id || card.id === id
                     ) || null;
                 if (!target) return false;
-                if (!applyOneEffect(G, source, ability, effect, target)) {
+                if (!applyOneEffect(G, source, ability, effect, target, costIds[0])) {
                     return false;
                 }
             }
@@ -2299,10 +2301,42 @@ export function applyAbilityEffect(
                             card.instanceId === id || card.id === id
                     ) || null;
                 if (!target) return false;
-                if (!applyOneEffect(G, source, ability, effect, target)) {
+                if (!applyOneEffect(G, source, ability, effect, target, costIds[0])) {
                     return false;
                 }
             }
+            continue;
+        }
+
+        // Concealment… : pas de cible d’effet — avant le skip « sans target ».
+        if (effect.type === 'FORBID_SKIRMISH_ACTIONS') {
+            if (effect.onlyIfTargetSkirmishing) {
+                const pick = chosenIds[0];
+                const target = pick
+                    ? (findTargetCard(G, pick) as CardState | null)
+                    : null;
+                if (
+                    !target ||
+                    !cardIsSkirmishingWith(
+                        G,
+                        target,
+                        effect.onlyIfTargetSkirmishing
+                    )
+                ) {
+                    continue;
+                }
+            }
+            const ownerId = abilityOwnerPlayerId(G, source);
+            if (!ownerId) return false;
+            if (!G.tempSkirmishActionBans) G.tempSkirmishActionBans = [];
+            G.tempSkirmishActionBans.push({
+                who: effect.who,
+                ownerId,
+                events: Boolean(effect.events),
+                specialAbilities: Boolean(effect.specialAbilities),
+                skirmishId: G.activeSkirmishId,
+                expiresAtPhase: 'SKIRMISH',
+            });
             continue;
         }
 
@@ -2312,7 +2346,16 @@ export function applyAbilityEffect(
             if (!costPick) return false;
             const costTarget = findTargetCard(G, costPick) as CardState | null;
             if (!costTarget) return false;
-            if (!applyOneEffect(G, source, ability, effect, costTarget)) {
+            if (
+                !applyOneEffect(
+                    G,
+                    source,
+                    ability,
+                    effect,
+                    costTarget,
+                    costIds[0]
+                )
+            ) {
                 return false;
             }
             continue;
@@ -2325,7 +2368,16 @@ export function applyAbilityEffect(
                 pending.sourceInstanceId
             ) as CardState | null;
             if (!abilitySource) return false;
-            if (!applyOneEffect(G, source, ability, effect, abilitySource)) {
+            if (
+                !applyOneEffect(
+                    G,
+                    source,
+                    ability,
+                    effect,
+                    abilitySource,
+                    costIds[0]
+                )
+            ) {
                 return false;
             }
             continue;
@@ -2371,6 +2423,59 @@ export function applyAbilityEffect(
             );
             continue;
         }
+        if (
+            effect.type === 'DISCARD' &&
+            effect.borneBy === 'LAST_TARGET'
+        ) {
+            const pick = chosenIds[0];
+            const host = pick
+                ? (findTargetCard(G, pick) as CardState | null)
+                : null;
+            if (!host) return false;
+            if (
+                effect.onlyIfLastTarget &&
+                !cardMatchesTarget(host, effect.onlyIfLastTarget)
+            ) {
+                continue;
+            }
+            const conditions = (host.attachments || []).filter(
+                (att) =>
+                    att &&
+                    !att.isDead &&
+                    cardMatchesTarget(att, effect.target as string[][])
+            );
+            if (conditions.length === 0) continue;
+            if (!effect.optional) return false;
+            const ownerId =
+                actingPlayerId || abilityOwnerPlayerId(G, source);
+            const hostId = host.instanceId || host.id;
+            if (!ownerId || !hostId || G.pendingWhenPlayed) return false;
+            G.pendingWhenPlayed = {
+                playerId: ownerId,
+                sourceInstanceId: hostId,
+                abilityId: `${ability.id}:discard-borne`,
+                syntheticAbility: {
+                    id: `${ability.id}:discard-borne`,
+                    phases: ability.phases || [],
+                    cost: [],
+                    effects: [
+                        {
+                            type: 'DISCARD',
+                            count: 1,
+                            target: effect.target,
+                            borneBy: 'SOURCE',
+                        },
+                    ],
+                    source: 'SELF',
+                    text: ability.text || '',
+                },
+                clauseCardId: source.id,
+            };
+            setStatus(G, 'OPTIONAL_EFFECT_AVAILABLE');
+            pauseActionYieldForResponses(G, ownerId);
+            continue;
+        }
+
         // Famille sites « Shadow: play… » (Buckland…) : la carte jouée est
         // en jeu (effets précédents), il reste cette désignation au joueur
         // qui active. Reportée dans `pendingSitePhaseDesignation`.
@@ -2413,7 +2518,7 @@ export function applyAbilityEffect(
             pick
         );
         if (!target) return false;
-        if (!applyOneEffect(G, source, ability, effect, target)) {
+        if (!applyOneEffect(G, source, ability, effect, target, costIds[0])) {
             return false;
         }
     }
@@ -2435,7 +2540,8 @@ function applyOneEffect(
     source: CardState,
     ability: Ability,
     effect: Ability['effects'][number],
-    target: CardState
+    target: CardState,
+    costTargetId?: string
 ): boolean {
     if (effect.type === 'ADD_TEMP_KEYWORD') {
         if (effect.ifResistance) {
@@ -2569,6 +2675,19 @@ function applyOneEffect(
                 value = effect.valueIfSpot.value;
             }
         }
+        if (effect.bearing?.length) {
+            const bears = (target.attachments || []).some(
+                (att) => att && cardMatchesTarget(att, effect.bearing!)
+            );
+            if (!bears) return false;
+        }
+        if (effect.perBornePossessions) {
+            const n = (target.attachments || []).filter(
+                (att) => att && att.type === 'POSSESSION'
+            ).length;
+            value = effect.value * n;
+            if (value === 0) return true;
+        }
         if (effect.perSpot) {
             let spotted = resolveCostTarget(
                 G,
@@ -2592,21 +2711,14 @@ function applyOneEffect(
                 );
             }
             if (effect.perSpot.assignedToSkirmish) {
-                const assignedIds = new Set(
-                    (G.skirmishes || [])
-                        .map((s) => s.companionId)
-                        .filter((id): id is string => Boolean(id))
+                spotted = spotted.filter((card) =>
+                    isAssignedToSkirmish(G, card)
                 );
-                spotted = spotted.filter((card) => {
-                    const id = card.instanceId || card.id;
-                    return (
-                        assignedIds.has(id) ||
-                        (card.id ? assignedIds.has(card.id) : false) ||
-                        (card.instanceId
-                            ? assignedIds.has(card.instanceId)
-                            : false)
-                    );
-                });
+            }
+            if (effect.perSpot.notAssignedToSkirmish) {
+                spotted = spotted.filter(
+                    (card) => !isAssignedToSkirmish(G, card)
+                );
             }
             if (effect.perSpot.excludeSource) {
                 const sourceId = source.instanceId || source.id;
@@ -2793,6 +2905,15 @@ function applyOneEffect(
             value = effect.value * wounds;
             if (value <= 0) return false;
         }
+        if (effect.perWoundsOnCostTarget) {
+            const costCard = costTargetId
+                ? (findTargetCard(G, costTargetId) as CardState | null)
+                : null;
+            if (!costCard) return false;
+            value = effect.value * Math.max(0, costCard.wounds || 0);
+            // 0 blessure : l’événement reste légal, bonus nul.
+            if (value === 0) return true;
+        }
         if (typeof effect.targetMinResistance === 'number') {
             const fpId = G.fpPlayerId || '0';
             const burdens = G.players[fpId]?.burdens || 0;
@@ -2916,6 +3037,16 @@ function applyOneEffect(
     }
 
     if (effect.type === 'DISCARD') {
+        if (effect.borneBy === 'SOURCE') {
+            const onSource = (source.attachments || []).some(
+                (att) =>
+                    att &&
+                    ((att.instanceId &&
+                        att.instanceId === target.instanceId) ||
+                        att.id === target.id)
+            );
+            if (!onSource) return false;
+        }
         const fpMayPrevent = effect.fpMayPrevent;
         if (source.kind === 'SHADOW' || fpMayPrevent) {
             return requestDiscardFromPlay(G, target, {
@@ -3618,6 +3749,15 @@ export function clearExpiredTempKeywords(
         );
         if (G.tempModifiers.length === 0) {
             delete G.tempModifiers;
+        }
+    }
+
+    if (G.tempSkirmishActionBans && G.tempSkirmishActionBans.length > 0) {
+        G.tempSkirmishActionBans = G.tempSkirmishActionBans.filter(
+            (ban) => ban.expiresAtPhase !== phase
+        );
+        if (G.tempSkirmishActionBans.length === 0) {
+            delete G.tempSkirmishActionBans;
         }
     }
 

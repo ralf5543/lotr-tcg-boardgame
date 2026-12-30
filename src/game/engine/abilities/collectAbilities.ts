@@ -948,7 +948,17 @@ function formatEffectBit(
         if (effect.perSpot) {
             const spotted = formatFilterList(effect.perSpot.target.flat());
             const sign = effect.value > 0 ? '+' : '';
-            const scale = `${stat} ${sign}${effect.value} par ${spotted} désigné`;
+            const assignedBit = effect.perSpot.assignedToSkirmish
+                ? ' affecté à un combat'
+                : effect.perSpot.notAssignedToSkirmish
+                  ? ' non affecté à un combat'
+                  : '';
+            const scale = `${stat} ${sign}${effect.value} par ${spotted}${assignedBit}`;
+            return who ? `${scale} à ${who}` : scale;
+        }
+        if (effect.perWoundsOnCostTarget) {
+            const sign = effect.value > 0 ? '+' : '';
+            const scale = `${stat} ${sign}${effect.value} par blessure sur la cible désignée`;
             return who ? `${scale} à ${who}` : scale;
         }
         const bit = effect.valueFromSourceStat
@@ -1286,12 +1296,32 @@ function formatCostLabel(ability: Ability, source: CardState): string {
             parts.push('Désigner X pipes');
         } else if (
             spot.mode === 'DESIGNATION' &&
-            Array.isArray(spot.target) &&
-            (option?.exert?.length || option?.discardFromPlay?.length)
+            Array.isArray(spot.target)
         ) {
-            parts.push(
-                `Désigner ${formatCostWho(spot.target, source, true)}`
+            const hasOtherCost = Boolean(
+                option?.exert?.length ||
+                    option?.discardFromPlay?.length ||
+                    option?.discardFromHand ||
+                    option?.discardEntireHand ||
+                    option?.removeCultureTokens ||
+                    option?.addTwilight ||
+                    option?.removeTwilight ||
+                    option?.addBurdens ||
+                    option?.removeBurdens ||
+                    option?.addThreats ||
+                    option?.removeThreats
             );
+            // Spot seule : « Désigner … ». Spot + autre coût : seulement si
+            // l’autre coût est déjà listé (exert / défausse) ; sinon condition.
+            if (
+                !hasOtherCost ||
+                option?.exert?.length ||
+                option?.discardFromPlay?.length
+            ) {
+                parts.push(
+                    `Désigner ${formatCostWho(spot.target, source, true)}`
+                );
+            }
         }
     }
     if (option?.addTwilight && option.addTwilight > 0) {

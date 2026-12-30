@@ -2,7 +2,10 @@ import type { CardCulture, CardState, GameState } from '../types';
 import { getEffectiveVitality } from '../../utils/cardStats';
 import { getEffectiveTwilightCost } from '../../utils/roamingDetection';
 import { getCurrentSiteIndex } from './sites';
-import { getWhileTwilightCostModifier } from './stats/mechanics/whileModifier';
+import {
+    getWhileRoamingPenaltyModifier,
+    getWhileTwilightCostModifier,
+} from './stats/mechanics/whileModifier';
 import { applyExert } from '../../utils/applyExert';
 import { findTargetCard } from '../../utils/cardUtils';
 
@@ -78,7 +81,8 @@ export function getTwilightCostWithToil(
     const base = getEffectiveTwilightCost(
         card,
         getCurrentSiteIndex(G),
-        getWhileTwilightCostModifier(G, card, host)
+        getWhileTwilightCostModifier(G, card, host),
+        getWhileRoamingPenaltyModifier(G, card)
     );
     const amount = getToilAmount(card);
     if (!amount || toilExertCount <= 0) return Math.max(0, base);

@@ -200,6 +200,10 @@ export function cardMatchesWinsSkirmishWinner(
     winner: CardState,
     trigger: Extract<AbilityTrigger, { type: 'WINS_SKIRMISH' }>
 ): boolean {
+    if (trigger.excludeSource) {
+        const sourceId = source.instanceId || source.id;
+        if (sourceId && matchCard(winner, sourceId)) return false;
+    }
     return cardMatchesSkirmishParticipantRef(
         G,
         source,

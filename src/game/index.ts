@@ -21,7 +21,10 @@ import {
     assemblePlayer,
     createStubPlayer,
 } from './logic/assemblePlayer';
-import { getWhileTwilightCostModifier } from './logic/stats/mechanics/whileModifier';
+import {
+    getWhileRoamingPenaltyModifier,
+    getWhileTwilightCostModifier,
+} from './logic/stats/mechanics/whileModifier';
 import {
     resolveSkirmish,
     pruneResolvedSkirmishes,
@@ -703,7 +706,8 @@ export const LotrGame = {
                     const effectiveCost = getEffectiveTwilightCost(
                         card,
                         fpSiteIndex,
-                        getWhileTwilightCostModifier(G, card)
+                        getWhileTwilightCostModifier(G, card),
+                        getWhileRoamingPenaltyModifier(G, card)
                     );
 
                     if (G.twilightPool < effectiveCost) {

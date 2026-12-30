@@ -66,7 +66,10 @@ import {
     appendWoundTakenJournal,
 } from '../logic/journal';
 import { displayFullName } from '../../decks/cardMeta';
-import { getWhileTwilightCostModifier } from '../logic/stats/mechanics/whileModifier';
+import {
+    getWhileRoamingPenaltyModifier,
+    getWhileTwilightCostModifier,
+} from '../logic/stats/mechanics/whileModifier';
 import {
     applyToilExerts,
     getTwilightCostWithToil,
@@ -371,7 +374,8 @@ export const attachCard = (
     const cost = getEffectiveTwilightCost(
         card,
         getCurrentSiteIndex(G),
-        getWhileTwilightCostModifier(G, card, hostAsCard)
+        getWhileTwilightCostModifier(G, card, hostAsCard),
+        getWhileRoamingPenaltyModifier(G, card)
     );
     const fpId = G.fpPlayerId || '0';
     const isFP = actingPlayerId === fpId;
@@ -889,7 +893,8 @@ export const playCardFromDiscard = (
             hostCard && hostCard.type !== 'SITE'
                 ? (hostCard as CardState)
                 : null
-        )
+        ),
+        getWhileRoamingPenaltyModifier(G, card)
     );
 
     const [playedCard] = player.discard!.splice(discardIndex, 1);
