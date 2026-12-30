@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { getStarterDecks } from './starters';
+import { getStarterDecks, getStarterThumbnailSrc } from './starters';
 import { validateDeck } from './validateDeck';
 
 describe('starters', () => {
@@ -20,6 +22,17 @@ describe('starters', () => {
             const result = validateDeck(deck);
             expect(result.errors, deck.id).toEqual([]);
             expect(result.ok, deck.id).toBe(true);
+        }
+    });
+
+    it('chaque starter a une vignette boîte sur disque', () => {
+        for (const deck of getStarterDecks()) {
+            const src = getStarterThumbnailSrc(deck.id);
+            expect(src, deck.id).toBeTruthy();
+            expect(
+                existsSync(resolve('public', src!)),
+                src
+            ).toBe(true);
         }
     });
 });

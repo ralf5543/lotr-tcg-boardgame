@@ -70,6 +70,7 @@ export {
 export {
     getStarterDecks,
     getStarterDeckById,
+    getStarterThumbnailSrc,
     loadPreconDeckId,
     savePreconDeckId,
     STARTER_SHADOWS_EOWYN_ID,

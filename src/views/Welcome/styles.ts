@@ -117,9 +117,10 @@ export const AccountBannerDeck = styled.p`
 export const AccountBannerDeckName = styled.span`
     font-family: 'DecipherTitle', Georgia, serif;
     display: inline-flex;
+    align-items: center;
     max-width: 100%;
     min-width: 0;
-    vertical-align: baseline;
+    vertical-align: middle;
 `;
 
 /**
@@ -588,6 +589,18 @@ export const PanelHint = styled.p`
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 `;
 
+export const PreconSelected = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: rgba(232, 230, 225, 0.72);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+`;
+
 export const CodeBox = styled.div`
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 1.35rem;
@@ -661,6 +674,8 @@ export const ChoiceButton = styled.button`
     appearance: none;
     width: 100%;
     box-sizing: border-box;
+    display: flex;
+    align-items: center;
     padding: 12px 14px;
     border: 1px solid rgba(232, 230, 225, 0.28);
     background: rgba(0, 0, 0, 0.45);
@@ -698,8 +713,8 @@ export const ModalBackdrop = styled.div`
 `;
 
 export const ModalCard = styled.div`
-    width: min(420px, 100%);
-    max-height: min(70vh, 420px);
+    width: min(460px, 100%);
+    max-height: min(92vh, 860px);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -735,7 +750,9 @@ export const ModalListItem = styled.button<{ $active?: boolean }>`
     appearance: none;
     width: 100%;
     box-sizing: border-box;
-    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
     border: 1px solid
         ${(p) =>
             p.$active

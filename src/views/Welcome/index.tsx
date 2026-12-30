@@ -49,6 +49,7 @@ import {
     sameDeckFormat,
 } from '../../decks/formatRules';
 import { DeckNameWithFormat } from '../../ui/DeckNameWithFormat';
+import { StarterDeckName } from '../../ui/StarterDeckName';
 import {
     pickPlayableDeckId,
     validateDeck,
@@ -940,22 +941,24 @@ export const Welcome: React.FC = () => {
             {panel === 'playPrecon' && (
                 <S.Panel>
                     <S.PanelTitle>{welcome.playWithPrecon}</S.PanelTitle>
-                    <S.PanelHint>
-                        {preconDeck ? (
-                            <>
-                                {preconDeckPre}
-                                <S.AccountBannerDeckName>
-                                    <DeckNameWithFormat
-                                        name={preconDeck.name}
-                                        format={preconDeck.format}
-                                    />
-                                </S.AccountBannerDeckName>
-                                {preconDeckPost}
-                            </>
-                        ) : (
-                            welcome.noPreconDeck
-                        )}
-                    </S.PanelHint>
+                    {preconDeck ? (
+                        <S.PreconSelected>
+                            <span>{preconDeckPre.trim()}</span>
+                            <S.AccountBannerDeckName>
+                                <StarterDeckName
+                                    id={preconDeck.id}
+                                    name={preconDeck.name}
+                                    format={preconDeck.format}
+                                    compact
+                                />
+                            </S.AccountBannerDeckName>
+                            {preconDeckPost ? (
+                                <span>{preconDeckPost}</span>
+                            ) : null}
+                        </S.PreconSelected>
+                    ) : (
+                        <S.PanelHint>{welcome.noPreconDeck}</S.PanelHint>
+                    )}
                     <S.ButtonRow>
                         <S.MenuButton
                             type="button"
@@ -1023,9 +1026,11 @@ export const Welcome: React.FC = () => {
                                 }}
                             >
                                 {preconDeck ? (
-                                    <DeckNameWithFormat
+                                    <StarterDeckName
+                                        id={preconDeck.id}
                                         name={preconDeck.name}
                                         format={preconDeck.format}
+                                        compact
                                     />
                                 ) : (
                                     welcome.selectPreconDeck
@@ -1044,10 +1049,19 @@ export const Welcome: React.FC = () => {
                                 onClick={() => setBotDeckPickerOpen(true)}
                             >
                                 {botDeck ? (
-                                    <DeckNameWithFormat
-                                        name={botDeck.name}
-                                        format={botDeck.format}
-                                    />
+                                    botDeck.kind === 'starter' ? (
+                                        <StarterDeckName
+                                            id={botDeck.id}
+                                            name={botDeck.name}
+                                            format={botDeck.format}
+                                            compact
+                                        />
+                                    ) : (
+                                        <DeckNameWithFormat
+                                            name={botDeck.name}
+                                            format={botDeck.format}
+                                        />
+                                    )
                                 ) : (
                                     welcome.chooseBotDeck
                                 )}
@@ -1112,10 +1126,18 @@ export const Welcome: React.FC = () => {
                                             setBotDeckPickerOpen(false);
                                         }}
                                     >
-                                        <DeckNameWithFormat
-                                            name={deck.name}
-                                            format={deck.format}
-                                        />
+                                        {deck.kind === 'starter' ? (
+                                            <StarterDeckName
+                                                id={deck.id}
+                                                name={deck.name}
+                                                format={deck.format}
+                                            />
+                                        ) : (
+                                            <DeckNameWithFormat
+                                                name={deck.name}
+                                                format={deck.format}
+                                            />
+                                        )}
                                     </S.ModalListItem>
                                 </li>
                             ))}
@@ -1156,7 +1178,8 @@ export const Welcome: React.FC = () => {
                                             selectPreconDeck(deck.id);
                                         }}
                                     >
-                                        <DeckNameWithFormat
+                                        <StarterDeckName
+                                            id={deck.id}
                                             name={deck.name}
                                             format={deck.format}
                                         />

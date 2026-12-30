@@ -58,6 +58,24 @@ function resolveStarterDeckId(id: string): string {
         : id;
 }
 
+const STARTER_THUMBNAIL_DIR = 'interface/thumbnails_starters/WOTR';
+
+/** Vignettes boîte — dossiers futurs (autres blocs) à côté de `WOTR/`. */
+const STARTER_THUMBNAILS: Record<string, string> = {
+    [STARTER_SHADOWS_EOWYN_ID]: `${STARTER_THUMBNAIL_DIR}/Eowyn.jpg`,
+    [STARTER_SHADOWS_ARAGORN_ID]: `${STARTER_THUMBNAIL_DIR}/Aragorn.jpg`,
+    [STARTER_SHADOWS_GANDALF_ID]: `${STARTER_THUMBNAIL_DIR}/Gandalf.jpg`,
+    [STARTER_SHADOWS_LEGOLAS_ID]: `${STARTER_THUMBNAIL_DIR}/Legolas.jpg`,
+    [STARTER_SHADOWS_MOUTH_OF_SAURON_ID]: `${STARTER_THUMBNAIL_DIR}/Mouth.jpg`,
+    [STARTER_BLACK_RIDER_SARUMAN_ID]: `${STARTER_THUMBNAIL_DIR}/Saruman.jpg`,
+    [STARTER_BLOODLINES_ARWEN_ID]: `${STARTER_THUMBNAIL_DIR}/Arwen.jpg`,
+    [STARTER_BLOODLINES_BOROMIR_ID]: `${STARTER_THUMBNAIL_DIR}/Boromir.jpg`,
+};
+
+export function getStarterThumbnailSrc(id: string): string | undefined {
+    return STARTER_THUMBNAILS[resolveStarterDeckId(id)];
+}
+
 export function getStarterDeckById(id: string): DeckConfig | undefined {
     const resolved = resolveStarterDeckId(id);
     return getStarterDecks().find((d) => d.id === resolved);
