@@ -3018,8 +3018,8 @@ export interface GameState {
             { ready: boolean; deckName?: string }
         >;
         /**
-         * Format de légalité de la partie (posé depuis le deck hôte).
-         * L’invité doit matcher. Id = GameFormatId.
+         * Format de table de la partie (choix de l’hôte).
+         * Chaque deck doit être légal dans ce format. Id = GameFormatId.
          */
         matchFormat?: string;
         step:

@@ -28,7 +28,8 @@ export class MatchCreateError extends Error {
  * Le deck doit être passé explicitement (pas de repli silencieux vers les seeds).
  */
 export async function createMatchWithSelectedDecks(
-    hostDeck: DeckConfig
+    hostDeck: DeckConfig,
+    matchFormat?: string
 ): Promise<JoinedMatch> {
     const deck = hostDeck;
     const host = sessionProfileForSetup();
@@ -49,6 +50,7 @@ export async function createMatchWithSelectedDecks(
                 antichamber: true,
                 decks: { '0': deck },
                 profiles,
+                matchFormat: matchFormat || deck.format,
             },
             unlisted: true,
         }),

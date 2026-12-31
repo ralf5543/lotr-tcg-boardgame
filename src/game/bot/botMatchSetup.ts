@@ -3,6 +3,7 @@ import type { DeckConfig } from '../../decks/types';
 const FLAG_KEY = 'lotr.botMatch';
 const DECKS_KEY = 'lotr.botSetupDecks';
 const PROFILES_KEY = 'lotr.botSetupProfiles';
+const FORMAT_KEY = 'lotr.botSetupFormat';
 
 export type BotMatchDecks = {
     '0': DeckConfig;
@@ -33,6 +34,18 @@ export function stashBotMatchDecks(decks: BotMatchDecks): void {
 export function stashBotMatchProfiles(profiles: BotMatchProfiles): void {
     if (!canUseSessionStorage()) return;
     sessionStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+}
+
+/** Format de table du match BOT (choix accueil). */
+export function stashBotMatchFormat(format: string): void {
+    if (!canUseSessionStorage()) return;
+    sessionStorage.setItem(FORMAT_KEY, format);
+}
+
+export function peekBotMatchFormat(): string | undefined {
+    if (!isBotMatchPending()) return undefined;
+    const raw = sessionStorage.getItem(FORMAT_KEY);
+    return raw || undefined;
 }
 
 export function isBotMatchPending(): boolean {
@@ -69,6 +82,7 @@ export function clearBotMatchDecks(): void {
     sessionStorage.removeItem(FLAG_KEY);
     sessionStorage.removeItem(DECKS_KEY);
     sessionStorage.removeItem(PROFILES_KEY);
+    sessionStorage.removeItem(FORMAT_KEY);
 }
 
 export function isBotMatchFromUrl(

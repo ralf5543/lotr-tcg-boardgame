@@ -37,7 +37,7 @@ import {
 } from '../../../../game/logic/playerName';
 import { revealNeedsPlayerConfirm } from '../../../../game/logic/pendingReveal';
 import { withToasterPlayerName } from '../../../../i18n/ui/toasterPlayerName';
-import { submitLobbyLoadout } from '../../../../match/submitLobbyLoadout';
+import { LobbyLoadoutActions } from './LobbyLoadoutActions';
 import { findUniqueCardByTargetId } from '../../../../game/engine/abilities/designation';
 import { findPendingWhenPlayedAbility } from '../../../../game/engine/abilities/whenPlayed';
 import { getCardById } from '../../../../game/cardsData';
@@ -463,14 +463,6 @@ export const GameControls: React.FC<GameControlsProps> = ({
                         : c.toast.lobbyWaiting}
                     <br />
                     {c.toast.lobbyCampsHint}
-                    {lobbyError && !lobbyReady && (
-                        <>
-                            <br />
-                            <span style={{ color: '#ff8f8f' }}>
-                                {c.toast.lobbyDeckInvalid(lobbyError)}
-                            </span>
-                        </>
-                    )}
                 </>
             ),
             showPassButton: false,
@@ -1716,30 +1708,12 @@ export const GameControls: React.FC<GameControlsProps> = ({
 
                         {/* RENDU DU WIDGET D'ENCHÈRE */}
                         {toastConfig.type === 'LOBBY' && !lobbyReady && (
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    gap: '8px',
-                                    marginTop: '12px',
-                                }}
-                            >
-                                <S.ActionButton
-                                    $variant="choice"
-                                    onClick={() => {
-                                        void submitLobbyLoadout(
-                                            moves.readyWithLoadout
-                                        ).then((result) => {
-                                            if (!result.ok) {
-                                                setLobbyError(result.error);
-                                                return;
-                                            }
-                                            setLobbyError(null);
-                                        });
-                                    }}
-                                >
-                                    {c.toast.lobbyConfirmDeck}
-                                </S.ActionButton>
-                            </div>
+                            <LobbyLoadoutActions
+                                readyWithLoadout={moves.readyWithLoadout}
+                                matchFormat={G.setupState?.matchFormat}
+                                lobbyError={lobbyError}
+                                onError={setLobbyError}
+                            />
                         )}
 
                         {toastConfig.type === 'BIDDING' && (

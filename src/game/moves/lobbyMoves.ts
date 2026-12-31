@@ -1,8 +1,4 @@
-import {
-    getGameFormatLabel,
-    normalizeDeckFormat,
-    sameDeckFormat,
-} from '../../decks/formatRules';
+import { normalizeDeckFormat } from '../../decks/formatRules';
 import type { DeckConfig } from '../../decks/types';
 import { validateDeck } from '../../decks/validateDeck';
 import { setStatus } from '../../i18n/status';
@@ -33,29 +29,15 @@ export const readyWithLoadout = (
         return;
     }
 
-    const validation = validateDeck(deckConfig);
+    const requiredFormat = G.setupState.matchFormat
+        ? normalizeDeckFormat(G.setupState.matchFormat)
+        : normalizeDeckFormat(deckConfig.format);
+    const validation = validateDeck(deckConfig, requiredFormat);
     if (!validation.ok) {
         console.warn(
             '[readyWithLoadout] deck invalide',
             deckConfig?.name,
             validation.errors?.map((e) => e.code)
-        );
-        setStatus(G, 'LOBBY_WAITING');
-        return 'INVALID_MOVE';
-    }
-
-    const requiredFormat = G.setupState.matchFormat;
-    if (
-        requiredFormat &&
-        !sameDeckFormat(deckConfig, requiredFormat)
-    ) {
-        console.warn(
-            '[readyWithLoadout] format mismatch',
-            deckConfig?.name,
-            normalizeDeckFormat(deckConfig.format),
-            '≠',
-            requiredFormat,
-            `(${getGameFormatLabel(requiredFormat)})`
         );
         setStatus(G, 'LOBBY_WAITING');
         return 'INVALID_MOVE';

@@ -162,8 +162,12 @@ import {
     playerHasInitiative,
 } from '../../game/logic/initiative';
 import { loadSessionProfile } from '../../session/playerProfile';
-import { clearPendingLoadout } from '../../match/pendingLoadout';
+import {
+    clearPendingLoadout,
+    peekPendingLoadout,
+} from '../../match/pendingLoadout';
 import { submitLobbyLoadout } from '../../match/submitLobbyLoadout';
+import { isDeckCompatibleWithFormat } from '../../decks/validateDeck';
 
 export interface GameBoardProps extends BoardProps<GameState> {
     moves: BoardProps<GameState>['moves'] &
@@ -358,7 +362,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         let cancelled = false;
         const tick = () => {
             if (cancelled) return;
-            void submitLobbyLoadout(moves.readyWithLoadout);
+            const pending = peekPendingLoadout();
+            const matchFormat = G.setupState?.matchFormat;
+            if (
+                pending &&
+                matchFormat &&
+                !isDeckCompatibleWithFormat(pending, matchFormat)
+            ) {
+                return;
+            }
+            void submitLobbyLoadout(moves.readyWithLoadout, matchFormat);
         };
 
         // Laisser le Client SocketIO s’activer avant le premier coup.
@@ -372,6 +385,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         };
     }, [
         G.setupState?.loadouts,
+        G.setupState?.matchFormat,
         G.setupState?.step,
         moves,
         playerID,

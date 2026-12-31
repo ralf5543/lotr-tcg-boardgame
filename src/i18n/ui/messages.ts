@@ -164,21 +164,24 @@ export type UiMessages = {
         menuAria: string;
         collection: string;
         play: string;
+        playMode: string;
         login: string;
         register: string;
         welcomeBack: string;
-        /** Suite de l’encart : libellé avec `{name}` pour le deck actif. */
-        activeDeck: string;
-        noActiveDeck: string;
         create: string;
         join: string;
-        playWithDeck: string;
-        playWithPrecon: string;
-        selectPreconDeck: string;
-        /** Rappel avec `{name}` du starter choisi. */
-        preconDeck: string;
-        noPreconDeck: string;
-        needPreconDeck: string;
+        /** Bouton format de table. `{format}` = libellé EN. */
+        formatButton: (format: string) => string;
+        formatModalTitle: string;
+        playVsOpponent: string;
+        selectYourDeck: string;
+        tabCustomDecks: string;
+        tabOfficialStarters: string;
+        noCompatibleDecks: string;
+        needDeck: string;
+        /** Rappel avec `{name}` du deck choisi. */
+        selectedDeck: string;
+        noSelectedDeck: string;
         playVsBot: string;
         botOpponentLabel: string;
         chooseBotDeck: string;
@@ -187,15 +190,13 @@ export type UiMessages = {
         soon: string;
         myDecks: string;
         noDecksHint: string;
-        needActiveDeck: string;
         /** Hors connexion : jouer avec un deck perso. */
         needAccountForCustomDeck: string;
         needBotDeck: string;
-        /** BOT hors connexion : deck du joueur (starters). */
         yourDeckLabel: string;
-        /** Decks adverses / BOT d’un autre format. `{format}` = libellé EN. */
+        /** Deck illégal dans le format de table. `{format}` = libellé EN. */
         formatMismatch: (format: string) => string;
-        /** Aucun deck jouable du même format pour le BOT. */
+        /** Aucun deck jouable pour le BOT dans ce format. */
         noBotDeckSameFormat: string;
         devTools: string;
         devDeckBuilder: string;
@@ -421,20 +422,22 @@ const fr: UiBase = {
         menuAria: 'Menu principal',
         collection: 'Ma collection',
         play: 'Lancer une partie',
+        playMode: 'Mode de jeu',
         login: 'Me connecter',
         register: 'Créer un compte',
         welcomeBack: 'Bienvenue {name}.',
-        activeDeck: 'Deck actif : {name}',
-        noActiveDeck: 'Aucun deck actif',
         create: 'Créer une partie',
         join: 'Rejoindre une partie',
-        playWithDeck: 'Jouer avec votre deck actif',
-        playWithPrecon: 'Jouer avec un deck préconstruit',
-        selectPreconDeck: 'Sélectionner un deck préconstruit',
-        preconDeck: 'Deck : {name}',
-        noPreconDeck: 'Aucun deck préconstruit sélectionné',
-        needPreconDeck:
-            'Sélectionnez un deck préconstruit avant de jouer.',
+        formatButton: (format) => `Format : ${format}`,
+        formatModalTitle: 'Format de la partie',
+        playVsOpponent: 'Jouer contre un adversaire',
+        selectYourDeck: 'Sélectionner votre deck',
+        tabCustomDecks: 'Deck personnalisé',
+        tabOfficialStarters: 'Starter officiel',
+        noCompatibleDecks: 'Aucun deck compatible avec ce format.',
+        needDeck: 'Sélectionnez un deck avant de jouer.',
+        selectedDeck: 'Deck : {name}',
+        noSelectedDeck: 'Aucun deck sélectionné',
         playVsBot: 'Jouer contre un BOT',
         botOpponentLabel: 'Deck utilisé par le BOT :',
         chooseBotDeck: 'Choisir un deck',
@@ -444,16 +447,14 @@ const fr: UiBase = {
         myDecks: 'Mes decks',
         noDecksHint:
             'Aucun deck sur ce compte — ouvrez Mes decks pour en ajouter ou importer un code.',
-        needActiveDeck:
-            'Choisissez un deck actif dans Mes decks avant de jouer.',
         needAccountForCustomDeck:
             'Créez un compte ou connectez-vous pour jouer avec un deck personnalisé.',
         needBotDeck: 'Choisissez un deck pour le BOT.',
         yourDeckLabel: 'Votre deck :',
         formatMismatch: (format) =>
-            `Les deux decks doivent être du même format (${format}).`,
+            `Ce deck n’est pas légal en ${format}.`,
         noBotDeckSameFormat:
-            'Aucun deck jouable du même format pour le BOT.',
+            'Aucun deck jouable dans ce format pour le BOT.',
         devTools: 'Outils DEV',
         devDeckBuilder: 'Ouvrir le builder',
         devBotMatch: 'Lancer une partie BOT locale',
@@ -676,19 +677,22 @@ const en: UiBase = {
         menuAria: 'Main menu',
         collection: 'My collection',
         play: 'Start a match',
+        playMode: 'Game mode',
         login: 'Sign in',
         register: 'Create account',
         welcomeBack: 'Welcome {name}.',
-        activeDeck: 'Active deck: {name}',
-        noActiveDeck: 'No active deck',
         create: 'Create a match',
         join: 'Join a match',
-        playWithDeck: 'Play with your active deck',
-        playWithPrecon: 'Play with a preconstructed deck',
-        selectPreconDeck: 'Select a preconstructed deck',
-        preconDeck: 'Deck: {name}',
-        noPreconDeck: 'No preconstructed deck selected',
-        needPreconDeck: 'Select a preconstructed deck before playing.',
+        formatButton: (format) => `Format: ${format}`,
+        formatModalTitle: 'Match format',
+        playVsOpponent: 'Play against an opponent',
+        selectYourDeck: 'Select your deck',
+        tabCustomDecks: 'Custom deck',
+        tabOfficialStarters: 'Official starter',
+        noCompatibleDecks: 'No deck compatible with this format.',
+        needDeck: 'Select a deck before playing.',
+        selectedDeck: 'Deck: {name}',
+        noSelectedDeck: 'No deck selected',
         playVsBot: 'Play against a BOT',
         botOpponentLabel: 'Deck used by the BOT:',
         chooseBotDeck: 'Choose a deck',
@@ -698,15 +702,14 @@ const en: UiBase = {
         myDecks: 'My decks',
         noDecksHint:
             'No decks on this account — open My decks to add one or import a code.',
-        needActiveDeck: 'Pick an active deck in My decks before playing.',
         needAccountForCustomDeck:
             'Create an account or sign in to play with a custom deck.',
         needBotDeck: 'Choose a deck for the BOT.',
         yourDeckLabel: 'Your deck:',
         formatMismatch: (format) =>
-            `Both decks must use the same format (${format}).`,
+            `This deck is not legal in ${format}.`,
         noBotDeckSameFormat:
-            'No legal deck of the same format for the BOT.',
+            'No legal deck in this format for the BOT.',
         devTools: 'DEV tools',
         devDeckBuilder: 'Open deck builder',
         devBotMatch: 'Start a local BOT match',
@@ -933,19 +936,22 @@ const de: UiBase = {
         menuAria: 'Hauptmenü',
         collection: 'Meine Sammlung',
         play: 'Partie starten',
+        playMode: 'Spielmodus',
         login: 'Anmelden',
         register: 'Konto erstellen',
         welcomeBack: 'Willkommen, {name}.',
-        activeDeck: 'Aktives Deck: {name}',
-        noActiveDeck: 'Kein aktives Deck',
         create: 'Partie erstellen',
         join: 'Einer Partie beitreten',
-        playWithDeck: 'Mit deinem aktiven Deck spielen',
-        playWithPrecon: 'Mit einem Fertigdeck spielen',
-        selectPreconDeck: 'Fertigdeck auswählen',
-        preconDeck: 'Deck: {name}',
-        noPreconDeck: 'Kein Fertigdeck ausgewählt',
-        needPreconDeck: 'Wähle ein Fertigdeck, bevor du spielst.',
+        formatButton: (format) => `Format: ${format}`,
+        formatModalTitle: 'Partieformat',
+        playVsOpponent: 'Gegen einen Gegner spielen',
+        selectYourDeck: 'Deck auswählen',
+        tabCustomDecks: 'Eigenes Deck',
+        tabOfficialStarters: 'Offizielles Starterdeck',
+        noCompatibleDecks: 'Kein Deck passt zu diesem Format.',
+        needDeck: 'Wähle ein Deck, bevor du spielst.',
+        selectedDeck: 'Deck: {name}',
+        noSelectedDeck: 'Kein Deck ausgewählt',
         playVsBot: 'Gegen einen BOT spielen',
         botOpponentLabel: 'Deck des BOT:',
         chooseBotDeck: 'Deck wählen',
@@ -955,16 +961,14 @@ const de: UiBase = {
         myDecks: 'Meine Decks',
         noDecksHint:
             'Keine Decks auf diesem Konto — öffne Meine Decks, um eines hinzuzufügen oder einen Code zu importieren.',
-        needActiveDeck:
-            'Wähle zuerst ein aktives Deck unter Meine Decks.',
         needAccountForCustomDeck:
             'Erstelle ein Konto oder melde dich an, um mit einem eigenen Deck zu spielen.',
         needBotDeck: 'Wähle ein Deck für den BOT.',
         yourDeckLabel: 'Dein Deck:',
         formatMismatch: (format) =>
-            `Beide Decks müssen dasselbe Format haben (${format}).`,
+            `Dieses Deck ist in ${format} nicht legal.`,
         noBotDeckSameFormat:
-            'Kein spielbares Deck desselben Formats für den BOT.',
+            'Kein spielbares Deck in diesem Format für den BOT.',
         devTools: 'DEV-Werkzeuge',
         devDeckBuilder: 'Deck-Builder öffnen',
         devBotMatch: 'Lokales BOT-Spiel starten',
@@ -1190,20 +1194,22 @@ const it: UiBase = {
         menuAria: 'Menu principale',
         collection: 'La mia collezione',
         play: 'Avvia una partita',
+        playMode: 'Modalità di gioco',
         login: 'Accedi',
         register: 'Crea un account',
         welcomeBack: 'Benvenuto, {name}.',
-        activeDeck: 'Mazzo attivo: {name}',
-        noActiveDeck: 'Nessun mazzo attivo',
         create: 'Crea una partita',
         join: 'Unisciti a una partita',
-        playWithDeck: 'Gioca con il tuo mazzo attivo',
-        playWithPrecon: 'Gioca con un mazzo preconfezionato',
-        selectPreconDeck: 'Seleziona un mazzo preconfezionato',
-        preconDeck: 'Mazzo: {name}',
-        noPreconDeck: 'Nessun mazzo preconfezionato selezionato',
-        needPreconDeck:
-            'Seleziona un mazzo preconfezionato prima di giocare.',
+        formatButton: (format) => `Formato: ${format}`,
+        formatModalTitle: 'Formato della partita',
+        playVsOpponent: 'Gioca contro un avversario',
+        selectYourDeck: 'Seleziona il tuo mazzo',
+        tabCustomDecks: 'Mazzo personalizzato',
+        tabOfficialStarters: 'Starter ufficiale',
+        noCompatibleDecks: 'Nessun mazzo compatibile con questo formato.',
+        needDeck: 'Seleziona un mazzo prima di giocare.',
+        selectedDeck: 'Mazzo: {name}',
+        noSelectedDeck: 'Nessun mazzo selezionato',
         playVsBot: 'Gioca contro un BOT',
         botOpponentLabel: 'Mazzo usato dal BOT:',
         chooseBotDeck: 'Scegli un mazzo',
@@ -1213,16 +1219,14 @@ const it: UiBase = {
         myDecks: 'I miei mazzi',
         noDecksHint:
             'Nessun mazzo su questo account — apri I miei mazzi per aggiungerne uno o importare un codice.',
-        needActiveDeck:
-            'Scegli un mazzo attivo in I miei mazzi prima di giocare.',
         needAccountForCustomDeck:
             'Crea un account o accedi per giocare con un mazzo personalizzato.',
         needBotDeck: 'Scegli un mazzo per il BOT.',
         yourDeckLabel: 'Il tuo mazzo:',
         formatMismatch: (format) =>
-            `I due mazzi devono avere lo stesso formato (${format}).`,
+            `Questo mazzo non è legale in ${format}.`,
         noBotDeckSameFormat:
-            'Nessun mazzo giocabile dello stesso formato per il BOT.',
+            'Nessun mazzo giocabile in questo formato per il BOT.',
         devTools: 'Strumenti DEV',
         devDeckBuilder: 'Apri il builder',
         devBotMatch: 'Avvia una partita BOT locale',
@@ -1448,20 +1452,22 @@ const es: UiBase = {
         menuAria: 'Menú principal',
         collection: 'Mi colección',
         play: 'Lanzar una partida',
+        playMode: 'Modo de juego',
         login: 'Iniciar sesión',
         register: 'Crear una cuenta',
         welcomeBack: 'Bienvenido, {name}.',
-        activeDeck: 'Mazo activo: {name}',
-        noActiveDeck: 'Ningún mazo activo',
         create: 'Crear una partida',
         join: 'Unirse a una partida',
-        playWithDeck: 'Jugar con tu mazo activo',
-        playWithPrecon: 'Jugar con un mazo preconstruido',
-        selectPreconDeck: 'Seleccionar un mazo preconstruido',
-        preconDeck: 'Mazo: {name}',
-        noPreconDeck: 'Ningún mazo preconstruido seleccionado',
-        needPreconDeck:
-            'Selecciona un mazo preconstruido antes de jugar.',
+        formatButton: (format) => `Formato: ${format}`,
+        formatModalTitle: 'Formato de la partida',
+        playVsOpponent: 'Jugar contra un adversario',
+        selectYourDeck: 'Seleccionar tu mazo',
+        tabCustomDecks: 'Mazo personalizado',
+        tabOfficialStarters: 'Starter oficial',
+        noCompatibleDecks: 'Ningún mazo compatible con este formato.',
+        needDeck: 'Selecciona un mazo antes de jugar.',
+        selectedDeck: 'Mazo: {name}',
+        noSelectedDeck: 'Ningún mazo seleccionado',
         playVsBot: 'Jugar contra un BOT',
         botOpponentLabel: 'Mazo usado por el BOT:',
         chooseBotDeck: 'Elegir un mazo',
@@ -1471,16 +1477,14 @@ const es: UiBase = {
         myDecks: 'Mis mazos',
         noDecksHint:
             'Ningún mazo en esta cuenta — abre Mis mazos para añadir uno o importar un código.',
-        needActiveDeck:
-            'Elige un mazo activo en Mis mazos antes de jugar.',
         needAccountForCustomDeck:
             'Crea una cuenta o inicia sesión para jugar con un mazo personalizado.',
         needBotDeck: 'Elige un mazo para el BOT.',
         yourDeckLabel: 'Tu mazo:',
         formatMismatch: (format) =>
-            `Los dos mazos deben ser del mismo formato (${format}).`,
+            `Este mazo no es legal en ${format}.`,
         noBotDeckSameFormat:
-            'Ningún mazo jugable del mismo formato para el BOT.',
+            'Ningún mazo jugable en este formato para el BOT.',
         devTools: 'Herramientas DEV',
         devDeckBuilder: 'Abrir el creador de mazos',
         devBotMatch: 'Iniciar una partida BOT local',

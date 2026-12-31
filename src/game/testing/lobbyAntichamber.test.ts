@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getSeedDecks } from '../../decks/deckStorage';
+import { getStarterDecks } from '../../decks/starters';
 import { setupGame } from '../index';
 import { createEngineClient } from './createEngineClient';
 import { createBiddingSetupState, createPlayerState } from './createGameState';
@@ -140,5 +141,53 @@ describe('antichambre (LOBBY)', () => {
         const G = engine.getG();
         expect(G.setupState?.loadouts?.['1']?.ready).toBe(false);
         expect(G.setupState?.step).toBe('LOBBY');
+    });
+
+    it('setup antichamber : matchFormat hôte prime sur l’étiquette du deck', () => {
+        const starter = getStarterDecks()[0]!;
+        const G = setupGame(
+            { random: fakeRandom },
+            {
+                antichamber: true,
+                decks: { '0': starter },
+                matchFormat: 'expanded',
+                profiles: {
+                    '0': { name: 'Hôte', avatar: 'avatars/test.png' },
+                },
+            }
+        );
+        expect(G.setupState?.matchFormat).toBe('expanded');
+    });
+
+    it('accepte un starter WotR dans une partie Expanded', () => {
+        const guestDeck = getStarterDecks()[0]!;
+        const engine = createEngineClient({
+            startPhase: 'setup',
+            playerID: '1',
+            G: {
+                players: {
+                    '0': createPlayerState('0'),
+                    '1': createPlayerState('1', {
+                        deck: [],
+                        fellowshipArea: [],
+                        sitesDeck: [],
+                    }),
+                },
+                setupState: {
+                    ...createBiddingSetupState(),
+                    step: 'LOBBY',
+                    matchFormat: 'expanded',
+                    loadouts: {
+                        '0': { ready: true, deckName: 'Host' },
+                        '1': { ready: false },
+                    },
+                },
+            },
+        });
+
+        engine.moves.readyWithLoadout(guestDeck, { name: 'Invité' });
+        const G = engine.getG();
+        expect(G.setupState?.loadouts?.['1']?.ready).toBe(true);
+        expect(G.setupState?.step).toBe('BIDDING');
     });
 });

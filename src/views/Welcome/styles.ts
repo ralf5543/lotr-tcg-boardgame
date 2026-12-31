@@ -547,6 +547,13 @@ export const MenuButton = styled.button`
     }
 `;
 
+export const FormatMenuLabel = styled.span`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+`;
+
 const panelChrome = `
     position: relative;
     z-index: 1;

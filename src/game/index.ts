@@ -14,6 +14,7 @@ import { normalizeDeckFormat } from '../decks/formatRules';
 import { enumerateBotMoves } from './bot/enumerateBotMoves';
 import {
     peekBotMatchDecks,
+    peekBotMatchFormat,
     peekBotMatchProfiles,
 } from './bot/botMatchSetup';
 import { getEffectiveTwilightCost } from '../utils/roamingDetection';
@@ -197,6 +198,8 @@ type SetupData = {
     profiles?: Partial<Record<string, ProfileSeed>>;
     /** Multi humain : démarrer en antichambre (un deck chacun). */
     antichamber?: boolean;
+    /** Format de table choisi par l’hôte (pas l’étiquette du deck). */
+    matchFormat?: string;
 };
 
 export const setupGame = (
@@ -221,7 +224,9 @@ export const setupGame = (
 
     if (antichamber) {
         const hostDeck = setupData?.decks?.['0'] || loadAndValidateDeck('0');
-        matchFormat = normalizeDeckFormat(hostDeck.format);
+        matchFormat = setupData?.matchFormat
+            ? normalizeDeckFormat(setupData.matchFormat)
+            : normalizeDeckFormat(hostDeck.format);
         players = {
             '0': assemblePlayer('0', hostDeck, profileFor('0'), random),
             '1': createStubPlayer('1', profileFor('1')),
@@ -233,7 +238,9 @@ export const setupGame = (
         };
     } else {
         const deck0 = deckFor('0');
-        matchFormat = normalizeDeckFormat(deck0.format);
+        matchFormat = setupData?.matchFormat
+            ? normalizeDeckFormat(setupData.matchFormat)
+            : peekBotMatchFormat() || normalizeDeckFormat(deck0.format);
         players = {
             '0': assemblePlayer('0', deck0, profileFor('0'), random),
             '1': assemblePlayer('1', deckFor('1'), profileFor('1'), random),

@@ -63,7 +63,10 @@ export type ChromeMessages = {
         /** Antichambre : camps pas encore choisis. */
         lobbyCampsHint: string;
         lobbyConfirmDeck: string;
+        lobbySelectDeck: string;
         lobbyDeckInvalid: (detail: string) => string;
+        /** Invité : deck illégal dans le format de table. `{format}` = libellé EN. */
+        lobbyFormatMismatch: (format: string) => string;
         burdenBid: string;
         burdenBidBody: string;
         chooseFirst: string;
@@ -310,7 +313,10 @@ const fr: ChromeMessages = {
         lobbyCampsHint:
             'Les camps (Peuples libres / Ombre) seront choisis après l’enchère de fardeaux.',
         lobbyConfirmDeck: 'Confirmer mon deck',
+        lobbySelectDeck: 'Sélectionner votre deck',
         lobbyDeckInvalid: (detail) => `Deck refusé : ${detail}`,
+        lobbyFormatMismatch: (format) =>
+            `Votre deck actuel n’est pas légal en ${format}. Choisissez un autre deck pour jouer cette partie.`,
         burdenBid: 'ENCHÈRE DE FARDEAUX',
         burdenBidBody:
             'Misez des points-fardeau pour déterminer qui choisira le premier joueur.',
@@ -604,7 +610,10 @@ const en: ChromeMessages = {
         lobbyCampsHint:
             'Sides (Free Peoples / Shadow) are chosen after the burden bid.',
         lobbyConfirmDeck: 'Confirm my deck',
+        lobbySelectDeck: 'Select your deck',
         lobbyDeckInvalid: (detail) => `Deck rejected: ${detail}`,
+        lobbyFormatMismatch: (format) =>
+            `Your current deck is not legal in ${format}. Choose another deck to play this match.`,
         burdenBid: 'BURDEN BID',
         burdenBidBody:
             'Bid burdens to decide who chooses the first player.',
@@ -882,7 +891,10 @@ const de: ChromeMessages = {
         lobbyCampsHint:
             'Die Seiten (Freie Völker / Schatten) werden nach dem Lastmarken-Gebot gewählt.',
         lobbyConfirmDeck: 'Mein Deck bestätigen',
+        lobbySelectDeck: 'Deck auswählen',
         lobbyDeckInvalid: (detail) => `Deck abgelehnt: ${detail}`,
+        lobbyFormatMismatch: (format) =>
+            `Dein aktuelles Deck ist in ${format} nicht legal. Wähle ein anderes Deck, um diese Partie zu spielen.`,
         burdenBid: 'LASTMARKEN-GEBOT',
         burdenBidBody:
             'Bietet Lastmarken, um zu entscheiden, wer den ersten Spieler wählt.',
@@ -1165,7 +1177,10 @@ const it: ChromeMessages = {
         lobbyCampsHint:
             'I campi (Popoli Liberi / Ombra) si scelgono dopo l’asta dei fardelli.',
         lobbyConfirmDeck: 'Conferma il mio mazzo',
+        lobbySelectDeck: 'Seleziona il tuo mazzo',
         lobbyDeckInvalid: (detail) => `Mazzo rifiutato: ${detail}`,
+        lobbyFormatMismatch: (format) =>
+            `Il tuo mazzo attuale non è legale in ${format}. Scegli un altro mazzo per giocare questa partita.`,
         burdenBid: 'ASTA DEI FARDELLI',
         burdenBidBody:
             'Punta fardelli per decidere chi sceglie il primo giocatore.',
@@ -1449,7 +1464,10 @@ const es: ChromeMessages = {
         lobbyCampsHint:
             'Los bandos (Pueblos Libres / Sombra) se eligen después de la puja de cargas.',
         lobbyConfirmDeck: 'Confirmar mi mazo',
+        lobbySelectDeck: 'Seleccionar tu mazo',
         lobbyDeckInvalid: (detail) => `Mazo rechazado: ${detail}`,
+        lobbyFormatMismatch: (format) =>
+            `Tu mazo actual no es legal en ${format}. Elige otro mazo para jugar esta partida.`,
         burdenBid: 'PUJA DE CARGAS',
         burdenBidBody:
             'Puja cargas para decidir quién elige al primer jugador.',

@@ -323,13 +323,20 @@ function pushForbiddenCard(
 }
 
 /**
- * Valide un deck pour son format de légalité (`config.format`, défaut Expanded).
+ * Valide un deck pour un format de légalité.
+ * Sans `formatOverride` : `config.format` (défaut Expanded).
+ * Avec override : règles du format de table (partie, liste compatible).
  * `ok` = aucune erreur (les avertissements n’empêchent pas « Jouable »).
  */
-export function validateDeck(config: DeckConfig): DeckValidationResult {
+export function validateDeck(
+    config: DeckConfig,
+    formatOverride?: GameFormatId | unknown
+): DeckValidationResult {
     const errors: DeckIssue[] = [];
     const warnings: DeckIssue[] = [];
-    const format = normalizeDeckFormat(config.format);
+    const format = normalizeDeckFormat(
+        formatOverride ?? config.format
+    );
 
     if (!config.name?.trim()) {
         errors.push(issue('NAME', 'Le deck doit avoir un nom.'));
@@ -645,6 +652,17 @@ export function validateDeck(config: DeckConfig): DeckValidationResult {
         errors,
         warnings,
     };
+}
+
+/**
+ * Deck jouable dans le format de table : légal sous ces règles
+ * (un deck WotR peut l’être en Expanded / Open ; l’inverse non).
+ */
+export function isDeckCompatibleWithFormat(
+    config: DeckConfig,
+    tableFormat: GameFormatId | unknown
+): boolean {
+    return validateDeck(config, tableFormat).ok;
 }
 
 /**

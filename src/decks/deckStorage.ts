@@ -8,6 +8,7 @@ import {
     DEFAULT_GAME_FORMAT,
     normalizeDeckFormat,
 } from './formatRules';
+import { rememberCreatedDeck } from './playMemory';
 import type { DeckConfig, SelectedDecks } from './types';
 
 /** Ancienne clé contenu decks — nettoyée au profit des fichiers JSON. */
@@ -317,6 +318,7 @@ async function postNewDeck(
     });
     const saved = cloneDeck(created.deck);
     upsertInCache(source, saved);
+    rememberCreatedDeck(saved.id);
     return saved;
 }
 

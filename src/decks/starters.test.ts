@@ -2,7 +2,10 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { getStarterDecks, getStarterThumbnailSrc } from './starters';
-import { validateDeck } from './validateDeck';
+import {
+    isDeckCompatibleWithFormat,
+    validateDeck,
+} from './validateDeck';
 
 describe('starters', () => {
     it('catalogue actuel : War of the Ring Block, un seul format, jouable', () => {
@@ -22,6 +25,25 @@ describe('starters', () => {
             const result = validateDeck(deck);
             expect(result.errors, deck.id).toEqual([]);
             expect(result.ok, deck.id).toBe(true);
+            expect(
+                isDeckCompatibleWithFormat(deck, 'expanded'),
+                deck.id
+            ).toBe(true);
+            expect(isDeckCompatibleWithFormat(deck, 'open'), deck.id).toBe(
+                true
+            );
+            expect(
+                isDeckCompatibleWithFormat(deck, 'war_of_the_ring_block'),
+                deck.id
+            ).toBe(true);
+            expect(
+                isDeckCompatibleWithFormat(deck, 'fellowship_block'),
+                deck.id
+            ).toBe(false);
+            expect(
+                isDeckCompatibleWithFormat(deck, 'movie_block'),
+                deck.id
+            ).toBe(false);
         }
     });
 

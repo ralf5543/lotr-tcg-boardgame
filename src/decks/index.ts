@@ -32,6 +32,7 @@ export {
 } from './formatCardOverrides';
 export {
     validateDeck,
+    isDeckCompatibleWithFormat,
     isLegalRingBearer,
     isOneRing,
     startingCompanionTwilightCost,
@@ -82,3 +83,14 @@ export {
     STARTER_SHADOWS_MOUTH_OF_SAURON_ID,
     STARTER_BLACK_RIDER_SARUMAN_ID,
 } from './starters';
+export {
+    loadPlayMemory,
+    saveTableFormat,
+    rememberUsedDeck,
+    rememberCreatedDeck,
+    rememberBotDeck,
+    resolvePlayerDeck,
+    resolveBotDeck,
+    compatibleDecks,
+} from './playMemory';
+export type { PlayMemory } from './playMemory';

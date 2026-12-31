@@ -15,7 +15,7 @@ Vision : [`roadmap.mdc`](roadmap.mdc).
 - Noms de formats **EN**, non traduits.
 - X-list = bannie ; R-list = **1** exemplaire max (par id).
 - Sites : **11–18 pour tous** en v1 (chantier Block à part).
-- Affrontement : **même format** seulement (BOT, antichambre).
+- Affrontement : chaque deck doit être **légal dans le format de table** (choix de l’hôte). Un deck WotR peut l’être en Expanded / Open ; l’inverse non.
 
 ## Formats
 
@@ -39,7 +39,7 @@ Le format de deck **Standard** existe (papier / autres clients) mais **n’est p
 - Registre : [`src/decks/formatRules.ts`](../../src/decks/formatRules.ts)
 - Validation : [`src/decks/validateDeck.ts`](../../src/decks/validateDeck.ts) (`FORMAT_SET`, `X_LIST`, `R_LIST`)
 - Builder : dropdown + catalogue filtré
-- Match : `setupState.matchFormat` + `readyWithLoadout` ; Welcome BOT filtre même format
+- Match : `setupState.matchFormat` = format de table hôte + `readyWithLoadout` (légalité dans ce format)
 
 ## Règles liées au format (fait)
 
