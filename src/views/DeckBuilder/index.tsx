@@ -19,12 +19,12 @@ import {
     type DeckSource,
 } from '../../decks/deckStorage';
 import { applyFormatCardOverrides } from '../../decks/formatCardOverrides';
+import { applyCreationFormatChange } from '../../decks/formatDefaults';
 import {
     GAME_FORMATS,
     getGameFormatLabel,
     maxCopiesForCardId,
     normalizeDeckFormat,
-    type GameFormatId,
 } from '../../decks/formatRules';
 import {
     computeStartingFellowshipTwilight,
@@ -337,6 +337,8 @@ export const DeckBuilder: React.FC = () => {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [needsLogin, setNeedsLogin] = useState(false);
     const [draft, setDraft] = useState<DeckConfig | null>(null);
+    /** Decks neufs dont porteur / Anneau suivent encore le format. */
+    const creationDefaultsOpenRef = useRef(new Set<string>());
     const [issuesOpen, setIssuesOpen] = useState(false);
     const [codeModal, setCodeModal] = useState<'import' | 'export' | null>(
         null
@@ -773,6 +775,9 @@ export const DeckBuilder: React.FC = () => {
                                     'Nouveau deck',
                                     'account'
                                 );
+                                creationDefaultsOpenRef.current.add(
+                                    created.id
+                                );
                                 const { account, local } =
                                     await refreshLists();
                                 selectDeck(created.id, account, local);
@@ -807,25 +812,33 @@ export const DeckBuilder: React.FC = () => {
 
     const mutate = (next: DeckConfig) => setDraft(next);
 
+    const freezeCreationDefaults = () => {
+        if (draft) creationDefaultsOpenRef.current.delete(draft.id);
+    };
+
     const addCard = (card: CardState) => {
         const id = card.id;
         if (!cardFitsAddTarget(card, addTarget)) return;
         if (addTarget === 'ringBearerId') {
+            freezeCreationDefaults();
             mutate({ ...draft, ringBearerId: id });
             return;
         }
         if (addTarget === 'oneRingId') {
+            freezeCreationDefaults();
             mutate({ ...draft, oneRingId: id });
             return;
         }
         if (addTarget === 'siteIds') {
             if (draft.siteIds.includes(id)) return;
             if (draft.siteIds.length >= 9) return;
+            freezeCreationDefaults();
             mutate({ ...draft, siteIds: [...draft.siteIds, id] });
             return;
         }
         if (addTarget === 'startingCompanionIds') {
             if (!canAddDrawCopy(draft, id)) return;
+            freezeCreationDefaults();
             mutate({
                 ...draft,
                 startingCompanionIds: [...draft.startingCompanionIds, id],
@@ -834,10 +847,12 @@ export const DeckBuilder: React.FC = () => {
         }
         if (addTarget === 'freePeople') {
             if (!canAddDrawCopy(draft, id)) return;
+            freezeCreationDefaults();
             mutate({ ...draft, freePeople: [...draft.freePeople, id] });
             return;
         }
         if (!canAddDrawCopy(draft, id)) return;
+        freezeCreationDefaults();
         mutate({ ...draft, shadow: [...draft.shadow, id] });
     };
 
@@ -864,6 +879,7 @@ export const DeckBuilder: React.FC = () => {
         ) {
             return;
         }
+        freezeCreationDefaults();
         mutate({ ...draft, [key]: [...draft[key], id] });
     };
 
@@ -871,6 +887,7 @@ export const DeckBuilder: React.FC = () => {
         setBusy(true);
         try {
             await saveDeck(draft, draftSource);
+            freezeCreationDefaults();
             await refreshLists();
         } catch (err) {
             window.alert(
@@ -887,6 +904,7 @@ export const DeckBuilder: React.FC = () => {
         setBusy(true);
         try {
             const created = await createEmptyDeck('Nouveau deck', 'account');
+            creationDefaultsOpenRef.current.add(created.id);
             const { account, local } = await refreshLists();
             selectDeck(created.id, account, local);
         } catch (err) {
@@ -1099,10 +1117,15 @@ export const DeckBuilder: React.FC = () => {
                                 ),
                             }))}
                             onChange={(id) => {
-                                mutate({
-                                    ...draft,
-                                    format: id as GameFormatId,
-                                });
+                                mutate(
+                                    applyCreationFormatChange(
+                                        draft,
+                                        id,
+                                        creationDefaultsOpenRef.current.has(
+                                            draft.id
+                                        )
+                                    )
+                                );
                             }}
                         />
                     </S.FormatSelect>

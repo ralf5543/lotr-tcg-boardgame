@@ -38,7 +38,7 @@ Le format de deck **Standard** existe (papier / autres clients) mais **n’est p
 
 - Registre : [`src/decks/formatRules.ts`](../../src/decks/formatRules.ts)
 - Validation : [`src/decks/validateDeck.ts`](../../src/decks/validateDeck.ts) (`FORMAT_SET`, `X_LIST`, `R_LIST`)
-- Builder : dropdown + catalogue filtré
+- Builder : dropdown + catalogue filtré ; à la création, porteur + Anneau par défaut selon le format, jusqu’à ajout de carte ou sauvegarde
 - Match : `setupState.matchFormat` = format de table hôte + `readyWithLoadout` (légalité dans ce format)
 
 ## Règles liées au format (fait)

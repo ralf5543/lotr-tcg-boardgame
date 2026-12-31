@@ -8,6 +8,7 @@ import {
     DEFAULT_GAME_FORMAT,
     normalizeDeckFormat,
 } from './formatRules';
+import { defaultRingSetup } from './formatDefaults';
 import { rememberCreatedDeck } from './playMemory';
 import type { DeckConfig, SelectedDecks } from './types';
 
@@ -150,8 +151,7 @@ function emptyDeckStub(name: string): DeckConfig {
         id: `deck-${Date.now()}`,
         name,
         format: DEFAULT_GAME_FORMAT,
-        ringBearerId: '1C290',
-        oneRingId: '4R1',
+        ...defaultRingSetup(DEFAULT_GAME_FORMAT),
         startingCompanionIds: [],
         freePeople: [],
         shadow: [],

@@ -27,6 +27,12 @@ export {
     maxCopiesForCardId,
 } from './formatRules';
 export {
+    FORMAT_DEFAULT_RING,
+    defaultRingSetup,
+    applyCreationFormatChange,
+} from './formatDefaults';
+export type { DefaultRingSetup } from './formatDefaults';
+export {
     applyFormatCardOverrides,
     usesHobbitSkirmishBonusOnly,
 } from './formatCardOverrides';
